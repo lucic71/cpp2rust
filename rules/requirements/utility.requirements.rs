@@ -8,9 +8,7 @@ use std::mem::MaybeUninit;
 use std::rc::Rc;
 
 use crate::rc::{AsPointer, Ptr, Value};
-use crate::reference::{
-    Const, LvalueRef, LvalueRefUnsafe, RemoveCvref, RvalueRef, RvalueRefUnsafe,
-};
+use crate::reference::{Const, LvalueRef, LvalueRefUnsafe, RvalueRef, RvalueRefUnsafe};
 use crate::reinterpret::ByteRepr;
 use crate::*;
 

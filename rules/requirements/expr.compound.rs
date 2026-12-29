@@ -3,8 +3,9 @@
 
 #![allow(clippy::missing_safety_doc)]
 
+use crate::RemoveCvref;
 use crate::rc::Ptr;
-use crate::reference::{Const, LvalueRef, LvalueRefUnsafe, RemoveCvref};
+use crate::reference::{Const, LvalueRef, LvalueRefUnsafe};
 use crate::reinterpret::ByteRepr;
 
 macro_rules! operand {

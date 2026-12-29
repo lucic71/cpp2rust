@@ -215,8 +215,21 @@ pub type Conjunction<A, B> = <A as BoolConstant>::Conjunction<B>;
 
 pub type Disjunction<A, B> = <A as BoolConstant>::Disjunction<B>;
 
+// [meta.trans.ref]
+pub trait AddLvalueReference {
+    type Type;
+}
+
+pub trait AddRvalueReference {
+    type Type;
+}
+
 // [meta.trans.other]
 pub type Conditional<B, X, Y> = <B as BoolConstant>::Conditional<X, Y>;
+
+pub trait RemoveCvref {
+    type Type;
+}
 
 // [basic.types.general]
 macro_rules! impl_bool_trait {

@@ -7,9 +7,9 @@ use std::marker::PhantomData;
 use crate::rc::Ptr;
 use crate::reinterpret::ByteRepr;
 use crate::{
-    Constructor, ConstructorUnsafe, CopyAssignable, CopyAssignableUnsafe, Destructible,
-    DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe, Swappable, SwappableUnsafe,
-    TriviallyDestructible, TriviallyDestructibleUnsafe,
+    AddLvalueReference, AddRvalueReference, Constructor, ConstructorUnsafe, CopyAssignable,
+    CopyAssignableUnsafe, Destructible, DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe,
+    RemoveCvref, Swappable, SwappableUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
 };
 
 pub struct Const<T>(PhantomData<T>);
@@ -865,18 +865,6 @@ binds_unsafe!(
     <T> RvalueRefUnsafe<T> => RvalueRefUnsafe<Const<Volatile<T>>>,
     <T> RvalueRefUnsafe<Const<T>> => RvalueRefUnsafe<Const<Volatile<T>>>,
 );
-
-pub trait AddLvalueReference {
-    type Type;
-}
-
-pub trait AddRvalueReference {
-    type Type;
-}
-
-pub trait RemoveCvref {
-    type Type;
-}
 
 impl<T: Cv> RemoveCvref for LvalueRef<T> {
     type Type = T::Object;
