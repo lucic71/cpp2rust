@@ -68,38 +68,20 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_5: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        {
-            let __first = (temporary!(
+        ({
+            temporary!(
                 __tmp_4 = Rc::new(RefCell::new(CxxVector::begin(
                     (v.as_pointer()).bind_lvalue()
                 )))
-            ))
-            .bind_parameter_object();
-            let __last = (temporary!(
-                __tmp_5 = Rc::new(RefCell::new(CxxVector::end((v.as_pointer()).bind_lvalue())))
-            ))
-            .bind_parameter_object();
-            let __distance: Value<isize> = Rc::new(RefCell::new(0));
-            Subtraction::subtraction(
-                __distance.as_pointer(),
-                __last.as_pointer().bind_lvalue_const(),
-                __first.as_pointer().bind_lvalue_const(),
             );
-            let __n: isize = __distance.as_pointer().read();
-            let __at = |__i: isize| -> LvalueRef<i32> {
-                let __index: Value<isize> = Rc::new(RefCell::new(__i));
-                Subscripting::subscripting(
-                    __first.as_pointer().bind_lvalue_const(),
-                    __index.as_pointer().bind_lvalue_const(),
-                )
-            };
-            let __random = std::hash::RandomState::new();
-            for __i in (1..__n).rev() {
-                let __j =
-                    (std::hash::BuildHasher::hash_one(&__random, __i) % (__i + 1) as u64) as isize;
-                Swappable::swap(__at(__i), __at(__j));
-            }
-        }
+            temporary!(
+                __tmp_5 = Rc::new(RefCell::new(CxxVector::end((v.as_pointer()).bind_lvalue())))
+            );
+            random_shuffle_0(
+                ParameterObject::bind(__tmp_4.as_pointer()),
+                ParameterObject::bind(__tmp_5.as_pointer()),
+            )
+        })
     };
     {
         temporary!(__tmp_6: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

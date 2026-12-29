@@ -18,7 +18,7 @@ pub fn select_rows_0(
         (2_usize),
     )
     .write(9);
-    return rows;
+    return (rows).clone();
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -58,68 +58,64 @@ fn main_0() -> i32 {
                 if (bound != 0) {
                     let mut receiver: Ptr<CxxVector<CxxVector<i32>>> =
                         ({ select_rows_0((rows.as_pointer()), (calls.as_pointer())) });
-                    {
-                        temporary!(__tmp_1: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                        temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                        CxxVector::emplace_back(
-                            ((receiver).clone()).bind_lvalue(),
-                            (
-                                <RvalueRef<Ptr<i32>>>::bind(temporary!(
-                                    __tmp_1 = Rc::new(RefCell::new(CxxVector::data(
+                    CxxVector::emplace_back(
+                        ((receiver).clone()).bind_lvalue(),
+                        (
+                            <RvalueRef<Ptr<i32>>>::bind(
+                                (Rc::new(RefCell::new(CxxVector::data(
+                                    (CxxVector::element(
+                                        (rows.as_pointer()).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                    .bind_lvalue(),
+                                ))))
+                                .as_pointer(),
+                            ),
+                            <RvalueRef<Ptr<i32>>>::bind(
+                                (Rc::new(RefCell::new(
+                                    CxxVector::data(
                                         (CxxVector::element(
                                             (rows.as_pointer()).bind_lvalue(),
-                                            (0_usize)
+                                            (0_usize),
                                         ))
-                                        .bind_lvalue()
-                                    )))
-                                )),
-                                <RvalueRef<Ptr<i32>>>::bind(temporary!(
-                                    __tmp_2 = Rc::new(RefCell::new(
-                                        CxxVector::data(
-                                            (CxxVector::element(
-                                                (rows.as_pointer()).bind_lvalue(),
-                                                (0_usize)
-                                            ))
-                                            .bind_lvalue()
-                                        )
-                                        .offset((3) as isize)
-                                    ))
-                                )),
+                                        .bind_lvalue(),
+                                    )
+                                    .offset((3) as isize),
+                                )))
+                                .as_pointer(),
                             ),
-                        );
-                    };
+                        ),
+                    );
                 } else {
-                    {
-                        temporary!(__tmp_3: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                        temporary!(__tmp_4: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                        CxxVector::emplace_back(
-                            ({ select_rows_0((rows.as_pointer()), (calls.as_pointer())) })
-                                .bind_lvalue(),
-                            (
-                                <RvalueRef<Ptr<i32>>>::bind(temporary!(
-                                    __tmp_3 = Rc::new(RefCell::new(CxxVector::data(
+                    CxxVector::emplace_back(
+                        ({ select_rows_0((rows.as_pointer()), (calls.as_pointer())) })
+                            .bind_lvalue(),
+                        (
+                            <RvalueRef<Ptr<i32>>>::bind(
+                                (Rc::new(RefCell::new(CxxVector::data(
+                                    (CxxVector::element(
+                                        (rows.as_pointer()).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                    .bind_lvalue(),
+                                ))))
+                                .as_pointer(),
+                            ),
+                            <RvalueRef<Ptr<i32>>>::bind(
+                                (Rc::new(RefCell::new(
+                                    CxxVector::data(
                                         (CxxVector::element(
                                             (rows.as_pointer()).bind_lvalue(),
-                                            (0_usize)
+                                            (0_usize),
                                         ))
-                                        .bind_lvalue()
-                                    )))
-                                )),
-                                <RvalueRef<Ptr<i32>>>::bind(temporary!(
-                                    __tmp_4 = Rc::new(RefCell::new(
-                                        CxxVector::data(
-                                            (CxxVector::element(
-                                                (rows.as_pointer()).bind_lvalue(),
-                                                (0_usize)
-                                            ))
-                                            .bind_lvalue()
-                                        )
-                                        .offset((3) as isize)
-                                    ))
-                                )),
+                                        .bind_lvalue(),
+                                    )
+                                    .offset((3) as isize),
+                                )))
+                                .as_pointer(),
                             ),
-                        );
-                    };
+                        ),
+                    );
                 }
                 printf!(
                     b"source=%d inserted=%d calls=%d\n",
@@ -163,8 +159,8 @@ impl
         &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<i32>>();
             {
-                temporary!(__tmp_5: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                temporary!(__tmp_6: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                temporary!(__tmp_1: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                 {
                     Constructor::construct((__p.clone()), ());
                     let __pos: Value<RandomAccessIterator<i32>> =
@@ -172,9 +168,9 @@ impl
                     CxxVector::insert_iterators(
                         (__p.clone()).bind_lvalue(),
                         ParameterObject::bind(__pos.as_pointer()),
-                        (temporary!(__tmp_5 = Rc::new(RefCell::new((args_2.read())))))
+                        (temporary!(__tmp_1 = Rc::new(RefCell::new((args_2.read())))))
                             .bind_parameter_object(),
-                        (temporary!(__tmp_6 = Rc::new(RefCell::new((args_3.read())))))
+                        (temporary!(__tmp_2 = Rc::new(RefCell::new((args_3.read())))))
                             .bind_parameter_object(),
                     );
                 }

@@ -42,7 +42,7 @@ pub fn Find_0(mut head: Ptr<Node>, mut idx: i32) -> Ptr<Node> {
             i.postfix_inc();
         }
     }
-    return curr;
+    return (curr).clone();
 }
 pub fn FindBack_1(mut tail: Ptr<Node>, mut idx: i32) -> Ptr<Node> {
     let mut curr: Ptr<Node> = (tail).clone();
@@ -55,7 +55,7 @@ pub fn FindBack_1(mut tail: Ptr<Node>, mut idx: i32) -> Ptr<Node> {
             i.postfix_inc();
         }
     }
-    return curr;
+    return (curr).clone();
 }
 pub fn Append_2(head: LvalueRef<Node>, new_node: LvalueRef<Node>) {
     let head = head.as_pointer();
@@ -80,21 +80,21 @@ pub fn Delete_3(mut head: Ptr<Node>, mut val: i32) -> Ptr<Node> {
                 field!(next, prev).write((prev).clone());
             }
             if !((prev).is_null()) {
-                return head;
+                return (head).clone();
             } else {
-                return next;
+                return (next).clone();
             }
         }
         curr = curr.with(|__s| __s.next.clone());
     }
-    return head;
+    return (head).clone();
 }
 pub fn Tail_4(mut head: Ptr<Node>) -> Ptr<Node> {
     let mut curr: Ptr<Node> = (head).clone();
     'loop_: while !((curr.with(|__s| __s.next.clone())).is_null()) {
         curr = curr.with(|__s| __s.next.clone());
     }
-    return curr;
+    return (curr).clone();
 }
 pub fn main() {
     __cpp2rust_init_globals();

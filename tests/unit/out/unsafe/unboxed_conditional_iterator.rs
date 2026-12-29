@@ -127,10 +127,13 @@ pub unsafe fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
     let mut s: i32 = 0;
     {
         let mut it: RandomAccessIterator<i32> = CxxVector::begin((v).bind_lvalue());
-        'loop_: while NotEqualComparable::is_not_equal(
-            (&mut it).bind_lvalue_const(),
-            (&mut (CxxVector::end((v).bind_lvalue()))).bind_lvalue_const(),
-        ) {
+        'loop_: while {
+            temporary!(__tmp_5: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
+            NotEqualComparable::is_not_equal(
+                (&mut it).bind_lvalue_const(),
+                (temporary!(__tmp_5 = CxxVector::end((v).bind_lvalue()))).bind_lvalue_const(),
+            )
+        } {
             'for_body: {
                 s += (*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr()
                     as *mut i32));

@@ -140,11 +140,16 @@ pub fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
     {
         let it: Value<RandomAccessIterator<i32>> =
             Rc::new(RefCell::new(CxxVector::begin(((v).clone()).bind_lvalue())));
-        'loop_: while NotEqualComparable::is_not_equal(
-            (it.as_pointer()).bind_lvalue_const(),
-            ((Rc::new(RefCell::new(CxxVector::end(((v).clone()).bind_lvalue())))).as_pointer())
+        'loop_: while {
+            temporary!(__tmp_5: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            NotEqualComparable::is_not_equal(
+                (it.as_pointer()).bind_lvalue_const(),
+                (temporary!(
+                    __tmp_5 = Rc::new(RefCell::new(CxxVector::end(((v).clone()).bind_lvalue())))
+                ))
                 .bind_lvalue_const(),
-        ) {
+            )
+        } {
             'for_body: {
                 s += ((Indirection::indirection((it.as_pointer()).bind_lvalue_const()))
                     .as_pointer()

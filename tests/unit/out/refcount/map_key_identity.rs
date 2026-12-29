@@ -129,14 +129,19 @@ fn main_0() -> i32 {
             )) as i32))
             != 0
     };
-    ok = {
-        ((ok as i32)
-            & ((NotEqualComparable::is_not_equal(
-                (b_it.as_pointer()).bind_lvalue_const(),
-                ((Rc::new(RefCell::new(Map::end((distinct.as_pointer()))))).as_pointer())
+    {
+        temporary!(__tmp_0: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        ok = {
+            ((ok as i32)
+                & ((NotEqualComparable::is_not_equal(
+                    (b_it.as_pointer()).bind_lvalue_const(),
+                    (temporary!(
+                        __tmp_0 = Rc::new(RefCell::new(Map::end((distinct.as_pointer()))))
+                    ))
                     .bind_lvalue_const(),
-            )) as i32))
-            != 0
+                )) as i32))
+                != 0
+        }
     };
     ok = {
         ((ok as i32)
@@ -255,14 +260,19 @@ fn main_0() -> i32 {
     ok = { ((ok as i32) & (reused as i32)) != 0 };
     ok = { ((ok as i32) & (((*equivalent.borrow()).len() == 1_usize) as i32)) != 0 };
     if reused {
-        ok = {
-            ((ok as i32)
-                & ((NotEqualComparable::is_not_equal(
-                    (first_it.as_pointer()).bind_lvalue_const(),
-                    ((Rc::new(RefCell::new(Map::end((equivalent.as_pointer()))))).as_pointer())
+        {
+            temporary!(__tmp_1: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            ok = {
+                ((ok as i32)
+                    & ((NotEqualComparable::is_not_equal(
+                        (first_it.as_pointer()).bind_lvalue_const(),
+                        (temporary!(
+                            __tmp_1 = Rc::new(RefCell::new(Map::end((equivalent.as_pointer()))))
+                        ))
                         .bind_lvalue_const(),
-                )) as i32))
-                != 0
+                    )) as i32))
+                    != 0
+            }
         };
         ok = { ((ok as i32) & (({ (first).clone() } == { (second).clone() }) as i32)) != 0 };
         ok = {

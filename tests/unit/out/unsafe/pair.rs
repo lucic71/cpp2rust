@@ -81,7 +81,7 @@ unsafe fn main_0() -> i32 {
     let mut w: (i64, i64) = ((1 as i64), (2 as i64));
     let mut narrow: (i32, i32) = ((3), (4));
     let mut pw: *mut i64 = (&mut (w).0 as *mut i64);
-    AssignableFrom::assign_from((&mut w).bind_lvalue(), (&mut narrow).bind_lvalue_const()).as_ptr();
+    w = (narrow).clone();
     assert!(((*pw) == (3_i64)));
     let mut m: (i32, i32) = ((5), (6));
     AssignableFrom::assign_from((&mut w).bind_lvalue(), (&mut m).bind_rvalue()).as_ptr();
@@ -91,8 +91,10 @@ unsafe fn main_0() -> i32 {
     assert!(((((p).1) == (7)) && (((q).1) == (4))));
     (*MoveAssignable::move_assign((&mut d).bind_lvalue(), (&mut q).bind_rvalue()).as_ptr()).0 = 8;
     assert!(((((d).0) == (8)) && (((d).1) == (4))));
-    (*AssignableFrom::assign_from((&mut w).bind_lvalue(), (&mut narrow).bind_lvalue_const())
-        .as_ptr())
+    ({
+        w = (narrow).clone();
+        (w).clone()
+    })
     .1 = 9_i64;
     assert!(((((w).0) == (3_i64)) && (((w).1) == (9_i64))));
     (*AssignableFrom::assign_from((&mut w).bind_lvalue(), (&mut narrow).bind_rvalue()).as_ptr())

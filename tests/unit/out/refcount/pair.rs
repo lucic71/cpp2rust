@@ -140,11 +140,7 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((4))),
     )));
     let mut pw: Ptr<i64> = ((*w.borrow()).0.as_pointer());
-    AssignableFrom::assign_from(
-        (w.as_pointer()).bind_lvalue(),
-        (narrow.as_pointer()).bind_lvalue_const(),
-    )
-    .as_pointer();
+    (*w.borrow_mut()) = (*narrow.borrow()).clone();
     assert!(((pw.read()) == 3_i64));
     let m: Value<(Value<i32>, Value<i32>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new((5))),
@@ -176,13 +172,12 @@ fn main_0() -> i32 {
     .0
     .borrow_mut()) = 8;
     assert!(({ ((*(*d.borrow()).0.borrow()) == 8) && ((*(*d.borrow()).1.borrow()) == 4) }));
-    (*(*AssignableFrom::assign_from(
-        (w.as_pointer()).bind_lvalue(),
-        (narrow.as_pointer()).bind_lvalue_const(),
-    )
-    .as_pointer()
-    .upgrade()
-    .deref())
+    (*({
+        ({
+            (*w.borrow_mut()) = (*narrow.borrow()).clone();
+            (*w.borrow()).clone()
+        })
+    })
     .1
     .borrow_mut()) = 9_i64;
     assert!(({ ((*(*w.borrow()).0.borrow()) == 3_i64) && ((*(*w.borrow()).1.borrow()) == 9_i64) }));

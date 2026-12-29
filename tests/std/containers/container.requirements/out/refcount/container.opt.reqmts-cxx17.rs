@@ -38,13 +38,13 @@ pub fn test_0() {
         ((Cpp17EqualityComparable::is_equal(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        )) && (!(NotEqualComparable::is_not_equal(
+        )) && (!(!Cpp17EqualityComparable::is_equal(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
         ))))
     );
     assert!(
-        ((NotEqualComparable::is_not_equal(
+        ((!Cpp17EqualityComparable::is_equal(
             (a.as_pointer()).bind_lvalue_const(),
             (c.as_pointer()).bind_lvalue_const()
         )) && (!(Cpp17EqualityComparable::is_equal(
@@ -111,49 +111,50 @@ pub fn test_1() {
         .bind_parameter_object(),)
     ));
     assert!(
-        (((LessThanComparable::is_less(
+        (((is_lt(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        )) && (!(LessThanComparable::is_less(
+        ))) && (!(is_lt(CxxVector::compare_three_way(
             (b.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        )))) && (LessThanComparable::is_less(
-            (a.as_pointer()).bind_lvalue_const(),
-            (c.as_pointer()).bind_lvalue_const()
-        )))
+        )))))
+            && (is_lt(CxxVector::compare_three_way(
+                (a.as_pointer()).bind_lvalue_const(),
+                (c.as_pointer()).bind_lvalue_const()
+            ))))
     );
     assert!(
-        ((GreaterThanComparable::is_greater(
+        ((is_gt(CxxVector::compare_three_way(
             (b.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        )) && (!(GreaterThanComparable::is_greater(
+        ))) && (!(is_gt(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        ))))
+        )))))
     );
     assert!(
-        (((LessEqualComparable::is_less_equal(
+        (((is_lteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        )) && (LessEqualComparable::is_less_equal(
+        ))) && (is_lteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        ))) && (!(LessEqualComparable::is_less_equal(
+        )))) && (!(is_lteq(CxxVector::compare_three_way(
             (b.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        ))))
+        )))))
     );
     assert!(
-        (((GreaterEqualComparable::is_greater_equal(
+        (((is_gteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        )) && (GreaterEqualComparable::is_greater_equal(
+        ))) && (is_gteq(CxxVector::compare_three_way(
             (b.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        ))) && (!(GreaterEqualComparable::is_greater_equal(
+        )))) && (!(is_gteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        ))))
+        )))))
     );
 }
 pub fn test_2() {
@@ -182,19 +183,19 @@ pub fn test_2() {
         .bind_parameter_object(),)
     ));
     assert!(
-        ((((LessThanComparable::is_less(
+        ((((is_lt(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        )) && (GreaterThanComparable::is_greater(
+        ))) && (is_gt(CxxVector::compare_three_way(
             (b.as_pointer()).bind_lvalue_const(),
             (a.as_pointer()).bind_lvalue_const()
-        ))) && (LessEqualComparable::is_less_equal(
+        )))) && (is_lteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        ))) && (!(GreaterEqualComparable::is_greater_equal(
+        )))) && (!(is_gteq(CxxVector::compare_three_way(
             (a.as_pointer()).bind_lvalue_const(),
             (b.as_pointer()).bind_lvalue_const()
-        ))))
+        )))))
     );
 }
 pub fn main() {

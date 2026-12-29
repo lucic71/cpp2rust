@@ -55,27 +55,14 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_4: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_5: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
-        {
-            let __first = (temporary!(__tmp_4 = CxxVector::begin((&mut v).bind_lvalue())))
-                .bind_parameter_object()
-                .as_ptr();
-            let __last = (temporary!(__tmp_5 = CxxVector::end((&mut v).bind_lvalue())))
-                .bind_parameter_object()
-                .as_ptr();
-            let mut __n: isize = 0;
-            Subtraction::subtraction(
-                &raw mut __n,
-                __last.bind_lvalue_const(),
-                __first.bind_lvalue_const(),
-            );
-            let __at = |__i: isize| -> LvalueRef<i32> {
-                Subscripting::subscripting(__first.bind_lvalue_const(), (&__i).bind_lvalue_const())
-            };
-            for __i in (1..__n).rev() {
-                let __j = libc::rand() as isize % (__i + 1);
-                Swappable::swap(__at(__i), __at(__j));
-            }
-        }
+        ({
+            temporary!(__tmp_4 = CxxVector::begin((&mut v).bind_lvalue()));
+            temporary!(__tmp_5 = CxxVector::end((&mut v).bind_lvalue()));
+            random_shuffle_0(
+                ParameterObject::bind(&mut __tmp_4),
+                ParameterObject::bind(&mut __tmp_5),
+            )
+        })
     };
     {
         temporary!(__tmp_6: RandomAccessIterator<i32> = ZeroInitialization::zero_init());

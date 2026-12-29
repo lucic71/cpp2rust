@@ -162,13 +162,9 @@ pub fn size_t_in_rules_3() {
     )));
     object!(p3, ((Value<u64>, Value<u64>)), |p3| Constructor::construct(
         (p3.clone()),
-        ((pi.as_pointer()).bind_lvalue_const(),)
+        ((pi.as_pointer()).bind_lvalue(),)
     ));
-    AssignableFrom::assign_from(
-        (p.as_pointer()).bind_lvalue(),
-        (pi.as_pointer()).bind_lvalue_const(),
-    )
-    .as_pointer();
+    (*p.borrow_mut()) = (*pi.borrow()).clone();
     AssignableFrom::assign_from(
         (p.as_pointer()).bind_lvalue(),
         ((Rc::new(RefCell::new((

@@ -48,7 +48,7 @@ thread_local!(
 );
 pub fn pick_holder_1(mut h: Ptr<Holder>) -> Ptr<Holder> {
     trace_0.with(|rc| *rc.borrow_mut() = ((trace_0.with(|rc| *rc.borrow()) * 10) + 1));
-    return h;
+    return (h).clone();
 }
 pub fn make_data_2(mut v: i32) -> Ptr<Data> {
     trace_0.with(|rc| *rc.borrow_mut() = ((trace_0.with(|rc| *rc.borrow()) * 10) + 2));

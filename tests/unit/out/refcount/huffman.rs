@@ -181,7 +181,7 @@ impl MinHeap {
                     .read()),
             );
         ({ MinHeap::Heapify(LvalueRef::bind(this.clone()), 0) });
-        return out;
+        return (out).clone();
     }
     pub fn Insert(this: LvalueRef<Self>, mut node: Ptr<MinHeapNode>) {
         let this = this.as_pointer();

@@ -10,7 +10,7 @@ pub fn foo_0(mut x: i32) -> i32 {
     return x;
 }
 pub fn ptr_1(mut x: Ptr<i32>) -> Ptr<i32> {
-    return x;
+    return (x).clone();
 }
 pub fn bar_2(x: LvalueRef<i32>) -> LvalueRef<i32> {
     let x = x.as_pointer();

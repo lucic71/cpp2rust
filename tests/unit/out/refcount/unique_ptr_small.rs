@@ -26,7 +26,7 @@ fn main_0() -> i32 {
     let empty: Value<Option<Value<i32>>> = Rc::new(RefCell::new(None));
     let _dtor_empty = DestroyGuard::new(&empty);
     assert!(({ (*empty.borrow()).is_none() }));
-    assert!(({ (*n.borrow()).is_some() }));
+    assert!(((*n.borrow()).is_some()));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

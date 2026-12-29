@@ -57,7 +57,7 @@ impl Default for node_with_defaults {
 }
 pub fn init_0(mut l: Ptr<list_head>) -> Ptr<list_head> {
     field!(l, next).write(Ptr::<list_head>::null());
-    return l;
+    return (l).clone();
 }
 pub fn main() {
     __cpp2rust_init_globals();

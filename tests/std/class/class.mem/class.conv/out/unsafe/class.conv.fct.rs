@@ -33,6 +33,7 @@ pub unsafe fn test_0() {
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
+#[is_three_way_comparable]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p2_implicit_conversion_function_Ratio {
     pub numerator: i32,
@@ -67,7 +68,7 @@ pub unsafe fn test_1() {
     );
     object!(converted, ((i32, i64)), |converted| Constructor::construct(
         (converted),
-        ((&mut source).bind_lvalue_const(),)
+        ((&mut source).bind_lvalue(),)
     ));
     assert!(((((converted).0) == (4)) && (((converted).1) == (2_i64))));
 }

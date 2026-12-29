@@ -70,7 +70,7 @@ unsafe fn main_0() -> i32 {
         })
     );
     assert!(
-        ((s1) != {
+        (!((s1) == {
             std::slice::from_raw_parts(
                 (c"world".as_ptr()),
                 (0..)
@@ -79,10 +79,10 @@ unsafe fn main_0() -> i32 {
                     + 1,
             )
             .to_vec()
-        })
+        }))
     );
     assert!(
-        (!((s1) != {
+        (!(!((s1) == {
             std::slice::from_raw_parts(
                 (c"hello".as_ptr()),
                 (0..)
@@ -91,7 +91,7 @@ unsafe fn main_0() -> i32 {
                     + 1,
             )
             .to_vec()
-        }))
+        })))
     );
     let mut p1: *const libc::c_char = ((s1).as_mut_ptr()).cast_const();
     assert!((((*p1.offset((0) as isize)) as i32) == (('h' as libc::c_char) as i32)));

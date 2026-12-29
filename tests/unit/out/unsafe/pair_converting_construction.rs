@@ -24,6 +24,7 @@ impl Celsius {
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
+#[is_three_way_comparable]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Meters {
     pub value: i32,
@@ -214,13 +215,13 @@ unsafe fn main_0() -> i32 {
     assert!((((from_moved_pair).1) == (4_f64)));
     let mut ints: (i32, i32) = ((5), (6));
     object!(from_copied_pair, ((Celsius, i64)), |from_copied_pair| {
-        Constructor::construct((from_copied_pair), ((&mut ints).bind_lvalue_const(),))
+        Constructor::construct((from_copied_pair), ((&mut ints).bind_lvalue(),))
     });
     assert!((((from_copied_pair).0.degrees) == (5)));
     assert!((((from_copied_pair).1) == (6_i64)));
     let mut meters: (Meters, Meters) = ((Meters { value: 8 }), (Meters { value: 9 }));
     object!(from_operator_pair, ((i32, i32)), |from_operator_pair| {
-        Constructor::construct((from_operator_pair), ((&mut meters).bind_lvalue_const(),))
+        Constructor::construct((from_operator_pair), ((&mut meters).bind_lvalue(),))
     });
     assert!((((from_operator_pair).0) == (8)));
     assert!((((from_operator_pair).1) == (9)));
@@ -237,7 +238,7 @@ unsafe fn main_0() -> i32 {
         }),
     );
     object!(from_record_pair, ((Label, Owner)), |from_record_pair| {
-        Constructor::construct((from_record_pair), ((&mut celsius).bind_lvalue_const(),))
+        Constructor::construct((from_record_pair), ((&mut celsius).bind_lvalue(),))
     });
     assert!((((from_record_pair).0.id) == (10)));
     assert!((((from_record_pair).1.copied) == (11)));
@@ -270,7 +271,7 @@ unsafe fn main_0() -> i32 {
         ((Holder, Holder)),
         |from_by_value_pair| Constructor::construct(
             (from_by_value_pair),
-            ((&mut celsius).bind_lvalue_const(),)
+            ((&mut celsius).bind_lvalue(),)
         )
     );
     assert!((((from_by_value_pair).0.value) == (10)));
@@ -304,7 +305,7 @@ unsafe fn main_0() -> i32 {
         ((Fallback, i64)),
         |from_defaulted_ctor| Constructor::construct(
             (from_defaulted_ctor),
-            ((&mut ints).bind_lvalue_const(),)
+            ((&mut ints).bind_lvalue(),)
         )
     );
     assert!((((from_defaulted_ctor).0.value) == (5)));
@@ -314,17 +315,13 @@ unsafe fn main_0() -> i32 {
         ((Span, i64)),
         |from_default_argument| Constructor::construct(
             (from_default_argument),
-            ((&mut ints).bind_lvalue_const(),)
+            ((&mut ints).bind_lvalue(),)
         )
     );
     assert!((((from_default_argument).0.total) == (15)));
     assert!((((from_default_argument).1) == (6_i64)));
     let mut assigned: (Gauge, i64) = (<Gauge>::default(), 0_i64);
-    AssignableFrom::assign_from(
-        (&mut assigned).bind_lvalue(),
-        (&mut ints).bind_lvalue_const(),
-    )
-    .as_ptr();
+    assigned = (ints).clone();
     assert!((((assigned).0.value) == (10)));
     assert!((((assigned).1) == (6_i64)));
     AssignableFrom::assign_from(
@@ -346,7 +343,7 @@ unsafe fn main_0() -> i32 {
     assert!((((forwarded_mutable_ref).0.seen) == (3)));
     assert!(((counter.hits) == (4)));
     object!(from_template_ctor, ((Tag, Tag)), |from_template_ctor| {
-        Constructor::construct((from_template_ctor), ((&mut celsius).bind_lvalue_const(),))
+        Constructor::construct((from_template_ctor), ((&mut celsius).bind_lvalue(),))
     });
     assert!((((from_template_ctor).0.code) == (110)));
     assert!((((from_template_ctor).1.code) == (111)));
@@ -383,24 +380,24 @@ unsafe fn main_0() -> i32 {
     assert!((((from_string_literals).1.len) == (3)));
     return 0;
 }
-impl Constructor<(LvalueRef<Const<i32>>,)> for Celsius {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<i32>>,)) {
+impl Constructor<(LvalueRef<i32>,)> for Celsius {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const i32);
+        let args = (args.as_ptr() as *mut i32);
         Celsius::constructor_1(__return, (*args));
     }
 }
-impl Constructor<(LvalueRef<Const<Celsius>>,)> for Label {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Celsius>>,)) {
+impl Constructor<(LvalueRef<Celsius>,)> for Label {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Celsius>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Celsius);
+        let args = (args.as_ptr() as *mut Celsius);
         Label::constructor_1(__return, LvalueRef::bind(args));
     }
 }
-impl Constructor<(LvalueRef<Const<Celsius>>,)> for Owner {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Celsius>>,)) {
+impl Constructor<(LvalueRef<Celsius>,)> for Owner {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Celsius>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Celsius);
+        let args = (args.as_ptr() as *mut Celsius);
         Owner::constructor_1(__return, LvalueRef::bind(args));
     }
 }
@@ -418,10 +415,10 @@ impl Constructor<(RvalueRef<Celsius>,)> for Owner {
         Owner::constructor_2(__return, RvalueRef::bind(args));
     }
 }
-impl Constructor<(LvalueRef<Const<Celsius>>,)> for Holder {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Celsius>>,)) {
+impl Constructor<(LvalueRef<Celsius>,)> for Holder {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Celsius>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Celsius);
+        let args = (args.as_ptr() as *mut Celsius);
         Holder::constructor_1(__return, (*args));
     }
 }
@@ -432,28 +429,18 @@ impl Constructor<(RvalueRef<Celsius>,)> for Holder {
         Holder::constructor_1(__return, (*args));
     }
 }
-impl Constructor<(LvalueRef<Const<i32>>,)> for Fallback {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<i32>>,)) {
+impl Constructor<(LvalueRef<i32>,)> for Fallback {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const i32);
+        let args = (args.as_ptr() as *mut i32);
         Fallback::constructor_1(__return, (*args));
     }
 }
-impl Constructor<(LvalueRef<Const<i32>>,)> for Span {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<i32>>,)) {
+impl Constructor<(LvalueRef<i32>,)> for Span {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const i32);
+        let args = (args.as_ptr() as *mut i32);
         Span::constructor_1(__return, (*args), 10);
-    }
-}
-impl AssignableFrom<LvalueRef<Const<i32>>> for Gauge {
-    unsafe fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Const<i32>>) -> LvalueRef<Self> {
-        let lhs = (lhs.as_ptr() as *mut Self);
-        let rhs = (rhs.as_ptr() as *const i32);
-        LvalueRef::bind(
-            &mut (*((Self::operator_assign_1(LvalueRef::bind(&raw mut (*lhs)), (*rhs))).as_ptr()
-                as *mut Self)),
-        )
     }
 }
 impl AssignableFrom<RvalueRef<i32>> for Gauge {
@@ -466,10 +453,10 @@ impl AssignableFrom<RvalueRef<i32>> for Gauge {
         )
     }
 }
-impl Constructor<(LvalueRef<Const<Celsius>>,)> for Tag {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Celsius>>,)) {
+impl Constructor<(LvalueRef<Celsius>,)> for Tag {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Celsius>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Celsius);
+        let args = (args.as_ptr() as *mut Celsius);
         Tag::constructor_1_1(__return, LvalueRef::bind(args));
     }
 }

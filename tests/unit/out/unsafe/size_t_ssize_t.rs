@@ -123,9 +123,9 @@ pub unsafe fn size_t_in_rules_3() {
     let mut pi: (i32, i32) = ((5), (6));
     object!(p3, ((u64, u64)), |p3| Constructor::construct(
         (p3),
-        ((&mut pi).bind_lvalue_const(),)
+        ((&mut pi).bind_lvalue(),)
     ));
-    AssignableFrom::assign_from((&mut p).bind_lvalue(), (&mut pi).bind_lvalue_const()).as_ptr();
+    p = (pi).clone();
     AssignableFrom::assign_from((&mut p).bind_lvalue(), (&mut (((7), (8)))).bind_rvalue()).as_ptr();
     assert!((((((p).0) == (7_u64)) && (((p2).1) == (4_u64))) && (((p3).0) == (5_u64))));
     let mut ua: Option<Box<[u64]>> = Some((0..(3_usize)).map(|_| 0_u64).collect::<Box<[_]>>());

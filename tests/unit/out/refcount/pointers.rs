@@ -41,7 +41,7 @@ pub fn Update_0(mut t: Ptr<Test>) -> Ptr<Test> {
     x = t.with(|__s| (__s).x);
     y = t.with(|__s| __s.x);
     ({ Test::update(LvalueRef::bind((t).clone()), x, y) });
-    return t;
+    return (t).clone();
 }
 pub fn main() {
     __cpp2rust_init_globals();

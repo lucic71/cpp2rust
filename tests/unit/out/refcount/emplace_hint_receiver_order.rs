@@ -15,7 +15,7 @@ pub fn receiver_0(
         __v.prefix_inc();
     });
     CxxVector::element(((v).clone()).bind_lvalue(), (2_usize)).write(9);
-    return m;
+    return (m).clone();
 }
 pub fn hint_1(
     __return: Ptr<BidirectionalIterator<(Value<i32>, Value<CxxVector<i32>>)>>,

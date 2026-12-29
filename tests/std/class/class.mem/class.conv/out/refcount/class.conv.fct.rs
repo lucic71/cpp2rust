@@ -34,6 +34,7 @@ pub fn test_0() {
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
+#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct p2_implicit_conversion_function_Ratio {
@@ -75,10 +76,7 @@ pub fn test_1() {
         )),
     )));
     object!(converted, ((Value<i32>, Value<i64>)), |converted| {
-        Constructor::construct(
-            (converted.clone()),
-            ((source.as_pointer()).bind_lvalue_const(),),
-        )
+        Constructor::construct((converted.clone()), ((source.as_pointer()).bind_lvalue(),))
     });
     assert!(
         ({

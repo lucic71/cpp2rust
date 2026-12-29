@@ -56,67 +56,59 @@ unsafe fn main_0() -> i32 {
                         (&mut rows as *mut CxxVector<CxxVector<i32>>),
                         (&mut calls as *mut i32),
                     );
-                    {
-                        temporary!(__tmp_1: *mut i32 = ZeroInitialization::zero_init());
-                        temporary!(__tmp_2: *mut i32 = ZeroInitialization::zero_init());
-                        CxxVector::emplace_back(
-                            (receiver).bind_lvalue(),
-                            (
-                                <RvalueRef<*mut i32>>::bind(temporary!(
-                                    __tmp_1 = CxxVector::data(
-                                        (&mut *CxxVector::element(
-                                            (&mut rows).bind_lvalue(),
-                                            (0_usize)
-                                        ))
-                                            .bind_lvalue()
-                                    )
-                                )),
-                                <RvalueRef<*mut i32>>::bind(temporary!(
-                                    __tmp_2 = CxxVector::data(
-                                        (&mut *CxxVector::element(
-                                            (&mut rows).bind_lvalue(),
-                                            (0_usize)
-                                        ))
-                                            .bind_lvalue()
-                                    )
-                                    .offset((3) as isize)
+                    &mut *CxxVector::emplace_back(
+                        (receiver).bind_lvalue(),
+                        (
+                            <RvalueRef<*mut i32>>::bind(
+                                &mut (CxxVector::data(
+                                    (&mut *CxxVector::element(
+                                        (&mut rows).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                        .bind_lvalue(),
                                 )),
                             ),
-                        );
-                    };
+                            <RvalueRef<*mut i32>>::bind(
+                                &mut (CxxVector::data(
+                                    (&mut *CxxVector::element(
+                                        (&mut rows).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                        .bind_lvalue(),
+                                )
+                                .offset((3) as isize)),
+                            ),
+                        ),
+                    );
                 } else {
-                    {
-                        temporary!(__tmp_3: *mut i32 = ZeroInitialization::zero_init());
-                        temporary!(__tmp_4: *mut i32 = ZeroInitialization::zero_init());
-                        CxxVector::emplace_back(
-                            (select_rows_0(
-                                (&mut rows as *mut CxxVector<CxxVector<i32>>),
-                                (&mut calls as *mut i32),
-                            ))
-                            .bind_lvalue(),
-                            (
-                                <RvalueRef<*mut i32>>::bind(temporary!(
-                                    __tmp_3 = CxxVector::data(
-                                        (&mut *CxxVector::element(
-                                            (&mut rows).bind_lvalue(),
-                                            (0_usize)
-                                        ))
-                                            .bind_lvalue()
-                                    )
-                                )),
-                                <RvalueRef<*mut i32>>::bind(temporary!(
-                                    __tmp_4 = CxxVector::data(
-                                        (&mut *CxxVector::element(
-                                            (&mut rows).bind_lvalue(),
-                                            (0_usize)
-                                        ))
-                                            .bind_lvalue()
-                                    )
-                                    .offset((3) as isize)
+                    &mut *CxxVector::emplace_back(
+                        (select_rows_0(
+                            (&mut rows as *mut CxxVector<CxxVector<i32>>),
+                            (&mut calls as *mut i32),
+                        ))
+                        .bind_lvalue(),
+                        (
+                            <RvalueRef<*mut i32>>::bind(
+                                &mut (CxxVector::data(
+                                    (&mut *CxxVector::element(
+                                        (&mut rows).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                        .bind_lvalue(),
                                 )),
                             ),
-                        );
-                    };
+                            <RvalueRef<*mut i32>>::bind(
+                                &mut (CxxVector::data(
+                                    (&mut *CxxVector::element(
+                                        (&mut rows).bind_lvalue(),
+                                        (0_usize),
+                                    ))
+                                        .bind_lvalue(),
+                                )
+                                .offset((3) as isize)),
+                            ),
+                        ),
+                    );
                 }
                 libc::printf(
                     c"source=%d inserted=%d calls=%d\n".as_ptr() as *const libc::c_char,
@@ -158,16 +150,16 @@ impl
         &({
             let __p: *mut CxxVector<i32> = (p as *mut ::libc::c_void).cast();
             {
-                temporary!(__tmp_5: *mut i32 = ZeroInitialization::zero_init());
-                temporary!(__tmp_6: *mut i32 = ZeroInitialization::zero_init());
+                temporary!(__tmp_1: *mut i32 = ZeroInitialization::zero_init());
+                temporary!(__tmp_2: *mut i32 = ZeroInitialization::zero_init());
                 {
                     Constructor::construct((__p), ());
                     let mut __pos = CxxVector::<i32, CxxAllocator<i32>>::end((__p).bind_lvalue());
                     CxxVector::<i32, CxxAllocator<i32>>::insert_iterators(
                         (__p).bind_lvalue(),
                         ParameterObject::bind(&raw mut __pos),
-                        (temporary!(__tmp_5 = (*args_2))).bind_parameter_object(),
-                        (temporary!(__tmp_6 = (*args_3))).bind_parameter_object(),
+                        (temporary!(__tmp_1 = (*args_2))).bind_parameter_object(),
+                        (temporary!(__tmp_2 = (*args_3))).bind_parameter_object(),
                     );
                 }
             };
