@@ -169,7 +169,7 @@ impl p2_explicit_constructor_and_conversion_function_Target {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p2_explicit_constructor_and_conversion_function_Source>>,
     ) {
-        let _a0 = _a0.as_pointer();
+        let _a0 = _a0.const_cast();
         field!(this, from).write(1);
     }
     pub fn constructor_2(this: Ptr<Self>, mut f: i32) {
@@ -180,7 +180,7 @@ impl p2_explicit_constructor_and_conversion_function_Source {
     pub fn to_p2_explicit_constructor_and_conversion_function_Target(
         this: LvalueRef<Const<Self>>,
     ) -> p2_explicit_constructor_and_conversion_function_Target {
-        let this = this.as_pointer();
+        let this = this.const_cast();
         return {
             let __v: Value<p2_explicit_constructor_and_conversion_function_Target> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));

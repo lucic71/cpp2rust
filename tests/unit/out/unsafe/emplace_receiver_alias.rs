@@ -46,27 +46,17 @@ unsafe fn main_0() -> i32 {
     &mut *CxxVector::emplace_back(
         (select_rows_0(alias, (&mut calls as *mut i32))).bind_lvalue(),
         (
+            <RvalueRef<*mut i32>>::bind(&mut ((*(*alias).element((0_usize))).data())),
             <RvalueRef<*mut i32>>::bind(
-                &mut (CxxVector::data(
-                    (&mut *CxxVector::element((alias).bind_lvalue(), (0_usize))).bind_lvalue(),
-                )),
-            ),
-            <RvalueRef<*mut i32>>::bind(
-                &mut (CxxVector::data(
-                    (&mut *CxxVector::element((alias).bind_lvalue(), (0_usize))).bind_lvalue(),
-                )
-                .offset((3) as isize)),
+                &mut ((*(*alias).element((0_usize))).data().offset((3) as isize)),
             ),
         ),
     );
     libc::printf(
         c"calls=%d size=%zu last=%d\n".as_ptr() as *const libc::c_char,
         (calls),
-        (CxxVector::size((&mut rows).bind_lvalue_const())),
-        (*CxxVector::element(
-            (&mut *CxxVector::element((&mut rows).bind_lvalue(), (1_usize))).bind_lvalue(),
-            (2_usize),
-        )),
+        ((rows).size()),
+        (*(*(rows).element((1_usize))).element((2_usize))),
     );
     0
 }
@@ -94,7 +84,7 @@ impl
                 temporary!(__tmp_2: *mut i32 = ZeroInitialization::zero_init());
                 {
                     Constructor::construct((__p), ());
-                    let mut __pos = CxxVector::<i32, CxxAllocator<i32>>::end((__p).bind_lvalue());
+                    let mut __pos = (*(__p)).end();
                     CxxVector::<i32, CxxAllocator<i32>>::insert_iterators(
                         (__p).bind_lvalue(),
                         ParameterObject::bind(&raw mut __pos),

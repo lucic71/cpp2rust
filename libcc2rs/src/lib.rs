@@ -59,7 +59,10 @@ pub mod __capture {
 }
 
 mod object;
-pub use object::{DestroyGuard, DestroyGuardUnsafe};
+pub use object::{
+    ConstructIn, DestroyGuard, DestroyGuardUnsafe, Local, LocalObject, ObjectAccess,
+    ObjectAccessUnsafe,
+};
 // Used by object! and object_unsafe!.
 #[doc(hidden)]
 pub mod __object {
@@ -154,6 +157,7 @@ pub mod unsafe_model {
     pub use crate::Cpp17EmplaceConstructibleUnsafe as Cpp17EmplaceConstructible;
     pub use crate::Cpp17EqualityComparableUnsafe as Cpp17EqualityComparable;
     pub use crate::Cpp17ErasableUnsafe as Cpp17Erasable;
+    pub use crate::Cpp17InsertableFromUnsafe as Cpp17InsertableFrom;
     pub use crate::Cpp17MoveInsertableUnsafe as Cpp17MoveInsertable;
     pub use crate::CppBidirectionalIteratorUnsafe as CppBidirectionalIterator;
     pub use crate::CppForwardIteratorUnsafe as CppForwardIterator;
@@ -239,6 +243,7 @@ pub mod unsafe_model {
     pub use crate::ValueInitializationUnsafe as ValueInitialization;
     pub use crate::WeaklyEqualityComparableWithUnsafe as WeaklyEqualityComparableWith;
     pub use crate::ZeroInitializationUnsafe as ZeroInitialization;
+    pub use crate::array_three_way_unsafe as array_three_way;
     pub use crate::assign_unsafe as assign;
     pub use crate::c_calloc_unsafe as c_calloc;
     pub use crate::c_fread_unsafe as c_fread;

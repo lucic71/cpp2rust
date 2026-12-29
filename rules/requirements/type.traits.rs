@@ -807,7 +807,7 @@ impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable
 {
     fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
         let (a, b) = pair_members(&this.as_pointer());
-        let (src_a, src_b) = pair_members(&src.as_pointer());
+        let (src_a, src_b) = pair_members(&src.const_cast());
         A::copy_assign(LvalueRef::bind(a), LvalueRef::bind(src_a));
         B::copy_assign(LvalueRef::bind(b), LvalueRef::bind(src_b));
         this
@@ -1131,7 +1131,7 @@ impl<T: CopyConstructible + ZeroInitialization + ByteRepr> Constructor<(LvalueRe
     for Box<[T]>
 {
     fn construct(this: Ptr<Self>, (src,): (LvalueRef<Const<Self>>,)) {
-        construct_elems(&this, &src.as_pointer(), |dst, src| {
+        construct_elems(&this, &src.const_cast(), |dst, src| {
             <T as Constructor<(LvalueRef<Const<T>>,)>>::construct(dst, (LvalueRef::bind(src),))
         });
     }
@@ -1158,7 +1158,7 @@ impl<T: TriviallyMoveAssignable + ByteRepr> TriviallyMoveAssignable for Box<[T]>
 
 impl<T: CopyAssignable + ByteRepr> CopyAssignable for Box<[T]> {
     fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
-        assign_elems(&this.as_pointer(), &src.as_pointer(), |dst, src| {
+        assign_elems(&this.as_pointer(), &src.const_cast(), |dst, src| {
             T::copy_assign(LvalueRef::bind(dst), LvalueRef::bind(src)).as_pointer()
         });
         this

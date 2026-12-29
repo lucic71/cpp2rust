@@ -74,6 +74,31 @@ where
     }
 }
 
+// The insertion of an object into a container, [container.alloc.reqmts]/2.3 and
+// /2.4, from the reference that C++ copies or moves it from, or from the object
+// itself if C++ code can't tell the difference.
+pub trait Cpp17InsertableFrom<A: ByteRepr, S>: ByteRepr + Sized {
+    fn insert_from(a: LvalueRef<A>, p: Ptr<Self>, src: S);
+}
+
+impl<T: ByteRepr, A: ByteRepr> Cpp17InsertableFrom<A, T> for T {
+    fn insert_from(_a: LvalueRef<A>, p: Ptr<T>, src: T) {
+        p.write(src)
+    }
+}
+
+impl<T: Cpp17CopyInsertable<A>, A: ByteRepr> Cpp17InsertableFrom<A, LvalueRef<Const<T>>> for T {
+    fn insert_from(a: LvalueRef<A>, p: Ptr<T>, src: LvalueRef<Const<T>>) {
+        T::copy_insert(a, p, src)
+    }
+}
+
+impl<T: Cpp17MoveInsertable<A>, A: ByteRepr> Cpp17InsertableFrom<A, RvalueRef<T>> for T {
+    fn insert_from(a: LvalueRef<A>, p: Ptr<T>, src: RvalueRef<T>) {
+        T::move_insert(a, p, src)
+    }
+}
+
 // [container.alloc.reqmts]/2.6
 pub trait Cpp17Erasable<A: ByteRepr>: ByteRepr + Sized {
     fn erase(a: LvalueRef<A>, p: Ptr<Self>);
@@ -173,6 +198,33 @@ where
 {
     unsafe fn copy_insert(a: LvalueRefUnsafe<A>, p: *mut T, v: LvalueRefUnsafe<Const<T>>) {
         unsafe { <A as AllocatorTraitsUnsafe>::construct(a, p, (v,)) }
+    }
+}
+
+pub trait Cpp17InsertableFromUnsafe<A, S>: Sized {
+    /// # Safety
+    /// `a` refers to a live allocator, `p` is storage for an object, and `src` is an object or
+    /// refers to a live one.
+    unsafe fn insert_from(a: LvalueRefUnsafe<A>, p: *mut Self, src: S);
+}
+
+impl<T, A> Cpp17InsertableFromUnsafe<A, T> for T {
+    unsafe fn insert_from(_a: LvalueRefUnsafe<A>, p: *mut T, src: T) {
+        unsafe { p.write(src) }
+    }
+}
+
+impl<T: Cpp17CopyInsertableUnsafe<A>, A> Cpp17InsertableFromUnsafe<A, LvalueRefUnsafe<Const<T>>>
+    for T
+{
+    unsafe fn insert_from(a: LvalueRefUnsafe<A>, p: *mut T, src: LvalueRefUnsafe<Const<T>>) {
+        unsafe { T::copy_insert(a, p, src) }
+    }
+}
+
+impl<T: Cpp17MoveInsertableUnsafe<A>, A> Cpp17InsertableFromUnsafe<A, RvalueRefUnsafe<T>> for T {
+    unsafe fn insert_from(a: LvalueRefUnsafe<A>, p: *mut T, src: RvalueRefUnsafe<T>) {
+        unsafe { T::move_insert(a, p, src) }
     }
 }
 

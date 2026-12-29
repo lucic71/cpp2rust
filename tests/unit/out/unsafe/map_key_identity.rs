@@ -67,9 +67,9 @@ unsafe fn main_0() -> i32 {
     let mut distinct: Map<Key, (Key, Mapped)> = Map::new();
     let _dtor_distinct = DestroyGuard::new(&raw mut distinct);
     let a: *mut Mapped =
-        &mut (*(distinct).subscript(&(distinct_a), || <Mapped>::default_constructed()));
+        &mut (*(distinct).subscript((&distinct_a), || <Mapped>::default_constructed()));
     (*a).value = 11;
-    let mut a_it: BidirectionalIterator<(Key, Mapped)> = (distinct).find(&(distinct_a));
+    let mut a_it: BidirectionalIterator<(Key, Mapped)> = (distinct).find((&distinct_a));
     let mut a_value: *mut Mapped =
         (&mut (*Indirection::indirection((&mut a_it).bind_lvalue_const()).as_ptr()).1
             as *mut Mapped);
@@ -78,9 +78,9 @@ unsafe fn main_0() -> i32 {
             as i32))
         != 0;
     let b: *mut Mapped =
-        &mut (*(distinct).subscript(&(distinct_b), || <Mapped>::default_constructed()));
+        &mut (*(distinct).subscript((&distinct_b), || <Mapped>::default_constructed()));
     (*b).value = 22;
-    let mut b_it: BidirectionalIterator<(Key, Mapped)> = (distinct).find(&(distinct_b));
+    let mut b_it: BidirectionalIterator<(Key, Mapped)> = (distinct).find((&distinct_b));
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0)) == (2))
             as i32))
@@ -91,13 +91,13 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & ((Cpp17EqualityComparable::is_equal(
             (&mut a_it).bind_lvalue_const(),
-            (&mut ((distinct).find(&(distinct_a)))).bind_lvalue_const(),
+            (&mut ((distinct).find((&distinct_a)))).bind_lvalue_const(),
         )) as i32))
         != 0;
     ok = ((ok as i32)
         & ((Cpp17EqualityComparable::is_equal(
             (&mut b_it).bind_lvalue_const(),
-            (&mut ((distinct).find(&(distinct_b)))).bind_lvalue_const(),
+            (&mut ((distinct).find((&distinct_b)))).bind_lvalue_const(),
         )) as i32))
         != 0;
     {
@@ -169,9 +169,9 @@ unsafe fn main_0() -> i32 {
     let before_equivalent: i32 =
         (*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0));
     let first: *mut Mapped =
-        &mut (*(equivalent).subscript(&(equivalent_a), || <Mapped>::default_constructed()));
+        &mut (*(equivalent).subscript((&equivalent_a), || <Mapped>::default_constructed()));
     (*first).value = 31;
-    let mut first_it: BidirectionalIterator<(Key, Mapped)> = (equivalent).find(&(equivalent_a));
+    let mut first_it: BidirectionalIterator<(Key, Mapped)> = (equivalent).find((&equivalent_a));
     let mut first_value: *mut Mapped =
         (&mut (*Indirection::indirection((&mut first_it).bind_lvalue_const()).as_ptr()).1
             as *mut Mapped);
@@ -180,7 +180,7 @@ unsafe fn main_0() -> i32 {
             == ((before_equivalent) + (1))) as i32))
         != 0;
     let second: *mut Mapped =
-        &mut (*(equivalent).subscript(&(equivalent_b), || <Mapped>::default_constructed()));
+        &mut (*(equivalent).subscript((&equivalent_b), || <Mapped>::default_constructed()));
     let reused: bool = ((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
         == ((before_equivalent) + (1)));
     ok = ((ok as i32) & (reused as i32)) != 0;
@@ -199,13 +199,13 @@ unsafe fn main_0() -> i32 {
         ok = ((ok as i32)
             & ((Cpp17EqualityComparable::is_equal(
                 (&mut first_it).bind_lvalue_const(),
-                (&mut ((equivalent).find(&(equivalent_a)))).bind_lvalue_const(),
+                (&mut ((equivalent).find((&equivalent_a)))).bind_lvalue_const(),
             )) as i32))
             != 0;
         ok = ((ok as i32)
             & ((Cpp17EqualityComparable::is_equal(
                 (&mut first_it).bind_lvalue_const(),
-                (&mut ((equivalent).find(&(equivalent_b)))).bind_lvalue_const(),
+                (&mut ((equivalent).find((&equivalent_b)))).bind_lvalue_const(),
             )) as i32))
             != 0;
         ok = ((ok as i32)
@@ -250,7 +250,7 @@ unsafe fn main_0() -> i32 {
         identity: 10,
     };
     let later: *mut Mapped =
-        &mut (*(equivalent).subscript(&(later_key), || <Mapped>::default_constructed()));
+        &mut (*(equivalent).subscript((&later_key), || <Mapped>::default_constructed()));
     (*later).value = 41;
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
@@ -261,7 +261,7 @@ unsafe fn main_0() -> i32 {
         ok = ((ok as i32)
             & ((Cpp17EqualityComparable::is_equal(
                 (&mut first_it).bind_lvalue_const(),
-                (&mut ((equivalent).find(&(equivalent_a)))).bind_lvalue_const(),
+                (&mut ((equivalent).find((&equivalent_a)))).bind_lvalue_const(),
             )) as i32))
             != 0;
         ok = ((ok as i32)
@@ -293,9 +293,9 @@ unsafe fn main_0() -> i32 {
     let mut matching: Map<Key, (Key, Mapped)> = Map::new();
     let _dtor_matching = DestroyGuard::new(&raw mut matching);
     let matched: *mut Mapped =
-        &mut (*(matching).subscript(&(matching_a), || <Mapped>::default_constructed()));
+        &mut (*(matching).subscript((&matching_a), || <Mapped>::default_constructed()));
     (*matched).value = 51;
-    let mut matched_it: BidirectionalIterator<(Key, Mapped)> = (matching).find(&(matching_a));
+    let mut matched_it: BidirectionalIterator<(Key, Mapped)> = (matching).find((&matching_a));
     let mut matched_value: *mut Mapped =
         (&mut (*Indirection::indirection((&mut matched_it).bind_lvalue_const()).as_ptr()).1
             as *mut Mapped);
@@ -304,7 +304,7 @@ unsafe fn main_0() -> i32 {
             == ((before_matching) + (1))) as i32))
         != 0;
     let matched_again: *mut Mapped =
-        &mut (*(matching).subscript(&(matching_b), || <Mapped>::default_constructed()));
+        &mut (*(matching).subscript((&matching_b), || <Mapped>::default_constructed()));
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
             == ((before_matching) + (1))) as i32))
@@ -314,7 +314,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & ((Cpp17EqualityComparable::is_equal(
             (&mut matched_it).bind_lvalue_const(),
-            (&mut ((matching).find(&(matching_b)))).bind_lvalue_const(),
+            (&mut ((matching).find((&matching_b)))).bind_lvalue_const(),
         )) as i32))
         != 0;
     ok = ((ok as i32)
@@ -329,7 +329,7 @@ unsafe fn main_0() -> i32 {
             == (51)) as i32))
         != 0;
     let other: *mut Mapped =
-        &mut (*(matching).subscript(&(matching_c), || <Mapped>::default_constructed()));
+        &mut (*(matching).subscript((&matching_c), || <Mapped>::default_constructed()));
     (*other).value = 61;
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
@@ -339,7 +339,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & ((Cpp17EqualityComparable::is_equal(
             (&mut matched_it).bind_lvalue_const(),
-            (&mut ((matching).find(&(matching_a)))).bind_lvalue_const(),
+            (&mut ((matching).find((&matching_a)))).bind_lvalue_const(),
         )) as i32))
         != 0;
     ok = ((ok as i32)

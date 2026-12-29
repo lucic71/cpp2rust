@@ -21,13 +21,13 @@ pub struct Key {
     pub identity: i32,
 }
 pub fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
+    let a = a.const_cast();
+    let b = b.const_cast();
     return ({ a.with(|__s| __s.order) } < { b.with(|__s| __s.order) });
 }
 pub fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
+    let a = a.const_cast();
+    let b = b.const_cast();
     return ({ a.with(|__s| __s.identity) } == { b.with(|__s| __s.identity) });
 }
 #[derive(TypeTraits)]
@@ -70,14 +70,16 @@ fn main_0() -> i32 {
     let distinct: Value<Map<Key, (Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_distinct = DestroyGuard::new(&distinct);
     let a: Ptr<Mapped> = ({
-        (*distinct.borrow_mut()).subscript((distinct_a.as_pointer()), || {
+        (*distinct.borrow_mut()).subscript((distinct_a.as_pointer()).bind_lvalue_const(), || {
             <Mapped>::default_constructed()
         })
     });
     field!(a, value).write(11);
-    let a_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(
-        Map::find((distinct.as_pointer()), &(distinct_a.as_pointer())),
-    ));
+    let a_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
+        Rc::new(RefCell::new(Map::find(
+            (distinct.as_pointer()),
+            (distinct_a.as_pointer()).bind_lvalue_const(),
+        )));
     let mut a_value: Ptr<Mapped> =
         ((*Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
             .as_pointer()
@@ -87,14 +89,16 @@ fn main_0() -> i32 {
         .as_pointer());
     ok = { ((ok as i32) & ((default_constructions_0.with(|rc| *rc.borrow()) == 1) as i32)) != 0 };
     let b: Ptr<Mapped> = ({
-        (*distinct.borrow_mut()).subscript((distinct_b.as_pointer()), || {
+        (*distinct.borrow_mut()).subscript((distinct_b.as_pointer()).bind_lvalue_const(), || {
             <Mapped>::default_constructed()
         })
     });
     field!(b, value).write(22);
-    let b_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(
-        Map::find((distinct.as_pointer()), &(distinct_b.as_pointer())),
-    ));
+    let b_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
+        Rc::new(RefCell::new(Map::find(
+            (distinct.as_pointer()),
+            (distinct_b.as_pointer()).bind_lvalue_const(),
+        )));
     ok = { ((ok as i32) & ((default_constructions_0.with(|rc| *rc.borrow()) == 2) as i32)) != 0 };
     ok = { ((ok as i32) & (((*distinct.borrow()).len() == 2_usize) as i32)) != 0 };
     ok = { ((ok as i32) & (({ (a).clone() } != { (b).clone() }) as i32)) != 0 };
@@ -109,7 +113,7 @@ fn main_0() -> i32 {
                 (a_it.as_pointer()).bind_lvalue_const(),
                 ((Rc::new(RefCell::new(Map::find(
                     (distinct.as_pointer()),
-                    &(distinct_a.as_pointer()),
+                    (distinct_a.as_pointer()).bind_lvalue_const(),
                 ))))
                 .as_pointer())
                 .bind_lvalue_const(),
@@ -122,7 +126,7 @@ fn main_0() -> i32 {
                 (b_it.as_pointer()).bind_lvalue_const(),
                 ((Rc::new(RefCell::new(Map::find(
                     (distinct.as_pointer()),
-                    &(distinct_b.as_pointer()),
+                    (distinct_b.as_pointer()).bind_lvalue_const(),
                 ))))
                 .as_pointer())
                 .bind_lvalue_const(),
@@ -228,15 +232,16 @@ fn main_0() -> i32 {
     let _dtor_equivalent = DestroyGuard::new(&equivalent);
     let mut before_equivalent: i32 = default_constructions_0.with(|rc| *rc.borrow());
     let first: Ptr<Mapped> = ({
-        (*equivalent.borrow_mut()).subscript((equivalent_a.as_pointer()), || {
-            <Mapped>::default_constructed()
-        })
+        (*equivalent.borrow_mut())
+            .subscript((equivalent_a.as_pointer()).bind_lvalue_const(), || {
+                <Mapped>::default_constructed()
+            })
     });
     field!(first, value).write(31);
     let first_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
         Rc::new(RefCell::new(Map::find(
             (equivalent.as_pointer()),
-            &(equivalent_a.as_pointer()),
+            (equivalent_a.as_pointer()).bind_lvalue_const(),
         )));
     let mut first_value: Ptr<Mapped> =
         ((*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
@@ -251,9 +256,10 @@ fn main_0() -> i32 {
             != 0
     };
     let second: Ptr<Mapped> = ({
-        (*equivalent.borrow_mut()).subscript((equivalent_b.as_pointer()), || {
-            <Mapped>::default_constructed()
-        })
+        (*equivalent.borrow_mut())
+            .subscript((equivalent_b.as_pointer()).bind_lvalue_const(), || {
+                <Mapped>::default_constructed()
+            })
     });
     let mut reused: bool =
         (default_constructions_0.with(|rc| *rc.borrow()) == (before_equivalent + 1));
@@ -281,7 +287,7 @@ fn main_0() -> i32 {
                     (first_it.as_pointer()).bind_lvalue_const(),
                     ((Rc::new(RefCell::new(Map::find(
                         (equivalent.as_pointer()),
-                        &(equivalent_a.as_pointer()),
+                        (equivalent_a.as_pointer()).bind_lvalue_const(),
                     ))))
                     .as_pointer())
                     .bind_lvalue_const(),
@@ -294,7 +300,7 @@ fn main_0() -> i32 {
                     (first_it.as_pointer()).bind_lvalue_const(),
                     ((Rc::new(RefCell::new(Map::find(
                         (equivalent.as_pointer()),
-                        &(equivalent_b.as_pointer()),
+                        (equivalent_b.as_pointer()).bind_lvalue_const(),
                     ))))
                     .as_pointer())
                     .bind_lvalue_const(),
@@ -362,8 +368,9 @@ fn main_0() -> i32 {
         identity: 10,
     }));
     let later: Ptr<Mapped> = ({
-        (*equivalent.borrow_mut())
-            .subscript((later_key.as_pointer()), || <Mapped>::default_constructed())
+        (*equivalent.borrow_mut()).subscript((later_key.as_pointer()).bind_lvalue_const(), || {
+            <Mapped>::default_constructed()
+        })
     });
     field!(later, value).write(41);
     ok = {
@@ -379,7 +386,7 @@ fn main_0() -> i32 {
                     (first_it.as_pointer()).bind_lvalue_const(),
                     ((Rc::new(RefCell::new(Map::find(
                         (equivalent.as_pointer()),
-                        &(equivalent_a.as_pointer()),
+                        (equivalent_a.as_pointer()).bind_lvalue_const(),
                     ))))
                     .as_pointer())
                     .bind_lvalue_const(),
@@ -423,7 +430,7 @@ fn main_0() -> i32 {
     let matching: Value<Map<Key, (Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_matching = DestroyGuard::new(&matching);
     let matched: Ptr<Mapped> = ({
-        (*matching.borrow_mut()).subscript((matching_a.as_pointer()), || {
+        (*matching.borrow_mut()).subscript((matching_a.as_pointer()).bind_lvalue_const(), || {
             <Mapped>::default_constructed()
         })
     });
@@ -431,7 +438,7 @@ fn main_0() -> i32 {
     let matched_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
         Rc::new(RefCell::new(Map::find(
             (matching.as_pointer()),
-            &(matching_a.as_pointer()),
+            (matching_a.as_pointer()).bind_lvalue_const(),
         )));
     let mut matched_value: Ptr<Mapped> =
         ((*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
@@ -446,7 +453,7 @@ fn main_0() -> i32 {
             != 0
     };
     let matched_again: Ptr<Mapped> = ({
-        (*matching.borrow_mut()).subscript((matching_b.as_pointer()), || {
+        (*matching.borrow_mut()).subscript((matching_b.as_pointer()).bind_lvalue_const(), || {
             <Mapped>::default_constructed()
         })
     });
@@ -463,7 +470,7 @@ fn main_0() -> i32 {
                 (matched_it.as_pointer()).bind_lvalue_const(),
                 ((Rc::new(RefCell::new(Map::find(
                     (matching.as_pointer()),
-                    &(matching_b.as_pointer()),
+                    (matching_b.as_pointer()).bind_lvalue_const(),
                 ))))
                 .as_pointer())
                 .bind_lvalue_const(),
@@ -491,7 +498,7 @@ fn main_0() -> i32 {
             != 0
     };
     let other: Ptr<Mapped> = ({
-        (*matching.borrow_mut()).subscript((matching_c.as_pointer()), || {
+        (*matching.borrow_mut()).subscript((matching_c.as_pointer()).bind_lvalue_const(), || {
             <Mapped>::default_constructed()
         })
     });
@@ -508,7 +515,7 @@ fn main_0() -> i32 {
                 (matched_it.as_pointer()).bind_lvalue_const(),
                 ((Rc::new(RefCell::new(Map::find(
                     (matching.as_pointer()),
-                    &(matching_a.as_pointer()),
+                    (matching_a.as_pointer()).bind_lvalue_const(),
                 ))))
                 .as_pointer())
                 .bind_lvalue_const(),
@@ -540,8 +547,8 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
+        let a = a.const_cast();
+        let b = b.const_cast();
         __return
             .write(({ operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
     }
@@ -549,7 +556,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
+        let args = args.const_cast();
         __return.write(args.read());
     }
 }

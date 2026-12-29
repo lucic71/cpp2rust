@@ -74,7 +74,7 @@ pub trait CopyConstructible: MoveConstructible + Constructor<(LvalueRef<Const<Se
     // TODO: remove me.
     // A copy of the value that src points to, made by the copy constructor,
     // which a type with Clone clones.
-    fn copied(src: Ptr<Self>) -> Self
+    fn copied(src: ConstPtr<Self>) -> Self
     where
         Self: ZeroInitialization,
     {
@@ -84,10 +84,13 @@ pub trait CopyConstructible: MoveConstructible + Constructor<(LvalueRef<Const<Se
     // TODO: remove me.
     // A copy of the elements of the vector that src points to, made by the
     // copy constructor, which a type with Clone clones.
-    fn copied_elems(src: &Ptr<Vec<Self>>) -> Vec<Self>
+    fn copied_elems(src: &ConstPtr<Vec<Self>>) -> Vec<Self>
     where
         Self: ZeroInitialization + ByteRepr,
     {
+        if let Some(copies) = src.with(|elems| Self::cloned(elems)) {
+            return copies;
+        }
         let len = src.with(|elems| elems.len());
         let elems = src.decay();
         (0..len).map(|i| Self::copied(elems.offset(i))).collect()
