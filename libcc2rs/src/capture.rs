@@ -22,29 +22,14 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::constructor::{
-    CopyConstructible, CopyConstructibleUnsafe, MoveConstructible, MoveConstructibleUnsafe,
-};
 use crate::fn_ptr::{FnPtr, FnSig};
-use crate::initialization::ZeroInitialization;
 use crate::rc::{AsPointer, Decay, Ptr, Value};
 use crate::reinterpret::ByteRepr;
-
-// The C++ destructor of a type, in the refcount model.
-pub trait Destructible: ByteRepr + Sized {
-    fn destroy(this: crate::LvalueRef<Self>);
-}
-
-// The C++ destructor of a type, in the unsafe model.
-pub trait DestructibleUnsafe: Sized {
-    /// # Safety
-    /// `self` must be a live value.
-    unsafe fn destroy(this: crate::LvalueRefUnsafe<Self>);
-}
-
-pub trait TriviallyDestructible: Destructible {}
-
-pub trait TriviallyDestructibleUnsafe: DestructibleUnsafe {}
+use crate::{
+    CopyConstructible, CopyConstructibleUnsafe, Destructible, DestructibleUnsafe,
+    MoveConstructible, MoveConstructibleUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
+    ZeroInitialization,
+};
 
 impl<T: FnSig> Destructible for FnPtr<T> {
     fn destroy(this: crate::LvalueRef<Self>) {

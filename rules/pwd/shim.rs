@@ -67,6 +67,6 @@ impl Passwd {
 
 impl ByteRepr for ::libc::passwd {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::passwd,);
+crate::impl_trivial_copy_move!(::libc::passwd,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::passwd,);
+crate::impl_default_by_zeroed!(::libc::passwd,);

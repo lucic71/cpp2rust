@@ -1,6 +1,8 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
+#![allow(clippy::missing_safety_doc)]
+
 use std::cell::RefCell;
 use std::rc::Rc;
 

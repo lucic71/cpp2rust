@@ -42,6 +42,6 @@ pub struct Addrinfo {
 
 impl ByteRepr for ::libc::addrinfo {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::addrinfo,);
+crate::impl_trivial_copy_move!(::libc::addrinfo,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::addrinfo,);
+crate::impl_default_by_zeroed!(::libc::addrinfo,);

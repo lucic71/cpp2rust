@@ -89,6 +89,6 @@ impl ByteRepr for CDir {}
 
 impl ByteRepr for ::libc::dirent {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::dirent,);
+crate::impl_trivial_copy_move!(::libc::dirent,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::dirent,);
+crate::impl_default_by_zeroed!(::libc::dirent,);

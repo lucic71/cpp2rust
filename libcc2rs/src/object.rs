@@ -26,10 +26,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::capture::{Destructible, DestructibleUnsafe};
-use crate::initialization::ZeroInitialization;
 use crate::rc::{AsPointer, Ptr, Value};
 use crate::reinterpret::ByteRepr;
+use crate::{Destructible, DestructibleUnsafe, ZeroInitialization};
 
 // The pointer to an object of the assign! macro: a variable (Value) or a
 // reference (Ptr) to it.

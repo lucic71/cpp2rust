@@ -49,7 +49,7 @@ comparison_category!(StrongOrdering);
 comparison_category!(WeakOrdering);
 comparison_category!(PartialOrdering);
 
-crate::constructor::impl_trivial_copy_move!(StrongOrdering, WeakOrdering, PartialOrdering,);
+crate::impl_trivial_copy_move!(StrongOrdering, WeakOrdering, PartialOrdering,);
 
 impl From<StrongOrdering> for WeakOrdering {
     fn from(order: StrongOrdering) -> Self {

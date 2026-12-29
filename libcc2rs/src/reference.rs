@@ -4,16 +4,13 @@
 use std::fmt;
 use std::marker::PhantomData;
 
-use crate::capture::{
-    Destructible, DestructibleUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
-};
-use crate::constructor::{
-    CopyAssignable, CopyAssignableUnsafe, MoveAssignable, MoveAssignableUnsafe, Swappable,
-    SwappableUnsafe,
-};
-use crate::conversion::{Constructor, ConstructorUnsafe};
 use crate::rc::Ptr;
 use crate::reinterpret::ByteRepr;
+use crate::{
+    Constructor, ConstructorUnsafe, CopyAssignable, CopyAssignableUnsafe, Destructible,
+    DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe, Swappable, SwappableUnsafe,
+    TriviallyDestructible, TriviallyDestructibleUnsafe,
+};
 
 pub struct Const<T>(PhantomData<T>);
 

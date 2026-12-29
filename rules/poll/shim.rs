@@ -32,6 +32,6 @@ pub struct Pollfd {
 
 impl ByteRepr for ::libc::pollfd {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::pollfd,);
+crate::impl_trivial_copy_move!(::libc::pollfd,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::pollfd,);
+crate::impl_default_by_zeroed!(::libc::pollfd,);

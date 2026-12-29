@@ -73,6 +73,6 @@ impl Ifaddrs {
 
 impl ByteRepr for ::libc::ifaddrs {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::ifaddrs,);
+crate::impl_trivial_copy_move!(::libc::ifaddrs,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::ifaddrs,);
+crate::impl_default_by_zeroed!(::libc::ifaddrs,);

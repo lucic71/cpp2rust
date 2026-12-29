@@ -1,24 +1,9 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
-use crate::conversion::{BooleanTestable, BooleanTestableUnsafe};
-use crate::reference::{LvalueRef, LvalueRefUnsafe};
-use crate::reinterpret::ByteRepr;
+#![allow(clippy::missing_safety_doc)]
 
-// [func.require]: `F::invoke(f, (args,...))` is INVOKE(f, args...).
-pub trait Invocable<Args>: ByteRepr + Sized {
-    type InvocableResult;
-
-    fn invoke(this: LvalueRef<Self>, args: Args) -> Self::InvocableResult;
-}
-
-pub trait InvocableUnsafe<Args>: Sized {
-    type InvocableResult;
-
-    /// # Safety
-    /// `this` and `args` refer to live objects.
-    unsafe fn invoke(this: LvalueRefUnsafe<Self>, args: Args) -> Self::InvocableResult;
-}
+use crate::*;
 
 // [algorithms.requirements]/6: Predicate, `pred(*first)` converts to bool.
 pub trait Predicate<A>: Invocable<(A,), InvocableResult: BooleanTestable> {}

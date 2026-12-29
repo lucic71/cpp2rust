@@ -704,9 +704,9 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
     }
 }
 
-crate::constructor::impl_copy_by_clone!(<K, V> BTreeMap<K, V>);
-crate::constructor::impl_copy_construct_by_clone!(<K, V> BTreeMap<K, V>);
-crate::constructor::impl_move_by_take!(
+crate::impl_copy_by_clone!(<K, V> BTreeMap<K, V>);
+crate::impl_copy_construct_by_clone!(<K, V> BTreeMap<K, V>);
+crate::impl_move_by_take!(
     <K, V> BTreeMap<K, V>,
     <K: ByteRepr, T> Map<K, T>,
     <K, T> MapUnsafe<K, T>,

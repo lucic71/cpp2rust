@@ -5,8 +5,6 @@ use std::cell::RefCell;
 use std::mem::MaybeUninit;
 use std::rc::Rc;
 
-use crate::capture::{Destructible, DestructibleUnsafe};
-use crate::initialization::ZeroInitialization;
 use crate::object::storage;
 use crate::rc::{AsPointer, Ptr, Value};
 use crate::reference::{
@@ -14,84 +12,11 @@ use crate::reference::{
     RvalueRef, RvalueRefUnsafe,
 };
 use crate::reinterpret::ByteRepr;
-
-// [meta.unary.prop]/9: `T::construct(this, (args,...))` direct-initializes
-// the object that `this` points to from `args`.
-pub trait Constructor<Args>: ByteRepr + Sized {
-    fn construct(this: Ptr<Self>, args: Args);
-}
-
-pub trait ConstructorUnsafe<Args>: Sized {
-    /// # Safety
-    /// `this` is storage for an object, and `args` refer to live objects.
-    unsafe fn construct(this: *mut Self, args: Args);
-}
-
-// [concept.constructible]: destructible<T> && is_constructible_v<T, Args...>.
-pub trait ConstructibleFrom<Args, O>: Destructible {
-    fn construct_from(p: Ptr<Self>, args: Args);
-}
-
-pub trait ConstructibleFromUnsafe<Args, O>: DestructibleUnsafe {
-    /// # Safety
-    /// `p` is storage for an object, and `args` refer to live objects.
-    unsafe fn construct_from(p: *mut Self, args: Args);
-}
-
-// The arguments may be the object that they construct.
-impl<T: Destructible + ByteRepr> ConstructibleFrom<T, ()> for T {
-    fn construct_from(p: Ptr<T>, object: T) {
-        p.write(object)
-    }
-}
-
-impl<T: DestructibleUnsafe> ConstructibleFromUnsafe<T, ()> for T {
-    unsafe fn construct_from(p: *mut T, object: T) {
-        unsafe { p.write(object) }
-    }
-}
+use crate::*;
 
 // Tells apart arguments of C++ types that are the same type in Rust, but that
 // select different constructors.
 pub struct OverloadMarker<const N: usize>;
-
-// [concept.assignable]: `{ lhs = std::forward<Rhs>(rhs) } -> same_as<T &>`.
-// `T::assign_from(this, rhs)` assigns `rhs` to the object that `this` refers
-// to, and returns `this`.
-pub trait AssignableFrom<Rhs>: ByteRepr + Sized {
-    fn assign_from(this: LvalueRef<Self>, rhs: Rhs) -> LvalueRef<Self>;
-}
-
-pub trait AssignableFromUnsafe<Rhs>: Sized {
-    /// # Safety
-    /// `this` and `rhs` refer to live objects.
-    unsafe fn assign_from(this: LvalueRefUnsafe<Self>, rhs: Rhs) -> LvalueRefUnsafe<Self>;
-}
-
-// [concept.convertible]: `From::convert(to, from)` copy-initializes the
-// object that `to` points to from the xvalue `from`.
-pub trait ConvertibleTo<To>: ByteRepr + Sized {
-    fn convert(to: Ptr<To>, from: RvalueRef<Self>);
-}
-
-pub trait ConvertibleToUnsafe<To>: Sized {
-    /// # Safety
-    /// `to` is storage for an object, and `from` refers to a live object.
-    unsafe fn convert(to: *mut To, from: RvalueRefUnsafe<Self>);
-}
-
-// [class.conv.fct], [dcl.init.general]/16.6.3: `From::convert(to, from)`
-// direct-initializes the scalar that `to` points to from the xvalue `from`,
-// which calls a conversion function of a class, an explicit one too.
-pub trait ConversionFunction<To>: ByteRepr + Sized {
-    fn convert(to: Ptr<To>, from: RvalueRef<Self>);
-}
-
-pub trait ConversionFunctionUnsafe<To>: Sized {
-    /// # Safety
-    /// `to` is storage for an object, and `from` refers to a live object.
-    unsafe fn convert(to: *mut To, from: RvalueRefUnsafe<Self>);
-}
 
 // [dcl.init.general]/16.9: a scalar is direct-initialized from a scalar as
 // it is copy-initialized.
@@ -128,15 +53,6 @@ scalar_conversion_functions!(
     unsafe: <> bool, <> i8, <> i16, <> i32, <> i64, <> isize, <> u8, <> u16, <> u32,
     <> u64, <> usize, <> f32, <> f64, <T> *mut T, <T> *const T,
 );
-
-// [concept.booleantestable]
-pub trait BooleanTestable: ConvertibleTo<bool> {}
-
-impl<T: ConvertibleTo<bool>> BooleanTestable for T {}
-
-pub trait BooleanTestableUnsafe: ConvertibleToUnsafe<bool> {}
-
-impl<T: ConvertibleToUnsafe<bool>> BooleanTestableUnsafe for T {}
 
 macro_rules! convertible_to {
     ($from:ty, $to:ty, |$value:ident| $convert:expr) => {

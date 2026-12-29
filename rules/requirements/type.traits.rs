@@ -1,27 +1,46 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
+#![allow(clippy::missing_safety_doc)]
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::capture::{
-    Destructible, DestructibleUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
-};
-use crate::conversion::{Constructor, ConstructorUnsafe};
 use crate::fn_ptr::{FnPtr, FnSig};
-use crate::initialization::{ZeroInitialization, ZeroInitializationUnsafe};
 use crate::member_ptr::DataMemberPointer;
 use crate::rc::{AsPointer, Ptr, Value};
 use crate::reference::{Const, LvalueRef, LvalueRefUnsafe, RvalueRef, RvalueRefUnsafe};
 use crate::reinterpret::ByteRepr;
-use crate::type_traits::{
-    IsCopyConstructible, IsNothrowMoveConstructible, MoveIfNoexceptType, MoveIfNoexceptTypeUnsafe,
-};
 use crate::void::AnyPtr;
-use crate::{
-    AllocatorTraits, AllocatorTraitsUnsafe, Cpp17AllocatorConstruct, Cpp17AllocatorConstructUnsafe,
-    Cpp17AllocatorDestroy, Cpp17AllocatorDestroyUnsafe,
-};
+use crate::*;
+
+pub trait TriviallyDestructible: Destructible {}
+
+pub trait TriviallyDestructibleUnsafe: DestructibleUnsafe {}
+
+// [meta.unary.prop]/9: `T::construct(this, (args,...))` direct-initializes
+// the object that `this` points to from `args`.
+pub trait Constructor<Args>: ByteRepr + Sized {
+    fn construct(this: Ptr<Self>, args: Args);
+}
+
+pub trait ConstructorUnsafe<Args>: Sized {
+    /// # Safety
+    /// `this` is storage for an object, and `args` refer to live objects.
+    unsafe fn construct(this: *mut Self, args: Args);
+}
+
+// [concept.convertible]: `From::convert(to, from)` copy-initializes the
+// object that `to` points to from the xvalue `from`.
+pub trait ConvertibleTo<To>: ByteRepr + Sized {
+    fn convert(to: Ptr<To>, from: RvalueRef<Self>);
+}
+
+pub trait ConvertibleToUnsafe<To>: Sized {
+    /// # Safety
+    /// `to` is storage for an object, and `from` refers to a live object.
+    unsafe fn convert(to: *mut To, from: RvalueRefUnsafe<Self>);
+}
 
 pub trait DefaultConstructible: Constructor<()> + Sized {
     // TODO: remove me.
@@ -37,146 +56,19 @@ pub trait DefaultConstructible: Constructor<()> + Sized {
 
 impl<T: Constructor<()>> DefaultConstructible for T {}
 
-pub trait MoveConstructible: Constructor<(RvalueRef<Self>,)> + ByteRepr + Sized {}
-
-impl<T: Constructor<(RvalueRef<T>,)> + ByteRepr> MoveConstructible for T {}
-
 pub trait TriviallyMoveConstructible: ByteRepr + Sized {
     fn trivial_move(src: &mut Self) -> Self;
-}
-
-pub trait CopyConstructible: MoveConstructible + Constructor<(LvalueRef<Const<Self>>,)> {
-    // TODO: remove me.
-    // A copy of the value that src points to, made by the copy constructor,
-    // which a type with Clone clones.
-    fn copied(src: Ptr<Self>) -> Self
-    where
-        Self: ZeroInitialization,
-    {
-        crate::swap::copy_constructed_in_storage(src)
-    }
-
-    // TODO: remove me.
-    // A copy of the elements of the vector that src points to, made by the
-    // copy constructor, which a type with Clone clones.
-    fn copied_elems(src: &Ptr<Vec<Self>>) -> Vec<Self>
-    where
-        Self: ZeroInitialization + ByteRepr,
-    {
-        let len = src.with(|elems| elems.len());
-        let elems = src.decay();
-        (0..len).map(|i| Self::copied(elems.offset(i))).collect()
-    }
-}
-
-impl<T: MoveConstructible + Constructor<(LvalueRef<Const<T>>,)>> CopyConstructible for T {}
-
-// [container.alloc.reqmts]/2.5
-pub trait Cpp17EmplaceConstructible<A: ByteRepr, Args, O>: ByteRepr + Sized {
-    fn emplace_construct(a: LvalueRef<A>, p: Ptr<Self>, args: Args);
-}
-
-// The arguments may be the object that they construct.
-impl<T: ByteRepr, A: ByteRepr> Cpp17EmplaceConstructible<A, T, ()> for T {
-    fn emplace_construct(_a: LvalueRef<A>, p: Ptr<T>, object: T) {
-        p.write(object)
-    }
-}
-
-// [container.alloc.reqmts]/2.1
-pub trait Cpp17DefaultInsertable<A: ByteRepr>: ByteRepr + Sized {
-    fn default_insert(a: LvalueRef<A>, p: Ptr<Self>);
-}
-
-impl<T: ByteRepr, A> Cpp17DefaultInsertable<A> for T
-where
-    A: AllocatorTraits + Cpp17AllocatorConstruct<T, ()>,
-{
-    fn default_insert(a: LvalueRef<A>, p: Ptr<T>) {
-        <A as AllocatorTraits>::construct(a, p, ())
-    }
-}
-
-// [container.alloc.reqmts]/2.3
-pub trait Cpp17MoveInsertable<A: ByteRepr>:
-    IsNothrowMoveConstructible + IsCopyConstructible + ByteRepr + Sized
-{
-    fn move_insert(a: LvalueRef<A>, p: Ptr<Self>, rv: RvalueRef<Self>);
-
-    fn move_if_noexcept_insert(a: LvalueRef<A>, p: Ptr<Self>, rv: MoveIfNoexceptType<Self>);
-}
-
-impl<T, A> Cpp17MoveInsertable<A> for T
-where
-    T: IsNothrowMoveConstructible + IsCopyConstructible + ByteRepr,
-    A: AllocatorTraits
-        + Cpp17AllocatorConstruct<T, (RvalueRef<T>,)>
-        + Cpp17AllocatorConstruct<T, (MoveIfNoexceptType<T>,)>,
-{
-    fn move_insert(a: LvalueRef<A>, p: Ptr<T>, rv: RvalueRef<T>) {
-        <A as AllocatorTraits>::construct(a, p, (rv,))
-    }
-
-    fn move_if_noexcept_insert(a: LvalueRef<A>, p: Ptr<T>, rv: MoveIfNoexceptType<T>) {
-        <A as AllocatorTraits>::construct(a, p, (rv,))
-    }
-}
-
-// [container.alloc.reqmts]/2.4
-pub trait Cpp17CopyInsertable<A: ByteRepr>: Cpp17MoveInsertable<A> {
-    fn copy_insert(a: LvalueRef<A>, p: Ptr<Self>, v: LvalueRef<Const<Self>>);
-}
-
-impl<T, A> Cpp17CopyInsertable<A> for T
-where
-    T: Cpp17MoveInsertable<A>,
-    A: AllocatorTraits + Cpp17AllocatorConstruct<T, (LvalueRef<Const<T>>,)>,
-{
-    fn copy_insert(a: LvalueRef<A>, p: Ptr<T>, v: LvalueRef<Const<T>>) {
-        <A as AllocatorTraits>::construct(a, p, (v,))
-    }
-}
-
-// [container.alloc.reqmts]/2.6
-pub trait Cpp17Erasable<A: ByteRepr>: ByteRepr + Sized {
-    fn erase(a: LvalueRef<A>, p: Ptr<Self>);
-}
-
-impl<T: ByteRepr, A> Cpp17Erasable<A> for T
-where
-    T: Destructible,
-    A: AllocatorTraits + Cpp17AllocatorDestroy<T>,
-{
-    fn erase(a: LvalueRef<A>, p: Ptr<T>) {
-        <A as AllocatorTraits>::destroy(a, p)
-    }
 }
 
 pub trait TriviallyCopyConstructible: ByteRepr + Sized {
     fn trivial_copy(src: &Self) -> Self;
 }
 
-pub trait CopyAssignable: MoveAssignable {
-    fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self>;
-}
-
 pub trait TriviallyCopyAssignable: CopyAssignable {}
-
-pub trait MoveAssignable: ByteRepr + Sized {
-    fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self>;
-}
 
 pub trait TriviallyMoveAssignable: MoveAssignable {}
 
-pub trait Swappable: ByteRepr + Sized {
-    fn swap(this: LvalueRef<Self>, other: LvalueRef<Self>);
-}
-
 pub trait TriviallyDefaultConstructible: Sized {}
-
-pub trait DefaultInitializable: DefaultConstructible + Destructible {}
-
-impl<T: DefaultConstructible + Destructible> DefaultInitializable for T {}
 
 // [dcl.init]/9: to value-initialize an object is to zero-initialize it and then
 // default-initialize it.
@@ -188,14 +80,6 @@ pub trait ValueInitialization: ZeroInitialization + DefaultConstructible + ByteR
 }
 
 impl<T: ZeroInitialization + DefaultConstructible + ByteRepr> ValueInitialization for T {}
-
-pub trait Movable: MoveConstructible + MoveAssignable + Swappable + Destructible {}
-
-impl<T: MoveConstructible + MoveAssignable + Swappable + Destructible> Movable for T {}
-
-pub trait Copyable: CopyConstructible + CopyAssignable + Movable {}
-
-impl<T: CopyConstructible + CopyAssignable + Movable> Copyable for T {}
 
 pub trait TriviallyCopyable:
     TriviallyCopyConstructible
@@ -229,124 +113,6 @@ pub trait DefaultConstructibleUnsafe: ConstructorUnsafe<()> + Sized {
 
 impl<T: ConstructorUnsafe<()>> DefaultConstructibleUnsafe for T {}
 
-pub trait MoveConstructibleUnsafe: ConstructorUnsafe<(RvalueRefUnsafe<Self>,)> + Sized {}
-
-impl<T: ConstructorUnsafe<(RvalueRefUnsafe<T>,)>> MoveConstructibleUnsafe for T {}
-
-pub trait CopyConstructibleUnsafe:
-    MoveConstructibleUnsafe + ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)>
-{
-}
-
-impl<T: MoveConstructibleUnsafe + ConstructorUnsafe<(LvalueRefUnsafe<Const<T>>,)>>
-    CopyConstructibleUnsafe for T
-{
-}
-
-// [container.alloc.reqmts]/2.5
-pub trait Cpp17EmplaceConstructibleUnsafe<A, Args, O>: Sized {
-    /// # Safety
-    /// `a` refers to a live allocator, `p` is storage for an object, and `args` refer to live
-    /// objects.
-    unsafe fn emplace_construct(a: LvalueRefUnsafe<A>, p: *mut Self, args: Args);
-}
-
-impl<T, A> Cpp17EmplaceConstructibleUnsafe<A, T, ()> for T {
-    unsafe fn emplace_construct(_a: LvalueRefUnsafe<A>, p: *mut T, object: T) {
-        unsafe { p.write(object) }
-    }
-}
-
-// [container.alloc.reqmts]/2.1
-pub trait Cpp17DefaultInsertableUnsafe<A>: Sized {
-    /// # Safety
-    /// `a` refers to a live allocator, and `p` is storage for an object.
-    unsafe fn default_insert(a: LvalueRefUnsafe<A>, p: *mut Self);
-}
-
-impl<T, A> Cpp17DefaultInsertableUnsafe<A> for T
-where
-    A: AllocatorTraitsUnsafe + Cpp17AllocatorConstructUnsafe<T, ()>,
-{
-    unsafe fn default_insert(a: LvalueRefUnsafe<A>, p: *mut T) {
-        unsafe { <A as AllocatorTraitsUnsafe>::construct(a, p, ()) }
-    }
-}
-
-// [container.alloc.reqmts]/2.3
-pub trait Cpp17MoveInsertableUnsafe<A>:
-    IsNothrowMoveConstructible + IsCopyConstructible + Sized
-{
-    /// # Safety
-    /// `a` refers to a live allocator, `p` is storage for an object, and `rv` refers to a live
-    /// object.
-    unsafe fn move_insert(a: LvalueRefUnsafe<A>, p: *mut Self, rv: RvalueRefUnsafe<Self>);
-
-    /// # Safety
-    /// `a` refers to a live allocator, `p` is storage for an object, and `rv` refers to a live
-    /// object.
-    unsafe fn move_if_noexcept_insert(
-        a: LvalueRefUnsafe<A>,
-        p: *mut Self,
-        rv: MoveIfNoexceptTypeUnsafe<Self>,
-    );
-}
-
-impl<T, A> Cpp17MoveInsertableUnsafe<A> for T
-where
-    T: IsNothrowMoveConstructible + IsCopyConstructible,
-    A: AllocatorTraitsUnsafe
-        + Cpp17AllocatorConstructUnsafe<T, (RvalueRefUnsafe<T>,)>
-        + Cpp17AllocatorConstructUnsafe<T, (MoveIfNoexceptTypeUnsafe<T>,)>,
-{
-    unsafe fn move_insert(a: LvalueRefUnsafe<A>, p: *mut T, rv: RvalueRefUnsafe<T>) {
-        unsafe { <A as AllocatorTraitsUnsafe>::construct(a, p, (rv,)) }
-    }
-
-    unsafe fn move_if_noexcept_insert(
-        a: LvalueRefUnsafe<A>,
-        p: *mut T,
-        rv: MoveIfNoexceptTypeUnsafe<T>,
-    ) {
-        unsafe { <A as AllocatorTraitsUnsafe>::construct(a, p, (rv,)) }
-    }
-}
-
-// [container.alloc.reqmts]/2.4
-pub trait Cpp17CopyInsertableUnsafe<A>: Cpp17MoveInsertableUnsafe<A> {
-    /// # Safety
-    /// `a` refers to a live allocator, `p` is storage for an object, and `v` refers to a live
-    /// object.
-    unsafe fn copy_insert(a: LvalueRefUnsafe<A>, p: *mut Self, v: LvalueRefUnsafe<Const<Self>>);
-}
-
-impl<T, A> Cpp17CopyInsertableUnsafe<A> for T
-where
-    T: Cpp17MoveInsertableUnsafe<A>,
-    A: AllocatorTraitsUnsafe + Cpp17AllocatorConstructUnsafe<T, (LvalueRefUnsafe<Const<T>>,)>,
-{
-    unsafe fn copy_insert(a: LvalueRefUnsafe<A>, p: *mut T, v: LvalueRefUnsafe<Const<T>>) {
-        unsafe { <A as AllocatorTraitsUnsafe>::construct(a, p, (v,)) }
-    }
-}
-
-// [container.alloc.reqmts]/2.6
-pub trait Cpp17ErasableUnsafe<A>: Sized {
-    /// # Safety
-    /// `a` refers to a live allocator, and `p` points to a live object.
-    unsafe fn erase(a: LvalueRefUnsafe<A>, p: *mut Self);
-}
-
-impl<T, A> Cpp17ErasableUnsafe<A> for T
-where
-    T: DestructibleUnsafe,
-    A: AllocatorTraitsUnsafe + Cpp17AllocatorDestroyUnsafe<T>,
-{
-    unsafe fn erase(a: LvalueRefUnsafe<A>, p: *mut T) {
-        unsafe { <A as AllocatorTraitsUnsafe>::destroy(a, p) }
-    }
-}
-
 pub trait TriviallyMoveConstructibleUnsafe: Sized {
     /// # Safety
     /// `src` must point to a live value.
@@ -359,39 +125,11 @@ pub trait TriviallyCopyConstructibleUnsafe: Sized {
     unsafe fn trivial_copy(src: *const Self) -> Self;
 }
 
-pub trait CopyAssignableUnsafe: MoveAssignableUnsafe {
-    /// # Safety
-    /// `src` must point to a live value.
-    unsafe fn copy_assign(
-        this: crate::LvalueRefUnsafe<Self>,
-        src: crate::LvalueRefUnsafe<crate::Const<Self>>,
-    ) -> crate::LvalueRefUnsafe<Self>;
-}
-
 pub trait TriviallyCopyAssignableUnsafe: CopyAssignableUnsafe {}
-
-pub trait MoveAssignableUnsafe: Sized {
-    /// # Safety
-    /// `src` must point to a live value.
-    unsafe fn move_assign(
-        this: crate::LvalueRefUnsafe<Self>,
-        src: crate::RvalueRefUnsafe<Self>,
-    ) -> crate::LvalueRefUnsafe<Self>;
-}
 
 pub trait TriviallyMoveAssignableUnsafe: MoveAssignableUnsafe {}
 
-pub trait SwappableUnsafe: Sized {
-    /// # Safety
-    /// `other` must point to a live value.
-    unsafe fn swap(this: LvalueRefUnsafe<Self>, other: LvalueRefUnsafe<Self>);
-}
-
 pub trait TriviallyDefaultConstructibleUnsafe: Sized {}
-
-pub trait DefaultInitializableUnsafe: DefaultConstructibleUnsafe + DestructibleUnsafe {}
-
-impl<T: DefaultConstructibleUnsafe + DestructibleUnsafe> DefaultInitializableUnsafe for T {}
 
 pub trait ValueInitializationUnsafe: ZeroInitializationUnsafe + DefaultConstructibleUnsafe {
     /// # Safety
@@ -405,20 +143,6 @@ pub trait ValueInitializationUnsafe: ZeroInitializationUnsafe + DefaultConstruct
 }
 
 impl<T: ZeroInitializationUnsafe + DefaultConstructibleUnsafe> ValueInitializationUnsafe for T {}
-
-pub trait MovableUnsafe:
-    MoveConstructibleUnsafe + MoveAssignableUnsafe + SwappableUnsafe + DestructibleUnsafe
-{
-}
-
-impl<T: MoveConstructibleUnsafe + MoveAssignableUnsafe + SwappableUnsafe + DestructibleUnsafe>
-    MovableUnsafe for T
-{
-}
-
-pub trait CopyableUnsafe: CopyConstructibleUnsafe + CopyAssignableUnsafe + MovableUnsafe {}
-
-impl<T: CopyConstructibleUnsafe + CopyAssignableUnsafe + MovableUnsafe> CopyableUnsafe for T {}
 
 pub trait TriviallyCopyableUnsafe:
     TriviallyCopyConstructibleUnsafe
@@ -439,10 +163,157 @@ impl<
 {
 }
 
+// [meta.help]
+pub trait BoolConstant {
+    type Negation: BoolConstant;
+    type Conjunction<B: BoolConstant>: BoolConstant;
+    type Disjunction<B: BoolConstant>: BoolConstant;
+    type Conditional<X, Y>;
+
+    fn conditional<X, Y>(x: impl FnOnce() -> X, y: impl FnOnce() -> Y) -> Self::Conditional<X, Y>;
+}
+
+// [meta.unary.prop]
+pub trait IsNothrowMoveConstructible {
+    type Type: BoolConstant;
+}
+
+pub trait IsCopyConstructible {
+    type Type: BoolConstant;
+}
+
+pub struct TrueType;
+
+pub struct FalseType;
+
+impl BoolConstant for TrueType {
+    type Negation = FalseType;
+    type Conjunction<B: BoolConstant> = B;
+    type Disjunction<B: BoolConstant> = TrueType;
+    type Conditional<X, Y> = X;
+
+    fn conditional<X, Y>(x: impl FnOnce() -> X, _y: impl FnOnce() -> Y) -> X {
+        x()
+    }
+}
+
+impl BoolConstant for FalseType {
+    type Negation = TrueType;
+    type Conjunction<B: BoolConstant> = FalseType;
+    type Disjunction<B: BoolConstant> = B;
+    type Conditional<X, Y> = Y;
+
+    fn conditional<X, Y>(_x: impl FnOnce() -> X, y: impl FnOnce() -> Y) -> Y {
+        y()
+    }
+}
+
+// [meta.logical]
+pub type Negation<B> = <B as BoolConstant>::Negation;
+
+pub type Conjunction<A, B> = <A as BoolConstant>::Conjunction<B>;
+
+pub type Disjunction<A, B> = <A as BoolConstant>::Disjunction<B>;
+
+// [meta.trans.other]
+pub type Conditional<B, X, Y> = <B as BoolConstant>::Conditional<X, Y>;
+
+// [basic.types.general]
+macro_rules! impl_bool_trait {
+    ($trait:ident = $value:ty; $([$($param:tt)*] $ty:ty),* $(,)?) => {$(
+        impl<$($param)*> $trait for $ty {
+            type Type = $value;
+        }
+    )*};
+}
+
+macro_rules! scalar_types {
+    ($m:ident!($($args:tt)*)) => {
+        $m!(
+            $($args)*;
+            [] bool,
+            [] char,
+            [] i8,
+            [] i16,
+            [] i32,
+            [] i64,
+            [] i128,
+            [] isize,
+            [] u8,
+            [] u16,
+            [] u32,
+            [] u64,
+            [] u128,
+            [] usize,
+            [] f32,
+            [] f64,
+            [T: ?Sized] *const T,
+            [T: ?Sized] *mut T,
+            [T: crate::ByteRepr] crate::Ptr<T>,
+            [T: crate::fn_ptr::FnSig] crate::FnPtr<T>,
+        );
+    };
+}
+
+scalar_types!(impl_bool_trait!(IsNothrowMoveConstructible = TrueType));
+
+scalar_types!(impl_bool_trait!(IsCopyConstructible = TrueType));
+
+scalar_types!(impl_bool_trait!(IsThreeWayComparable = TrueType));
+
+// [array.overview]
+impl<T: IsNothrowMoveConstructible, const N: usize> IsNothrowMoveConstructible for [T; N] {
+    type Type = T::Type;
+}
+
+impl<T: IsCopyConstructible, const N: usize> IsCopyConstructible for [T; N] {
+    type Type = T::Type;
+}
+
+impl<T: IsNothrowMoveConstructible> IsNothrowMoveConstructible for Box<[T]> {
+    type Type = T::Type;
+}
+
+impl<T: IsCopyConstructible> IsCopyConstructible for Box<[T]> {
+    type Type = T::Type;
+}
+
+// [forward]
+type MoveIfNoexceptCopies<T> = Conjunction<
+    Negation<<T as IsNothrowMoveConstructible>::Type>,
+    <T as IsCopyConstructible>::Type,
+>;
+
+pub type MoveIfNoexceptType<T> =
+    Conditional<MoveIfNoexceptCopies<T>, LvalueRef<Const<T>>, RvalueRef<T>>;
+
+pub type MoveIfNoexceptTypeUnsafe<T> =
+    Conditional<MoveIfNoexceptCopies<T>, LvalueRefUnsafe<Const<T>>, RvalueRefUnsafe<T>>;
+
+pub fn move_if_noexcept<T: ByteRepr + IsNothrowMoveConstructible + IsCopyConstructible>(
+    src: LvalueRef<T>,
+) -> MoveIfNoexceptType<T> {
+    let ptr = src.as_pointer();
+    <MoveIfNoexceptCopies<T> as BoolConstant>::conditional(
+        || LvalueRef::bind(ptr.clone()),
+        || RvalueRef::bind(ptr.clone()),
+    )
+}
+
+pub fn move_if_noexcept_unsafe<T: IsNothrowMoveConstructible + IsCopyConstructible>(
+    src: LvalueRefUnsafe<T>,
+) -> MoveIfNoexceptTypeUnsafe<T> {
+    let ptr = src.as_ptr();
+    <MoveIfNoexceptCopies<T> as BoolConstant>::conditional(
+        || LvalueRefUnsafe::bind(ptr),
+        || RvalueRefUnsafe::bind(ptr),
+    )
+}
+
 macro_rules! impl_copy_construct_by_clone {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {
-        $crate::constructor::impl_copy_construct_by_clone!(refcount: $(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_copy_construct_by_clone!(unsafe: $(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_copy_construct_by_clone!(refcount: $(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_copy_construct_by_clone!(unsafe: $(<$($param $(: $bound)?),*> $ty),*);
     };
     (refcount: $(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {$(
         impl<$($param $(: $bound)?),*> $crate::Constructor<($crate::LvalueRef<$crate::Const<Self>>,)> for $ty
@@ -470,8 +341,8 @@ pub(crate) use impl_copy_construct_by_clone;
 
 macro_rules! impl_move_construct_by_clone {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {
-        $crate::constructor::impl_move_construct_by_clone!(refcount: $(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_move_construct_by_clone!(unsafe: $(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_move_construct_by_clone!(refcount: $(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_move_construct_by_clone!(unsafe: $(<$($param $(: $bound)?),*> $ty),*);
     };
     (refcount: $(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {$(
         impl<$($param $(: $bound)?),*> $crate::Constructor<($crate::RvalueRef<Self>,)> for $ty
@@ -500,8 +371,6 @@ pub(crate) use impl_move_construct_by_clone;
 macro_rules! impl_copy_by_clone {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {$(
 
-
-
         impl<$($param $(: $bound)?),*> $crate::CopyAssignable for $ty
         where
             $ty: Clone + $crate::ByteRepr,
@@ -511,8 +380,6 @@ macro_rules! impl_copy_by_clone {
                 this
             }
         }
-
-
 
         impl<$($param $(: $bound)?),*> $crate::CopyAssignableUnsafe for $ty
         where
@@ -531,8 +398,6 @@ pub(crate) use impl_copy_by_clone;
 macro_rules! impl_move_by_clone {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {$(
 
-
-
         impl<$($param $(: $bound)?),*> $crate::MoveAssignable for $ty
         where
             $ty: Clone + $crate::ByteRepr,
@@ -542,8 +407,6 @@ macro_rules! impl_move_by_clone {
                 this
             }
         }
-
-
 
         impl<$($param $(: $bound)?),*> $crate::MoveAssignableUnsafe for $ty
         where
@@ -576,7 +439,7 @@ pub(crate) use impl_move_by_clone;
 
 macro_rules! impl_trivially_copyable_by_clone {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {$(
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyCopyConstructible for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyCopyConstructible for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
@@ -585,7 +448,7 @@ macro_rules! impl_trivially_copyable_by_clone {
             }
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyMoveConstructible for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyMoveConstructible for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
@@ -594,7 +457,7 @@ macro_rules! impl_trivially_copyable_by_clone {
             }
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyCopyConstructibleUnsafe for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyCopyConstructibleUnsafe for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
@@ -603,7 +466,7 @@ macro_rules! impl_trivially_copyable_by_clone {
             }
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyMoveConstructibleUnsafe for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyMoveConstructibleUnsafe for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
@@ -612,25 +475,25 @@ macro_rules! impl_trivially_copyable_by_clone {
             }
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyCopyAssignable for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyCopyAssignable for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyMoveAssignable for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyMoveAssignable for $ty
         where
             $ty: Clone + $crate::ByteRepr,
         {
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyCopyAssignableUnsafe for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyCopyAssignableUnsafe for $ty
         where
             $ty: Clone,
         {
         }
 
-        impl<$($param $(: $bound)?),*> $crate::constructor::TriviallyMoveAssignableUnsafe for $ty
+        impl<$($param $(: $bound)?),*> $crate::TriviallyMoveAssignableUnsafe for $ty
         where
             $ty: Clone,
         {
@@ -647,23 +510,23 @@ macro_rules! impl_trivially_copyable_by_clone {
             unsafe fn destroy(_this: $crate::LvalueRefUnsafe<Self>) {}
         }
 
-        impl<$($param $(: $bound)?),*> $crate::capture::TriviallyDestructible for $ty where $ty: $crate::ByteRepr {}
+        impl<$($param $(: $bound)?),*> $crate::TriviallyDestructible for $ty where $ty: $crate::ByteRepr {}
 
-        impl<$($param $(: $bound)?),*> $crate::capture::TriviallyDestructibleUnsafe for $ty {}
+        impl<$($param $(: $bound)?),*> $crate::TriviallyDestructibleUnsafe for $ty {}
     )*};
 }
 pub(crate) use impl_trivially_copyable_by_clone;
 
 macro_rules! impl_trivial_copy_move {
     ($(<$($param:ident $(: $bound:path)?),*> $ty:ty),* $(,)?) => {
-        $crate::constructor::impl_copy_construct_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_move_construct_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_copy_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_move_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
-        $crate::constructor::impl_trivially_copyable_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_copy_construct_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_move_construct_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_copy_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_move_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
+        $crate::impl_trivially_copyable_by_clone!($(<$($param $(: $bound)?),*> $ty),*);
     };
     ($($ty:ty),* $(,)?) => {
-        $crate::constructor::impl_trivial_copy_move!($(<> $ty),*);
+        $crate::impl_trivial_copy_move!($(<> $ty),*);
     };
 }
 pub(crate) use impl_trivial_copy_move;
@@ -680,7 +543,6 @@ macro_rules! impl_move_by_take {
                 this.with_mut(|dst| *dst = value);
             }
 }
-
 
         impl<$($param $(: $bound)?),*> $crate::MoveAssignable for $ty
         where
@@ -702,7 +564,6 @@ macro_rules! impl_move_by_take {
                 unsafe { std::ptr::write(this, std::mem::take(&mut *src)) }
             }
 }
-
 
         impl<$($param $(: $bound)?),*> $crate::MoveAssignableUnsafe for $ty
         where
@@ -741,7 +602,6 @@ macro_rules! impl_default_by_zeroed {
             }
 }
 
-
         impl $crate::TriviallyDefaultConstructibleUnsafe for $ty {}
 
         impl $crate::ZeroInitializationUnsafe for $ty {
@@ -765,7 +625,6 @@ macro_rules! impl_trivially_default_constructible {
             }
 }
 
-
         impl<$($param $(: $bound)?),*> TriviallyDefaultConstructible for $ty where $ty: Default + ByteRepr {}
 
         impl<$($param $(: $bound)?),*> ConstructorUnsafe<()> for $ty
@@ -776,7 +635,6 @@ macro_rules! impl_trivially_default_constructible {
                 unsafe { std::ptr::write(this, Self::default()) }
             }
 }
-
 
         impl<$($param $(: $bound)?),*> TriviallyDefaultConstructibleUnsafe for $ty where $ty: Default {}
     )*};

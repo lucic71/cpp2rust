@@ -3584,7 +3584,7 @@ impl<T: 'static> FnPtrArg for Vec<T> {
     }
 }
 
-crate::constructor::impl_move_by_take!(<T> Vec<T>);
+crate::impl_move_by_take!(<T> Vec<T>);
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<T: ByteRepr> crate::Destructible for Vec<T> {

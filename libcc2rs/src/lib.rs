@@ -43,54 +43,10 @@ mod fn_ptr;
 pub use fn_ptr::{FnPtr, Generic};
 
 mod capture;
-pub use capture::{
-    Destructible, DestructibleUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
-};
-
-mod constructor;
-pub use constructor::{
-    CopyAssignable, CopyAssignableUnsafe, CopyConstructible, CopyConstructibleUnsafe, Copyable,
-    CopyableUnsafe, Cpp17CopyInsertable, Cpp17CopyInsertableUnsafe, Cpp17DefaultInsertable,
-    Cpp17DefaultInsertableUnsafe, Cpp17EmplaceConstructible, Cpp17EmplaceConstructibleUnsafe,
-    Cpp17Erasable, Cpp17ErasableUnsafe, Cpp17MoveInsertable, Cpp17MoveInsertableUnsafe,
-    DefaultConstructible, DefaultConstructibleUnsafe, DefaultInitializable,
-    DefaultInitializableUnsafe, Movable, MovableUnsafe, MoveAssignable, MoveAssignableUnsafe,
-    MoveConstructible, MoveConstructibleUnsafe, Swappable, SwappableUnsafe,
-    TriviallyCopyAssignable, TriviallyCopyAssignableUnsafe, TriviallyCopyConstructible,
-    TriviallyCopyConstructibleUnsafe, TriviallyCopyable, TriviallyCopyableUnsafe,
-    TriviallyDefaultConstructible, TriviallyDefaultConstructibleUnsafe, TriviallyMoveAssignable,
-    TriviallyMoveAssignableUnsafe, TriviallyMoveConstructible, TriviallyMoveConstructibleUnsafe,
-    ValueInitialization, ValueInitializationUnsafe,
-};
-
-mod type_traits;
-pub use type_traits::{
-    BoolConstant, Conditional, Conjunction, Disjunction, FalseType, IsCopyConstructible,
-    IsNothrowMoveConstructible, IsThreeWayComparable, MoveIfNoexceptType, MoveIfNoexceptTypeUnsafe,
-    Negation, TrueType, move_if_noexcept, move_if_noexcept_unsafe,
-};
-
-mod cmp;
-pub use cmp::*;
 
 mod reference;
 pub use reference::*;
 
-mod conversion;
-pub use conversion::{
-    AssignableFrom, AssignableFromUnsafe, BooleanTestable, BooleanTestableUnsafe,
-    ConstructibleFrom, ConstructibleFromUnsafe, Constructor, ConstructorUnsafe, ConversionFunction,
-    ConversionFunctionUnsafe, ConvertibleTo, ConvertibleToUnsafe, OverloadMarker,
-};
-
-mod initialization;
-pub use initialization::{ZeroInitialization, ZeroInitializationUnsafe};
-
-mod swap;
-pub use swap::{
-    copy_constructed, copy_constructed_unsafe, move_constructed, move_constructed_unsafe, swap,
-    swap_unsafe,
-};
 // Used by lambda! and lambda_unsafe!.
 #[doc(hidden)]
 pub mod __capture {
@@ -110,16 +66,8 @@ pub mod __object {
     pub use crate::object::*;
 }
 
-mod invocable;
-pub use invocable::{
-    BinaryPredicate, BinaryPredicateUnsafe, Invocable, InvocableUnsafe, Predicate, PredicateUnsafe,
-};
-
 mod inc_dec;
 pub use inc_dec::*;
-
-mod operators;
-pub use operators::*;
 
 mod rules;
 pub use rules::*;

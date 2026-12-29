@@ -5,9 +5,9 @@ use std::any::TypeId;
 
 use crate::Record;
 use crate::fn_ptr_arg::{ArgRepr, FnPtrArg};
-use crate::initialization::{ZeroInitialization, ZeroInitializationUnsafe};
 use crate::rc::Ptr;
 use crate::reinterpret::ByteRepr;
+use crate::{ZeroInitialization, ZeroInitializationUnsafe};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct DataMemberPointer(isize);

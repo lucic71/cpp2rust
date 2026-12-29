@@ -54,6 +54,6 @@ impl In6Addr {
 impl ByteRepr for ::libc::in_addr {}
 impl ByteRepr for ::libc::in6_addr {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::in_addr, ::libc::in6_addr,);
+crate::impl_trivial_copy_move!(::libc::in_addr, ::libc::in6_addr,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::in_addr, ::libc::in6_addr,);
+crate::impl_default_by_zeroed!(::libc::in_addr, ::libc::in6_addr,);

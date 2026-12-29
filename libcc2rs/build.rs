@@ -48,5 +48,35 @@ fn main() {
         ));
     }
 
+    // Collect all rules/requirements/<section>.rs files
+    let requirements_dir = rules_dir.join("requirements");
+    println!("cargo:rerun-if-changed={}", requirements_dir.display());
+    let mut requirements = Vec::new();
+    for e in fs::read_dir(&requirements_dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_file() && p.extension().is_some_and(|ext| ext == "rs") {
+            requirements.push(p);
+        }
+    }
+    requirements.sort();
+
+    for requirement in requirements {
+        let module_name = format!(
+            "requirement_{}",
+            requirement
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .replace(['.', '-'], "_")
+        );
+
+        buf.push_str(&format!(
+            "#[path = r#\"{}\"#]\nmod {};\n#[allow(unused_imports)]\npub use {}::*;\n",
+            requirement.display(),
+            module_name,
+            module_name
+        ));
+    }
+
     fs::write(&rule_shims_rs, buf).unwrap();
 }

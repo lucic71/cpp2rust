@@ -420,7 +420,7 @@ pub fn c_setsockopt(fd: i32, level: i32, optname: i32, optval: crate::AnyPtr) ->
     }
 }
 
-crate::constructor::impl_trivial_copy_move!(
+crate::impl_trivial_copy_move!(
     ::libc::sockaddr,
     ::libc::sockaddr_in,
     ::libc::sockaddr_in6,
@@ -428,7 +428,7 @@ crate::constructor::impl_trivial_copy_move!(
     ::libc::sockaddr_storage,
 );
 
-crate::constructor::impl_default_by_zeroed!(
+crate::impl_default_by_zeroed!(
     ::libc::sockaddr,
     ::libc::sockaddr_in,
     ::libc::sockaddr_in6,

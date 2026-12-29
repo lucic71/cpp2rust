@@ -84,6 +84,6 @@ impl ByteRepr for Stat {
 
 impl ByteRepr for ::libc::stat {}
 
-crate::constructor::impl_trivial_copy_move!(::libc::stat,);
+crate::impl_trivial_copy_move!(::libc::stat,);
 
-crate::constructor::impl_default_by_zeroed!(::libc::stat,);
+crate::impl_default_by_zeroed!(::libc::stat,);
