@@ -10,9 +10,10 @@ use crate::object::ObjectAccess;
 use crate::rc::{AsPointer, Ptr, Value};
 use crate::reinterpret::ByteRepr;
 use crate::{
-    Constructor, ConstructorUnsafe, CopyAssignable, CopyAssignableUnsafe, Destructible,
-    DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe, Swappable, SwappableUnsafe,
-    TriviallyCopyable, TriviallyDestructible, TriviallyDestructibleUnsafe,
+    AddLvalueReference, AddRvalueReference, Constructor, ConstructorUnsafe, CopyAssignable,
+    CopyAssignableUnsafe, Destructible, DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe,
+    RemoveCvref, Swappable, SwappableUnsafe, TriviallyCopyable, TriviallyDestructible,
+    TriviallyDestructibleUnsafe,
 };
 
 pub struct Const<T>(PhantomData<T>);
@@ -1006,14 +1007,6 @@ binds_unsafe!(
     <T> RvalueRefUnsafe<Const<T>> => RvalueRefUnsafe<Const<Volatile<T>>>,
 );
 
-pub trait AddLvalueReference {
-    type Type;
-}
-
-pub trait AddRvalueReference {
-    type Type;
-}
-
 // A const reference, and the temporary that it is bound to, if any, which lives
 // as long as it ([class.temporary]/6).
 pub struct BoundReference<T: ByteRepr> {
@@ -1052,10 +1045,6 @@ impl<T: ByteRepr> ReferenceFrom<LvalueRef<Const<T>>> for T {
             _temporary: None,
         }
     }
-}
-
-pub trait RemoveCvref {
-    type Type;
 }
 
 impl<T: Cv> RemoveCvref for LvalueRef<T> {
