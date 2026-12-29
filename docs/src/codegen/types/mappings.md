@@ -1,69 +1,147 @@
 # Type Mappings
 
 The table gives the spelling of each C++ type in both models, before any
-refcount boxing. `T` stands for the translated inner type.
+refcount boxing (see [Boxing](./boxing.md)). `T` stands for the translated
+inner type. "By rule" means the converter has no spelling of its own: the
+text comes from the Rust target of a type rule, and the value shown is what
+the current rules produce.
 
-| C++                            | Unsafe model                                    | Refcount model                                      |
-| ------------------------------ | ----------------------------------------------- | --------------------------------------------------- |
-| `bool`                         | `bool`                                          | `bool`                                              |
-| `int`, `unsigned long`, ...    | `i32`, `u64`, ... (host width)                  | same                                                |
-| `float`, `double`              | `f32`, `f64`                                    | same                                                |
-| `char`                         | `libc::c_char`                                  | `u8`                                                |
-| `size_t` and other typedefs    | by type rule (`usize`), else desugared          | same                                                |
-| `T[N]`                         | `[T; N]`                                        | `Box<[T]>`                                          |
-| `T[]`                          | `[T]`                                           | `Box<[T]>`                                          |
-| `struct S`, `enum E`           | `S`, `E`                                        | same                                                |
-| `T *`, `T &`                   | `*mut T`, `*const T`                            | [`Ptr<T>`](../../runtime/rc.md#values-and-pointers) |
-| `Abstract *`                   | `*mut dyn Abstract`                             | [`PtrDyn<dyn Abstract>`](../../runtime/ptr-dyn.md)  |
-| `void *`                       | `*mut ::libc::c_void`                           | [`AnyPtr`](../../runtime/void.md)                   |
-| `R (*)(A)`                     | `Option<unsafe fn(A) -> R>`                     | [`FnPtr<fn(A) -> R>`](../../runtime/fn-ptr.md)      |
-| `va_list`                      | [`VaList`](../../runtime/va-args.md)            | [`VaList`](../../runtime/va-args.md)                |
-| lambda closure                 | `impl Fn(A) -> R` as a parameter, `_` elsewhere | same                                                |
-| `std::unique_ptr<T>`           | by type rule (`Option<Box<T>>`)                 | by type rule (`Option<Value<T>>`)                   |
-| `std::vector<T>` and other STL | by type rule (`Vec<T>`)                         | by type rule (`Vec<T>`)                             |
+| C++                              | Unsafe model                         | Refcount model                                       |
+| -------------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| `bool`, `int`, `double`, ...     | by rule (`bool`, `i32`, `f64`, ...)  | by rule, same                                        |
+| `char`                           | by rule (`libc::c_char`)             | by rule (`i8`)                                       |
+| `size_t` and other typedefs      | by rule (`usize`), else desugared    | same                                                 |
+| `T[N]`                           | `[T; N]`                             | `[T; N]` unboxed, `Box<[T]>` in a field or a `Value` |
+| `T[]`                            | `[T; 0]`                             | `Box<[T]>`                                           |
+| `struct S`                       | `S`                                  | `S`                                                  |
+| `enum E`                         | `E`, an alias of its underlying type | same                                                 |
+| `T *`                            | `*mut T`                             | [`Ptr<T>`](../../runtime/rc.md#values-and-pointers)  |
+| `const T *`                      | `*const T`                           | `Ptr<T>`                                             |
+| `T &`, `T &&` (variable)         | `*mut T`, `*const T` for `const T &` | `Ptr<T>`                                             |
+| `T &`, `T &&` (parameter, return) | `LvalueRef<T>`, `RvalueRef<T>`      | same                                                 |
+| `const T &` (parameter, return)  | `LvalueRef<Const<T>>`                | same                                                 |
+| `Abstract *`                     | `*mut dyn Abstract`                  | [`PtrDyn<dyn Abstract>`](../../runtime/ptr-dyn.md)   |
+| `void *`                         | by rule (`*mut ::libc::c_void`)      | [`AnyPtr`](../../runtime/void.md)                    |
+| `R (*)(A)`                       | `Option<unsafe fn(A) -> R>`          | [`FnPtr<fn(A) -> R>`](../../runtime/fn-ptr.md)       |
+| `int S::*`                       | `DataMemberPointer`                  | `DataMemberPointer`                                  |
+| `va_list`                        | `*const VaArg`                       | `Ptr<VaArg>`                                         |
+| lambda closure type              | `FnPtr<fn(A) -> R>`                  | `FnPtr<fn(A) -> R>`                                  |
+| generic lambda closure type      | `FnPtr<Generic>`                     | `FnPtr<Generic>`                                     |
+| `std::vector<T>` and other library types | by rule (`CxxVector<T>`)     | by rule (`CxxVector<T>`)                             |
 
-Other built-ins (`wchar_t`, `long double`, `char16_t`) are omitted. Rvalue
-references (`T &&`) have no mapping of their own; they reach the converter only
-through `std::move` and implicit move constructors, which are handled by rules
-and by the constructor translation.
+Pointers to member functions are not supported.
 
-## User-defined types as rules
+## Built-in types
 
-When a record or enum declaration is converted,
-`Mapper::AddRuleForUserDefinedType` registers it in the mapper's type table: the
-C++ name maps to the Rust name, and its pointer form maps to `*mut Name` or
-`Ptr<Name>` (`*mut dyn Name` or `PtrDyn<dyn Name>` for abstract classes); nested
-records are registered too. This is what makes library types instantiated with
-user types translatable: `Mapper::Map` matches `std::vector<Item>` against the
-rule for `std::vector<T1>` and then has to map `T1 = Item` through the same
-table, which would fail if `Item` were not in it.
+The converter has no fallback for a built-in type. Every built-in type that a
+program uses needs a type rule, and a missing one is fatal: `no type rule for
+builtin type: <name>`. With the current rules, on x86-64 Linux:
 
-## Scalars
+```cpp
+int f(char c, signed char sc, unsigned char uc, short s, unsigned u, long l,
+      unsigned long ul, long long ll, float fl, double d, bool b, size_t z,
+      uint8_t u8, wchar_t w);
+```
 
-`char` is `libc::c_char` in the unsafe model, whose signedness follows the
-platform like C's, and `u8` in the refcount model, because C strings are byte
-vectors there (see [C Strings](../../runtime/cstr.md)). Since most C
-implementations have signed `char`, the refcount model is set to switch to `i8`
-([#246](https://github.com/Cpp2Rust/cpp2rust/issues/246)).
+```rust
+// unsafe
+pub unsafe fn f_0(
+    mut c: libc::c_char, mut sc: i8, mut uc: u8, mut s: i16, mut u: u32, mut l: i64,
+    mut ul: u64, mut ll: i64, mut fl: f32, mut d: f64, mut b: bool, mut z: usize,
+    mut u8: u8, mut w: i32,
+) -> i32
+// refcount: the same, except
+    mut c: i8,
+```
+
+The converter itself hardcodes the character type in one case, string
+literals, where it must agree with the rule for `char`: `libc::c_char` in the
+unsafe model and `i8` in the refcount model.
+
+```cpp
+const char *str = "hi";
+char buf[4] = "abc";
+```
+
+```rust
+// unsafe
+let mut str: *const libc::c_char = c"hi".as_ptr();
+let mut buf: [libc::c_char; 4] = std::mem::transmute(*b"abc\0");
+// refcount
+let mut str: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hi");
+let mut buf: [i8; 4] = b"abc\0".map(i8::from_byte);
+```
+
+## User-defined types
+
+A record is spelled by its Rust name (see [Naming](./naming.md)). No rule is
+involved, and the converter does not register user types with the rules. A
+library type instantiated with a user type, such as `std::vector<Item>`, is
+translated by matching the rule for `std::vector<T1>` and substituting the
+converter's spelling of `Item` for `T1`: `CxxVector<Item>`. The Rust type
+that a rule maps to must therefore accept any translated user class as a
+type argument, subject to the trait bounds the rule declares (see
+[Requirement impls](./traits.md#requirement-impls)).
+
+An enum is not a Rust `enum`. It is an alias of its underlying integer type
+and one constant per enumerator, named `<Enum>_<Enumerator>`:
+
+```cpp
+enum Color { Red, Green = 5 };
+enum class Mode : unsigned char { A, B };
+Color c = Green;
+```
+
+```rust
+pub type Color = u32;
+pub const Color_Red: Color = 0;
+pub const Color_Green: Color = 5;
+pub type Mode = u8;
+pub const Mode_A: Mode = 0;
+pub const Mode_B: Mode = 1;
+let mut c: Color = Color_Green;
+```
 
 ## Arrays
 
-In the refcount model a constant array becomes `Box<[T]>`, dropping the length.
-`Ptr<T>` carries only the element type, not `N`, so a `[T; N]` could not be
-pointed to without a `Ptr` per length; `Box<[T]>` gives arrays of every length,
-and heap arrays, the same shape. `[T; N]` survives only inside `sizeof`, which
-becomes `::std::mem::size_of::<[T; N]>()`.
+In the unsafe model a constant array is `[T; N]` everywhere.
 
-Array parameters decay to pointers as in C.
+In the refcount model a constant array is `[T; N]` only for a local variable
+that no pointer is made to. In a field, in a `Value`, or as an element of
+another array it is `Box<[T]>`, dropping the length: `Ptr<T>` carries only
+the element type, not `N`, so a `[T; N]` could not be pointed to without a
+`Ptr` per length. The length is kept in the `#[array_len(N)]` attribute of a
+field.
+
+```cpp
+int a[3] = {1, 2, 3};       // only indexed
+int arr2[3] = {1, 2, 3};    // decays to a pointer
+int m[2][2] = {};
+```
+
+```rust
+// refcount
+let mut a: [i32; 3] = [1, 2, 3];
+let arr2: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
+let mut pa: Ptr<i32> = arr2.decay();
+let m: Value<Box<[Box<[i32]>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
+    Box::<[_]>::from([0; 2]),
+    Box::<[_]>::from([0; 2]),
+])));
+```
+
+Array parameters decay to pointers as in C: `int arr[3]` is `*mut i32` or
+`Ptr<i32>`. A reference to an array is a pointer to its first element in the
+refcount model.
 
 ## Typedefs and qualifiers
 
-Typedef names are looked up as type rules before being desugared, which is how
-`size_t` maps to `usize` instead of the underlying `unsigned long`.
+Typedef names are looked up as type rules before being desugared, which is
+how `size_t` maps to `usize` instead of the underlying `unsigned long`.
 
-Constness is dropped: in the unsafe model it survives only as `*const` on
-pointers and as a missing `mut` on bindings, and in the refcount model it has no
-representation.
+Constness appears in three forms: `*const` on unsafe-model pointers, the
+`Const<T>` marker inside `LvalueRef<...>` in signatures, and a missing `mut`
+on bindings. `Ptr<T>` has no const variant.
 
-The [Pointers and References](./pointers.md) page covers how values of pointer
-types are read and written.
+The [Pointers and References](./pointers.md) page covers how values of
+pointer types are read and written.

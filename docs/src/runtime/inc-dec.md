@@ -2,7 +2,7 @@
 
 C's `++` and `--` are expressions: `x++` yields the old value and `++x` the new
 one, and both can appear inside a larger expression. Rust only has the `x += 1`
-statement, so the `inc` and `dec` modules define one trait per operator form:
+statement, so `inc_dec.rs` defines one trait per operator form:
 
 ```rust
 pub trait PostfixInc { fn postfix_inc(&mut self) -> Self; }
@@ -11,7 +11,7 @@ pub trait PostfixDec { fn postfix_dec(&mut self) -> Self; }
 pub trait PrefixDec  { fn prefix_dec(&mut self) -> &mut Self; }
 ```
 
-Each method updates the value in place and returns what the C expression
+Each method updates its operand and returns what the C expression
 evaluates to: the postfix forms return a copy of the old value, the prefix forms
 a mutable reference to the updated operand, which is an lvalue in C++.
 
@@ -23,19 +23,23 @@ while (x++ < 100 && x != 50) {
 ```
 
 ```rust
-let x: Value<i32> = Rc::new(RefCell::new(0));
-while (*x.borrow_mut()).postfix_inc() < 100 && *x.borrow() != 50 {
-    (*x.borrow_mut()).prefix_inc();
+let mut x: i32 = 0;
+'loop_: while (x.postfix_inc() < 100) && (x != 50) {
+    x.prefix_inc();
 }
 ```
 
-The traits are implemented for the integer types with wrapping arithmetic, so
-overflow behaves as C's unsigned wraparound and never panics, and for `f32` and
-`f64`. [`Ptr<T>`](./rc.md#arithmetic) implements them by moving its offset one
-element, and the [map iterators](./iterators.md#stable-iterators) by stepping to
-the neighbouring key. For each translated enum the code generator emits
-`impl_enum_inc_dec!`, a macro exported by `inc` that implements the four traits
-by converting through `i32`.
+The traits are implemented for the integer types (`i8` to `i128`, `u8` to
+`u128`, `isize`, `usize`) with wrapping arithmetic, so overflow behaves as C's
+unsigned wraparound and never panics, and for `f32` and `f64`.
+[`Ptr<T>`](./rc.md#arithmetic) implements them by moving its offset one element.
+A C enum is translated as an integer type alias, so it uses the integer impls.
+
+These four traits are for built-in `++` and `--` only. The overloaded
+`operator++` and `operator--` of a class, including those of library iterators,
+are requirement traits defined in `rules/requirements` (`PrefixIncrement`,
+`PostfixIncrement`, `PrefixDecrement`, `PostfixDecrement`), which take the
+operand as a reference.
 
 The unsafe model uses the same traits for integers and floats. For raw pointers
 the same method names come from separate `Unsafe*` traits (`UnsafePrefixInc` and

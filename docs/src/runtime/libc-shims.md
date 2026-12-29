@@ -1,8 +1,17 @@
 # libc Shims
 
+> [!NOTE]
+>
+> Nothing on this page is part of the core. The shims are defined in
+> `rules/<dir>/shim.rs`, next to the rules that use them, and are compiled into
+> `libcc2rs` by its build script (see [Overview](./overview.md#the-core-and-the-rules)).
+> The page describes the shims as they are now, as a guide to how a shim is
+> built on the core. The only shim that the core itself names is `CFile` (see
+> [I/O and Formatting](./io.md#c-streams)).
+
 libc structs hold raw pointers, which are incompatible with the refcounted
 pointers the refcount model uses, so a libc struct cannot be used directly. The
-shim modules therefore define Rust counterparts for the libc types translated
+shim files therefore define Rust counterparts for the libc types translated
 programs use. A shim struct mirrors its C struct member by member, like a
 translated struct: fields are stored inline, arrays included (see
 [Boxing](../codegen/types/boxing.md)). A shim converts to or from the underlying
@@ -11,7 +20,24 @@ libc or nix type at the call boundary.
 `Stat` is a typical shim:
 
 ```rust
-#[derive(Clone, Default, Record)]
+// rules/stat/shim.rs
+#[derive(
+    Clone,
+    Record,
+    ZeroInitialization,
+    DefaultConstructible,
+    TriviallyDefaultConstructible,
+    CopyConstructible,
+    MoveConstructible,
+    Swappable,
+    TriviallyCopyable,
+)]
+// The fields have the sizes of those of libc::stat only in x86-64 Linux.
+#[cfg_attr(
+    all(target_os = "linux", target_arch = "x86_64"),
+    derive(ByteRepr),
+    byte_size(size_of::<::libc::stat>())
+)]
 pub struct Stat {
     #[offset(offset_of!(::libc::stat, st_dev))]
     pub st_dev: u64,
@@ -32,19 +58,24 @@ success nix returns a raw `libc::stat`, so the result goes through
 `Stat::from_libc` before it is written into the translated struct.
 
 Like translated structs, shims derive `Record`, so that pointers to their fields
-can be taken (see [Pointers to fields](./rc.md#pointers-to-fields)). The offsets
+can be taken (see [Pointers to fields](./rc.md#pointers-to-fields)), and the
+requirement traits that a C struct satisfies, so that they can be
+zero-initialized, copied and read with `Ptr::read`. The offsets
 of the fields are those of the libc struct, given by `offset_of!`, and their
 `ByteRepr` gives the size of the libc struct, which locates the fields of the
 elements of an array of shims, like an array of `pollfd`. The `sockaddr` family,
 whose byte representation has a layout of its own, uses the offsets of that
 layout.
 
-## The modules
+## The shim files
 
 Each shim lives next to the rules that use it, as `rules/<dir>/shim.rs`. The
-libcc2rs build script finds every such file and includes it as a module of the
-crate, re-exported at the crate root, so a shim refers to other runtime items
-through `crate::` and translated code reaches it as `libcc2rs::Stat`.
+libcc2rs build script finds every such file and includes it as a Rust module of
+the crate, re-exported at the crate root, so a shim refers to other runtime
+items through `crate::` and translated code reaches it as `libcc2rs::Stat`.
+
+The rule directories with libc shims (other rule directories have shims for C++
+library types, such as `vector`, `map` and `iterator_category`):
 
 | Rule dir  | C types                                                                                          |
 | --------- | ------------------------------------------------------------------------------------------------ |
@@ -119,9 +150,7 @@ as `Ptr<Sockaddr>` values ready to be reinterpreted.
 
 Some struct fields are not spelled the same on every platform. `struct stat`
 keeps the modification time in a nested `struct timespec`, named `st_mtim` on
-Linux and `st_mtimespec` on macOS, while the shim exposes a single `st_mtime`
-field. `struct in6_addr` hides its bytes behind the internal `__in6_u` union on
-Linux, while the shim exposes `s6_addr`. The shims pick one uniform field, and
-the code generator meets them halfway: `replaceNonUniformLibcField` in the
-converter rewrites the platform-specific member chain in the source, so
-`st.st_mtim.tv_sec` becomes `st.st_mtime` in the translated code.
+Linux and `st_mtimespec` on macOS, while the `Stat` shim has a single `st_mtime`
+field, at the offset of `st_mtime` in `libc::stat`. `struct in6_addr` hides its
+bytes behind the internal `__in6_u` union on Linux, while the `In6Addr` shim has
+an `s6_addr` field. A shim picks one uniform spelling for such a member.

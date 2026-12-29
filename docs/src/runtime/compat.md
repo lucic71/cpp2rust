@@ -2,7 +2,7 @@
 
 Some C interfaces are macros or platform-specific symbols rather than plain
 functions. On the source side, `cpp2rust` rewrites them into ordinary calls (see
-[Compat Shims](../rules/compat.md)); the `compat` module is the runtime side of
+[Compat Shims](../rules/compat.md)); `compat.rs` is the runtime side of
 that rewrite.
 
 `errno` expands to a platform-specific function call (`__errno_location` on
@@ -31,3 +31,13 @@ skips the write breaks programs that check `errno`.
 
 `malloc_usable_size` is bound under one name for both platforms (the symbol is
 `malloc_size` on macOS).
+
+A rule sets `errno` like this:
+
+```rust
+// rules/stat/tgt_refcount.rs
+Err(__e) => {
+    libcc2rs::cpp2rust_errno().write(__e as i32);
+    -1
+}
+```

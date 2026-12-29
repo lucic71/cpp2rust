@@ -5,6 +5,14 @@ from. It defines the two types every translated program is built on: `Value<T>`,
 the translation of a C++ variable, and `Ptr<T>`, the translation of a C++
 pointer.
 
+This page also covers the rest of the object model that is built on these two
+types: [pointers to fields](#pointers-to-fields),
+[member pointers](#member-pointers), [references](#references) and
+[objects](#objects) and their lifetime. Everything described here is defined in
+`libcc2rs/src` (`rc.rs`, `field.rs`, `member_ptr.rs`, `alloc.rs`, `escape.rs`,
+`reference.rs`, `object.rs`, `static_storage.rs`), unless a paragraph says that
+a name comes from `rules/`.
+
 ## Values and pointers
 
 Rust requires every value to have a single owner, known at compile time, and
@@ -16,9 +24,10 @@ checks from compile time to run time, trading some speed for safety: `Rc` counts
 references and checks lifetimes dynamically, and `RefCell` checks at each access
 that readers and writers do not overlap.
 
-A C++ variable is therefore translated as a `Value<T>`, an alias for
-`Rc<RefCell<T>>`. Taking the address of a variable becomes a call to
-`as_pointer`, which produces a `Ptr<T>`:
+A C++ variable that a pointer or a reference is made to is therefore translated
+as a `Value<T>`, an alias for `Rc<RefCell<T>>`. Taking the address of a variable
+becomes a call to `as_pointer`, which produces a `Ptr<T>`. A variable whose
+address is never taken, like `b_ptr` below, stays a plain Rust local:
 
 ```c
 int b = 2;
@@ -28,9 +37,15 @@ int *b_ptr = &b;
 
 ```rust
 let b: Value<i32> = Rc::new(RefCell::new(2));
-let b_ptr: Value<Ptr<i32>> = Rc::new(RefCell::new(b.as_pointer()));
-(*b_ptr.borrow()).write(3);
+let mut b_ptr: Ptr<i32> = (b.as_pointer());
+b_ptr.write(3);
 ```
+
+`as_pointer` comes from the `AsPointer<T>` trait, which is implemented for
+`Value<T>` and for `Option<Value<T>>` (null for `None`). `decay`, from
+`Decay<T>`, is its counterpart for a `Value` that holds an array or a vector:
+`data.decay()` is the pointer to the first element that an array variable
+`data` decays to.
 
 ## Weak references
 
@@ -56,10 +71,14 @@ become panics in the translated one. Their messages carry the `ub:` prefix.
 A `Ptr<T>` knows what it points into:
 
 - `Null`: the null pointer, and the default value.
-- `StackSingle` and `HeapSingle`: a single value.
-- `StackArray` and `HeapArray`: a fixed-size array.
-- `StackVec` and `HeapVec`: a growable buffer; `std::vector` contents and string
-  literals live in one.
+- `StackSingle` and `HeapSingle`: a single value, in a `Value<T>` or made by
+  `Ptr::alloc`.
+- `StackArray` and `HeapArray`: an element of a fixed-size array, a
+  `Value<Box<[T]>>` or one made by `Ptr::alloc_array`. String literals are
+  arrays.
+- `StackVec` and `HeapVec`: the elements of a `Vec<T>` held in a `Value`, which
+  `decay` gives a pointer to. The length is read anew on every access, as the
+  vector may grow.
 - `Nested`: an inner vector or array of a nested container, such as a row of
   `std::vector<std::vector<int>>` or of `int[2][3]`, or a field of a struct that
   is itself an element of one. The inner container is stored inline in the outer
@@ -72,6 +91,12 @@ A `Ptr<T>` knows what it points into:
   struct (see [Pointers to fields](#pointers-to-fields)).
 - `Reinterpreted`: a byte-level view produced by a cast (see
   [Type Reinterpretation](./reinterpret.md)).
+- `Address`: a pointer cast from an integer that is in no live object, such as a
+  sentinel (see [Integer casts](#integer-casts)). It holds only the address. It
+  can be compared, offset and cast back, but not accessed.
+
+The kind is private to the crate (`PtrKind`); code outside the core only sees
+`Ptr<T>` and its methods.
 
 An array carries one reference counter for the whole allocation, not one per
 element: the pointer pairs a weak reference to the whole array with the offset
@@ -79,8 +104,9 @@ of the element it points to, which keeps the memory and performance overhead of
 arrays low.
 
 Two pointers compare equal when they point into the same allocation at the same
-byte offset, and ordering compares allocation addresses, as C++ pointer
-comparison does.
+byte offset, whatever their kinds. Ordering compares the addresses of the
+allocations, and then the byte offsets in them; null is before the pointers that
+hold only an address, which are before those into objects.
 
 ## Pointers to fields
 
@@ -98,24 +124,42 @@ int *y = &p.y;
 
 ```rust
 let p: Value<point> = Rc::new(RefCell::new(<point>::default()));
-let y: Value<Ptr<i32>> = Rc::new(RefCell::new(field_ptr!(p, y)));
+let mut y: Ptr<i32> = (field_ptr!(p.as_pointer(), y));
 ```
 
 `field_ptr!(p, y)` works on a `Value` or a `Ptr` to a struct. The offsets are
 those of the C layout of the struct, which the code generator gets from Clang
 and writes on the fields as `#[offset(N)]` attributes (any constant expression
 works, e.g., `offset_of!` in the [libc shims](./libc-shims.md));
-`#[derive(Record)]` turns them into the implementation of the `Record` trait:
+`#[derive(Record)]` turns them into the implementation of the `Record` trait,
+which holds the offset of each field and finds the object of a given type at a
+given byte offset (`locate`).
+
+A translated struct derives `CppRecord`, which is `Record`, `ByteRepr`,
+`ZeroInitialization` and `FnPtrArg` in one (the last two are traits from
+`rules/requirements` and [Function Pointers](./fn-ptr.md#casts)):
 
 ```rust
-#[derive(Clone, Record, Default)]
+#[derive(Clone, CppRecord, VaArg, Trivial)]
+#[byte_size(20)]
 pub struct point {
     #[offset(0)]
     pub x: i32,
     #[offset(4)]
     pub y: i32,
+    #[offset(8)]
+    #[byte_size(12)]
+    #[array_len(3)]
+    pub arr: Box<[i32]>,
 }
 ```
+
+`#[byte_size(N)]` on the struct is its `sizeof` in C; on a field it gives the
+byte size of a field whose size in C is not the `byte_size()` of its Rust type
+(arrays and pointers). `#[array_len(...)]` gives the lengths of the dimensions
+of an array field, outermost first, to the `ZeroInitialization` derive.
+`#[byte_align(N)]` is given only by over-aligned structs.
+`offset_of_field!(point, y)` is the offset of a field.
 
 Creating a field pointer allocates nothing. The byte offset of the field is kept
 in the pointer's offset, which for a field pointer counts bytes, as for a
@@ -169,21 +213,34 @@ struct to the field, which `field_ptr!`, `array_field_ptr!` and `field_ref!`
 pass. These pointers allocate their parent once, and access the field through
 the pointer to the struct without looking it up.
 
-An element that is only read or written, as in `p->arr[i] = x` or
-`y = p->v[i].z`, needs no pointer: `array_elem!(p, arr, i)` and
-`vec_elem!(p, v, i)` are its place, which is accessed in a closure that borrows
-the struct, `p.with(|s| f(&s.arr[i]))`, as `field!` does for a field.
-`array_elem!` goes through `array_field_ptr!` instead when `p` is reinterpreted.
-An element of an array that is itself reached through a place, such as a row of
-a two-dimensional array field, is `index!(place, i)`.
+### Access without a pointer
 
-Reading a field through a pointer borrows the struct only for the duration of a
-closure, e.g., `p.with(|s| s.y)`, so that the borrow ends before the rest of the
-statement runs. `field!(p, y)` is the place of the field, which is read and
-written through `p`, projected to the field by a closure, without looking the
-field up: `field!(p, y).write(3)`. It holds a reference to `p`, and takes no
-more room than a pointer. `field_ptr!` is only used where an actual pointer to
-the field is needed.
+A field or an element that is only read or written needs no pointer to it. A
+second family of macros builds a small accessor value instead, which holds a
+reference to the base pointer and closures that project the struct to the field,
+and which is read and written through the base without looking the field up by
+its offset:
+
+| Macro                     | C++ expression | Accesses                                                    |
+| ------------------------- | -------------- | ----------------------------------------------------------- |
+| `field!(p, y)`            | `p->y`         | field `y` of the struct that `p` gives access to            |
+| `elem!(p, i)`             | `p[i]`         | element `i` of the sequence that pointer `p` points into    |
+| `array_elem!(p, arr, i)`  | `p->arr[i]`    | element `i` of array field `arr`                            |
+| `vec_elem!(p, v, i)`      | `p->v[i]`      | element `i` of vector field `v`                             |
+| `index!(a, i)`            | `a[i]`         | element `i` of the array or vector that accessor `a` gives  |
+
+The base `p` of `field!` is a `Ptr`, a `Value`, or another accessor, so they
+nest: `index!(array_elem!(p, a, i), j).write(1)` is `p->a[i][j] = 1`. All of
+them are accessed as a `Ptr` is, with `read`, `write`, `with` and `with_mut`
+(see [Dereferences](#dereferences)).
+
+The struct is borrowed only for the duration of the closure, as in
+`p.with(|s| f(&s.arr[i]))`, so that the borrow ends before the rest of the
+statement runs. `array_elem!` goes through `array_field_ptr!` instead when `p`
+is reinterpreted. An accessor takes no more room than a pointer. `field_ptr!`
+is only used where an actual pointer to the field is needed. `elem!`,
+`array_elem!` and `vec_elem!`, and `index!` over a pointer to a vector, also
+have `upgrade()`, which gives a [`StrongPtr`](#strong-pointers) to the element.
 
 A field of a reinterpreted struct is itself a reinterpreted pointer, to the
 bytes of the field. Conversely, reinterpreting a field pointer views the bytes
@@ -194,17 +251,36 @@ to a field while another field of the same struct is borrowed. The code
 generator scopes the borrows of field reads so that they end before any write in
 the same statement.
 
+## Member pointers
+
+A C++ pointer to data member (`int point::*`) is a `DataMemberPointer`
+(`member_ptr.rs`): the byte offset of the member in its class, or -1 for null.
+`obj.*pm` is `Ptr::member`, which gives the same pointer as `field_ptr!` does
+for that field, found from the offset and the type of the member with
+`Record::locate`:
+
+```cpp
+int point::*pm = &point::y;
+p.*pm = 3;
+```
+
+```rust
+let mut pm: DataMemberPointer =
+    DataMemberPointer::from_offset(offset_of_field!(point, y) as isize);
+(p.as_pointer()).member::<i32>(pm).write(3);
+```
+
+Going through a null member pointer panics with `ub: null member pointer`, and
+an offset that is not a member of the requested type panics with
+`ub: invalid member pointer` when accessed. Member pointers compare by offset.
+There is no core type for pointers to member functions.
+
 ## The heap
 
-`new` and `new[]` are translated as `Ptr::alloc` and `Ptr::alloc_array`, and
-`malloc`, `calloc`, `realloc`, and `strdup` allocate through `Ptr::alloc_array`
-as well; the `alloc` module defines them as named functions (`c_malloc`,
-`c_free`, `c_realloc`, `c_calloc`, `c_strdup`, and their `_unsafe` twins for the
-unsafe model, which `unsafe_model` exports under the same names). A pointer to
-one of these C functions is translated as the name of its `c_` function. The
-allocation's `Rc` is leaked with `Rc::into_raw` so the object outlives the
-statement that created it, and `delete` and `delete_array` recover the leaked
-reference and drop it:
+`Ptr::alloc(value)` and `Ptr::alloc_array(boxed_slice)` allocate a single object
+and an array, and `delete` frees either. The allocation's `Rc` is leaked with
+`Rc::into_raw` so the object outlives the statement that created it, and
+`delete` recovers the leaked reference and drops it:
 
 ```c
 int *d = new int(0);
@@ -213,24 +289,39 @@ delete d;
 ```
 
 ```rust
-let d: Value<Ptr<i32>> = Rc::new(RefCell::new(Ptr::alloc(0)));
-(*d.borrow()).write(5);
-(*d.borrow()).delete();
+let mut d: Ptr<i32> = Ptr::alloc(0);
+d.write(5);
+d.delete();
 ```
 
-`delete` checks that the pointer still points at the start of a live heap
-allocation: freeing twice, freeing through an offset pointer, or freeing a stack
-or `Vec` pointer panics with `ub:`.
+`delete` only frees the memory. For a class type, the code generator constructs
+the object in zero-initialized storage that `Ptr::alloc` gives, and calls the
+destructor before `delete` (see
+[Pointers and References](../codegen/types/pointers.md#heap)).
+
+`delete` checks that the pointer still points to a live heap allocation that
+nothing else holds: freeing twice, or freeing a stack pointer, panics with
+`ub: invalid delete`. Deleting a null pointer does nothing, and deleting a
+reinterpreted pointer frees the allocation it views.
+
+`alloc.rs` defines the C allocation functions as named functions over
+`Ptr::alloc_array` of bytes (`c_malloc`, `c_free`, `c_realloc`, `c_calloc` and
+`c_strdup`), and their `_unsafe` twins over `libc` for the unsafe model, which
+`unsafe_model` exports under the same names. A pointer to one of these C
+functions is translated as the name of its `c_` function.
 
 A heap allocation can also change hands instead of being freed. `to_owned_opt`
 recovers the leaked reference the same way `delete` does, but returns it to the
 caller as an owning `Option<Value<T>>` (or `Option<Value<Box<[T]>>>` for an
 array), with `None` for the null pointer; from then on the allocation lives
-exactly as long as that binding. It panics for stack, `Vec`, and reinterpreted
-pointers. This is how `std::unique_ptr<T>` is translated: the smart pointer is
-an `Option<Value<T>>`, its constructor and `reset` adopt a raw pointer with
-`to_owned_opt`, and `as_pointer`, which is also implemented for
-`Option<Value<T>>` and yields null for `None`, stands in for `get()`:
+exactly as long as that binding. It panics for stack, `Vec`, field, and
+reinterpreted pointers.
+
+The current rules for `std::unique_ptr<T>` (in `rules/unique_ptr`, not the
+core) are built on it: the smart pointer is an `Option<Value<T>>`, its
+constructor and `reset` adopt a raw pointer with `to_owned_opt`, and
+`as_pointer`, which is also implemented for `Option<Value<T>>` and yields null
+for `None`, stands in for `get()`:
 
 ```cpp
 std::unique_ptr<int> u(new int(1));
@@ -238,9 +329,9 @@ int *raw = u.get();
 ```
 
 ```rust
-let u: Value<Option<Value<i32>>> =
-    Rc::new(RefCell::new(Ptr::alloc(1).to_owned_opt()));
-let raw: Value<Ptr<i32>> = Rc::new(RefCell::new((*u.borrow()).as_pointer()));
+let u: Value<Option<Value<i32>>> = Rc::new(RefCell::new((Ptr::alloc(1)).to_owned_opt()));
+let _dtor_u = DestroyGuard::new(&u);
+let mut raw_: Ptr<i32> = ({ (*u.borrow()).as_pointer() });
 ```
 
 ## Dereferences
@@ -254,9 +345,13 @@ int v = *d;
 ```
 
 ```rust
-(*d.borrow()).write(5);
-let v: Value<i32> = Rc::new(RefCell::new((*d.borrow()).read()));
+d.write(5);
+let mut v: i32 = (d.read());
 ```
+
+`read` copies the value with `TriviallyCopyable::trivial_copy`, so it exists
+only for `T: TriviallyCopyable` (a trait from `rules/requirements`); a value of
+any other type is copied by its copy constructor, or accessed with `with`.
 
 A `Ptr` cannot simply return a `&T` or `&mut T` to its pointee: the reference
 would keep the `RefCell` borrowed with nothing to bound its lifetime. `with` and
@@ -274,10 +369,15 @@ Applied rule bodies are the main producer of these calls (see
 [Rule Rewriting](../rules/rewriting.md)). `write` itself is a thin wrapper: it
 is defined as `with_mut(|v| *v = value)`.
 
-`with_slice` and `with_slice_mut` are the same idea over a range of elements:
-they expose `len` bytes starting at the pointer as a Rust slice for the duration
-of a closure, which is how a C buffer is passed to Rust and nix functions such
-as `read` and `write`.
+Each of the four has an `_at` variant (`read_at`, `write_at`, `with_at`,
+`with_mut_at`) that accesses the element at an index from the pointer, without
+making the offset pointer first.
+
+`with_slice(len, f)` and `with_slice_mut(len, f)` are the same idea over a range
+of elements: they expose `len` elements starting at the pointer as a Rust slice
+for the duration of a closure, which is how a C buffer is passed to Rust and nix
+functions such as `read` and `write`. They exist for the character types only
+(`T: CChar`, that is `i8` and `u8`, see [C Strings](./cstr.md)).
 
 In every case the `RefCell` is borrowed only for the duration of the access,
 which is what lets freely aliasing C++ pointers coexist with the borrow checker:
@@ -304,8 +404,14 @@ pub enum StrongPtr<T> {
     StackSingle(Rc<RefCell<T>>),
     Vec { rc: Rc<RefCell<Vec<T>>>, offset: usize },
     StackArray { rc: Rc<RefCell<Box<[T]>>>, offset: usize },
-    Field { root: Rc<dyn Root>, offset: usize },
-    Reinterpreted { alloc: OriginalAlloc, byte_offset: usize, cell: RefCell<Option<T>> },
+    Nested { root: SliceRoot, parent: Rc<dyn SliceParent<T>>, offset: usize },
+    Field { root: Rc<dyn Root>, offset: usize, field: u32, shape: FieldShape },
+    Reinterpreted {
+        alloc: OriginalAlloc,
+        byte_offset: usize,
+        byte_size: usize,
+        cell: RefCell<Option<T>>,
+    },
 }
 ```
 
@@ -314,7 +420,8 @@ pub enum StrongPtr<T> {
 does: in `p.upgrade().deref().field`, the temporary `StrongPtr` lives until the
 end of the enclosing statement, and so does the borrow. The code generator
 prefers the `with` and `with_mut` closures, and upgrades only where the result
-of an access must borrow the pointee beyond a closure. There is no `deref_mut`;
+of an access must borrow the pointee beyond a closure, as in
+`(*bp.upgrade().deref()).f()`. There is no `deref_mut`;
 writes go through `write` and `with_mut`, including those to a field of a struct
 reached through a pointer: `field!(p, x).write(v)`.
 
@@ -345,9 +452,11 @@ Where the code generator needs a different view of the same allocation, it does
 not upgrade at all. `decay` turns a pointer to a whole `Vec<T>` or `Box<[T]>`
 into a pointer to its first element by re-tagging the existing weak reference;
 when the `Vec<T>` or `Box<[T]>` is itself an element of another container, it
-instead allocates a `Nested` pointer that holds the pointer to it. `Ptr::to_dyn`
-(see [Virtual Classes](./ptr-dyn.md)) re-tags the weak reference in the same way
-for the upcast to a trait object.
+instead allocates a `Nested` pointer that holds the pointer to it.
+`to_array(len)` is the inverse: the `Ptr<Box<[T]>>` to the array of `len`
+elements whose first one the pointer points to. `Ptr::to_dyn` (see
+[Virtual Classes](./ptr-dyn.md)) re-tags the weak reference in the same way for
+the upcast to a trait object.
 
 ## Arithmetic
 
@@ -359,24 +468,256 @@ and requires both to point into the same allocation.
 
 The pointer also knows the extent of its allocation: `len` is the number of
 elements in it, whatever the pointer's offset, and `get_offset` is the pointer's
-element index within it. The container rules build `end()` and `back()` pointers
-from these (`to_end`, `to_last`) and turn a `[first, last)` range into a count
-or an absolute index the same way.
+element index within it. `to_end` and `to_last` are the pointers one past the
+last element and to the last element, from which a `[first, last)` range is
+turned into a count or an absolute index.
+
+`Ptr<T>` implements the four [increment and decrement](./inc-dec.md) traits.
+`Ptr::default()` is the null pointer, and `clone` copies the pointer, not the
+pointee.
 
 ## Integer casts
 
 Casts between pointers and integers are translated as `to_int` and `from_int`:
 
 ```c
-uintptr_t n = (uintptr_t)p;
+uintptr_t n = (uintptr_t)b_ptr;
 int *q = (int *)n;
 ```
 
 ```rust
-let n: Value<usize> = Rc::new(RefCell::new((*p.borrow()).to_int()));
-let q: Value<Ptr<i32>> =
-    Rc::new(RefCell::new(<Ptr<i32>>::from_int(*n.borrow())));
+let mut n: usize = b_ptr.to_int();
+let mut q: Ptr<i32> = <Ptr<i32>>::from_int(n);
 ```
 
-Both currently panic when executed. Giving them well-defined semantics is work
-in progress ([#225](https://github.com/Cpp2Rust/cpp2rust/pull/225)).
+Objects have no addresses in the C sense, so `escape.rs` gives an allocation a
+range of addresses, as large as its size in C, when a pointer into it is first
+cast to an integer. The integer of a pointer is the address of its allocation
+plus the byte offset of the pointer in it; null is 0. The fields of a struct and
+the elements of an array are at their C offsets in the `Value` that holds them.
+Addresses start at `0x10000`, are aligned to 16 bytes (more for an over-aligned
+type), and are never reused.
+
+`from_int` gives a pointer into the live allocation that the address is in, as a
+[view of its bytes](./reinterpret.md) unless the allocation holds `T`s. There
+is a byte after each allocation, so the address one past its end is in that
+allocation and not in the next one. An integer that is in no live allocation,
+e.g., a sentinel such as `(int *)-1`, gives an `Address` pointer, which holds
+only the integer: it can be compared, offset and cast back, and accessing it
+panics.
+
+`ByteRepr` for `Ptr<T>` is built on these casts: the bytes of a pointer stored
+in reinterpreted memory are those of its integer.
+
+## References
+
+`reference.rs` defines how C++ references are passed between functions. A C++
+reference is a pointer that cannot be null or reseated, so a reference is a
+`Ptr` in a wrapper type that records its value category and the constness of
+what it refers to:
+
+| C++                              | Refcount model            | Unsafe model                    |
+| -------------------------------- | ------------------------- | ------------------------------- |
+| `T &`                            | `LvalueRef<T>`            | `LvalueRefUnsafe<T>`            |
+| `const T &`                      | `LvalueRef<Const<T>>`     | `LvalueRefUnsafe<Const<T>>`     |
+| `T &&`                           | `RvalueRef<T>`            | `RvalueRefUnsafe<T>`            |
+| `const T &&`                     | `RvalueRef<Const<T>>`     | `RvalueRefUnsafe<Const<T>>`     |
+| a class object passed by value   | `ParameterObject<T>`      | `ParameterObjectUnsafe<T>`      |
+
+`Const<T>` and `Volatile<T>` are marker types (`PhantomData`) that only appear
+as type arguments. The `Cv` trait maps a possibly qualified type to its object
+type and to the pointer that a reference to it gives: a `Ptr<T>` for a
+reference to `T`, and a `ConstPtr<T>` for a reference to `Const<T>`.
+
+### LvalueRef and RvalueRef
+
+`bind` binds a reference to the object that a pointer points to, and
+`as_pointer` gives the pointer back. The receiver of a method is an
+`LvalueRef<Self>`. Translated functions take the pointer out of a reference
+parameter first, with `as_pointer()`, or with `const_cast()` for a reference to
+const, since generated code does not yet tell `const T *` from `T *`:
+
+```rust
+pub fn read_1(v: LvalueRef<Const<i32>>) -> i32 {
+    let v = v.const_cast();
+    return (v.read());
+}
+pub fn bump_2(v: LvalueRef<i32>) {
+    let v = v.as_pointer();
+    v.with_mut(|__v| __v.postfix_inc());
+}
+// bump(k);
+bump_2(LvalueRef::bind(k.as_pointer()))
+```
+
+A reference binds as a more cv-qualified one, and an rvalue binds to a const
+lvalue reference, with `.into()`. There is no conversion that drops `Const`,
+and none from an lvalue reference to an rvalue reference.
+
+A reference is itself an object that can be stored, e.g., a reference member of
+a struct. For that, `LvalueRef` and `RvalueRef` implement `ByteRepr` (as a
+pointer) and the requirement traits of `rules/requirements` for construction,
+destruction, assignment, swap and comparison. Assignment, swap and comparison
+act on the objects referred to, as in C++. `AddLvalueReference` and
+`AddRvalueReference` implement reference collapsing:
+`<RvalueRef<T> as AddLvalueReference>::Type` is `LvalueRef<T>`, and
+`<LvalueRef<T> as AddRvalueReference>::Type` is `LvalueRef<T>`.
+
+### ConstPtr
+
+`ConstPtr<T>` is a pointer that the object cannot be modified through. It is
+what `as_pointer()` of a reference to const gives, so a shim that takes an
+`LvalueRef<Const<T>>` cannot write to the object by accident: it has `with` and
+`read`, but no `with_mut` and no `write`. `const_cast` gives the `Ptr<T>`.
+
+### Binding from a pointer
+
+Generated code and rules bind a reference to the object that a pointer points
+to with extension methods, so that the same text works in both models:
+`bind_lvalue`, `bind_rvalue`, `bind_lvalue_const`, `bind_rvalue_const` and
+`bind_parameter_object`. On a `Ptr<T>` they give the refcount types, and on a
+raw pointer or a Rust reference the unsafe ones. A pointer to const (`*const T`
+or `&T`) binds only to a reference to const.
+
+### ParameterObject
+
+`ParameterObject<T>` is a class object that C++ passes by value: the caller
+constructs the parameter in storage of its own and passes a pointer to it, as
+C++ ABIs do, so that the copy or move constructor runs exactly once, in the
+caller. The callee takes the pointer out with `as_pointer()`, as for a
+reference.
+
+### ReferenceFrom and BoundReference
+
+A rule can take what C++ passes by `const T &` as a generic Rust type `S`, which
+the converter instantiates either with the reference or, when C++ code cannot
+tell the difference, with the object itself (see
+[Taking references](../rules/writing-rules.md#taking-references)). A shim that
+needs a reference either way makes one with `T::reference_from(value)`, from
+the `ReferenceFrom` trait, which gives a `BoundReference<T>`.
+
+`BoundReference<T>` dereferences to an `LvalueRef<Const<T>>`. When it is made
+from an object, it moves the object into a temporary `Value` and keeps it alive
+for as long as the `BoundReference` lives, as C++ extends the lifetime of a
+temporary bound to a const reference ([class.temporary]/6).
+
+### References in the unsafe model
+
+`LvalueRefUnsafe<T>` and `RvalueRefUnsafe<T>` hold a raw pointer and are `Copy`.
+They bind from `*mut T` and `&mut T`, and a reference to const also from
+`*const T` and `&T`; `as_ptr` gives the raw pointer back.
+
+## Objects
+
+`object.rs` and the `assign!` and `temporary!` macros implement the lifetime of
+a C++ object of class type: its storage is zero-initialized, a constructor runs
+on a pointer to the storage, and the destructor runs at the end of the scope.
+The constructors and destructors themselves are the requirement traits
+`Constructor<Args>` and `Destructible` from `rules/requirements`, or inherent
+functions named `constructor_N` that the code generator emits for a translated
+class.
+
+### object!
+
+`object!` declares a local variable of class type. It has three forms:
+
+```rust
+// Buf a(4);  with the constructor named
+object!(a, Buf::constructor_1(4));
+// The same for a type whose constructor is the inherent fn `construct`.
+object!(a, Buf(4));
+// Constructed in any other way, from a pointer to the storage (`e: Ptr<T>`).
+object!(e, Buf, |e| Buf::constructor_1(e, 4));
+```
+
+Each expands to the storage, the constructor call and a destructor guard:
+
+```rust
+let a: Value<Buf> = libcc2rs::__object::storage::<Buf>(); // Rc::new(RefCell::new(Buf::zero_init()))
+Buf::constructor_1(AsPointer::<Buf>::as_pointer(&a), 4);
+let _dtor = DestroyGuard::new(&a);
+```
+
+So a constructor is a function whose first parameter is the `Ptr<Self>` of
+zero-initialized storage, and `T` must implement `ZeroInitialization` and
+`Destructible`. A fourth form declares a local object that no pointer is made
+to, which is then not stored in a `Value` (see
+[Local](#local-localobject-and-constructin) below).
+
+`object_unsafe!` has the first three forms. Its storage is
+`let mut a: T = <T as ZeroInitializationUnsafe>::zero_init()`, the constructor
+gets `&raw mut a`, and the guard is a `DestroyGuardUnsafe`.
+
+### DestroyGuard
+
+A `DestroyGuard` holds a reference to the `Value` of a local object and runs
+its C++ destructor (`Destructible::destroy`) when it goes out of scope, which is
+where C++ destroys the local; Rust drops locals in reverse order of
+declaration, as C++ destroys them. The code generator also emits it directly
+for a variable that it initializes without `object!`, as
+`let _dtor_a2 = DestroyGuard::new(&a2);`. `DestroyGuardUnsafe` is the same over
+a `*mut T`.
+
+### assign! and temporary!
+
+`assign!(a = b)` calls the C++ copy assignment of the class
+(`CopyAssignable::copy_assign`), and `assign!(a = RvalueRef(b))` the move
+assignment (`MoveAssignable::move_assign`). Each operand is a variable
+(`Value<T>`), a reference (`Ptr<T>`), or `*p` for the object that pointer `p`
+points to. The source is evaluated first, and the result is what `operator=`
+returns.
+
+`temporary!` declares and constructs a C++ temporary. Its storage is declared at
+the start of the full-expression, with a guard that destroys it at the end of
+the full-expression only if it was constructed, and it is constructed where C++
+evaluates it (see [Temporary Materialization](../codegen/temporaries.md)).
+`assign_unsafe!` and `temporary_unsafe!` are the same in the unsafe model, where
+the result of `temporary_unsafe!` is `&mut t`.
+
+### ObjectAccess
+
+`ObjectAccess<T>` is what a shim function takes when it needs to read and modify
+an object for as long as it runs, but must not keep it borrowed, because it runs
+user code that may access the same object, such as the copy constructor of an
+element that `std::vector::push_back` runs. Its `with` and `with_mut` methods
+run a closure on the object.
+
+The core implements it for `Ptr<T>` and `LvalueRef<T>`, which borrow the object
+only during each call, and for `&mut Local<T>`, which is a plain borrow of an
+object that nothing else can reach. A shim may add an impl for `&mut T` of its
+own type so that rules written over Rust references type-check; the current
+`rules/vector/shim.rs` does so for `&mut CxxVector<T, A>`.
+`ObjectAccessUnsafe<T>` is its counterpart in the unsafe model, which gives the
+`*mut T` to the object.
+
+### Local, LocalObject and ConstructIn
+
+`Local<T>` is a local object that is not stored in a `Value`, which is possible
+when no pointer is made to it. It avoids the reference count and the run-time
+borrow checks. The fourth form of `object!` declares one:
+
+```rust
+// std::vector<int> v;   (tests/unit/out/refcount/foreach.rs)
+object!(mut v, (CxxVector<i32>), |v| CxxVector::construct((v), ()));
+CxxVector::push_back((&mut v), (i));
+```
+
+It expands to `let mut v = Local::<T>::new();`, which is zero-initialized
+storage, followed by the initializer, in which `v` is a `&mut Local<T>`.
+
+`Local<T>` dereferences to `&T`, gives mutable access through `ObjectAccess`,
+and destroys the object when it is dropped, so no `DestroyGuard` is needed. A
+shim type opts in by implementing `LocalObject` for its destructor and
+`ConstructIn<Args>` for each constructor, with `Args` the tuple of the
+constructor arguments. Both only get an `ObjectAccess` to the object, and the
+shim usually derives `Destructible` and `Constructor<Args>` from them, as the
+current vector shim does.
+
+### Static storage
+
+A global or static object is a `thread_local!` `Value<T>`. `static_storage.rs`
+runs the destructors of such objects at exit: the initializer of the object
+registers its destructor with `register_static_destructor`, and the translated
+`main` ends with `libcc2rs::cpp2rust_exit(main_0())`, which runs the registered
+destructors in reverse order of registration and exits (see
+[Global Variables](../codegen/globals.md)).

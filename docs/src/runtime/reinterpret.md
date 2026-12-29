@@ -9,17 +9,50 @@ these programs expect.
 
 ## ByteRepr
 
-`ByteRepr` gives a type its C byte representation:
+`ByteRepr` gives a type its C byte representation. Nearly every generic bound
+of the core is `T: ByteRepr`, so every type that is stored behind a `Ptr` has to
+implement it, if only with the defaults:
 
 ```rust
 pub trait ByteRepr: 'static {
+    // sizeof(T) in C.
     fn byte_size() -> usize;
     fn to_bytes(&self, buf: &mut [u8]);
     fn from_bytes(buf: &[u8]) -> Self;
+    // ...
 }
 ```
 
-The code generator emits the `ByteRepr` implementation of a C struct next to it:
+Every method has a default. Those of `byte_size`, `to_bytes` and `from_bytes`
+panic (`byte_size is not implemented for <type>`), so a type with no meaningful
+C layout implements the trait with an empty impl, and reinterpreting it is
+caught at run time:
+
+```rust
+// rules/fstream/shim.rs
+impl ByteRepr for std::fs::File {}
+```
+
+The core implements the trait for:
+
+- the integer and floating types, with their native-endian bytes, and `bool`;
+- `Ptr<T>`, `AnyPtr`, `LvalueRef`, `RvalueRef` and `ParameterObject`, as the
+  integer of the pointer (see [Integer casts](./rc.md#integer-casts));
+- `DataMemberPointer`, as an `isize`;
+- `Rc<T>` and `RefCell<T>`, as their contents, and `Box<[T]>`, as its elements
+  one after the other (`VARIABLE_SIZE` is true);
+- with the panicking defaults: `()`, `Option<T>`, `Box<T>`, `[T; N]`,
+  `*const T`, `*mut T`, `FnPtr<T>`, `VaArg`, and the unsafe reference types.
+
+Impls for library types, such as `Vec<T>` or the [libc shims](./libc-shims.md),
+are in the `shim.rs` files under `rules/`.
+
+### derive(ByteRepr)
+
+`libcc2rs-macros` provides `#[derive(ByteRepr)]` for structs with named fields
+and for unit structs (an enum, a union or a tuple struct is a compile-time
+error). A translated struct gets it through `#[derive(CppRecord)]` (see
+[Pointers to fields](./rc.md#pointers-to-fields)):
 
 ```c
 struct header {
@@ -29,49 +62,47 @@ struct header {
 ```
 
 ```rust
+#[derive(Clone, CppRecord, VaArg, Trivial)]
+#[byte_size(8)]
 pub struct header {
+    #[offset(0)]
     pub tag: i32,
+    #[offset(4)]
     pub size: i32,
 }
+```
 
+The derive expands to:
+
+```rust
 impl ByteRepr for header {
     fn byte_size() -> usize {
         8
     }
     fn to_bytes(&self, buf: &mut [u8]) {
-        self.tag.to_bytes(&mut buf[0..4]);
-        self.size.to_bytes(&mut buf[4..8]);
+        ByteRepr::to_bytes(&self.tag, &mut buf[(0)..(0) + <i32 as ByteRepr>::byte_size()]);
+        ByteRepr::to_bytes(&self.size, &mut buf[(4)..(4) + <i32 as ByteRepr>::byte_size()]);
     }
     fn from_bytes(buf: &[u8]) -> Self {
         Self {
-            tag: <i32>::from_bytes(&buf[0..4]),
-            size: <i32>::from_bytes(&buf[4..8]),
+            tag: <i32 as ByteRepr>::from_bytes(&buf[(0)..(0) + <i32 as ByteRepr>::byte_size()]),
+            size: <i32 as ByteRepr>::from_bytes(&buf[(4)..(4) + <i32 as ByteRepr>::byte_size()]),
         }
     }
+    fn assign_bytes(&mut self, buf: &[u8]) { /* assign_bytes of each field */ }
 }
 ```
 
-`byte_size` is `sizeof(struct header)`. `to_bytes` writes each field at its C
-offset into an 8-byte buffer, so the buffer holds the struct exactly as it would
-sit in C memory. `from_bytes` reads such a buffer back into a fresh struct.
+The struct attribute `#[byte_size(N)]` is required and is `sizeof` of the
+struct in C. Each field needs `#[offset(N)]`, its byte offset in C, and spans
+the `byte_size()` of its type, unless it has a `#[byte_size(N)]` of its own,
+which arrays need. `#[byte_align(N)]` on the struct gives `byte_align()`, for
+over-aligned structs. `to_bytes` writes each field at its C offset, so the
+buffer holds the struct exactly as it would sit in C memory, and `from_bytes`
+reads such a buffer back into a fresh struct.
 
-The primitive types serialize to their native-endian bytes, matching what C sees
-on the host. The [libc shims](./libc-shims.md#the-sockaddr-family) implement the
-trait by hand with the byte layout of their C structs. Types with no meaningful
-C layout, such as `std::fs::File` or `Vec<T>`, implement the trait with defaults
-that panic, so reinterpreting one is caught at run time.
-
-### derive(ByteRepr)
-
-`libcc2rs-macros` provides a `#[derive(ByteRepr)]` proc macro. It is implemented
-only for unit structs, and expanding it on a struct with fields, an enum, or a
-union is a compile-time error. The expansion sets `byte_size` to 1 and leaves
-`to_bytes` and `from_bytes` on the trait's panicking defaults:
-
-```rust
-#[derive(Default, Clone, Copy, ByteRepr)]
-pub struct UnitStruct;
-```
+In the unsafe model, `#[derive(CppRecordUnsafe)]` implements `ByteRepr` with the
+defaults.
 
 ## Views over the original allocation
 
@@ -95,6 +126,10 @@ bytes.offset(7).write(0xAA);
 // The write went into the original allocation.
 assert_eq!(p.read(), 0xAA07060504030201);
 ```
+
+A cast to the pointer's own type returns the pointer unchanged, a cast of a null
+pointer is null, and a cast of a pointer that holds only an
+[address](./rc.md#integer-casts) keeps the address.
 
 A reinterpreted pointer counts its offset in bytes, so its arithmetic matches
 the C cast exactly. Casting a view again does not stack views: the new pointer
@@ -121,7 +156,7 @@ larger than 64 bytes). When the original allocation is a `u8` buffer, as it is
 for everything that comes from `malloc`, reads and writes copy the bytes
 directly instead of serializing the elements one by one.
 
-## Known limitations
+## Reinterpreted structs
 
 Reading a struct through a reinterpreted pointer builds a fresh struct with
 `from_bytes`, which exists only for the duration of the `with` closure, or as
@@ -129,9 +164,24 @@ long as the `StrongPtr` that holds it. Writes to its fields go through
 `with_mut`, which encodes the struct back into the original allocation before it
 returns, so they are visible right away through any other pointer; a pointer to
 one of its fields is a reinterpreted pointer into the original allocation.
-However, [union accessors](../codegen/unions.md) return pointers to the union's
-storage; on a reinterpreted union that storage is the temporary, so the returned
-pointer dangles. This is set to be fixed in the near future.
+
+A translated union is a struct of bytes whose member accessors reinterpret the
+pointer to the union, so they stay views of the original allocation too:
+
+```rust
+// tests/unit/out/refcount/union_basic.rs
+pub struct basic {
+    #[offset(0)]
+    #[byte_size(4)]
+    #[array_len(4)]
+    __bytes: Box<[u8]>,
+}
+impl basic {
+    pub fn i(this: Ptr<Self>) -> Ptr<i32> {
+        this.reinterpret_cast()
+    }
+}
+```
 
 ## AnyPtr casts
 
