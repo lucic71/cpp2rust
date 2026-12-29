@@ -112,7 +112,7 @@ class TestContext:
             tmp_dir=tmp_dir,
             rs_file=tmp_dir / "main.rs",
             expectations=TestExpectations.parse(source_text, model),
-            extra_cxxflags=parse_additional_compile_flags(source_text),
+            extra_cxxflags=parse_additional_compile_flags(source_text, cc_input),
             replace_expected=bool(os.environ.get("REPLACE_EXPECTED", False)),
             skip_run=bool(os.environ.get("SKIP_RUN", False)),
         )
@@ -454,6 +454,7 @@ def setup_build_dir(tmp_dir, cc_input):
         "-B",
         str(build_dir),
         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DCMAKE_CXX_STANDARD=23",
     ]
     _, err, rc = lit.util.executeCommand(cmd)
     if rc != 0:
@@ -461,10 +462,12 @@ def setup_build_dir(tmp_dir, cc_input):
     return build_dir, None
 
 
-def parse_additional_compile_flags(text):
+def parse_additional_compile_flags(text, cc_input):
     flags = []
     for m in RE_ADDITIONAL_COMPILE_FLAGS.finditer(text):
         flags.extend(shlex.split(m.group(1)))
+    if cc_input.suffix == ".cpp":
+        flags.append("-std=c++23")
     return flags
 
 
