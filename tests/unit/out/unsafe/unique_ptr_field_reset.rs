@@ -27,7 +27,7 @@ pub struct Holder {
 impl Holder {
     pub unsafe fn set(this: LvalueRef<Self>, mut p: *mut Data) {
         let this = (this.as_ptr() as *mut Holder);
-        ((*this).data) = if (p).is_null() {
+        *(&mut (*this).data).bind_lvalue().as_ptr() = if (p).is_null() {
             None
         } else {
             Some(Box::from_raw((p)))
@@ -35,7 +35,7 @@ impl Holder {
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
-        (&raw mut (*this).data).write(((*_a0).data).take());
+        (&raw mut (*this).data).write((*(&mut (*_a0).data).bind_rvalue().as_ptr()).take());
         (&raw mut (*this).n).write((*_a0).n);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -66,14 +66,14 @@ unsafe fn main_0() -> i32 {
     let mut hp: *mut Holder = (&mut h as *mut Holder);
     {
         let mut __tmp_0 = { (Box::leak(Box::new(Data { v: 3 })) as *mut Data) };
-        ((*hp).data) = if (__tmp_0).is_null() {
+        *(&mut (*hp).data).bind_lvalue().as_ptr() = if (__tmp_0).is_null() {
             None
         } else {
             Some(Box::from_raw((__tmp_0)))
         }
     };
     assert!(
-        (((*(h.data)
+        (((*(*(&mut h.data).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
         .v) == (3))
@@ -83,17 +83,17 @@ unsafe fn main_0() -> i32 {
         (Box::leak(Box::new(Data { v: 4 })) as *mut Data),
     );
     assert!(
-        (((*((*hp).data)
+        (((*(*(&mut (*hp).data).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
         .v) == (4))
     );
-    (*((*hp).data)
+    (*(*(&mut (*hp).data).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
     .v += (*hp).n;
     assert!(
-        (((*(h.data)
+        (((*(*(&mut h.data).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
         .v) == (5))
@@ -103,7 +103,7 @@ unsafe fn main_0() -> i32 {
         { make_data_2(6) },
     ) {
         (__tmp_1, mut __tmp_2) => {
-            (*__tmp_1) = if (__tmp_2).is_null() {
+            *(__tmp_1).bind_lvalue().as_ptr() = if (__tmp_2).is_null() {
                 None
             } else {
                 Some(Box::from_raw((__tmp_2)))
@@ -112,7 +112,7 @@ unsafe fn main_0() -> i32 {
     };
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut trace_0)) == (12))
-            && (((*(h.data)
+            && (((*(*(&mut h.data).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
             .v) == (6)))

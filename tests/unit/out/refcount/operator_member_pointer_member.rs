@@ -23,7 +23,9 @@ pub struct Inner {
 pub struct Table {}
 impl Table {
     pub fn operator_index(mut i: i32) -> LvalueRef<i32> {
-        return LvalueRef::bind(table_0.with(|v| v.decay()).offset(i));
+        return LvalueRef::bind(
+            decay_copy(table_0.with(|v| v.as_pointer()).bind_lvalue()).offset(i),
+        );
     }
 }
 thread_local!(
@@ -46,11 +48,15 @@ pub struct S {
 impl S {
     pub fn operator_index_1(this: LvalueRef<Self>, mut i: i32) -> LvalueRef<i32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(array_field_ptr!(this, data).offset((i) as isize));
+        return LvalueRef::bind(
+            decay_copy(field_ptr!(this, data).bind_lvalue()).offset((i) as isize),
+        );
     }
     pub fn operator_index_2(this: LvalueRef<Const<Self>>, mut i: i32) -> LvalueRef<Const<i32>> {
         let this = this.as_pointer();
-        return LvalueRef::bind(array_field_ptr!(this, data).offset((i) as isize));
+        return LvalueRef::bind(
+            decay_copy(field_ptr!(this, data).bind_lvalue_const()).offset((i) as isize),
+        );
     }
     pub fn operator_deref(this: LvalueRef<Self>) -> LvalueRef<Inner> {
         let this = this.as_pointer();
@@ -62,7 +68,7 @@ impl S {
     }
     pub fn operator_addr(this: LvalueRef<Self>) -> Ptr<i32> {
         let this = this.as_pointer();
-        return (array_field_ptr!(this, data).offset((0) as isize));
+        return (decay_copy(field_ptr!(this, data).bind_lvalue()).offset((0) as isize));
     }
 }
 pub fn main() {

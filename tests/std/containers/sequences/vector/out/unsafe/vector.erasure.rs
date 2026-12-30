@@ -10,10 +10,14 @@ use std::rc::Rc;
 pub unsafe fn test_0() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 1, 3, 1,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 1, 3, 1,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     assert!(
         ((CxxVector::erase_value((&mut v).bind_lvalue(), (&mut (1)).bind_lvalue_const()))
@@ -71,7 +75,10 @@ pub unsafe fn test_1() {
                         key: 3,
                         payload: 40,
                     },
-                ]) as *const p1_erase_records_Item),
+                ]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<p1_erase_records_Item>(),
                 4,
             )))
                 .bind_parameter_object(),),
@@ -115,10 +122,14 @@ pub unsafe fn is_negative_3(mut value: i32) -> bool {
 pub unsafe fn test_4() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3, 4, 5,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3, 4, 5,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     assert!(
         ((CxxVector::erase_if(
@@ -189,7 +200,10 @@ pub unsafe fn test_5() {
                         key: 3,
                         payload: 40,
                     },
-                ]) as *const p2_erase_if_function_object_Item),
+                ]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<p2_erase_if_function_object_Item>(),
                 4,
             )))
                 .bind_parameter_object(),),
@@ -241,10 +255,14 @@ impl p2_erase_if_int_result_Remainder {
 pub unsafe fn test_6() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([3, 4, 6, 7, 9,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([3, 4, 6, 7, 9,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     assert!(
         ((CxxVector::erase_if(

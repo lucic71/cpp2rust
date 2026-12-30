@@ -15,21 +15,39 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(a, (Map<i32, (i32, i32)>), |a| (a).write(Map::new()));
-    (*(((a).subscript_move((&mut (1)), || 0_i32)).as_ptr() as *mut i32)) = 10;
+    (*(((*(&mut a).bind_lvalue().as_ptr())
+        .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 10;
     object!(b, (Map<i32, (i32, i32)>), |b| Constructor::construct(
         (b),
-        ((&raw const *(&mut a)).bind_lvalue_const(),)
+        ((&mut a).bind_lvalue_const(),)
     ));
-    (*(((b).subscript_move((&mut (1)), || 0_i32)).as_ptr() as *mut i32)) = 20;
-    assert!((((a).subscript_move((&mut (1)), || 0_i32).read()) == (10)));
+    (*(((*(&mut b).bind_lvalue().as_ptr())
+        .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 20;
+    assert!(
+        (((*(&mut a).bind_lvalue().as_ptr())
+            .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || 0_i32)
+            .read())
+            == (10))
+    );
     object!(x, (Map<i32, (i32, i32)>), |x| (x).write(Map::new()));
-    (*(((x).subscript_move((&mut (2)), || 0_i32)).as_ptr() as *mut i32)) = 3;
+    (*(((*(&mut x).bind_lvalue().as_ptr())
+        .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 3;
     object!(y, (Map<i32, (i32, i32)>), |y| Constructor::construct(
         (y),
-        ((&raw const *(&mut x)).bind_lvalue_const(),)
+        ((&mut x).bind_lvalue_const(),)
     ));
-    (*(((y).subscript_move((&mut (2)), || 0_i32)).as_ptr() as *mut i32)) = 4;
-    assert!((((x).subscript_move((&mut (2)), || 0_i32).read()) == (3)));
+    (*(((*(&mut y).bind_lvalue().as_ptr())
+        .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 4;
+    assert!(
+        (((*(&mut x).bind_lvalue().as_ptr())
+            .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || 0_i32)
+            .read())
+            == (3))
+    );
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

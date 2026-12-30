@@ -41,7 +41,13 @@ fn main_0() -> i32 {
         .to_owned_opt()
     ));
     (CxxVector::element(
-        (({ (*v.borrow()).as_pointer().bind_lvalue() }).as_pointer()).bind_lvalue(),
+        (((v.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<CxxVector<u8>>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer())
+        .bind_lvalue(),
         (2_usize),
     ))
     .as_pointer()
@@ -53,7 +59,13 @@ fn main_0() -> i32 {
     );
     assert!(
         (((CxxVector::element(
-            (({ (*v.borrow()).as_pointer().bind_lvalue() }).as_pointer()).bind_lvalue(),
+            (((v.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<CxxVector<u8>>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer())
+            .bind_lvalue(),
             (2_usize)
         )
         .read()) as i32)

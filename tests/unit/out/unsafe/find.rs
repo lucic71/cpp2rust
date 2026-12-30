@@ -63,7 +63,7 @@ unsafe fn main_0() -> i32 {
                     __last.bind_lvalue_const(),
                 ) && !Cpp17EqualityComparable::is_equal(
                     Indirection::indirection(__it.bind_lvalue_const()),
-                    (&(*__tmp_0)).bind_lvalue_const(),
+                    (__tmp_0).bind_lvalue_const(),
                 ) {
                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                 }
@@ -83,14 +83,20 @@ unsafe fn main_0() -> i32 {
         )
     };
     object!(m, (Map<i32, (i32, f64)>), |m| (m).write(Map::new()));
-    (*(((m).subscript_move((&mut (1)), || 0_f64)).as_ptr() as *mut f64)) = 1_f64;
-    (*(((m).subscript_move((&mut (2)), || 0_f64)).as_ptr() as *mut f64)) = 2_f64;
-    (*(((m).subscript_move((&mut (3)), || 0_f64)).as_ptr() as *mut f64)) = 3_f64;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || 0_f64))
+    .as_ptr() as *mut f64)) = 1_f64;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || 0_f64))
+    .as_ptr() as *mut f64)) = 2_f64;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (3)).bind_rvalue().as_ptr(), || 0_f64))
+    .as_ptr() as *mut f64)) = 3_f64;
     object!(m_begin, (BidirectionalIterator<(i32, f64)>), |m_begin| {
-        (m_begin).write((m).begin())
+        (m_begin).write((*(&mut m).bind_lvalue().as_ptr()).begin())
     });
     object!(m_end, (BidirectionalIterator<(i32, f64)>), |m_end| (m_end)
-        .write((m).end()));
+        .write((*(&mut m).bind_lvalue().as_ptr()).end()));
     let mut m_result_true: bool = NotEqualComparable::is_not_equal(
         (&mut m_begin).bind_lvalue_const(),
         (&mut m_end).bind_lvalue_const(),
@@ -127,7 +133,7 @@ unsafe fn main_0() -> i32 {
                                         __last.bind_lvalue_const(),
                                     ) && !Cpp17EqualityComparable::is_equal(
                                         Indirection::indirection(__it.bind_lvalue_const()),
-                                        (&(*__tmp_6)).bind_lvalue_const(),
+                                        (__tmp_6).bind_lvalue_const(),
                                     ) {
                                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                     }
@@ -150,10 +156,14 @@ unsafe fn main_0() -> i32 {
     };
     object!(w, (CxxVector<i32>), |w| Constructor::construct(
         (w),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3, 4, 5,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3, 4, 5,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_13: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
@@ -196,7 +206,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (&(*__tmp_11)).bind_lvalue_const(),
+                                    (__tmp_11).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -262,7 +272,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (&(*__tmp_18)).bind_lvalue_const(),
+                                    (__tmp_18).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -330,7 +340,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (&(*__tmp_24)).bind_lvalue_const(),
+                                    (__tmp_24).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -359,7 +369,10 @@ unsafe fn main_0() -> i32 {
     object!(p, (CxxVector<P>), |p| Constructor::construct(
         (p),
         ((&mut (CxxInitializerList::new(
-            (&mut ([P { x: 0 }, P { x: 1 }, P { x: 2 },]) as *const P),
+            (&mut ([P { x: 0 }, P { x: 1 }, P { x: 2 },]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<P>(),
             3
         )))
             .bind_parameter_object(),)
@@ -396,7 +409,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (&(*__tmp_32)).bind_lvalue_const(),
+                                    (__tmp_32).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }

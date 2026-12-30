@@ -104,12 +104,15 @@ fn main_0() -> i32 {
     object!(lts, (CxxVector<Lt>), |lts| Constructor::construct(
         (lts.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([
-                Lt { v: 3 },
-                Lt { v: 1 },
-                Lt { v: 2 },
-            ]))))
-            .decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([
+                    Lt { v: 3 },
+                    Lt { v: 1 },
+                    Lt { v: 2 },
+                ]))))
+                .as_pointer())
+                .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())
@@ -166,12 +169,15 @@ fn main_0() -> i32 {
     object!(eqs, (CxxVector<Eq>), |eqs| Constructor::construct(
         (eqs.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([
-                Eq { v: 1 },
-                Eq { v: 2 },
-                Eq { v: 3 },
-            ]))))
-            .decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([
+                    Eq { v: 1 },
+                    Eq { v: 2 },
+                    Eq { v: 3 },
+                ]))))
+                .as_pointer())
+                .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())
@@ -207,7 +213,10 @@ fn main_0() -> i32 {
                                 __last.as_pointer().bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                (two.as_pointer()).clone().bind_lvalue_const(),
+                                (two.as_pointer())
+                                    .bind_lvalue_const()
+                                    .as_pointer()
+                                    .bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                             }
@@ -251,7 +260,10 @@ fn main_0() -> i32 {
                         __last.as_pointer().bind_lvalue_const(),
                     ) && !Cpp17EqualityComparable::is_equal(
                         Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                        (nine.as_pointer()).clone().bind_lvalue_const(),
+                        (nine.as_pointer())
+                            .bind_lvalue_const()
+                            .as_pointer()
+                            .bind_lvalue_const(),
                     ) {
                         PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                     }
@@ -272,12 +284,15 @@ fn main_0() -> i32 {
     object!(cmps, (CxxVector<Cmp>), |cmps| Constructor::construct(
         (cmps.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([
-                Cmp { v: 3 },
-                Cmp { v: 1 },
-                Cmp { v: 2 },
-            ]))))
-            .decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([
+                    Cmp { v: 3 },
+                    Cmp { v: 1 },
+                    Cmp { v: 2 },
+                ]))))
+                .as_pointer())
+                .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())
@@ -356,7 +371,10 @@ fn main_0() -> i32 {
                                 __last.as_pointer().bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                (three.as_pointer()).clone().bind_lvalue_const(),
+                                (three.as_pointer())
+                                    .bind_lvalue_const()
+                                    .as_pointer()
+                                    .bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                             }
@@ -378,11 +396,14 @@ fn main_0() -> i32 {
     object!(frees, (CxxVector<Free>), |frees| Constructor::construct(
         (frees.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([
-                Free { v: 2 },
-                Free { v: 1 },
-            ]))))
-            .decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([
+                    Free { v: 2 },
+                    Free { v: 1 },
+                ]))))
+                .as_pointer())
+                .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())
@@ -457,7 +478,10 @@ fn main_0() -> i32 {
                                 __last.as_pointer().bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                (ftwo.as_pointer()).clone().bind_lvalue_const(),
+                                (ftwo.as_pointer())
+                                    .bind_lvalue_const()
+                                    .as_pointer()
+                                    .bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                             }
@@ -479,32 +503,43 @@ fn main_0() -> i32 {
     object!(m, (Map<Lt, (Value<Lt>, Value<i32>)>), |m| (m.clone())
         .write(Map::new()));
     {
-        temporary!(__tmp_23: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(__tmp_23 = Rc::new(RefCell::new(Lt { v: 2 }))),) {
-            (__tmp_22,) => ({ (*m.borrow_mut()).subscript_move((__tmp_22), || 0_i32) }),
-        })
-        .as_pointer()
+        temporary!(__tmp_22: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        {
+            temporary!(__tmp_22 = Rc::new(RefCell::new(Lt { v: 2 })));
+            ({
+                let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                let __key = (__tmp_22.as_pointer()).bind_rvalue().as_pointer();
+                __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
+            })
+            .as_pointer()
+        }
         .write(20)
     };
     {
-        temporary!(__tmp_25: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(__tmp_25 = Rc::new(RefCell::new(Lt { v: 1 }))),) {
-            (__tmp_24,) => ({ (*m.borrow_mut()).subscript_move((__tmp_24), || 0_i32) }),
-        })
-        .as_pointer()
+        temporary!(__tmp_23: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        {
+            temporary!(__tmp_23 = Rc::new(RefCell::new(Lt { v: 1 })));
+            ({
+                let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                let __key = (__tmp_23.as_pointer()).bind_rvalue().as_pointer();
+                __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
+            })
+            .as_pointer()
+        }
         .write(10)
     };
     {
-        temporary!(__tmp_27: Value<BidirectionalIterator<(Value<Lt>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_26: Value<Ptr< (Value<Lt>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_25: Value<BidirectionalIterator<(Value<Lt>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_24: Value<Ptr< (Value<Lt>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((((*(temporary!(
-                __tmp_26,
-                (__tmp_26.as_pointer()).write(
+            ((((temporary!(
+                __tmp_24,
+                (__tmp_24.as_pointer()).write(
                     Indirection::indirection(
                         (temporary!(
-                            __tmp_27,
-                            (__tmp_27.as_pointer()).write(Map::begin((m.as_pointer())))
+                            __tmp_25,
+                            (__tmp_25.as_pointer())
+                                .write(Map::begin((m.as_pointer()).bind_lvalue().as_pointer()))
                         ))
                         .bind_lvalue_const()
                     )
@@ -512,25 +547,30 @@ fn main_0() -> i32 {
                 )
             )
             .read())
-            .upgrade()
-            .deref())
-            .1
+            .bind_lvalue_const()
             .as_pointer()
+            .with(|__p| __p.1.as_pointer())
             .bind_lvalue_const())
             .as_pointer()
             .read())
                 == 10)
         )
     };
-    assert!(
-        ((match ((Rc::new(RefCell::new(Lt { v: 2 }))).as_pointer(),) {
-            (__tmp_28,) => {
-                ({ (*m.borrow_mut()).subscript_move((__tmp_28), || 0_i32) })
-            }
-        }
-        .read())
-            == 20)
-    );
+    {
+        temporary!(__tmp_26: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        assert!(
+            ({
+                temporary!(__tmp_26 = Rc::new(RefCell::new(Lt { v: 2 })));
+                (({
+                    let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                    let __key = (__tmp_26.as_pointer()).bind_rvalue().as_pointer();
+                    __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
+                })
+                .as_pointer()
+                .read())
+            } == 20)
+        )
+    };
     return 0;
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Lt {

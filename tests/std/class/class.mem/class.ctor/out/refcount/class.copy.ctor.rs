@@ -59,7 +59,10 @@ pub fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> i32 {
 pub fn test_3() {
     temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
     let source: Value<CxxInitializerList<i32>> = Rc::new(RefCell::new(CxxInitializerList::new(
-        (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
+        decay_copy(
+            (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
+                .bind_lvalue_const(),
+        ),
         3,
     )));
     object!(moved, (CxxInitializerList<i32>), |moved| {
@@ -70,7 +73,10 @@ pub fn test_3() {
     object!(values, (CxxVector<i32>), |values| Constructor::construct(
         (values.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([7, 8,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([7, 8,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())
@@ -144,8 +150,10 @@ impl p14_array_member_copied_elementwise_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_2 in 0..2 {
             p14_array_member_copied_elementwise_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_2),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_2)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_2),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_2),
+                ),
             );
         }
     }
@@ -156,8 +164,8 @@ impl p14_array_member_copied_elementwise_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_3 in 0..2 {
             p14_array_member_copied_elementwise_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_3),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_3)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_3),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_3)),
             );
         }
     }
@@ -182,16 +190,19 @@ impl p14_array_member_copied_elementwise_WithGrid {
         for __tmp_4 in 0..2 {
             for __tmp_5 in 0..2 {
                 p14_array_member_copied_elementwise_S::constructor_2(
-                    field_ptr!(this, grid)
-                        .decay()
-                        .offset(__tmp_4)
-                        .decay()
-                        .offset(__tmp_5),
-                    LvalueRef::bind(
-                        array_field_ptr!(_a0, grid)
+                    decay_copy(
+                        decay_copy(field_ptr!(this, grid).bind_lvalue())
                             .offset(__tmp_4)
-                            .decay()
-                            .offset(__tmp_5),
+                            .bind_lvalue(),
+                    )
+                    .offset(__tmp_5),
+                    LvalueRef::bind(
+                        decay_copy(
+                            decay_copy(field_ptr!(_a0, grid).bind_lvalue_const())
+                                .offset(__tmp_4)
+                                .bind_lvalue_const(),
+                        )
+                        .offset(__tmp_5),
                     ),
                 );
             }
@@ -205,16 +216,19 @@ impl p14_array_member_copied_elementwise_WithGrid {
         for __tmp_6 in 0..2 {
             for __tmp_7 in 0..2 {
                 p14_array_member_copied_elementwise_S::constructor_2(
-                    field_ptr!(this, grid)
-                        .decay()
-                        .offset(__tmp_6)
-                        .decay()
-                        .offset(__tmp_7),
-                    LvalueRef::bind(
-                        array_field_ptr!(_a0, grid)
+                    decay_copy(
+                        decay_copy(field_ptr!(this, grid).bind_lvalue())
                             .offset(__tmp_6)
-                            .decay()
-                            .offset(__tmp_7),
+                            .bind_lvalue(),
+                    )
+                    .offset(__tmp_7),
+                    LvalueRef::bind(
+                        decay_copy(
+                            decay_copy(field_ptr!(_a0, grid).bind_lvalue())
+                                .offset(__tmp_6)
+                                .bind_lvalue(),
+                        )
+                        .offset(__tmp_7),
                     ),
                 );
             }
@@ -239,11 +253,11 @@ pub fn test_6() {
         |source| {
             {
                 p14_array_member_copied_elementwise_S::constructor_1(
-                    field_ptr!(source.clone(), items).decay().offset(0),
+                    decay_copy(field_ptr!(source.clone(), items).bind_lvalue()).offset(0),
                     1,
                 );
                 p14_array_member_copied_elementwise_S::constructor_1(
-                    field_ptr!(source.clone(), items).decay().offset(1),
+                    decay_copy(field_ptr!(source.clone(), items).bind_lvalue()).offset(1),
                     2,
                 );
             };
@@ -265,37 +279,41 @@ pub fn test_6() {
             {
                 {
                     p14_array_member_copied_elementwise_S::constructor_1(
-                        field_ptr!(grid_source.clone(), grid)
-                            .decay()
-                            .offset(0)
-                            .decay()
-                            .offset(0),
+                        decay_copy(
+                            decay_copy(field_ptr!(grid_source.clone(), grid).bind_lvalue())
+                                .offset(0)
+                                .bind_lvalue(),
+                        )
+                        .offset(0),
                         3,
                     );
                     p14_array_member_copied_elementwise_S::constructor_1(
-                        field_ptr!(grid_source.clone(), grid)
-                            .decay()
-                            .offset(0)
-                            .decay()
-                            .offset(1),
+                        decay_copy(
+                            decay_copy(field_ptr!(grid_source.clone(), grid).bind_lvalue())
+                                .offset(0)
+                                .bind_lvalue(),
+                        )
+                        .offset(1),
                         4,
                     );
                 };
                 {
                     p14_array_member_copied_elementwise_S::constructor_1(
-                        field_ptr!(grid_source.clone(), grid)
-                            .decay()
-                            .offset(1)
-                            .decay()
-                            .offset(0),
+                        decay_copy(
+                            decay_copy(field_ptr!(grid_source.clone(), grid).bind_lvalue())
+                                .offset(1)
+                                .bind_lvalue(),
+                        )
+                        .offset(0),
                         5,
                     );
                     p14_array_member_copied_elementwise_S::constructor_1(
-                        field_ptr!(grid_source.clone(), grid)
-                            .decay()
-                            .offset(1)
-                            .decay()
-                            .offset(1),
+                        decay_copy(
+                            decay_copy(field_ptr!(grid_source.clone(), grid).bind_lvalue())
+                                .offset(1)
+                                .bind_lvalue(),
+                        )
+                        .offset(1),
                         6,
                     );
                 };

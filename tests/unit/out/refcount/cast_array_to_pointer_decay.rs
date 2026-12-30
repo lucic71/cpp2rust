@@ -39,7 +39,11 @@ fn main_0() -> i32 {
         ('c' as i8),
         ('\0' as i8),
     ])));
-    assert!(((({ deref_0(a.decay(),) }) + ({ strlen_1(s.decay(),) })) == 4));
+    assert!(
+        ((({ deref_0(decay_copy(a.as_pointer().bind_lvalue()),) })
+            + ({ strlen_1(decay_copy(s.as_pointer().bind_lvalue()),) }))
+            == 4)
+    );
     let m: Value<Box<[Box<[i32]>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Box::<[_]>::from([1, 2, 3]),
         Box::<[_]>::from([4, 5, 6]),
@@ -47,26 +51,33 @@ fn main_0() -> i32 {
     let r: Value<Row> = Rc::new(RefCell::new(Row {
         a: Box::<[_]>::from([7, 8, 9]),
     }));
-    let mut row: Ptr<Box<[i32]>> = (m.decay().offset(1));
+    let mut row: Ptr<Box<[i32]>> = (decay_copy(m.as_pointer().bind_lvalue()).offset(1));
     let mut field: Ptr<Box<[i32]>> = (field_ptr!(r.as_pointer(), a));
-    let mut whole: Ptr<Box<[i32]>> = (m.decay().offset(0));
+    let mut whole: Ptr<Box<[i32]>> = (decay_copy(m.as_pointer().bind_lvalue()).offset(0));
     assert!(
         ((((row.read())[(2) as usize] == 6) && ((field.read())[(1) as usize] == 8))
             && ((whole.read())[(0) as usize] == 1))
     );
     assert!(
-        ((({ row.decay() } == { m.decay().offset(1).decay() }) && ((field.decay().read()) == 7))
-            && ((elem!((array_field_ptr!(r.as_pointer(), a)), 2).read()) == 9))
+        ((({ decay_copy((row).clone().bind_lvalue()) } == {
+            decay_copy(
+                decay_copy(m.as_pointer().bind_lvalue())
+                    .offset(1)
+                    .bind_lvalue(),
+            )
+        }) && ((decay_copy((field).clone().bind_lvalue()).read()) == 7))
+            && ((elem!((decay_copy(field_ptr!(r.as_pointer(), a).bind_lvalue())), 2).read()) == 9))
     );
-    let mut v: AnyPtr = (array_field_ptr!(r.as_pointer(), a)).to_any();
+    let mut v: AnyPtr = (decay_copy(field_ptr!(r.as_pointer(), a).bind_lvalue())).to_any();
     assert!(
-        (({ (v).clone() } == { (array_field_ptr!(r.as_pointer(), a)).to_any() })
-            && ({ (v).clone() } != { (row.decay()).to_any() }))
+        (({ (v).clone() } == {
+            (decay_copy(field_ptr!(r.as_pointer(), a).bind_lvalue())).to_any()
+        }) && ({ (v).clone() } != { (decay_copy((row).clone().bind_lvalue())).to_any() }))
     );
-    let mut lit: Ptr<Box<[i8]>> = (Ptr::<i8>::from_string_literal(b"abc").to_array(4));
+    let mut lit: Ptr<Box<[i8]>> = (Ptr::<Box<[i8]>>::from_string_literal(b"abc"));
     assert!((((lit.read())[(1) as usize] as i32) == (('b' as i8) as i32)));
     let mut lit16: Ptr<Box<[u16]>> =
-        (Ptr::<u16>::from_string_literal(&[97 as u16, 0 as u16]).to_array(2));
+        (Ptr::<Box<[u16]>>::from_string_literal(&[97 as u16, 0 as u16]));
     assert!((((lit16.read())[(0) as usize] as i32) == ((97 as u16) as i32)));
     return 0;
 }

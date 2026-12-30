@@ -77,7 +77,10 @@ pub fn make_0(__return: Ptr<Outer>, calls: LvalueRef<i32>) {
         Constructor::construct(
             (field_ptr!(__return.clone(), values)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 3,
             ))))
             .as_pointer())
@@ -87,7 +90,10 @@ pub fn make_0(__return: Ptr<Outer>, calls: LvalueRef<i32>) {
             Constructor::construct(
                 (field_ptr!(field_ptr!(__return.clone(), inner), values)),
                 (((Rc::new(RefCell::new(CxxInitializerList::new(
-                    ((Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6])))).decay()),
+                    decay_copy(
+                        ((Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6])))).as_pointer())
+                            .bind_lvalue_const(),
+                    ),
                     3,
                 ))))
                 .as_pointer())
@@ -169,12 +175,15 @@ fn main_0() -> i32 {
     };
     let mut length: usize = {
         temporary!(__tmp_7: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match temporary!(
-            __tmp_7,
-            ({ make_0(__tmp_7.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
-        ) {
-            __tmp_6 => array_field_ptr!(__tmp_6, name),
-        })
+        (decay_copy(
+            (match temporary!(
+                __tmp_7,
+                ({ make_0(__tmp_7.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+            ) {
+                __tmp_6 => field_ptr!(__tmp_6, name),
+            })
+            .bind_lvalue(),
+        ))
         .to_c_string_iterator()
         .count()
     };
@@ -186,7 +195,10 @@ fn main_0() -> i32 {
                     Constructor::construct(
                         (field_ptr!(__tmp_9.as_pointer(), values)),
                         (((Rc::new(RefCell::new(CxxInitializerList::new(
-                            ((Rc::new(RefCell::new(Box::<[_]>::from([7])))).decay()),
+                            decay_copy(
+                                ((Rc::new(RefCell::new(Box::<[_]>::from([7])))).as_pointer())
+                                    .bind_lvalue_const(),
+                            ),
                             1,
                         ))))
                         .as_pointer())
@@ -196,7 +208,11 @@ fn main_0() -> i32 {
                         Constructor::construct(
                             (field_ptr!(field_ptr!(__tmp_9.as_pointer(), inner), values)),
                             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                                ((Rc::new(RefCell::new(Box::<[_]>::from([8, 9])))).decay()),
+                                decay_copy(
+                                    ((Rc::new(RefCell::new(Box::<[_]>::from([8, 9]))))
+                                        .as_pointer())
+                                    .bind_lvalue_const(),
+                                ),
                                 2,
                             ))))
                             .as_pointer())

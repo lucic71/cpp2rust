@@ -57,9 +57,10 @@ fn main_0() -> i32 {
                 .reinterpret_cast::<libcc2rs::SockaddrIn>();
             let lo_be: Value<Box<[u8]>> =
                 Rc::new(RefCell::new(Box::<[_]>::from([127_u8, 0_u8, 0_u8, 1_u8])));
-            if (((field_ptr!(sin, sin_addr)).to_any())
-                .memcmp(&((lo_be.decay()).to_any()), (4_usize))
-                == 0)
+            if (((field_ptr!(sin, sin_addr)).to_any()).memcmp(
+                &((decay_copy(lo_be.as_pointer().bind_lvalue())).to_any()),
+                (4_usize),
+            ) == 0)
             {
                 found_loopback = 1;
                 assert!((ifa.with(|__s| __s.ifa_flags) != 0_u32));
@@ -70,9 +71,10 @@ fn main_0() -> i32 {
                 let mask_be: Value<Box<[u8]>> =
                     Rc::new(RefCell::new(Box::<[_]>::from([255_u8, 0_u8, 0_u8, 0_u8])));
                 assert!(
-                    (((field_ptr!(mask, sin_addr)).to_any())
-                        .memcmp(&((mask_be.decay()).to_any()), (4_usize))
-                        == 0)
+                    (((field_ptr!(mask, sin_addr)).to_any()).memcmp(
+                        &((decay_copy(mask_be.as_pointer().bind_lvalue())).to_any()),
+                        (4_usize)
+                    ) == 0)
                 );
                 assert!(
                     (match (ifa.with(|__s| __s.ifa_name.clone()))
@@ -104,8 +106,10 @@ fn main_0() -> i32 {
         }
     };
     assert!(
-        (match (Ptr::<i8>::from_string_literal(b"cpp2rust_no_such_if"))
-            .with_c_bytes(nix::net::if_::if_nametoindex)
+        (match (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"cpp2rust_no_such_if").bind_lvalue()
+        ))
+        .with_c_bytes(nix::net::if_::if_nametoindex)
         {
             Ok(__i) => __i,
             Err(__e) => {

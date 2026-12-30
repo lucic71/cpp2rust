@@ -64,7 +64,10 @@ pub fn test_1() {
     assert!(({ (*m.borrow()).value } == 5));
     object!(source, ((Value<i32>, Value<i32>)), |source| (source
         .clone())
-    .write((Rc::new(RefCell::new((3))), Rc::new(RefCell::new((4))))));
+    .write((
+        new_object::<i32, _, _>(((Rc::new(RefCell::new(3))).as_pointer()).bind_rvalue()),
+        new_object::<i32, _, _>(((Rc::new(RefCell::new(4))).as_pointer()).bind_rvalue()),
+    )));
     object!(
         copied,
         (
@@ -76,13 +79,21 @@ pub fn test_1() {
         |copied| Constructor::construct((copied.clone()), ((source.as_pointer()).bind_lvalue(),))
     );
     assert!(
-        ((({ (*copied.borrow()).0.as_pointer().bind_lvalue_const() })
+        ((((copied.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with(|__s| __s.value)
+            .with(|__p| __p.0.as_pointer())
+            .bind_lvalue_const())
+        .as_pointer()
+        .with(|__s| __s.value)
             == 3)
-            && ((({ (*copied.borrow()).1.as_pointer().bind_lvalue_const() })
+            && ((((copied.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read())
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read())
                 == 4_i64))
     );
     object!(
@@ -99,21 +110,35 @@ pub fn test_1() {
                 (moved.clone()),
                 ((temporary!(
                     __tmp_0,
-                    (__tmp_0.as_pointer())
-                        .write((Rc::new(RefCell::new((6))), Rc::new(RefCell::new((7)))))
+                    (__tmp_0.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(6))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(7))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 ))
                 .bind_rvalue(),),
             )
         }
     );
     assert!(
-        ((({ (*moved.borrow()).0.as_pointer().bind_lvalue_const() })
+        ((((moved.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with(|__s| __s.value)
+            .with(|__p| __p.0.as_pointer())
+            .bind_lvalue_const())
+        .as_pointer()
+        .with(|__s| __s.value)
             == 6)
-            && ((({ (*moved.borrow()).1.as_pointer().bind_lvalue_const() })
+            && ((((moved.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read())
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read())
                 == 7_i64))
     );
 }
@@ -145,21 +170,35 @@ pub fn test_2() {
                 (converted.clone()),
                 ((temporary!(
                     __tmp_1,
-                    (__tmp_1.as_pointer())
-                        .write((Rc::new(RefCell::new((5))), Rc::new(RefCell::new((6)))))
+                    (__tmp_1.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(5))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(6))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 ))
                 .bind_rvalue(),),
             )
         }
     );
     assert!(
-        ((({ (*converted.borrow()).0.as_pointer().bind_lvalue_const() })
+        ((((converted.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with(|__s| __s.degrees)
+            .with(|__p| __p.0.as_pointer())
+            .bind_lvalue_const())
+        .as_pointer()
+        .with(|__s| __s.degrees)
             == 5)
-            && ((({ (*converted.borrow()).1.as_pointer().bind_lvalue_const() })
+            && ((((converted.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read())
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read())
                 == 6))
     );
 }

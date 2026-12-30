@@ -84,14 +84,22 @@ fn main_0() -> i32 {
     ));
     *arr.borrow_mut() = Box::<[_]>::from([
         list_head {
-            next: (arr.decay().offset(1)),
+            next: (decay_copy(arr.as_pointer().bind_lvalue()).offset(1)),
         },
         list_head {
-            next: (arr.decay().offset(0)),
+            next: (decay_copy(arr.as_pointer().bind_lvalue()).offset(0)),
         },
     ]);
-    assert!(({ { (*arr.borrow())[(0) as usize].next.clone() } } == { (arr.decay().offset(1)) }));
-    assert!(({ { (*arr.borrow())[(1) as usize].next.clone() } } == { (arr.decay().offset(0)) }));
+    assert!(
+        ({ { (*arr.borrow())[(0) as usize].next.clone() } } == {
+            (decay_copy(arr.as_pointer().bind_lvalue()).offset(1))
+        })
+    );
+    assert!(
+        ({ { (*arr.borrow())[(1) as usize].next.clone() } } == {
+            (decay_copy(arr.as_pointer().bind_lvalue()).offset(0))
+        })
+    );
     let d: Value<node_with_defaults> = <Value<node_with_defaults>>::default();
     *d.borrow_mut() = node_with_defaults {
         next: (d.as_pointer()),

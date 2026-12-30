@@ -31,8 +31,7 @@ bool CanUnbox(clang::ASTContext &ctx, const clang::VarDecl *decl) {
       return false;
     }
   } else if (type->isStructureOrClassType()) {
-    if (!IsUserDefinedDecl(type->getAsRecordDecl()) &&
-        !RuleRegistry::MapsToRefcountPointer(ctx, type)) {
+    if (!IsUserDefinedDecl(type->getAsRecordDecl())) {
       return false;
     }
   } else if (!type->isScalarType()) {
@@ -362,17 +361,7 @@ private:
         TraverseStmt(init);
         continue;
       }
-      auto *record = arg->getType()->getAsRecordDecl();
-      if (TranslationRule::AnyFragment(
-              rule->body, [&](const TranslationRule::BodyFragment &fragment) {
-                auto *ph = std::get_if<TranslationRule::PlaceholderFragment>(
-                    &fragment);
-                return ph && ph->n == i &&
-                       ((ph->access == TranslationRule::Access::kMove &&
-                         MovesFromArg(expr, i, all_args[i])) ||
-                        (record && HasMoveFromConstructor(record) &&
-                         MovesRuleArg(expr, i, all_args[i], ph->access)));
-              })) {
+      if (MovesFromArg(expr, i, all_args[i])) {
         continue;
       }
       if (!rule->takesAddress(ctx_, expr, i, arg) ||

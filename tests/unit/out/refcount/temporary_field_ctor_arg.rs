@@ -34,7 +34,10 @@ pub fn make_0(__return: Ptr<Outer>) {
         Constructor::construct(
             (field_ptr!(__return.clone(), values)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 4,
             ))))
             .as_pointer())

@@ -14,7 +14,10 @@ fn main_0() -> i32 {
     object!(vec_, (CxxVector<u8>), |vec_| Constructor::construct(
         (vec_.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([195_u8, 167_u8,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([195_u8, 167_u8,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())
@@ -22,7 +25,9 @@ fn main_0() -> i32 {
     ));
     let mut i: i32 = 27;
     object!(str, (Vec<i8>), |str| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"bar.")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"bar.").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (str.clone()).write(__bytes)
     });

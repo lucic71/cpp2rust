@@ -80,7 +80,10 @@ pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) {
                             __last.as_pointer().bind_lvalue_const(),
                         ) && !Cpp17EqualityComparable::is_equal(
                             Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                            (sigma.offset((i) as isize)).clone().bind_lvalue_const(),
+                            (sigma.offset((i) as isize))
+                                .bind_lvalue_const()
+                                .as_pointer()
+                                .bind_lvalue_const(),
                         ) {
                             PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                         }
@@ -180,7 +183,13 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new(Box::<[_]>::from([2_u32, 0_u32, 3_u32, 1_u32])));
     let code: Value<Box<[u32]>> =
         Rc::new(RefCell::new((0..4).map(|_| 0_u32).collect::<Box<[u32]>>()));
-    ({ lehmer_3(sigma.decay(), 4_u32, code.decay()) });
+    ({
+        lehmer_3(
+            decay_copy(sigma.as_pointer().bind_lvalue()),
+            4_u32,
+            decay_copy(code.as_pointer().bind_lvalue()),
+        )
+    });
     assert!(
         ({
             ((((*code.borrow())[(0) as usize] == 2_u32)
@@ -192,7 +201,10 @@ fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())

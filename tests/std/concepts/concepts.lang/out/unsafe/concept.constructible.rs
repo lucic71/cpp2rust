@@ -40,13 +40,24 @@ const _: () = assert!(true, "std::constructible_from<int, const Ratio &>");
 const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>");
 pub unsafe fn test_0() {
     object!(source, ((i32, p1_constructible_from_Ratio)), |source| {
-        (source).write((
-            (2),
-            (p1_constructible_from_Ratio {
-                numerator: 9,
-                denominator: 3,
-            }),
-        ))
+        temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: p1_constructible_from_Ratio = ZeroInitialization::zero_init());
+        {
+            <i32 as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(source)).0,
+                (temporary!(__tmp_0 = 2)).bind_rvalue(),
+            );
+            <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(source)).1,
+                (temporary!(
+                    __tmp_1 = p1_constructible_from_Ratio {
+                        numerator: 9,
+                        denominator: 3,
+                    }
+                ))
+                .bind_rvalue(),
+            )
+        }
     });
     object!(
         converted,
@@ -54,13 +65,12 @@ pub unsafe fn test_0() {
         |converted| Constructor::construct((converted), ((&mut source).bind_lvalue(),))
     );
     assert!(
-        ((((*(((&raw const (*(&mut converted as *const (p1_constructible_from_Meters, i32))).0)
+        ((((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).0)
             .bind_lvalue_const())
         .as_ptr() as *mut p1_constructible_from_Meters))
             .value)
             == (2))
-            && ((*(((&raw const (*(&mut converted as *const (p1_constructible_from_Meters, i32)))
-                .1)
+            && ((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut i32))
                 == (3)))
@@ -116,6 +126,17 @@ unsafe fn main_0() -> i32 {
     test_0();
     test_1();
     return 0;
+}
+impl ConstructibleFrom<(Self,)> for p1_constructible_from_Ratio {
+    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
+        let (args,) = __args;
+        let args = (args.as_ptr() as *mut Self);
+        &({
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
+            (__p).write((*args));
+            __p
+        });
+    }
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {

@@ -13,48 +13,87 @@ pub fn print_moved_from_0(
 ) {
     let from = from.as_pointer();
     let to = to.as_pointer();
-    object!(sub, (Vec<i8>), |sub| (sub.clone()).write((from).with(
-        |__s: &Vec<i8>| {
-            let mut __tmp1 = __s
-                [(0_usize)..::std::cmp::min((0_usize) + (0_usize), __s.len().saturating_sub(1))]
-                .to_vec();
-            __tmp1.push(0);
-            __tmp1
-        }
-    )));
+    object!(sub, (Vec<i8>), |sub| (sub.clone()).write(
+        ((from).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__s: &Vec<i8>| {
+                let mut __tmp1 = __s[(0_usize)
+                    ..::std::cmp::min((0_usize) + (0_usize), __s.len().saturating_sub(1))]
+                    .to_vec();
+                __tmp1.push(0);
+                __tmp1
+            })
+    ));
     printf!(
         b"%s: %zu %zu %d %zu %d [%s]\n",
         (label).clone(),
-        ((*from.upgrade().deref()).len() - 1),
-        ((*sub.borrow()).len() - 1),
-        ((elem!((from.decay()), 0).read()) as i32),
-        ((*to.upgrade().deref()).len() - 1),
-        ((elem!((sub.decay()), 0).read()) as i32),
-        (to.decay())
+        ((from).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1),
+        (sub.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1),
+        ((elem!(((from).clone()).bind_lvalue_const().as_pointer().decay(), 0).read()) as i32),
+        ((to).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1),
+        ((elem!(
+            (sub.as_pointer()).bind_lvalue_const().as_pointer().decay(),
+            0
+        )
+        .read()) as i32),
+        ((to).clone()).bind_lvalue_const().as_pointer().decay()
     );
 }
 pub fn return_local_1(__return: Ptr<Vec<i8>>) {
     object!(word, (Vec<i8>), |word| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"returned local")).to_c_bytes();
+        let mut __bytes = (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"returned local").bind_lvalue_const(),
+        ))
+        .to_c_bytes();
         __bytes.push(0);
         (word.clone()).write(__bytes)
     });
-    (__return.clone()).write((word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0])));
+    (__return.clone()).write(
+        (word.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
+    );
     return;
 }
 pub fn return_parameter_2(__return: Ptr<Vec<i8>>, word: ParameterObject<Vec<i8>>) {
     let word = word.as_pointer();
-    (__return.clone()).write(((word).clone()).with_mut(|__v| std::mem::replace(__v, vec![0])));
+    (__return.clone()).write(
+        ((word).clone())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
+    );
     return;
 }
 pub fn return_reference_3(__return: Ptr<Vec<i8>>, word: LvalueRef<Vec<i8>>) {
     let word = word.as_pointer();
-    (__return.clone()).write(((word).clone()).with_mut(|__v| std::mem::replace(__v, vec![0])));
+    (__return.clone()).write(
+        ((word).clone())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
+    );
     return;
 }
 pub fn return_rvalue_reference_4(__return: Ptr<Vec<i8>>, word: RvalueRef<Vec<i8>>) {
     let word = word.as_pointer();
-    (__return.clone()).write(((word).clone()).with_mut(|__v| std::mem::replace(__v, vec![0])));
+    (__return.clone()).write(
+        ((word).clone())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
+    );
     return;
 }
 pub fn main() {
@@ -65,56 +104,78 @@ fn main_0() -> i32 {
     object!(empty, (Vec<i8>), |empty| (empty.clone()).write(vec![0]));
     object!(from_empty, (Vec<i8>), |from_empty| (from_empty.clone())
         .write(
-            (empty.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]))
+            (empty.as_pointer())
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(|__v| std::mem::replace(__v, vec![0]))
         ));
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"construct empty"),
+            decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"construct empty").bind_lvalue_const(),
+            ),
             LvalueRef::bind(empty.as_pointer()),
             LvalueRef::bind(from_empty.as_pointer()),
         )
     });
     object!(word, (Vec<i8>), |word| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"hello")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (word.clone()).write(__bytes)
     });
     object!(from_word, (Vec<i8>), |from_word| (from_word.clone()).write(
-        (word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]))
+        (word.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0]))
     ));
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"construct word"),
+            decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"construct word").bind_lvalue_const(),
+            ),
             LvalueRef::bind(word.as_pointer()),
             LvalueRef::bind(from_word.as_pointer()),
         )
     });
     object!(long_word, (Vec<i8>), |long_word| {
-        let mut __bytes =
-            (Ptr::<i8>::from_string_literal(b"a string that does not fit in place")).to_c_bytes();
+        let mut __bytes = (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"a string that does not fit in place")
+                .bind_lvalue_const(),
+        ))
+        .to_c_bytes();
         __bytes.push(0);
         (long_word.clone()).write(__bytes)
     });
     object!(assigned, (Vec<i8>), |assigned| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"x")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (assigned.clone()).write(__bytes)
     });
     {
-        let __value: Vec<i8> =
-            (long_word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]));
-        (assigned.as_pointer()).write(__value);
-        (assigned.as_pointer()).bind_lvalue()
+        let __value: Vec<i8> = (long_word.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0]));
+        let __this = (assigned.as_pointer()).bind_lvalue().as_pointer();
+        __this.write(__value);
+        __this.bind_lvalue()
     };
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"assign long"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"assign long").bind_lvalue_const()),
             LvalueRef::bind(long_word.as_pointer()),
             LvalueRef::bind(assigned.as_pointer()),
         )
     });
     object!(short_word, (Vec<i8>), |short_word| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"ab")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (short_word.clone()).write(__bytes)
     });
@@ -122,32 +183,40 @@ fn main_0() -> i32 {
         .clone())
     .write(vec![0]));
     {
-        let __value: Vec<i8> =
-            (short_word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]));
-        (assigned_short.as_pointer()).write(__value);
-        (assigned_short.as_pointer()).bind_lvalue()
+        let __value: Vec<i8> = (short_word.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0]));
+        let __this = (assigned_short.as_pointer()).bind_lvalue().as_pointer();
+        __this.write(__value);
+        __this.bind_lvalue()
     };
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"assign short"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"assign short").bind_lvalue_const()),
             LvalueRef::bind(short_word.as_pointer()),
             LvalueRef::bind(assigned_short.as_pointer()),
         )
     });
     {
         let __bytes =
-            (Ptr::<i8>::from_string_literal(b"again")).with_slice((5_usize), |__s| __s.to_vec());
-        (word.as_pointer()).with_mut(|__v| {
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"again").bind_lvalue_const()))
+                .with_slice((5_usize), |__s| __s.to_vec());
+        let __this = (word.as_pointer()).bind_lvalue().as_pointer();
+        __this.with_mut(|__v| {
             __v.pop();
             __v.extend_from_slice(&__bytes);
             __v.push(0);
         });
-        (word.as_pointer()).bind_lvalue()
+        __this.bind_lvalue()
     };
     printf!(
         b"reuse: %zu %s\n",
-        ((*word.borrow()).len() - 1),
-        (word.decay())
+        (word.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1),
+        (word.as_pointer()).bind_lvalue_const().as_pointer().decay()
     );
     object!(local, (Vec<i8>), |local| ({
         return_local_1(local.clone())
@@ -156,8 +225,11 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_0, {
-                let mut __bytes =
-                    (Ptr::<i8>::from_string_literal(b"returned parameter")).to_c_bytes();
+                let mut __bytes = (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"returned parameter")
+                        .bind_lvalue_const(),
+                ))
+                .to_c_bytes();
                 __bytes.push(0);
                 (__tmp_0.as_pointer()).write(__bytes)
             });
@@ -167,9 +239,22 @@ fn main_0() -> i32 {
             )
         })
     });
-    printf!(b"returns: %s %s\n", (local.decay()), (parameter.decay()));
+    printf!(
+        b"returns: %s %s\n",
+        (local.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay(),
+        (parameter.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
+    );
     object!(source, (Vec<i8>), |source| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"returned reference")).to_c_bytes();
+        let mut __bytes = (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"returned reference").bind_lvalue_const(),
+        ))
+        .to_c_bytes();
         __bytes.push(0);
         (source.clone()).write(__bytes)
     });
@@ -178,20 +263,25 @@ fn main_0() -> i32 {
     }));
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"return reference"),
+            decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"return reference").bind_lvalue_const(),
+            ),
             LvalueRef::bind(source.as_pointer()),
             LvalueRef::bind(reference.as_pointer()),
         )
     });
     {
-        let __bytes = (Ptr::<i8>::from_string_literal(b"rvalue reference"))
-            .with_slice((16_usize), |__s| __s.to_vec());
-        (source.as_pointer()).with_mut(|__v| {
+        let __bytes = (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"rvalue reference").bind_lvalue_const(),
+        ))
+        .with_slice((16_usize), |__s| __s.to_vec());
+        let __this = (source.as_pointer()).bind_lvalue().as_pointer();
+        __this.with_mut(|__v| {
             __v.pop();
             __v.extend_from_slice(&__bytes);
             __v.push(0);
         });
-        (source.as_pointer()).bind_lvalue()
+        __this.bind_lvalue()
     };
     object!(rvalue_reference, (Vec<i8>), |rvalue_reference| ({
         return_rvalue_reference_4(
@@ -201,7 +291,10 @@ fn main_0() -> i32 {
     }));
     ({
         print_moved_from_0(
-            Ptr::<i8>::from_string_literal(b"return rvalue reference"),
+            decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"return rvalue reference")
+                    .bind_lvalue_const(),
+            ),
             LvalueRef::bind(source.as_pointer()),
             LvalueRef::bind(rvalue_reference.as_pointer()),
         )

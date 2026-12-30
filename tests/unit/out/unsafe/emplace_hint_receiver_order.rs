@@ -24,7 +24,7 @@ pub unsafe fn hint_1(
 ) {
     (*calls).prefix_inc();
     (*((CxxVector::element((v).bind_lvalue(), (2_usize))).as_ptr() as *mut i32)) = 7;
-    (__return).write((*m).end());
+    (__return).write((*(m).bind_lvalue().as_ptr()).end());
     return;
 }
 pub fn main() {
@@ -42,10 +42,14 @@ unsafe fn main_0() -> i32 {
                     .write(Map::new()));
                 object!(v, (CxxVector<i32>), |v| Constructor::construct(
                     (v),
-                    (
-                        (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                            .bind_parameter_object(),
-                    )
+                    ((&mut (CxxInitializerList::new(
+                        (&mut ([1, 2, 3,]))
+                            .bind_lvalue_const()
+                            .as_const_ptr()
+                            .cast::<i32>(),
+                        3
+                    )))
+                        .bind_parameter_object(),)
                 ));
                 let mut a: i32 = 0;
                 let mut b: i32 = 0;
@@ -83,7 +87,7 @@ unsafe fn main_0() -> i32 {
                                 ))
                                 .bind_parameter_object();
                                 (&raw mut __v).write(
-                                    (*__tmp_0)
+                                    (*(__tmp_0).bind_lvalue().as_ptr())
                                         .emplace(map_emplace_constructed::<
                                             (i32, CxxVector<i32>),
                                             CxxAllocator<(i32, CxxVector<i32>)>,
@@ -125,24 +129,35 @@ unsafe fn main_0() -> i32 {
                                 ))
                                 .bind_parameter_object();
                                 (&raw mut __v).write(
-                                    (m).emplace(map_emplace_constructed::<
-                                        (i32, CxxVector<i32>),
-                                        CxxAllocator<(i32, CxxVector<i32>)>,
-                                        _,
-                                        _,
-                                    >((
-                                        <RvalueRef<i32>>::bind(temporary!(__tmp_6 = 1)),
-                                        <LvalueRef<CxxVector<i32>>>::bind(&mut v),
-                                    )))
-                                    .0,
+                                    (*(&mut m).bind_lvalue().as_ptr())
+                                        .emplace(map_emplace_constructed::<
+                                            (i32, CxxVector<i32>),
+                                            CxxAllocator<(i32, CxxVector<i32>)>,
+                                            _,
+                                            _,
+                                        >((
+                                            <RvalueRef<i32>>::bind(temporary!(__tmp_6 = 1)),
+                                            <LvalueRef<CxxVector<i32>>>::bind(&mut v),
+                                        )))
+                                        .0,
                                 )
                             };
                         }
                     };
                 }
-                let inserted: *const CxxVector<i32> =
-                    (((&raw mut (*(m).get(&(1)).expect("out of range!")).1).bind_lvalue()).as_ptr()
-                        as *mut CxxVector<i32>);
+                let inserted: *const CxxVector<i32> = {
+                    temporary!(__tmp_7: i32 = ZeroInitialization::zero_init());
+                    {
+                        temporary!(__tmp_7 = 1);
+                        (({
+                            let __entry = (*(&mut m).bind_lvalue().as_ptr())
+                                .get(&*(&mut __tmp_7).bind_lvalue_const().as_const_ptr())
+                                .expect("out of range!");
+                            (&raw mut (*__entry).1).bind_lvalue()
+                        })
+                        .as_ptr() as *mut CxxVector<i32>)
+                    }
+                };
                 libc::printf(
                     c"receiver=%d hint=%d source=%d inserted=%d\n".as_ptr() as *const libc::c_char,
                     (a),
@@ -175,7 +190,16 @@ impl
         let args_3 = (args_3.as_ptr() as *mut CxxVector<i32>);
         &({
             let __p: *mut (i32, CxxVector<i32>) = (p as *mut ::libc::c_void).cast();
-            (__p).write(((*args_2), ((*args_3).clone())));
+            {
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(__p)).0,
+                    (args_2).bind_rvalue(),
+                );
+                <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(__p)).1,
+                    (args_3).bind_lvalue(),
+                )
+            };
             __p
         });
     }

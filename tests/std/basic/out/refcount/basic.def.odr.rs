@@ -100,8 +100,8 @@ pub fn test_5() {
         (0..2).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
     {
-        HasConstexprCtor::constructor_1(arr.as_pointer().decay().offset(0), 3);
-        HasConstexprCtor::constructor_1(arr.as_pointer().decay().offset(1), 4);
+        HasConstexprCtor::constructor_1(decay_copy(arr.as_pointer().bind_lvalue()).offset(0), 3);
+        HasConstexprCtor::constructor_1(decay_copy(arr.as_pointer().bind_lvalue()).offset(1), 4);
     };
     let f: Value<FnPtr<fn() -> i32>> =
         Rc::new(RefCell::new(FnPtr::<fn() -> i32>::new(|| -> i32 {
@@ -112,8 +112,14 @@ pub fn test_5() {
                             (0..2).map(|_| ZeroInitialization::zero_init()).collect(),
                         ));
                         {
-                            HasConstexprCtor::constructor_1(__v.as_pointer().decay().offset(0), 3);
-                            HasConstexprCtor::constructor_1(__v.as_pointer().decay().offset(1), 4);
+                            HasConstexprCtor::constructor_1(
+                                decay_copy(__v.as_pointer().bind_lvalue()).offset(0),
+                                3,
+                            );
+                            HasConstexprCtor::constructor_1(
+                                decay_copy(__v.as_pointer().bind_lvalue()).offset(1),
+                                4,
+                            );
                         };
                         *Box::<[_; 2]>::try_from(Rc::try_unwrap(__v).ok().unwrap().into_inner())
                             .ok()

@@ -313,7 +313,10 @@ pub unsafe fn test_18() {
                     (temporary!(__tmp_12, {
                         Tracked::constructor_1(&raw mut (*&raw mut __tmp_12)[0], 1);
                         Tracked::constructor_1(&raw mut (*&raw mut __tmp_12)[1], 2);
-                    }) as *const Tracked),
+                    }))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<Tracked>(),
                     2
                 )
             );
@@ -1063,8 +1066,8 @@ pub unsafe fn test_50() {
             (temporary!(__tmp_59, Tracked::constructor_1(&raw mut __tmp_59, 2)) as *const Tracked),
         ) {
             (__tmp_56, __tmp_58) => {
-                let __a: *const _ = (__tmp_56);
-                let __b: *const _ = (__tmp_58);
+                let __a = (__tmp_56).bind_lvalue_const().as_const_ptr();
+                let __b = (__tmp_58).bind_lvalue_const().as_const_ptr();
                 if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
                     __b.bind_lvalue_const()
                 } else {
@@ -1619,7 +1622,10 @@ pub unsafe fn test_71() {
             (temporary!(__tmp_87, {
                 Tracked::constructor_1(&raw mut (*&raw mut __tmp_87)[0], 1);
                 Tracked::constructor_1(&raw mut (*&raw mut __tmp_87)[1], 2);
-            }) as *const Tracked),
+            }))
+            .bind_lvalue_const()
+            .as_const_ptr()
+            .cast::<Tracked>(),
             2,
         );
         assert!(
@@ -2075,7 +2081,10 @@ pub unsafe fn test_91() {
                 (temporary!(__tmp_120, {
                     Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[0], 1);
                     Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[1], 2);
-                }) as *const Tracked),
+                }))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<Tracked>(),
                 2
             )
         );

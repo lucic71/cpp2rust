@@ -35,8 +35,12 @@ unsafe fn main_0(mut argc: i32, mut argv: *mut *mut libc::c_char) -> i32 {
         )
     });
     assert!(((argc) == (1)));
-    assert!((((s).len() - 1) > (0_usize)));
-    assert!((((argc) + ((((s).len() - 1) > (0_usize)) as i32)) == (2)));
+    assert!((((&*(&mut s).bind_lvalue_const().as_const_ptr()).len() - 1) > (0_usize)));
+    assert!(
+        (((argc)
+            + ((((&*(&mut s).bind_lvalue_const().as_const_ptr()).len() - 1) > (0_usize)) as i32))
+            == (2))
+    );
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

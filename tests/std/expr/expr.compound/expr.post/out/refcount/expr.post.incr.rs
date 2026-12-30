@@ -57,23 +57,32 @@ pub fn test_2() {
     let mut i: i32 = 0;
     let mut elem_old: i32 = (*a.borrow_mut())[(i.postfix_inc()) as usize].postfix_inc();
     assert!(({ ((elem_old == 1) && ((*a.borrow())[(0) as usize] == 2)) && (i == 1) }));
-    let mut p: Ptr<i32> = a.decay();
+    let mut p: Ptr<i32> = decay_copy(a.as_pointer().bind_lvalue());
     let mut first: i32 = (p.postfix_inc().read());
-    assert!(((first == 2) && ({ (p).clone() } == { a.decay().offset((1) as isize) })));
+    assert!(
+        ((first == 2)
+            && ({ (p).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize)
+            }))
+    );
     p.postfix_inc().write(7);
     assert!(
         ({
             ((*a.borrow())[(1) as usize] == 7)
-                && ({ (p).clone() } == { a.decay().offset((2) as isize) })
+                && ({ (p).clone() } == {
+                    decay_copy(a.as_pointer().bind_lvalue()).offset((2) as isize)
+                })
         })
     );
-    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(a.decay()));
+    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(a.as_pointer().bind_lvalue())));
     let mut qq: Ptr<Ptr<i32>> = (q.as_pointer());
     let mut q_old: Ptr<i32> = qq.with_mut(|__v| __v.postfix_inc());
     assert!(
         ({
-            ({ (q_old).clone() } == { a.decay() })
-                && ({ (*q.borrow()).clone() } == { a.decay().offset((1) as isize) })
+            ({ (q_old).clone() } == { decay_copy(a.as_pointer().bind_lvalue()) })
+                && ({ (*q.borrow()).clone() } == {
+                    decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize)
+                })
         })
     );
     let seen: Value<i32> = Rc::new(RefCell::new(0));
@@ -111,13 +120,18 @@ pub fn test_3() {
     let mut field_old: i32 = field!(pp, x).with_mut(|__v| __v.postfix_dec());
     assert!(((field_old == 5) && ({ (*pt.borrow()).x } == 4)));
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    let mut p: Ptr<i32> = a.decay().offset((2) as isize);
+    let mut p: Ptr<i32> = decay_copy(a.as_pointer().bind_lvalue()).offset((2) as isize);
     let mut last: i32 = (p.postfix_dec().read());
-    assert!(((last == 3) && ({ (p).clone() } == { a.decay().offset((1) as isize) })));
+    assert!(
+        ((last == 3)
+            && ({ (p).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize)
+            }))
+    );
     let mut q: Ptr<i32> = p.postfix_dec();
     assert!(
-        (({ (q).clone() } == { a.decay().offset((1) as isize) })
-            && ({ (p).clone() } == { a.decay() }))
+        (({ (q).clone() } == { decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize) })
+            && ({ (p).clone() } == { decay_copy(a.as_pointer().bind_lvalue()) }))
     );
 }
 pub fn main() {

@@ -24,9 +24,9 @@ fn main_0() -> i32 {
     assert!(
         (({
             extract_first_0(
-                buf.decay(),
+                decay_copy(buf.as_pointer().bind_lvalue()),
                 1,
-                Ptr::<i8>::from_string_literal(b"%d"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%d").bind_lvalue()),
                 Box::new([(42).into()]),
             )
         }) == 42)
@@ -35,9 +35,9 @@ fn main_0() -> i32 {
     assert!(
         (({
             extract_first_0(
-                buf.decay(),
+                decay_copy(buf.as_pointer().bind_lvalue()),
                 1,
-                Ptr::<i8>::from_string_literal(b"%d"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%d").bind_lvalue()),
                 Box::new([(65).into()]),
             )
         }) == 65)

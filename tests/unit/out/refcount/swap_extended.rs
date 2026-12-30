@@ -85,7 +85,10 @@ fn main_0() -> i32 {
     });
     object!(j, (Option<Value<i32>>), |j| (j.clone())
         .write((Ptr::alloc(11)).to_owned_opt()));
-    let mut k: Ptr<i32> = ({ (*j.borrow()).as_pointer() });
+    let mut k: Ptr<i32> = (j.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer());
     write!(
         (libcc2rs::cout().bind_lvalue()).as_pointer(),
         "{:}\n",
@@ -93,7 +96,10 @@ fn main_0() -> i32 {
     );
     object!(l, (Option<Value<i32>>), |l| (l.clone())
         .write(Some(new_object::<i32, _, _>(11))));
-    let mut m: Ptr<i32> = ({ (*l.borrow()).as_pointer() });
+    let mut m: Ptr<i32> = (l.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer());
     write!(
         (libcc2rs::cout().bind_lvalue()).as_pointer(),
         "{:}\n",

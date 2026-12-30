@@ -30,9 +30,13 @@ impl Foo {
     pub fn constructor_2(this: Ptr<Self>, kv: LvalueRef<Const<(Value<i32>, Value<i32>)>>) {
         let kv = kv.as_pointer();
         field!(this, v).write(
-            (({ (*kv.upgrade().deref()).1.as_pointer().bind_lvalue_const() })
+            ((((kv).clone())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read()),
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read()),
         );
         (*constructions_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -61,9 +65,16 @@ pub fn test_2() {
             CxxVector::insert_iterators(
                 (v.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
-                (temporary!(__tmp_0 = Rc::new(RefCell::new(src.decay())))).bind_parameter_object(),
-                (temporary!(__tmp_1 = Rc::new(RefCell::new(src.decay().offset((5) as isize)))))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_0 = Rc::new(RefCell::new(decay_copy(src.as_pointer().bind_lvalue())))
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_1 = Rc::new(RefCell::new(
+                        decay_copy(src.as_pointer().bind_lvalue()).offset((5) as isize)
+                    ))
+                ))
+                .bind_parameter_object(),
             );
         }
     });
@@ -90,9 +101,13 @@ pub fn test_3() {
         'loop_: while ((*k.borrow()) <= 5) {
             'for_body: {
                 let __rhs = ((*k.borrow()) * 10);
-                ({ (*src.borrow_mut()).subscript((k.as_pointer()), || 0_i32) })
-                    .as_pointer()
-                    .write(__rhs);
+                ({
+                    let __map = (src.as_pointer()).bind_lvalue().as_pointer();
+                    let __key = (k.as_pointer()).bind_lvalue_const().as_pointer();
+                    __map.with_mut(|__m| __m.subscript(__key, || 0_i32))
+                })
+                .as_pointer()
+                .write(__rhs);
             }
             (*k.borrow_mut()).prefix_inc();
         }
@@ -111,12 +126,14 @@ pub fn test_3() {
                 ParameterObject::bind(__pos.as_pointer()),
                 (temporary!(
                     __tmp_2,
-                    (__tmp_2.as_pointer()).write(Map::begin((src.as_pointer())))
+                    (__tmp_2.as_pointer())
+                        .write(Map::begin((src.as_pointer()).bind_lvalue().as_pointer()))
                 ))
                 .bind_parameter_object(),
                 (temporary!(
                     __tmp_3,
-                    (__tmp_3.as_pointer()).write(Map::end((src.as_pointer())))
+                    (__tmp_3.as_pointer())
+                        .write(Map::end((src.as_pointer()).bind_lvalue().as_pointer()))
                 ))
                 .bind_parameter_object(),
             );
@@ -204,12 +221,14 @@ pub fn test_4() {
                 (v.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
                 (temporary!(
-                    __tmp_4 = Rc::new(RefCell::new(p10_input_iterators_Input { p: src.decay() }))
+                    __tmp_4 = Rc::new(RefCell::new(p10_input_iterators_Input {
+                        p: decay_copy(src.as_pointer().bind_lvalue()),
+                    }))
                 ))
                 .bind_parameter_object(),
                 (temporary!(
                     __tmp_5 = Rc::new(RefCell::new(p10_input_iterators_Input {
-                        p: src.decay().offset((5) as isize),
+                        p: decay_copy(src.as_pointer().bind_lvalue()).offset((5) as isize),
                     }))
                 ))
                 .bind_parameter_object(),
@@ -321,11 +340,15 @@ pub fn test_6() {
     let src: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
     object!(
         first,
-        p10_non_trivial_input_iterators_Input::constructor_1(src.decay())
+        p10_non_trivial_input_iterators_Input::constructor_1(decay_copy(
+            src.as_pointer().bind_lvalue()
+        ))
     );
     object!(
         last,
-        p10_non_trivial_input_iterators_Input::constructor_1(src.decay().offset((3) as isize))
+        p10_non_trivial_input_iterators_Input::constructor_1(
+            decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize)
+        )
     );
     object!(v, (CxxVector<Foo>), |v| {
         temporary!(__tmp_6: Value<p10_non_trivial_input_iterators_Input > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -368,8 +391,10 @@ pub fn test_6() {
                 == 3))
     );
     assert!(
-        (({ { (*first.borrow()).p.clone() } } == { src.decay() })
-            && ({ { (*last.borrow()).p.clone() } } == { src.decay().offset((3) as isize) }))
+        (({ { (*first.borrow()).p.clone() } } == { decay_copy(src.as_pointer().bind_lvalue()) })
+            && ({ { (*last.borrow()).p.clone() } } == {
+                decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize)
+            }))
     );
     assert!((live_5.with(|rc| *rc.borrow()) == 2));
 }

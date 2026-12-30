@@ -143,16 +143,16 @@ fn f29(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
     libcc2rs::is_gteq(a0)
 }
 
-fn f30(a0: libcc2rs::StrongOrdering) -> libcc2rs::WeakOrdering {
-    libcc2rs::WeakOrdering::from(a0)
+unsafe fn f30(a0: LvalueRef<Const<libcc2rs::StrongOrdering>>) -> libcc2rs::WeakOrdering {
+    libcc2rs::WeakOrdering::from(*a0.as_const_ptr())
 }
 
-fn f31(a0: libcc2rs::StrongOrdering) -> libcc2rs::PartialOrdering {
-    libcc2rs::PartialOrdering::from(a0)
+unsafe fn f31(a0: LvalueRef<Const<libcc2rs::StrongOrdering>>) -> libcc2rs::PartialOrdering {
+    libcc2rs::PartialOrdering::from(*a0.as_const_ptr())
 }
 
-fn f32(a0: libcc2rs::WeakOrdering) -> libcc2rs::PartialOrdering {
-    libcc2rs::PartialOrdering::from(a0)
+unsafe fn f32(a0: LvalueRef<Const<libcc2rs::WeakOrdering>>) -> libcc2rs::PartialOrdering {
+    libcc2rs::PartialOrdering::from(*a0.as_const_ptr())
 }
 
 fn f33(a0: libcc2rs::PartialOrdering) -> bool {

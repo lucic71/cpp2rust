@@ -16,8 +16,9 @@ pub fn main() {
 fn main_0() -> i32 {
     let a1: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
     let mut vptr1: AnyPtr = {
-        let mut __tmp_0 = { (a1.decay().offset(0)).to_any() };
-        let __base = ((a1.decay()).to_any()).reinterpret_cast::<u8>();
+        let mut __tmp_0 = { (decay_copy(a1.as_pointer().bind_lvalue()).offset(0)).to_any() };
+        let __base =
+            ((decay_copy(a1.as_pointer().bind_lvalue())).to_any()).reinterpret_cast::<u8>();
         let mut __lo: isize = 0;
         let mut __hi: isize = (1_usize) as isize - 1;
         let mut __found = AnyPtr::default();
@@ -36,7 +37,9 @@ fn main_0() -> i32 {
         }
         __found
     };
-    assert!(({ (vptr1).clone() } == { (a1.decay().offset(0)).to_any() }));
+    assert!(
+        ({ (vptr1).clone() } == { (decay_copy(a1.as_pointer().bind_lvalue()).offset(0)).to_any() })
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

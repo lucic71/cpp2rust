@@ -84,7 +84,10 @@ fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())
@@ -343,10 +346,35 @@ fn main_0() -> i32 {
             .read())
                 == 8))
     );
-    let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([4, 5, 6]))));
-    let __rhs = ({ (*a.borrow())[0_usize] } + { (*a.borrow())[2_usize] });
-    (*a.borrow_mut())[1_usize] = __rhs;
-    assert!(({ (*a.borrow())[1_usize] } == 10));
+    let a: Value<Box<[i32]>> = {
+        temporary!(__tmp_2: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
+        Rc::new(RefCell::new(
+            (temporary!(__tmp_2 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,])))))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(std::mem::take),
+        ))
+    };
+    let __rhs = ((decay_copy((a.as_pointer()).bind_lvalue())
+        .offset((0_usize))
+        .bind_lvalue()
+        .read())
+        + (decay_copy((a.as_pointer()).bind_lvalue())
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()));
+    (decay_copy((a.as_pointer()).bind_lvalue())
+        .offset((1_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(__rhs);
+    assert!(
+        ((decay_copy((a.as_pointer()).bind_lvalue())
+            .offset((1_usize))
+            .bind_lvalue()
+            .read())
+            == 10)
+    );
     return 0;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Point {

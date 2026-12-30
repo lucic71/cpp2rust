@@ -39,12 +39,12 @@ fn main_0() -> i32 {
     let mut fill: u8 = 7_u8;
     let mut n: i32 = 2;
     {
-        let mut __tmp_1 = { (bytes.decay().offset(0)).to_any() };
+        let mut __tmp_1 = { (decay_copy(bytes.as_pointer().bind_lvalue()).offset(0)).to_any() };
         (__tmp_1).memset(((fill as i32) + 1) as u8, (n as usize));
         ((__tmp_1).clone())
     };
     {
-        let mut __tmp_2 = { (bytes.decay().offset(n)).to_any() };
+        let mut __tmp_2 = { (decay_copy(bytes.as_pointer().bind_lvalue()).offset(n)).to_any() };
         (__tmp_2).memset((fill as i32) as u8, ((4 - n) as usize));
         ((__tmp_2).clone())
     };

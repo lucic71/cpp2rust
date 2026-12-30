@@ -27,68 +27,94 @@ fn t6<T2>() -> T2 {
     unimplemented!()
 }
 
-fn f1<T1, const T2: usize>(a0: [T1; T2]) -> *const T1 {
-    a0.as_ptr()
+fn f1<T1, const T2: usize>(a0: LvalueRef<Const<[T1; T2]>>) -> *const T1 {
+    a0.as_const_ptr().cast::<T1>()
 }
 
-fn f2<T1, const T2: usize>(a0: [T1; T2]) -> usize {
+fn f2<T1, const T2: usize>(a0: LvalueRef<Const<[T1; T2]>>) -> usize {
     T2
 }
 
-fn f3<T1, const T2: usize>(a0: &mut [T1; T2]) -> *mut T1 {
-    a0.as_mut_ptr()
+fn f3<T1, const T2: usize>(a0: LvalueRef<[T1; T2]>) -> *mut T1 {
+    a0.as_ptr().cast::<T1>()
 }
 
-unsafe fn f4<T1: MoveConstructible, const T2: usize>(ret: *mut [T1; T2], a0: &mut [T1; T2]) {
+unsafe fn f4<T1: MoveConstructible, const T2: usize>(ret: *mut [T1; T2], a0: RvalueRef<[T1; T2]>) {
+    let __from = a0.as_ptr();
     for __i in 0..T2 {
-        Constructor::construct(&raw mut (*ret)[__i], ((&raw mut a0[__i]).bind_rvalue(),));
+        Constructor::construct(
+            &raw mut (*ret)[__i],
+            ((&raw mut (*__from)[__i]).bind_rvalue(),),
+        );
     }
 }
 
 unsafe fn f5<T1: MoveAssignable, const T2: usize>(
-    a0: &mut [T1; T2],
-    a1: &mut [T1; T2],
+    a0: LvalueRef<[T1; T2]>,
+    a1: RvalueRef<[T1; T2]>,
 ) -> LvalueRef<[T1; T2]> {
+    let __to = a0.as_ptr();
+    let __from = a1.as_ptr();
     for __i in 0..T2 {
-        assign!(a0[__i] = RvalueRef(a1[__i]));
+        assign!((*__to)[__i] = RvalueRef((*__from)[__i]));
     }
-    (&raw mut *a0).bind_lvalue()
-}
-
-unsafe fn f6<T1: CopyConstructible, const T2: usize>(ret: *mut [T1; T2], a0: *const [T1; T2]) {
-    Constructor::construct(ret, ((&raw const *a0).bind_lvalue_const(),))
-}
-
-unsafe fn f7<T1: CopyAssignable, const T2: usize>(
-    a0: &mut [T1; T2],
-    a1: &[T1; T2],
-) -> LvalueRef<[T1; T2]> {
-    for __i in 0..T2 {
-        assign!(a0[__i] = a1[__i]);
-    }
-    (&raw mut *a0).bind_lvalue()
-}
-
-fn f8<T1, const T2: usize>(a0: [T1; T2]) -> [T1; T2] {
     a0
 }
 
-fn f9<const T1: usize, T2, const T3: usize>(a0: &mut [T2; T3]) -> LvalueRef<T2> {
-    (&mut a0[T1]).bind_lvalue()
+unsafe fn f6<T1: CopyConstructible, const T2: usize>(
+    ret: *mut [T1; T2],
+    a0: LvalueRef<Const<[T1; T2]>>,
+) {
+    Constructor::construct(ret, (a0,))
 }
 
-fn f10<const T1: usize, T2, const T3: usize>(a0: &[T2; T3]) -> LvalueRef<Const<T2>> {
-    (&a0[T1]).bind_lvalue_const()
+unsafe fn f7<T1: CopyAssignable, const T2: usize>(
+    a0: LvalueRef<[T1; T2]>,
+    a1: LvalueRef<Const<[T1; T2]>>,
+) -> LvalueRef<[T1; T2]> {
+    let __to = a0.as_ptr();
+    let __from = a1.as_const_ptr();
+    for __i in 0..T2 {
+        assign!((*__to)[__i] = (*__from)[__i]);
+    }
+    a0
 }
 
-fn f11<const T1: usize, T2, const T3: usize>(a0: &mut [T2; T3]) -> RvalueRef<T2> {
-    (&mut a0[T1]).bind_rvalue()
+unsafe fn f8<T1, const T2: usize>(a0: RvalueRef<[T1; T2]>) -> [T1; T2] {
+    a0.as_ptr().read()
 }
 
-fn f12<const T1: usize, T2, const T3: usize>(a0: &[T2; T3]) -> RvalueRef<Const<T2>> {
-    (&a0[T1]).bind_rvalue_const()
+unsafe fn f9<const T1: usize, T2, const T3: usize>(a0: LvalueRef<[T2; T3]>) -> LvalueRef<T2> {
+    (&raw mut (*a0.as_ptr())[T1]).bind_lvalue()
+}
+
+unsafe fn f10<const T1: usize, T2, const T3: usize>(
+    a0: LvalueRef<Const<[T2; T3]>>,
+) -> LvalueRef<Const<T2>> {
+    (&raw const (*a0.as_const_ptr())[T1]).bind_lvalue_const()
+}
+
+unsafe fn f11<const T1: usize, T2, const T3: usize>(a0: RvalueRef<[T2; T3]>) -> RvalueRef<T2> {
+    (&raw mut (*a0.as_ptr())[T1]).bind_rvalue()
+}
+
+unsafe fn f12<const T1: usize, T2, const T3: usize>(
+    a0: RvalueRef<Const<[T2; T3]>>,
+) -> RvalueRef<Const<T2>> {
+    (&raw const (*a0.as_const_ptr())[T1]).bind_rvalue_const()
 }
 
 unsafe fn f13<T1: DefaultConstructible, const T2: usize>(ret: *mut [T1; T2]) {
     Constructor::construct(ret, ())
+}
+
+unsafe fn f14<T1, const T2: usize>(a0: LvalueRef<[T1; T2]>, a1: usize) -> LvalueRef<T1> {
+    (&raw mut (*a0.as_ptr())[a1]).bind_lvalue()
+}
+
+unsafe fn f15<T1, const T2: usize>(
+    a0: LvalueRef<Const<[T1; T2]>>,
+    a1: usize,
+) -> LvalueRef<Const<T1>> {
+    (&raw const (*a0.as_const_ptr())[a1]).bind_lvalue_const()
 }

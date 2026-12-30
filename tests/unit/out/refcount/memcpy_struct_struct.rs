@@ -58,9 +58,10 @@ fn main_0() -> i32 {
     ])));
     let mut table_size: usize = 4_usize;
     {
-        let mut __tmp_0 = { (table.decay().offset(table_size)).to_any() };
+        let mut __tmp_0 =
+            { (decay_copy(table.as_pointer().bind_lvalue()).offset(table_size)).to_any() };
         (__tmp_0).memcpy(
-            &((table.decay().offset(0)).to_any()),
+            &((decay_copy(table.as_pointer().bind_lvalue()).offset(0)).to_any()),
             ((table_size as u64).wrapping_mul((4usize as u64)) as usize),
         );
         ((__tmp_0).clone())

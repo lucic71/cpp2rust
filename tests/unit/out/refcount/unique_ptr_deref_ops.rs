@@ -14,24 +14,46 @@ fn main_0() -> i32 {
     object!(p, (Option<Value<i32>>), |p| (p.clone())
         .write(Some(new_object::<i32, _, _>(10))));
     {
-        ({ (*p.borrow()).as_pointer().bind_lvalue() })
+        ((p.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with_mut(|__v| *__v = *__v + 5)
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()
+        .with_mut(|__v| *__v = *__v + 5)
     };
     {
-        ({ (*p.borrow()).as_pointer().bind_lvalue() })
+        ((p.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with_mut(|__v| *__v = *__v - 3)
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()
+        .with_mut(|__v| *__v = *__v - 3)
     };
     {
-        ({ (*p.borrow()).as_pointer().bind_lvalue() })
+        ((p.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with_mut(|__v| *__v = *__v * 2)
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()
+        .with_mut(|__v| *__v = *__v * 2)
     };
     object!(q, (Option<Value<i32>>), |q| (q.clone())
         .write(Some(new_object::<i32, _, _>(1))));
-    let mut sum: i32 = ((({ (*p.borrow()).as_pointer().bind_lvalue() }).read())
-        + (({ (*q.borrow()).as_pointer().bind_lvalue() }).read()));
+    let mut sum: i32 = (((p.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue()
+        .read())
+        + ((q.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read()));
     assert!((sum == 25));
     return 0;
 }

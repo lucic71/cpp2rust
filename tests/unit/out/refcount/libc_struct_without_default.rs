@@ -26,12 +26,10 @@ impl UserDefined {
         let _a0 = _a0.as_pointer();
         {
             (field_ptr!(this, a)).write((0..1).map(|_| ZeroInitialization::zero_init()).collect());
-            let __p: Ptr<i32> = (field_ptr!(this, a)).decay();
+            let __p: Ptr<i32> = decay_copy((field_ptr!(this, a)).bind_lvalue());
+            let __from: Ptr<i32> = decay_copy((field_ptr!(_a0, a)).bind_rvalue());
             for __i in 0..1 {
-                Constructor::construct(
-                    __p.offset(__i),
-                    ((field_ref!(_a0, a).decay()).offset(__i).bind_rvalue(),),
-                );
+                Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
             }
         };
         Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
@@ -80,8 +78,18 @@ fn main_0() -> i32 {
     (*st.borrow_mut()).st_size = (1024 as ::libc::off_t);
     assert!(({ (*st.borrow()).st_size } == (1024 as ::libc::off_t)));
     object!(ud, UserDefined::constructor_1());
-    elem!(field_ref!(ud.as_pointer(), a).decay(), 0_usize).write(3);
-    assert!(((elem!(field_ref!(ud.as_pointer(), a).decay(), 0_usize).read()) == 3));
+    (decay_copy((field_ptr!(ud.as_pointer(), a)).bind_lvalue())
+        .offset((0_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(3);
+    assert!(
+        ((decay_copy((field_ptr!(ud.as_pointer(), a)).bind_lvalue())
+            .offset((0_usize))
+            .bind_lvalue()
+            .read())
+            == 3)
+    );
     assert!((CxxVector::size((field_ptr!(ud.as_pointer(), v)).bind_lvalue_const()) == 0_usize));
     let mut filt: FieldIsLibcType = <FieldIsLibcType>::default();
     filt.addr.sa_family = 2_u16;

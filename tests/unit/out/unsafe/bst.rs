@@ -80,7 +80,7 @@ unsafe fn main_0() -> i32 {
             value: 4,
         })
     )));
-    let mut ptr1: *mut node_t = (&mut (*(((tree)
+    let mut ptr1: *mut node_t = (&mut (*(((*(&mut tree).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| {
             v as *const node_t as *mut node_t
@@ -89,7 +89,7 @@ unsafe fn main_0() -> i32 {
     .as_ptr() as *mut node_t)) as *mut node_t);
     ptr1 = insert_1(
         ptr1,
-        (&mut (*(((n1)
+        (&mut (*(((*(&mut n1).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| {
                 v as *const node_t as *mut node_t
@@ -99,7 +99,7 @@ unsafe fn main_0() -> i32 {
     );
     ptr1 = insert_1(
         ptr1,
-        (&mut (*(((n2)
+        (&mut (*(((*(&mut n2).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| {
                 v as *const node_t as *mut node_t
@@ -109,7 +109,7 @@ unsafe fn main_0() -> i32 {
     );
     ptr1 = insert_1(
         ptr1,
-        (&mut (*(((n3)
+        (&mut (*(((*(&mut n3).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| {
                 v as *const node_t as *mut node_t
@@ -119,7 +119,7 @@ unsafe fn main_0() -> i32 {
     );
     ptr1 = insert_1(
         ptr1,
-        (&mut (*(((n4)
+        (&mut (*(((*(&mut n4).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| {
                 v as *const node_t as *mut node_t

@@ -30,14 +30,17 @@ pub fn test_1() {
         Constructor::construct(
             (v.clone()),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([
-                    p4_function_pointer_Item { key: 3, payload: 0 },
-                    p4_function_pointer_Item { key: 1, payload: 1 },
-                    p4_function_pointer_Item { key: 3, payload: 2 },
-                    p4_function_pointer_Item { key: 2, payload: 3 },
-                    p4_function_pointer_Item { key: 1, payload: 4 },
-                ]))))
-                .decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([
+                        p4_function_pointer_Item { key: 3, payload: 0 },
+                        p4_function_pointer_Item { key: 1, payload: 1 },
+                        p4_function_pointer_Item { key: 3, payload: 2 },
+                        p4_function_pointer_Item { key: 2, payload: 3 },
+                        p4_function_pointer_Item { key: 1, payload: 4 },
+                    ]))))
+                    .as_pointer())
+                    .bind_lvalue_const(),
+                ),
                 5,
             ))))
             .as_pointer())
@@ -141,7 +144,10 @@ pub fn test_2() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([2, 5, 1, 4, 3,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([2, 5, 1, 4, 3,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())
@@ -200,7 +206,10 @@ pub fn test_3() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([5, 3, 4, 6, 7,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([5, 3, 4, 6, 7,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())

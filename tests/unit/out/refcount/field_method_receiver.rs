@@ -94,14 +94,14 @@ pub fn run_0(mut o: Ptr<S>) {
     assert!((({ Counter::get(LvalueRef::bind(field_ptr!(o, c)),) }) == 2));
     ({
         Counter::add(
-            LvalueRef::bind(array_field_ptr!(o, arr).offset((1) as isize)),
+            LvalueRef::bind(decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((1) as isize)),
             5,
         )
     });
     assert!(
         (({
             Counter::get(LvalueRef::bind(
-                array_field_ptr!(o, arr).offset((1) as isize),
+                decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((1) as isize),
             ))
         }) == 5)
     );
@@ -117,19 +117,19 @@ pub fn run_0(mut o: Ptr<S>) {
     );
     ({
         Counter::take(
-            LvalueRef::bind(array_field_ptr!(o, arr).offset((0) as isize)),
-            (array_field_ptr!(o, arr).offset((1) as isize)),
+            LvalueRef::bind(decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((0) as isize)),
+            (decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((1) as isize)),
         )
     });
     assert!(
         ((({
             Counter::get(LvalueRef::bind(
-                array_field_ptr!(o, arr).offset((0) as isize),
+                decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((0) as isize),
             ))
         }) == 5)
             && (({
                 Counter::get(LvalueRef::bind(
-                    array_field_ptr!(o, arr).offset((1) as isize),
+                    decay_copy(field_ptr!(o, arr).bind_lvalue()).offset((1) as isize),
                 ))
             }) == 0))
     );

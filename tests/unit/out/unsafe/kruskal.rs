@@ -23,7 +23,7 @@ pub unsafe fn partition_0(
     mut end: i32,
 ) -> i32 {
     let arr = (arr.as_ptr() as *mut Option<Box<[Edge]>>);
-    let pivot: *mut Edge = &mut (*(((*arr)
+    let pivot: *mut Edge = &mut (*(((*(arr).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((start as usize))
@@ -34,7 +34,7 @@ pub unsafe fn partition_0(
         let mut i: i32 = ((start) + (1));
         'loop_: while ((i) <= (end)) {
             'for_body: {
-                if (((*(((*arr)
+                if (((*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
@@ -51,21 +51,21 @@ pub unsafe fn partition_0(
     }
     let mut pidx: i32 = ((start) + (count));
     let mut tmp: Edge = Edge {
-        u: (*(((*arr)
+        u: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((pidx as usize))
             .bind_lvalue())
         .as_ptr() as *mut Edge))
             .u,
-        v: (*(((*arr)
+        v: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((pidx as usize))
             .bind_lvalue())
         .as_ptr() as *mut Edge))
             .v,
-        weight: (*(((*arr)
+        weight: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((pidx as usize))
@@ -73,27 +73,27 @@ pub unsafe fn partition_0(
         .as_ptr() as *mut Edge))
             .weight,
     };
-    (*(((*arr)
+    (*(((*(arr).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((pidx as usize))
         .bind_lvalue())
     .as_ptr() as *mut Edge)) = Edge {
-        u: (*(((*arr)
+        u: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((start as usize))
             .bind_lvalue())
         .as_ptr() as *mut Edge))
             .u,
-        v: (*(((*arr)
+        v: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((start as usize))
             .bind_lvalue())
         .as_ptr() as *mut Edge))
             .v,
-        weight: (*(((*arr)
+        weight: (*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((start as usize))
@@ -101,7 +101,7 @@ pub unsafe fn partition_0(
         .as_ptr() as *mut Edge))
             .weight,
     };
-    (*(((*arr)
+    (*(((*(arr).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((start as usize))
@@ -114,7 +114,7 @@ pub unsafe fn partition_0(
     let mut i: i32 = start;
     let mut j: i32 = end;
     'loop_: while ((i) < (pidx)) && ((j) > (pidx)) {
-        'loop_: while (((*(((*arr)
+        'loop_: while (((*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((i as usize))
@@ -125,7 +125,7 @@ pub unsafe fn partition_0(
         {
             i.prefix_inc();
         }
-        'loop_: while (((*(((*arr)
+        'loop_: while (((*(((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
             .add((j as usize))
@@ -138,21 +138,21 @@ pub unsafe fn partition_0(
         }
         if ((i) < (pidx)) && ((j) > (pidx)) {
             tmp = Edge {
-                u: (*(((*arr)
+                u: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .u,
-                v: (*(((*arr)
+                v: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .v,
-                weight: (*(((*arr)
+                weight: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
@@ -160,27 +160,27 @@ pub unsafe fn partition_0(
                 .as_ptr() as *mut Edge))
                     .weight,
             };
-            (*(((*arr)
+            (*(((*(arr).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                 .add((i as usize))
                 .bind_lvalue())
             .as_ptr() as *mut Edge)) = Edge {
-                u: (*(((*arr)
+                u: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((j as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .u,
-                v: (*(((*arr)
+                v: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((j as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .v,
-                weight: (*(((*arr)
+                weight: (*(((*(arr).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((j as usize))
@@ -188,7 +188,7 @@ pub unsafe fn partition_0(
                 .as_ptr() as *mut Edge))
                     .weight,
             };
-            (*(((*arr)
+            (*(((*(arr).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                 .add((j as usize))
@@ -230,13 +230,13 @@ impl DisjointSet {
             let mut i: i32 = 0;
             'loop_: while ((i) < ((*this).n)) {
                 'for_body: {
-                    (*((((*this).parent)
+                    (*(((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                         .as_deref()
                         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                         .add((i as usize))
                         .bind_lvalue())
                     .as_ptr() as *mut i32)) = i;
-                    (*((((*this).rank)
+                    (*(((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
                         .as_deref()
                         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                         .add((i as usize))
@@ -249,7 +249,7 @@ impl DisjointSet {
     }
     pub unsafe fn find(this: LvalueRef<Self>, mut x: i32) -> i32 {
         let this = (this.as_ptr() as *mut DisjointSet);
-        if ((((*this).parent)
+        if (((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((x as usize))
@@ -257,13 +257,13 @@ impl DisjointSet {
             .read())
             != (x))
         {
-            (*((((*this).parent)
+            (*(((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((x as usize))
                 .bind_lvalue())
             .as_ptr() as *mut i32)) = ({
-                let _x: i32 = (((*this).parent)
+                let _x: i32 = ((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                     .add((x as usize))
@@ -272,7 +272,7 @@ impl DisjointSet {
                 DisjointSet::find(LvalueRef::bind(this), _x)
             });
         }
-        return (((*this).parent)
+        return ((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((x as usize))
@@ -286,57 +286,57 @@ impl DisjointSet {
         if ((xset) == (yset)) {
             return;
         }
-        if ((((*this).rank)
+        if (((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((xset as usize))
             .bind_lvalue()
             .read())
-            < (((*this).rank)
+            < ((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((yset as usize))
                 .bind_lvalue()
                 .read()))
         {
-            (*((((*this).parent)
+            (*(((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((xset as usize))
                 .bind_lvalue())
             .as_ptr() as *mut i32)) = yset;
-        } else if ((((*this).rank)
+        } else if (((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((xset as usize))
             .bind_lvalue()
             .read())
-            > (((*this).rank)
+            > ((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((yset as usize))
                 .bind_lvalue()
                 .read()))
         {
-            (*((((*this).parent)
+            (*(((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((yset as usize))
                 .bind_lvalue())
             .as_ptr() as *mut i32)) = xset;
         } else {
-            (*((((*this).parent)
+            (*(((*(&mut (*this).parent).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((yset as usize))
                 .bind_lvalue())
             .as_ptr() as *mut i32)) = xset;
-            (*((((*this).rank)
+            (*(((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((xset as usize))
                 .bind_lvalue())
-            .as_ptr() as *mut i32)) = ((((*this).rank)
+            .as_ptr() as *mut i32)) = (((*(&mut (*this).rank).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((xset as usize))
@@ -347,8 +347,8 @@ impl DisjointSet {
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<DisjointSet>) {
         let _a0 = (_a0.as_ptr() as *mut DisjointSet);
-        (&raw mut (*this).rank).write(((*_a0).rank).take());
-        (&raw mut (*this).parent).write(((*_a0).parent).take());
+        (&raw mut (*this).rank).write((*(&mut (*_a0).rank).bind_rvalue().as_ptr()).take());
+        (&raw mut (*this).parent).write((*(&mut (*_a0).parent).bind_rvalue().as_ptr()).take());
         (&raw mut (*this).n).write((*_a0).n);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -370,7 +370,7 @@ pub struct Graph {
 impl Graph {
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Graph>) {
         let _a0 = (_a0.as_ptr() as *mut Graph);
-        (&raw mut (*this).edges).write(((*_a0).edges).take());
+        (&raw mut (*this).edges).write((*(&mut (*_a0).edges).bind_rvalue().as_ptr()).take());
         (&raw mut (*this).V).write((*_a0).V);
         (&raw mut (*this).E).write((*_a0).E);
     }
@@ -406,21 +406,21 @@ pub unsafe fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
         let mut i: i32 = 0;
         'loop_: while ((i) < ((*graph).E)) {
             'for_body: {
-                let mut x: i32 = (*((((*graph).edges)
+                let mut x: i32 = (*(((*(&mut (*graph).edges).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .u;
-                let mut y: i32 = (*((((*graph).edges)
+                let mut y: i32 = (*(((*(&mut (*graph).edges).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Edge))
                     .v;
-                let mut w: f64 = (*((((*graph).edges)
+                let mut w: f64 = (*(((*(&mut (*graph).edges).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize))
@@ -457,7 +457,7 @@ unsafe fn main_0() -> i32 {
         (&raw mut (*graph).V).write(V);
         (&raw mut (*graph).E).write(E);
     });
-    (*(((graph.edges)
+    (*(((*(&mut graph.edges).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((0_usize))
@@ -467,7 +467,7 @@ unsafe fn main_0() -> i32 {
         v: 1,
         weight: 10_f64,
     };
-    (*(((graph.edges)
+    (*(((*(&mut graph.edges).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((1_usize))
@@ -477,7 +477,7 @@ unsafe fn main_0() -> i32 {
         v: 3,
         weight: 15_f64,
     };
-    (*(((graph.edges)
+    (*(((*(&mut graph.edges).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((2_usize))
@@ -487,7 +487,7 @@ unsafe fn main_0() -> i32 {
         v: 3,
         weight: 4_f64,
     };
-    (*(((graph.edges)
+    (*(((*(&mut graph.edges).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((3_usize))
@@ -497,7 +497,7 @@ unsafe fn main_0() -> i32 {
         v: 0,
         weight: 6_f64,
     };
-    (*(((graph.edges)
+    (*(((*(&mut graph.edges).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
         .add((4_usize))

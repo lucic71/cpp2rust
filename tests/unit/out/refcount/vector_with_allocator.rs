@@ -385,9 +385,16 @@ fn main_0() -> i32 {
             CxxVector::insert_iterators(
                 (v9.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
-                (temporary!(__tmp_6 = Rc::new(RefCell::new(src.decay())))).bind_parameter_object(),
-                (temporary!(__tmp_7 = Rc::new(RefCell::new(src.decay().offset((3) as isize)))))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_6 = Rc::new(RefCell::new(decay_copy(src.as_pointer().bind_lvalue())))
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_7 = Rc::new(RefCell::new(
+                        decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize)
+                    ))
+                ))
+                .bind_parameter_object(),
             );
         }
     });
@@ -407,9 +414,16 @@ fn main_0() -> i32 {
             CxxVector::insert_iterators(
                 (v10.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
-                (temporary!(__tmp_8 = Rc::new(RefCell::new(src.decay())))).bind_parameter_object(),
-                (temporary!(__tmp_9 = Rc::new(RefCell::new(src.decay().offset((3) as isize)))))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_8 = Rc::new(RefCell::new(decay_copy(src.as_pointer().bind_lvalue())))
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_9 = Rc::new(RefCell::new(
+                        decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize)
+                    ))
+                ))
+                .bind_parameter_object(),
             );
         }
     });
@@ -430,9 +444,16 @@ fn main_0() -> i32 {
             CxxVector::insert_iterators(
                 (v11.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
-                (temporary!(__tmp_10 = Rc::new(RefCell::new(src.decay())))).bind_parameter_object(),
-                (temporary!(__tmp_11 = Rc::new(RefCell::new(src.decay().offset((3) as isize)))))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_10 = Rc::new(RefCell::new(decay_copy(src.as_pointer().bind_lvalue())))
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_11 = Rc::new(RefCell::new(
+                        decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize)
+                    ))
+                ))
+                .bind_parameter_object(),
             );
         }
     });
@@ -453,10 +474,18 @@ fn main_0() -> i32 {
             CxxVector::insert_iterators(
                 (v12.clone()).bind_lvalue(),
                 ParameterObject::bind(__pos.as_pointer()),
-                (temporary!(__tmp_12 = Rc::new(RefCell::new(src1.decay()))))
-                    .bind_parameter_object(),
-                (temporary!(__tmp_13 = Rc::new(RefCell::new((src1.decay()).to_end()))))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_12 = Rc::new(RefCell::new(decay_copy(
+                        src1.as_pointer().bind_lvalue_const()
+                    )))
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_13 = Rc::new(RefCell::new(
+                        decay_copy((src1.as_pointer()).bind_lvalue_const()).to_end()
+                    ))
+                ))
+                .bind_parameter_object(),
             );
         }
     });
@@ -470,7 +499,7 @@ fn main_0() -> i32 {
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         10_u8, 20_u8, 30_u8, 40_u8, 50_u8,
     ])));
-    let mut start: Ptr<u8> = buf.decay();
+    let mut start: Ptr<u8> = decay_copy(buf.as_pointer().bind_lvalue());
     let mut len: usize = 5_usize;
     object!(v13, (CxxVector<u8>), |v13| {
         temporary!(__tmp_14: Value<Ptr< u8 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

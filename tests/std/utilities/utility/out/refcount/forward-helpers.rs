@@ -128,7 +128,9 @@ pub fn test_4() {
         Constructor::construct((strings.clone()), ())
     });
     object!(text, (Vec<i8>), |text| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"text")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"text").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (text.clone()).write(__bytes)
     });
@@ -137,17 +139,13 @@ pub fn test_4() {
         (text.as_pointer()).bind_rvalue(),
     );
     assert!(
-        ({
-            match (
-                (CxxVector::element((strings.as_pointer()).bind_lvalue(), (0_usize))).as_pointer(),
-            ) {
-                (__tmp_0,) => (Ptr::<i8>::from_string_literal(b"text")).with_c_str(|__s| {
-                    (*__tmp_0.upgrade().deref())
-                        [..(*__tmp_0.upgrade().deref()).len().saturating_sub(1)]
-                        == *__s
-                }),
-            }
-        })
+        (((CxxVector::element((strings.as_pointer()).bind_lvalue(), (0_usize))).as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"text").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
     );
 }
 #[derive(TypeTraits)]
@@ -275,7 +273,13 @@ pub fn test_8() {
     );
     object!(
         moved,
-        p11_move_if_noexcept_NoexceptMove::constructor_3(RvalueRef::bind(moved_from.as_pointer()))
+        p11_move_if_noexcept_NoexceptMove::constructor_3(RvalueRef::bind(
+            ((moved_from.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .as_pointer()
+        ))
     );
     assert!((({ (*moved.borrow()).value } == 1) && ({ (*moved_from.borrow()).value } == 0)));
     object!(
@@ -284,7 +288,13 @@ pub fn test_8() {
     );
     object!(
         copied,
-        p11_move_if_noexcept_ThrowingMove::constructor_2(LvalueRef::bind(copied_from.as_pointer()))
+        p11_move_if_noexcept_ThrowingMove::constructor_2(LvalueRef::bind(
+            ((copied_from.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .as_pointer()
+        ))
     );
     assert!((({ (*copied.borrow()).value } == 2) && ({ (*copied_from.borrow()).value } == 2)));
 }

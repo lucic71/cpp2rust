@@ -159,12 +159,15 @@ pub fn test_3() {
         Constructor::construct(
             (lengths.clone()),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([
-                    p1_different_types_Meters { value: 1 },
-                    p1_different_types_Meters { value: 2 },
-                    p1_different_types_Meters { value: 3 },
-                ]))))
-                .decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([
+                        p1_different_types_Meters { value: 1 },
+                        p1_different_types_Meters { value: 2 },
+                        p1_different_types_Meters { value: 3 },
+                    ]))))
+                    .as_pointer())
+                    .bind_lvalue_const(),
+                ),
                 3,
             ))))
             .as_pointer())
@@ -197,7 +200,10 @@ pub fn test_3() {
                         __last.as_pointer().bind_lvalue_const(),
                     ) && !Cpp17EqualityComparable::is_equal(
                         Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                        ((__tmp_4).clone()).clone().bind_lvalue_const(),
+                        ((__tmp_4).clone())
+                            .bind_lvalue_const()
+                            .as_pointer()
+                            .bind_lvalue_const(),
                     ) {
                         PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                     }
@@ -265,7 +271,10 @@ pub fn test_3() {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_11).clone()).clone().bind_lvalue_const(),
+                                    ((__tmp_11).clone())
+                                        .bind_lvalue_const()
+                                        .as_pointer()
+                                        .bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(
                                         __it.as_pointer().bind_lvalue(),

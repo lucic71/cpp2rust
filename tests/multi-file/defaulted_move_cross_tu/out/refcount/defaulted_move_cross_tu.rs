@@ -84,7 +84,10 @@ fn main_0() -> i32 {
         Constructor::construct(
             (field_ptr!(t.clone(), v)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 2,
             ))))
             .as_pointer())
@@ -105,7 +108,10 @@ pub fn shuffle_1(mut x: i32) -> i32 {
         Constructor::construct(
             (field_ptr!(t.clone(), v)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 1,
             ))))
             .as_pointer())

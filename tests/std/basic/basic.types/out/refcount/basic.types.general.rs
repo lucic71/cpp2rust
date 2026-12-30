@@ -27,7 +27,7 @@ pub fn test_0() {
     let bytes: Value<Box<[u8]>> =
         Rc::new(RefCell::new((0..8).map(|_| 0_u8).collect::<Box<[u8]>>()));
     {
-        let mut __tmp_0 = { (bytes.decay()).to_any() };
+        let mut __tmp_0 = { (decay_copy(bytes.as_pointer().bind_lvalue())).to_any() };
         (__tmp_0).memcpy(
             &((pm.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
@@ -41,7 +41,7 @@ pub fn test_0() {
     {
         let mut __tmp_1 = { (pm.as_pointer()).to_any() };
         (__tmp_1).memcpy(
-            &((bytes.decay()).to_any()),
+            &((decay_copy(bytes.as_pointer().bind_lvalue())).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
         ((__tmp_1).clone())
@@ -64,7 +64,7 @@ pub fn test_0() {
     assert!(({ (((obj.as_pointer()).member::<i32>((*pm.borrow())).read()) == 4) }));
     let null_pm: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
     {
-        let mut __tmp_2 = { (bytes.decay()).to_any() };
+        let mut __tmp_2 = { (decay_copy(bytes.as_pointer().bind_lvalue())).to_any() };
         (__tmp_2).memcpy(
             &((null_pm.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
@@ -78,7 +78,7 @@ pub fn test_0() {
     {
         let mut __tmp_3 = { (null_pm.as_pointer()).to_any() };
         (__tmp_3).memcpy(
-            &((bytes.decay()).to_any()),
+            &((decay_copy(bytes.as_pointer().bind_lvalue())).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
         ((__tmp_3).clone())

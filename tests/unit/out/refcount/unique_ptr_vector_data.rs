@@ -8,7 +8,13 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn first_0(u: LvalueRef<Const<Option<Value<CxxVector<u8>>>>>) -> Ptr<u8> {
     let u = u.as_pointer();
-    return CxxVector::data(({ (*u.upgrade().deref()).as_pointer() }).bind_lvalue());
+    return CxxVector::data(
+        (((u).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<CxxVector<u8>>>| __p.as_pointer()))
+        .bind_lvalue(),
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -23,7 +29,13 @@ fn main_0() -> i32 {
         })
         .to_owned_opt()
     ));
-    let mut p: Ptr<u8> = CxxVector::data(({ (*v.borrow()).as_pointer() }).bind_lvalue());
+    let mut p: Ptr<u8> = CxxVector::data(
+        ((v.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<CxxVector<u8>>>| __p.as_pointer()))
+        .bind_lvalue(),
+    );
     elem!(p, 2).write(1_u8);
     elem!(({ first_0(LvalueRef::bind(v.as_pointer()),) }), 0).write(5_u8);
     assert!((((elem!(p, 0).read()) as i32) == 5));

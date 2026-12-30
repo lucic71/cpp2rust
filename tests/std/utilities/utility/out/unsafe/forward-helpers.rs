@@ -138,8 +138,10 @@ pub unsafe fn test_4() {
     ));
     CxxVector::push_back_rvalue((&mut strings).bind_lvalue(), (&mut text).bind_rvalue());
     assert!(
-        ((*((CxxVector::element((&mut strings).bind_lvalue(), (0_usize))).as_ptr()
-            as *mut Vec<libc::c_char>))
+        (*((CxxVector::element((&mut strings).bind_lvalue(), (0_usize))).as_ptr()
+            as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
             == {
                 std::slice::from_raw_parts(
                     (c"text".as_ptr()),
@@ -277,7 +279,10 @@ pub unsafe fn test_8() {
     );
     object!(
         moved,
-        p11_move_if_noexcept_NoexceptMove::constructor_3(RvalueRef::bind(&mut moved_from))
+        p11_move_if_noexcept_NoexceptMove::constructor_3(RvalueRef::bind(
+            (((&mut moved_from).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr()
+                as *mut p11_move_if_noexcept_NoexceptMove)
+        ))
     );
     assert!((((moved.value) == (1)) && ((moved_from.value) == (0))));
     object!(
@@ -286,7 +291,13 @@ pub unsafe fn test_8() {
     );
     object!(
         copied,
-        p11_move_if_noexcept_ThrowingMove::constructor_2(LvalueRef::bind(&copied_from))
+        p11_move_if_noexcept_ThrowingMove::constructor_2(LvalueRef::bind(
+            (((&mut copied_from)
+                .bind_lvalue()
+                .as_ptr()
+                .bind_lvalue_const())
+            .as_ptr() as *const p11_move_if_noexcept_ThrowingMove)
+        ))
     );
     assert!((((copied.value) == (2)) && ((copied_from.value) == (2))));
 }

@@ -51,9 +51,9 @@ pub fn test_writes_through_const_3() {
     field!(ms, f).write(4);
     array_elem!(cs, a, 1).write(5);
     assert!((({ (*s.borrow()).f } == 4) && ((array_elem!(s.as_pointer(), a, 1).read()) == 5)));
-    let ca: Ptr<i32> = array_field_ptr!(s.as_pointer(), a);
-    let ma: Ptr<i32> = (ca).clone();
-    elem!(ma, 0).write(6);
+    let ca: Ptr<Box<[i32]>> = field_ptr!(s.as_pointer(), a);
+    let ma: Ptr<Box<[i32]>> = (ca).clone();
+    elem!(decay_copy((ma).clone().bind_lvalue()), 0).write(6);
     assert!(((array_elem!(s.as_pointer(), a, 0).read()) == 6));
     let mut p: Ptr<i32> = (x.as_pointer());
     let d: Ptr<i32> = (p).clone();

@@ -401,26 +401,34 @@ pub fn test_2() {
         ))
     );
     assert!(
-        ((if LessThanComparable::is_less(
-            (third.as_pointer()).clone().bind_lvalue_const(),
-            (half.as_pointer()).clone().bind_lvalue_const(),
-        ) {
-            (half.as_pointer()).bind_lvalue_const()
-        } else {
-            (third.as_pointer()).bind_lvalue_const()
+        (({
+            let __a = (third.as_pointer()).bind_lvalue_const().as_pointer();
+            let __b = (half.as_pointer()).bind_lvalue_const().as_pointer();
+            if LessThanComparable::is_less(
+                __a.clone().bind_lvalue_const(),
+                __b.clone().bind_lvalue_const(),
+            ) {
+                __b.bind_lvalue_const()
+            } else {
+                __a.bind_lvalue_const()
+            }
         })
         .as_pointer()
         .with(|__s| __s.denominator)
             == 2)
     );
     assert!(
-        ((if LessThanComparable::is_less(
-            (half.as_pointer()).clone().bind_lvalue_const(),
-            (third.as_pointer()).clone().bind_lvalue_const(),
-        ) {
-            (half.as_pointer()).bind_lvalue_const()
-        } else {
-            (third.as_pointer()).bind_lvalue_const()
+        (({
+            let __a = (third.as_pointer()).bind_lvalue_const().as_pointer();
+            let __b = (half.as_pointer()).bind_lvalue_const().as_pointer();
+            if LessThanComparable::is_less(
+                __b.clone().bind_lvalue_const(),
+                __a.clone().bind_lvalue_const(),
+            ) {
+                __b.bind_lvalue_const()
+            } else {
+                __a.bind_lvalue_const()
+            }
         })
         .as_pointer()
         .with(|__s| __s.denominator)

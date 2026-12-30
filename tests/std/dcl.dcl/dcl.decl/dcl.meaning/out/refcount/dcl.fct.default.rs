@@ -257,7 +257,10 @@ pub fn test_20() {
     object!(values, (CxxVector<i32>), |values| Constructor::construct(
         (values.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([3, -1_i32, 4, 1, 5,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([3, -1_i32, 4, 1, 5,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())

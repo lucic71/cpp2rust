@@ -13,7 +13,7 @@ pub fn main() {
 fn main_0() -> i32 {
     let arr: Value<Box<[u8]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([10_u8, 20_u8, 30_u8, 40_u8])));
-    let mut same: Ptr<u8> = arr.decay().reinterpret_cast::<u8>();
+    let mut same: Ptr<u8> = decay_copy(arr.as_pointer().bind_lvalue()).reinterpret_cast::<u8>();
     assert!((((elem!(same, 0).read()) as i32) == 10));
     assert!((((elem!(same, 1).read()) as i32) == 20));
     assert!((((elem!(same, 2).read()) as i32) == 30));

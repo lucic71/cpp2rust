@@ -18,21 +18,21 @@ pub struct Holder {
 impl Holder {
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
-        (&raw mut (*this).val).write(((*_a0).val).take());
+        (&raw mut (*this).val).write((*(&mut (*_a0).val).bind_rvalue().as_ptr()).take());
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).val).write(None);
     }
 }
 pub unsafe fn read_val_0(mut h: *const Holder) -> i32 {
-    return (((*h).val)
+    return ((*(&(*h).val).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue()
         .read());
 }
 pub unsafe fn write_val_1(mut h: *const Holder, mut v: i32) {
-    (*((((*h).val)
+    (*(((*(&(*h).val).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
@@ -48,14 +48,14 @@ unsafe fn main_0() -> i32 {
     object!(h, Holder::constructor_1());
     {
         temporary!(__tmp_0: Option<Box<i32>> = ZeroInitialization::zero_init());
-        {
-            (h.val) = (*(temporary!(
+        <Option<Box<i32>> as MoveAssignable>::move_assign(
+            (&mut h.val).bind_lvalue(),
+            (temporary!(
                 __tmp_0,
                 (&raw mut __tmp_0).write(Some(new_object::<i32, _, _>(10)))
-            )))
-            .take();
-            (&raw mut (h.val)).bind_lvalue()
-        }
+            ))
+            .bind_rvalue(),
+        )
     };
     write_val_1((&mut h as *mut Holder).cast_const(), 42);
     assert!(((read_val_0((&mut h as *mut Holder).cast_const(),)) == (42)));

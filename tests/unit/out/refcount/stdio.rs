@@ -48,15 +48,17 @@ pub fn test_fputc_0() {
     };
 }
 pub fn test_fputs_1() {
-    match (Ptr::<i8>::from_string_literal(b"hello")).with_c_bytes(|__bytes| {
-        ((libcc2rs::C_STDOUT
-            .with(|__f| __f.as_pointer())
-            .bind_lvalue())
-        .as_pointer()
-        .read())
-        .with_mut(|__f| __f.write(__bytes))
-            == __bytes.len()
-    }) {
+    match (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue())).with_c_bytes(
+        |__bytes| {
+            ((libcc2rs::C_STDOUT
+                .with(|__f| __f.as_pointer())
+                .bind_lvalue())
+            .as_pointer()
+            .read())
+            .with_mut(|__f| __f.write(__bytes))
+                == __bytes.len()
+        },
+    ) {
         true => 0,
         false => -1,
     };
@@ -73,7 +75,8 @@ pub fn test_fputs_1() {
             _ => -1,
         }
     };
-    let mut s: Ptr<i8> = Ptr::<i8>::from_string_literal(b"from variable");
+    let mut s: Ptr<i8> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"from variable").bind_lvalue());
     match (s).with_c_bytes(|__bytes| {
         ((libcc2rs::C_STDOUT
             .with(|__f| __f.as_pointer())
@@ -105,7 +108,7 @@ pub fn test_fputs_1() {
         (('f' as i32) as i8),
         (('\0' as i32) as i8),
     ])));
-    match (buf.decay()).with_c_bytes(|__bytes| {
+    match (decay_copy(buf.as_pointer().bind_lvalue())).with_c_bytes(|__bytes| {
         ((libcc2rs::C_STDOUT
             .with(|__f| __f.as_pointer())
             .bind_lvalue())
@@ -133,14 +136,17 @@ pub fn test_fputs_1() {
 }
 pub fn test_puts_2() {
     {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"puts hello")).to_c_u8_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"puts hello").bind_lvalue()))
+                .to_c_u8_bytes();
         __bytes.push(b'\n');
         match libcc2rs::c_stdout().with_mut(|__f| __f.write(&__bytes)) == __bytes.len() {
             true => 0,
             false => -1,
         }
     };
-    let mut s: Ptr<i8> = Ptr::<i8>::from_string_literal(b"puts variable");
+    let mut s: Ptr<i8> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"puts variable").bind_lvalue());
     {
         let mut __bytes = (s).to_c_u8_bytes();
         __bytes.push(b'\n');
@@ -176,10 +182,12 @@ pub fn test_fileno_3() {
         .with(|__f| __f.fd)
             == 2)
     );
-    let mut file: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_fileno_test.tmp");
+    let mut file: Ptr<i8> = decay_copy(
+        Ptr::<Box<[i8]>>::from_string_literal(b"cpp2rust_fileno_test.tmp").bind_lvalue(),
+    );
     let mut fp: Ptr<CFile> = match CFile::open(
         &(file).to_c_u8_bytes(),
-        &(Ptr::<i8>::from_string_literal(b"wb")).to_c_u8_bytes(),
+        &(decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"wb").bind_lvalue())).to_c_u8_bytes(),
     ) {
         Some(__f) => Ptr::alloc(__f),
         None => Ptr::null(),

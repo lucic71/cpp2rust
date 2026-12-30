@@ -14,10 +14,7 @@ pub unsafe fn change_0(p: LvalueRef<Option<Box<i32>>>) {
         _,
         _,
     >(7))));
-    {
-        (*p) = (q).take();
-        (&raw mut (*p)).bind_lvalue()
-    };
+    <Option<Box<i32>> as MoveAssignable>::move_assign((p).bind_lvalue(), (&mut q).bind_rvalue());
 }
 pub fn main() {
     unsafe {
@@ -33,7 +30,7 @@ unsafe fn main_0() -> i32 {
     >(5))));
     change_0(LvalueRef::bind(&mut a));
     assert!(
-        (((a)
+        (((*(&mut a).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
             .bind_lvalue()

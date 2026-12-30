@@ -42,17 +42,17 @@ thread_local!(
 thread_local!(
     pub static entries_3: Value<Box<[Entry]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"first"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"first").bind_lvalue()),
             color: Color_RED,
             opt: Option_OPT_NONE,
         },
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"second"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"second").bind_lvalue()),
             color: Color_GREEN,
             opt: Option_OPT_A,
         },
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"third"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"third").bind_lvalue()),
             color: Color_BLUE,
             opt: Option_OPT_C,
         },
@@ -189,9 +189,9 @@ fn main_0() -> i32 {
             == ((Option_OPT_C as i32) as u32))
     );
     let names: Value<Box<[Ptr<i8>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
-        Ptr::<i8>::from_string_literal(b"red"),
-        Ptr::<i8>::from_string_literal(b"green"),
-        Ptr::<i8>::from_string_literal(b"blue"),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"red").bind_lvalue()),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"green").bind_lvalue()),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"blue").bind_lvalue()),
     ])));
     let mut idx: Color = Color_GREEN;
     assert!(({ (((elem!((*names.borrow())[(idx) as usize], 0).read()) as i32) == ('g' as i32)) }));
@@ -209,9 +209,11 @@ fn main_0() -> i32 {
                 == ('b' as i32))
         })
     );
-    let mut pp: Ptr<Ptr<i8>> = (names.decay().offset((idx) as isize));
+    let mut pp: Ptr<Ptr<i8>> =
+        (decay_copy(names.as_pointer().bind_lvalue()).offset((idx) as isize));
     assert!((((elem!((pp.read()), 0).read()) as i32) == ('g' as i32)));
-    let mut pe: Ptr<Entry> = (entries_3.with(|v| v.decay()).offset((idx) as isize));
+    let mut pe: Ptr<Entry> =
+        (decay_copy(entries_3.with(|v| v.as_pointer()).bind_lvalue()).offset((idx) as isize));
     assert!(((pe.with(|__s| __s.opt) as u32) == ((Option_OPT_A as i32) as u32)));
     return 0;
 }

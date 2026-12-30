@@ -126,7 +126,7 @@ pub fn check_name_1(mut family: i32) {
                 ({
                     check_buf_0(
                         fd,
-                        out.decay(),
+                        decay_copy(out.as_pointer().bind_lvalue()),
                         (::std::mem::size_of::<[u8; 136]>() as u32),
                         capacities[(i) as usize],
                         (full.as_pointer()).to_any(),

@@ -45,13 +45,15 @@ pub fn test_0() {
         source,
         ((Value<i32>, Value<p1_constructible_from_Ratio>)),
         |source| (source.clone()).write((
-            Rc::new(RefCell::new((2))),
-            Rc::new(RefCell::new(
-                (p1_constructible_from_Ratio {
+            new_object::<i32, _, _>(((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()),
+            new_object::<p1_constructible_from_Ratio, _, _>(
+                ((Rc::new(RefCell::new(p1_constructible_from_Ratio {
                     numerator: 9,
                     denominator: 3,
-                })
-            ))
+                })))
+                .as_pointer())
+                .bind_rvalue()
+            ),
         ))
     );
     object!(
@@ -63,13 +65,21 @@ pub fn test_0() {
         )
     );
     assert!(
-        ((({ (*converted.borrow()).0.as_pointer().bind_lvalue_const() })
+        ((((converted.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .with(|__s| __s.value)
+            .with(|__p| __p.0.as_pointer())
+            .bind_lvalue_const())
+        .as_pointer()
+        .with(|__s| __s.value)
             == 2)
-            && ((({ (*converted.borrow()).1.as_pointer().bind_lvalue_const() })
+            && ((((converted.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read())
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read())
                 == 3))
     );
 }
@@ -119,6 +129,17 @@ fn main_0() -> i32 {
     ({ test_0() });
     ({ test_1() });
     return 0;
+}
+impl ConstructibleFrom<(Self,)> for p1_constructible_from_Ratio {
+    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+        let (args,) = __args;
+        let args = args.as_pointer();
+        &({
+            let __p = ((p).to_any()).reinterpret_cast::<Self>();
+            (__p.clone()).write(args.read());
+            __p
+        });
+    }
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {

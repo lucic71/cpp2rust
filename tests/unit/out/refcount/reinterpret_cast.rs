@@ -44,17 +44,32 @@ pub fn only_read_1() -> u32 {
     let x: Value<i32> = Rc::new(RefCell::new(-1_i32));
     return (x.as_pointer().reinterpret_cast::<u32>().read());
 }
-pub fn take_arr_ref_2(a: Ptr<u32>) -> u32 {
-    return (elem!(a, 0).read()).wrapping_add((elem!(a, 1).read()));
+pub fn take_arr_ref_2(a: Ptr<Box<[u32]>>) -> u32 {
+    return (elem!(decay_copy((a).clone().bind_lvalue()), 0).read())
+        .wrapping_add((elem!(decay_copy((a).clone().bind_lvalue()), 1).read()));
 }
-pub fn ret_arr_ref_3(a: Ptr<i32>) -> Ptr<u32> {
-    return a.reinterpret_cast::<u32>();
+pub fn ret_arr_ref_3(a: Ptr<Box<[i32]>>) -> Ptr<Box<[u32]>> {
+    return decay_copy((a).clone().bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2);
 }
-pub fn subscript_ptr_casts_on_arr_ref_4(a: Ptr<i32>, ca: Ptr<i32>) -> u32 {
-    let mut u: u32 = (elem!(a.reinterpret_cast::<u32>(), 1).read());
-    let mut s: i32 = (elem!(a.reinterpret_cast::<i32>(), 1).read());
-    let mut c: i32 = (elem!(ca, 1).read());
-    elem!(a.reinterpret_cast::<u32>(), 0).write(77_u32);
+pub fn subscript_ptr_casts_on_arr_ref_4(a: Ptr<Box<[i32]>>, ca: Ptr<Box<[i32]>>) -> u32 {
+    let mut u: u32 = (elem!(
+        decay_copy((a).clone().bind_lvalue()).reinterpret_cast::<u32>(),
+        1
+    )
+    .read());
+    let mut s: i32 = (elem!(
+        decay_copy((a).clone().bind_lvalue()).reinterpret_cast::<i32>(),
+        1
+    )
+    .read());
+    let mut c: i32 = (elem!(decay_copy((ca).clone().bind_lvalue_const()), 1).read());
+    elem!(
+        decay_copy((a).clone().bind_lvalue()).reinterpret_cast::<u32>(),
+        0
+    )
+    .write(77_u32);
     return ((u).wrapping_add((s as u32))).wrapping_add((c as u32));
 }
 thread_local!(
@@ -65,7 +80,7 @@ pub fn counted_ref_6(x: LvalueRef<i32>) -> LvalueRef<i32> {
     (*side_count_5.with(Value::clone).borrow_mut()).prefix_inc();
     return LvalueRef::bind((x).clone());
 }
-pub fn counted_arr_7(a: Ptr<i32>) -> Ptr<i32> {
+pub fn counted_arr_7(a: Ptr<Box<[i32]>>) -> Ptr<Box<[i32]>> {
     (*side_count_5.with(Value::clone).borrow_mut()).prefix_inc();
     return (a).clone();
 }
@@ -140,25 +155,68 @@ pub fn test_reference_casts_8() {
     let pa2: Ptr<Ptr<i32>> = vp.reinterpret_cast::<Ptr<i32>>();
     assert!((((pa2.read()).read()) == 34));
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10, 20])));
-    let uarr: Ptr<u32> = arr.decay().reinterpret_cast::<u32>();
-    assert!((((elem!(uarr, 0).read()) == 10_u32) && ((elem!(uarr, 1).read()) == 20_u32)));
-    elem!(uarr, 1).write(30_u32);
+    let uarr: Ptr<Box<[u32]>> = decay_copy(arr.as_pointer().bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2);
+    assert!(
+        (((elem!(decay_copy((uarr).clone().bind_lvalue()), 0).read()) == 10_u32)
+            && ((elem!(decay_copy((uarr).clone().bind_lvalue()), 1).read()) == 20_u32))
+    );
+    elem!(decay_copy((uarr).clone().bind_lvalue()), 1).write(30_u32);
     assert!(({ ((*arr.borrow())[(1) as usize] == 30) }));
-    assert!((({ take_arr_ref_2(arr.decay().reinterpret_cast::<u32>(),) }) == 40_u32));
-    elem!(({ ret_arr_ref_3(arr.decay(),) }), 0).write(15_u32);
+    assert!(
+        (({
+            take_arr_ref_2(
+                decay_copy(arr.as_pointer().bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2),
+            )
+        }) == 40_u32)
+    );
+    elem!(
+        decay_copy(({ ret_arr_ref_3(arr.as_pointer(),) }).bind_lvalue()),
+        0
+    )
+    .write(15_u32);
     assert!(({ ((*arr.borrow())[(0) as usize] == 15) }));
-    elem!(arr.decay().reinterpret_cast::<u32>(), 1).write(35_u32);
+    elem!(
+        decay_copy(
+            decay_copy(arr.as_pointer().bind_lvalue())
+                .reinterpret_cast::<u32>()
+                .to_array(2)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .write(35_u32);
     assert!(({ ((*arr.borrow())[(1) as usize] == 35) }));
-    let mut decayed: Ptr<u32> = arr.decay().reinterpret_cast::<u32>();
+    let mut decayed: Ptr<u32> = decay_copy(
+        decay_copy(arr.as_pointer().bind_lvalue())
+            .reinterpret_cast::<u32>()
+            .to_array(2)
+            .bind_lvalue(),
+    );
     assert!((((elem!(decayed, 0).read()) == 15_u32) && ((elem!(decayed, 1).read()) == 35_u32)));
-    assert!(((elem!(arr.decay().reinterpret_cast::<u32>(), 1).read()) == 35_u32));
+    assert!(
+        ((elem!(
+            decay_copy(
+                decay_copy(arr.as_pointer().bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2)
+                    .bind_lvalue()
+            ),
+            1
+        )
+        .read())
+            == 35_u32)
+    );
     assert!(
         ({
-            (({ subscript_ptr_casts_on_arr_ref_4(arr.decay(), arr.decay()) }) == 105_u32)
+            (({ subscript_ptr_casts_on_arr_ref_4(arr.as_pointer(), arr.as_pointer()) }) == 105_u32)
                 && ((*arr.borrow())[(0) as usize] == 77)
         })
     );
-    let arrp: Value<Ptr<i32>> = Rc::new(RefCell::new(arr.decay()));
+    let arrp: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
     assert!(
         ((elem!((arrp.as_pointer().reinterpret_cast::<Ptr<u32>>().read()), 1).read()) == 35_u32)
     );
@@ -173,54 +231,101 @@ pub fn test_reference_casts_8() {
     };
     assert!(({ (((*arrp.borrow()).read()) == 77) }));
     let word: Value<u32> = Rc::new(RefCell::new(67305985_u32));
-    let bytes: Ptr<u8> = word.as_pointer().reinterpret_cast::<u8>();
+    let bytes: Ptr<Box<[u8]>> = word.as_pointer().reinterpret_cast::<u8>().to_array(4);
     assert!(
-        ((((((elem!(bytes, 0).read()) as i32) == 1) && (((elem!(bytes, 1).read()) as i32) == 2))
-            && (((elem!(bytes, 2).read()) as i32) == 3))
-            && (((elem!(bytes, 3).read()) as i32) == 4))
+        ((((((elem!(decay_copy((bytes).clone().bind_lvalue()), 0).read()) as i32) == 1)
+            && (((elem!(decay_copy((bytes).clone().bind_lvalue()), 1).read()) as i32) == 2))
+            && (((elem!(decay_copy((bytes).clone().bind_lvalue()), 2).read()) as i32) == 3))
+            && (((elem!(decay_copy((bytes).clone().bind_lvalue()), 3).read()) as i32) == 4))
     );
-    elem!(bytes, 2).write(170_u8);
+    elem!(decay_copy((bytes).clone().bind_lvalue()), 2).write(170_u8);
     assert!(({ ((*word.borrow()) == 78250497_u32) }));
-    elem!(word.as_pointer().reinterpret_cast::<u8>(), 1).write(187_u8);
+    elem!(
+        decay_copy(
+            word.as_pointer()
+                .reinterpret_cast::<u8>()
+                .to_array(4)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .write(187_u8);
     assert!(({ ((*word.borrow()) == 78297857_u32) }));
-    assert!((((elem!(word.as_pointer().reinterpret_cast::<u8>(), 1).read()) as i32) == 187));
-    let bs: Ptr<u8> = Ptr::<i8>::from_string_literal(b"abc").reinterpret_cast::<u8>();
     assert!(
-        ((((((elem!(bs, 0).read()) as i32) == (('a' as i8) as i32))
-            && (((elem!(bs, 1).read()) as i32) == (('b' as i8) as i32)))
-            && (((elem!(bs, 2).read()) as i32) == (('c' as i8) as i32)))
-            && (((elem!(bs, 3).read()) as i32) == 0))
+        (((elem!(
+            decay_copy(
+                word.as_pointer()
+                    .reinterpret_cast::<u8>()
+                    .to_array(4)
+                    .bind_lvalue()
+            ),
+            1
+        )
+        .read()) as i32)
+            == 187)
     );
-    let pbs: Ptr<u8> = Ptr::<i8>::from_string_literal(b"abc").reinterpret_cast::<u8>();
+    let bs: Ptr<Box<[u8]>> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const())
+            .reinterpret_cast::<u8>()
+            .to_array(4);
     assert!(
-        ((((elem!(pbs, 0).read()) as i32) == (('a' as i8) as i32))
-            && (((elem!(pbs, 3).read()) as i32) == 0))
+        ((((((elem!(decay_copy((bs).clone().bind_lvalue_const()), 0).read()) as i32)
+            == (('a' as i8) as i32))
+            && (((elem!(decay_copy((bs).clone().bind_lvalue_const()), 1).read()) as i32)
+                == (('b' as i8) as i32)))
+            && (((elem!(decay_copy((bs).clone().bind_lvalue_const()), 2).read()) as i32)
+                == (('c' as i8) as i32)))
+            && (((elem!(decay_copy((bs).clone().bind_lvalue_const()), 3).read()) as i32) == 0))
+    );
+    let pbs: Ptr<Box<[u8]>> =
+        decay_copy((Ptr::<Box<[i8]>>::from_string_literal(b"abc")).bind_lvalue_const())
+            .reinterpret_cast::<u8>()
+            .to_array(4);
+    assert!(
+        ((((elem!(decay_copy((pbs).clone().bind_lvalue_const()), 0).read()) as i32)
+            == (('a' as i8) as i32))
+            && (((elem!(decay_copy((pbs).clone().bind_lvalue_const()), 3).read()) as i32) == 0))
     );
     assert!(
         (((elem!(
-            Ptr::<i8>::from_string_literal(b"abc").reinterpret_cast::<u8>(),
+            decay_copy(
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const())
+                    .reinterpret_cast::<u8>()
+                    .to_array(4)
+                    .bind_lvalue_const()
+            ),
             1
         )
         .read()) as i32)
             == (('b' as i8) as i32))
     );
-    let wbs: Ptr<u8> =
-        Ptr::<u16>::from_string_literal(&[97 as u16, 0 as u16]).reinterpret_cast::<u8>();
+    let wbs: Ptr<Box<[u8]>> = decay_copy(
+        Ptr::<Box<[u16]>>::from_string_literal(&[97 as u16, 0 as u16]).bind_lvalue_const(),
+    )
+    .reinterpret_cast::<u8>()
+    .to_array(4);
     assert!(
-        ((((((elem!(wbs, 0).read()) as i32) == (('a' as i8) as i32))
-            && (((elem!(wbs, 1).read()) as i32) == 0))
-            && (((elem!(wbs, 2).read()) as i32) == 0))
-            && (((elem!(wbs, 3).read()) as i32) == 0))
+        ((((((elem!(decay_copy((wbs).clone().bind_lvalue_const()), 0).read()) as i32)
+            == (('a' as i8) as i32))
+            && (((elem!(decay_copy((wbs).clone().bind_lvalue_const()), 1).read()) as i32) == 0))
+            && (((elem!(decay_copy((wbs).clone().bind_lvalue_const()), 2).read()) as i32) == 0))
+            && (((elem!(decay_copy((wbs).clone().bind_lvalue_const()), 3).read()) as i32) == 0))
     );
     let wa: Value<WithArray> = Rc::new(RefCell::new(WithArray {
         tag: 7,
         arr: Box::<[_]>::from([100, 200]),
     }));
-    let wa_arr: Ptr<u32> = array_field_ptr!(wa.as_pointer(), arr).reinterpret_cast::<u32>();
-    assert!((((elem!(wa_arr, 0).read()) == 100_u32) && ((elem!(wa_arr, 1).read()) == 200_u32)));
-    elem!(wa_arr, 0).write(111_u32);
+    let wa_arr: Ptr<Box<[u32]>> = decay_copy(field_ptr!(wa.as_pointer(), arr).bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2);
+    assert!(
+        (((elem!(decay_copy((wa_arr).clone().bind_lvalue()), 0).read()) == 100_u32)
+            && ((elem!(decay_copy((wa_arr).clone().bind_lvalue()), 1).read()) == 200_u32))
+    );
+    elem!(decay_copy((wa_arr).clone().bind_lvalue()), 0).write(111_u32);
     assert!(((array_elem!(wa.as_pointer(), arr, 0).read()) == 111));
-    let wa0: Ptr<u32> = array_field_ptr!(wa.as_pointer(), arr).reinterpret_cast::<u32>();
+    let wa0: Ptr<u32> =
+        decay_copy(field_ptr!(wa.as_pointer(), arr).bind_lvalue()).reinterpret_cast::<u32>();
     wa0.write(112_u32);
     assert!(((array_elem!(wa.as_pointer(), arr, 0).read()) == 112));
     let cstyle: Ptr<u32> = x.as_pointer().reinterpret_cast::<u32>();
@@ -272,7 +377,12 @@ pub fn test_reference_casts_8() {
         });
     assert!(({ (side_count_5.with(|rc| *rc.borrow()) == 2) && ((*a.borrow()) == 14) }));
     &(elem!(
-        ({ counted_arr_7(arr.decay(),) }).reinterpret_cast::<u32>(),
+        decay_copy(
+            decay_copy(({ counted_arr_7(arr.as_pointer(),) }).bind_lvalue())
+                .reinterpret_cast::<u32>()
+                .to_array(2)
+                .bind_lvalue()
+        ),
         1
     )
     .read());
@@ -295,18 +405,63 @@ thread_local!(
         Box::<[_]>::from([3, 4]),
     ])));
 );
-pub fn sum_matrix_10(m: Ptr<Box<[u32]>>) -> u32 {
-    return (((elem!(m.offset((0) as isize).decay(), 0).read())
-        .wrapping_add((elem!(m.offset((0) as isize).decay(), 1).read())))
-    .wrapping_add((elem!(m.offset((1) as isize).decay(), 0).read())))
-    .wrapping_add((elem!(m.offset((1) as isize).decay(), 1).read()));
+pub fn sum_matrix_10(m: Ptr<Box<[Box<[u32]>]>>) -> u32 {
+    return (((elem!(
+        decay_copy(
+            decay_copy((m).clone().bind_lvalue_const())
+                .offset((0) as isize)
+                .bind_lvalue_const()
+        ),
+        0
+    )
+    .read())
+    .wrapping_add(
+        (elem!(
+            decay_copy(
+                decay_copy((m).clone().bind_lvalue_const())
+                    .offset((0) as isize)
+                    .bind_lvalue_const()
+            ),
+            1
+        )
+        .read()),
+    ))
+    .wrapping_add(
+        (elem!(
+            decay_copy(
+                decay_copy((m).clone().bind_lvalue_const())
+                    .offset((1) as isize)
+                    .bind_lvalue_const()
+            ),
+            0
+        )
+        .read()),
+    ))
+    .wrapping_add(
+        (elem!(
+            decay_copy(
+                decay_copy((m).clone().bind_lvalue_const())
+                    .offset((1) as isize)
+                    .bind_lvalue_const()
+            ),
+            1
+        )
+        .read()),
+    );
 }
-pub fn matrix_at_11(m: Ptr<Box<[i32]>>, mut i: i32, mut j: i32) -> u32 {
+pub fn matrix_at_11(m: Ptr<Box<[Box<[i32]>]>>, mut i: i32, mut j: i32) -> u32 {
     return (elem!(
-        m.reinterpret_cast::<u32>()
-            .to_array(2)
+        decay_copy(
+            decay_copy(
+                decay_copy((m).clone().bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2)
+                    .to_array(2)
+                    .bind_lvalue()
+            )
             .offset((i) as isize)
-            .decay(),
+            .bind_lvalue()
+        ),
         j
     )
     .read());
@@ -316,11 +471,48 @@ pub fn test_arrays_of_arrays_12() {
         Box::<[_]>::from([1, 2]),
         Box::<[_]>::from([3, 4]),
     ])));
-    let u: Ptr<Box<[u32]>> = m.decay().reinterpret_cast::<u32>().to_array(2);
-    elem!(u.offset((1) as isize).decay(), 0).write(9_u32);
-    elem!(u.offset((0) as isize).decay(), 1)
-        .write({ (elem!(u.offset((0) as isize).decay(), 1).read()).wrapping_add(5_u32) });
-    elem!(u.offset((1) as isize).decay(), 1).with_mut(|__v| {
+    let u: Ptr<Box<[Box<[u32]>]>> = decay_copy(m.as_pointer().bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2)
+        .to_array(2);
+    elem!(
+        decay_copy(
+            decay_copy((u).clone().bind_lvalue())
+                .offset((1) as isize)
+                .bind_lvalue()
+        ),
+        0
+    )
+    .write(9_u32);
+    elem!(
+        decay_copy(
+            decay_copy((u).clone().bind_lvalue())
+                .offset((0) as isize)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .write({
+        (elem!(
+            decay_copy(
+                decay_copy((u).clone().bind_lvalue())
+                    .offset((0) as isize)
+                    .bind_lvalue()
+            ),
+            1
+        )
+        .read())
+        .wrapping_add(5_u32)
+    });
+    elem!(
+        decay_copy(
+            decay_copy((u).clone().bind_lvalue())
+                .offset((1) as isize)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .with_mut(|__v| {
         __v.prefix_inc();
     });
     assert!(
@@ -332,20 +524,33 @@ pub fn test_arrays_of_arrays_12() {
     );
     assert!(
         ((({ sum_matrix_10((u).clone(),) }) == 22_u32)
-            && (({ sum_matrix_10(m.decay().reinterpret_cast::<u32>().to_array(2),) }) == 22_u32))
+            && (({
+                sum_matrix_10(
+                    decay_copy(m.as_pointer().bind_lvalue())
+                        .reinterpret_cast::<u32>()
+                        .to_array(2)
+                        .to_array(2),
+                )
+            }) == 22_u32))
     );
-    assert!((({ matrix_at_11(m.decay(), 1, 1,) }) == 5_u32));
+    assert!((({ matrix_at_11(m.as_pointer(), 1, 1,) }) == 5_u32));
     {
-        let __begin1: Value<Ptr<Box<[u32]>>> = Rc::new(RefCell::new((u).clone()));
-        let __end1: Value<Ptr<Box<[u32]>>> = Rc::new(RefCell::new(u.offset((2_i64) as isize)));
+        let __begin1: Value<Ptr<Box<[u32]>>> =
+            Rc::new(RefCell::new(decay_copy((u).clone().bind_lvalue())));
+        let __end1: Value<Ptr<Box<[u32]>>> = Rc::new(RefCell::new(
+            decay_copy((u).clone().bind_lvalue()).offset((2_i64) as isize),
+        ));
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let row: Ptr<u32> = (*__begin1.borrow()).decay();
+            let row: Ptr<Box<[u32]>> = (*__begin1.borrow()).clone();
             {
-                let __begin2: Value<Ptr<u32>> = Rc::new(RefCell::new((row).clone()));
-                let __end2: Value<Ptr<u32>> = Rc::new(RefCell::new(row.offset((2_i64) as isize)));
+                let __begin2: Value<Ptr<u32>> =
+                    Rc::new(RefCell::new(decay_copy((row).clone().bind_lvalue())));
+                let __end2: Value<Ptr<u32>> = Rc::new(RefCell::new(
+                    decay_copy((row).clone().bind_lvalue()).offset((2_i64) as isize),
+                ));
                 'loop_: for _ in Iterator::new(
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
@@ -362,44 +567,67 @@ pub fn test_arrays_of_arrays_12() {
                 && ((*m.borrow())[(1) as usize][(1) as usize] == 6)
         })
     );
-    let mut flat: Ptr<u32> = m.decay().offset(1).decay().reinterpret_cast::<u32>();
+    let mut flat: Ptr<u32> = decay_copy(
+        decay_copy(m.as_pointer().bind_lvalue())
+            .offset(1)
+            .bind_lvalue(),
+    )
+    .reinterpret_cast::<u32>();
     assert!(((elem!(flat, 0).read()) == 10_u32));
     let s: Value<WithMatrix> = Rc::new(RefCell::new(WithMatrix {
         m: Box::<[_]>::from([Box::<[_]>::from([1, 2]), Box::<[_]>::from([3, 4])]),
     }));
     elem!(
-        array_field_ptr!(s.as_pointer(), m)
-            .reinterpret_cast::<u32>()
-            .to_array(2)
+        decay_copy(
+            decay_copy(
+                decay_copy(field_ptr!(s.as_pointer(), m).bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2)
+                    .to_array(2)
+                    .bind_lvalue()
+            )
             .offset((1) as isize)
-            .decay(),
+            .bind_lvalue()
+        ),
         0
     )
     .write(7_u32);
     assert!(({ ((*s.borrow()).m[(1) as usize][(0) as usize] == 7) }));
     assert!(
         ((elem!(
-            array_field_ptr!(s.as_pointer(), m).reinterpret_cast::<u32>(),
+            decay_copy(
+                decay_copy(field_ptr!(s.as_pointer(), m).bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(4)
+                    .bind_lvalue()
+            ),
             2
         )
         .read())
             == 7_u32)
     );
     assert!(
-        ((array_field_ptr!(s.as_pointer(), m)
-            .offset(1)
-            .decay()
-            .reinterpret_cast::<u32>()
-            .read())
+        ((decay_copy(
+            decay_copy(field_ptr!(s.as_pointer(), m).bind_lvalue())
+                .offset(1)
+                .bind_lvalue()
+        )
+        .reinterpret_cast::<u32>()
+        .read())
             == 7_u32)
     );
     elem!(
-        matrix_9
-            .with(|v| v.decay())
-            .reinterpret_cast::<u32>()
-            .to_array(2)
+        decay_copy(
+            decay_copy(
+                decay_copy(matrix_9.with(|v| v.as_pointer()).bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2)
+                    .to_array(2)
+                    .bind_lvalue()
+            )
             .offset((1) as isize)
-            .decay(),
+            .bind_lvalue()
+        ),
         1
     )
     .write(8_u32);
@@ -411,18 +639,65 @@ pub fn test_arrays_of_arrays_12() {
         }) == 8)
     );
     let line: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4])));
-    let w: Ptr<Box<[u16]>> = line.decay().reinterpret_cast::<u16>().to_array(2);
+    let w: Ptr<Box<[Box<[u16]>]>> = decay_copy(line.as_pointer().bind_lvalue())
+        .reinterpret_cast::<u16>()
+        .to_array(2)
+        .to_array(4);
     assert!(
-        ((((elem!(w.offset((2) as isize).decay(), 0).read()) as i32) == 3)
-            && (((elem!(w.offset((2) as isize).decay(), 1).read()) as i32) == 0))
+        ((((elem!(
+            decay_copy(
+                decay_copy((w).clone().bind_lvalue())
+                    .offset((2) as isize)
+                    .bind_lvalue()
+            ),
+            0
+        )
+        .read()) as i32)
+            == 3)
+            && (((elem!(
+                decay_copy(
+                    decay_copy((w).clone().bind_lvalue())
+                        .offset((2) as isize)
+                        .bind_lvalue()
+                ),
+                1
+            )
+            .read()) as i32)
+                == 0))
     );
-    elem!(w.offset((2) as isize).decay(), 1).write(1_u16);
+    elem!(
+        decay_copy(
+            decay_copy((w).clone().bind_lvalue())
+                .offset((2) as isize)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .write(1_u16);
     assert!(({ ((*line.borrow())[(2) as usize] == 65539) }));
-    let same: Ptr<Box<[i32]>> = line.decay().reinterpret_cast::<i32>().to_array(2);
-    elem!(same.offset((1) as isize).decay(), 1).write(40);
+    let same: Ptr<Box<[Box<[i32]>]>> = decay_copy(line.as_pointer().bind_lvalue())
+        .reinterpret_cast::<i32>()
+        .to_array(2)
+        .to_array(2);
+    elem!(
+        decay_copy(
+            decay_copy((same).clone().bind_lvalue())
+                .offset((1) as isize)
+                .bind_lvalue()
+        ),
+        1
+    )
+    .write(40);
     assert!(({ ((*line.borrow())[(3) as usize] == 40) }));
-    assert!(((m.decay().reinterpret_cast::<u32>().read()) == 2_u32));
-    m.decay().reinterpret_cast::<u32>().write(3_u32);
+    assert!(
+        ((decay_copy(m.as_pointer().bind_lvalue())
+            .reinterpret_cast::<u32>()
+            .read())
+            == 2_u32)
+    );
+    decay_copy(m.as_pointer().bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .write(3_u32);
     assert!(({ ((*m.borrow())[(0) as usize][(0) as usize] == 3) }));
 }
 pub fn add_one_13(mut x: i32) -> i32 {
@@ -443,17 +718,50 @@ pub fn test_function_references_14() {
 }
 pub fn test_parentheses_and_pointers_15() {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2])));
-    let r: Ptr<u32> = ((a.decay()).reinterpret_cast::<u32>());
-    assert!(((elem!((r), 1).read()) == 2_u32));
-    assert!(((elem!((a.decay().reinterpret_cast::<u32>()), 1).read()) == 2_u32));
-    assert!(((elem!((a.decay().reinterpret_cast::<u32>()), 1).read()) == 2_u32));
-    let mut whole: Ptr<Box<[u32]>> = (a.decay().reinterpret_cast::<u32>().to_array(2));
+    let r: Ptr<Box<[u32]>> = (decay_copy((a.as_pointer()).bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2));
+    assert!(((elem!(decay_copy((r).clone().bind_lvalue()), 1).read()) == 2_u32));
+    assert!(
+        ((elem!(
+            decay_copy(
+                (decay_copy(a.as_pointer().bind_lvalue())
+                    .reinterpret_cast::<u32>()
+                    .to_array(2))
+                .bind_lvalue()
+            ),
+            1
+        )
+        .read())
+            == 2_u32)
+    );
+    assert!(
+        ((elem!(
+            (decay_copy(a.as_pointer().bind_lvalue()).reinterpret_cast::<u32>()),
+            1
+        )
+        .read())
+            == 2_u32)
+    );
+    let mut whole: Ptr<Box<[u32]>> = (decay_copy(a.as_pointer().bind_lvalue())
+        .reinterpret_cast::<u32>()
+        .to_array(2));
     index!(whole, 1).write(12_u32);
     assert!(({ ((*a.borrow())[(1) as usize] == 12) }));
-    assert!((((elem!(lit_16.with(Ptr::clone), 2).read()) as i32) == (('c' as i8) as i32)));
+    assert!(
+        (((elem!(
+            decay_copy((lit_16.with(Ptr::clone)).clone().bind_lvalue_const()),
+            2
+        )
+        .read()) as i32)
+            == (('c' as i8) as i32))
+    );
 }
 thread_local!(
-    static lit_16: Ptr<u8> = Ptr::<i8>::from_string_literal(b"abc").reinterpret_cast::<u8>();
+    static lit_16: Ptr<Box<[u8]>> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const())
+            .reinterpret_cast::<u8>()
+            .to_array(4);
 );
 pub fn main() {
     __cpp2rust_init_globals();
@@ -467,7 +775,7 @@ fn main_0() -> i32 {
     assert!((((elem!(bytes, 2).read()) as i32) == 3));
     assert!((((elem!(bytes, 3).read()) as i32) == 4));
     let arr: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_u8, 2_u8, 3_u8, 4_u8])));
-    let mut arr16: Ptr<u16> = arr.decay().reinterpret_cast::<u16>();
+    let mut arr16: Ptr<u16> = decay_copy(arr.as_pointer().bind_lvalue()).reinterpret_cast::<u16>();
     assert!((((elem!(arr16, 0).read()) as i32) == 513));
     assert!((((elem!(arr16, 1).read()) as i32) == 1027));
     ({ test_reference_casts_8() });

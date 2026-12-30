@@ -34,22 +34,22 @@ unsafe fn main_0() -> i32 {
         x: 3,
         y: 4,
     }))));
-    (*(p)
+    (*(*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point))
     .x += 10;
-    (*(p)
+    (*(*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point))
-    .y = (((*(p)
+    .y = (((*(*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point))
-    .x) + ((*(p)
+    .x) + ((*(*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point))
     .y));
     let mut s: i32 = sum_0(
-        (*(((p)
+        (*(((*(&mut p).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point)
             .bind_lvalue())

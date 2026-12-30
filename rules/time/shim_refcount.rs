@@ -4,8 +4,8 @@
 #![forbid(unsafe_code)]
 
 use crate::{
-    ByteRepr, CopyConstructible, DefaultConstructible, MoveConstructible, Ptr, Record, Swappable,
-    TriviallyCopyable, TriviallyDefaultConstructible, ZeroInitialization,
+    ByteRepr, ConstReferenceBinding, CopyConstructible, DefaultConstructible, MoveConstructible,
+    Ptr, Record, Swappable, TriviallyCopyable, TriviallyDefaultConstructible, ZeroInitialization,
 };
 use std::mem::{offset_of, size_of};
 
@@ -64,7 +64,9 @@ impl Tm {
             tm_yday: dt.day_of_year() as i32 - 1,
             tm_isdst: 0,
             tm_gmtoff: dt.offset().seconds() as i64,
-            tm_zone: Ptr::<i8>::from_string_literal(zone),
+            tm_zone: crate::decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(zone).bind_lvalue_const(),
+            ),
         }
     }
 

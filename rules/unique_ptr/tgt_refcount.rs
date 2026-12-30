@@ -33,8 +33,9 @@ fn f1<T1: CppArray<T2>, T2: DefaultConstructible + ZeroInitialization + ByteRepr
     ))))
 }
 
-fn f2<T1: ByteRepr>(a0: Option<Value<T1>>) -> Ptr<T1> {
+fn f2<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<T1>>>>) -> Ptr<T1> {
     a0.as_pointer()
+        .with(|__p: &Option<Value<T1>>| __p.as_pointer())
 }
 
 fn f3<T1: ByteRepr>(ret: Ptr<Option<Value<T1>>>, a0: Ptr<T1>) {
@@ -45,16 +46,20 @@ fn f4<T1: ByteRepr>(ret: Ptr<Option<Value<Box<[T1]>>>>, a0: Ptr<T1>) {
     ret.write(a0.to_owned_opt())
 }
 
-fn f5<T1: ByteRepr>(a0: Ptr<Option<Value<T1>>>, a1: Ptr<T1>) {
-    a0.write(a1.to_owned_opt())
+fn f5<T1: ByteRepr>(a0: LvalueRef<Option<Value<T1>>>, a1: Ptr<T1>) {
+    a0.as_pointer().write(a1.to_owned_opt())
 }
 
-fn f6<T1: ByteRepr>(a0: Ptr<Option<Value<Box<[T1]>>>>, a1: Ptr<T1>) {
-    a0.write(a1.to_owned_opt())
+fn f6<T1: ByteRepr>(a0: LvalueRef<Option<Value<Box<[T1]>>>>, a1: Ptr<T1>) {
+    a0.as_pointer().write(a1.to_owned_opt())
 }
 
-fn f7<T1: ByteRepr>(a0: Option<Value<Box<[T1]>>>) -> Ptr<T1> {
-    a0.decay()
+fn f7<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<Box<[T1]>>>>>) -> Ptr<T1> {
+    a0.as_pointer()
+        .with(|__p: &Option<Value<Box<[T1]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
 }
 
 fn f8<T1: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization + ByteRepr, T2>(
@@ -64,12 +69,12 @@ fn f8<T1: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization + ByteRep
     ret.write(Some(new_object::<T1, _, _>(a0)))
 }
 
-fn f9<T1: ByteRepr>(a0: Ptr<Option<Value<Box<[T1]>>>>) {
-    a0.write(None)
+fn f9<T1: ByteRepr>(a0: LvalueRef<Option<Value<Box<[T1]>>>>) {
+    a0.as_pointer().write(None)
 }
 
-fn f16<T1: ByteRepr>(a0: Ptr<Option<Value<T1>>>) {
-    a0.write(None)
+fn f16<T1: ByteRepr>(a0: LvalueRef<Option<Value<T1>>>) {
+    a0.as_pointer().write(None)
 }
 
 fn f10<T1: ByteRepr>(ret: Ptr<Option<Value<T1>>>) {
@@ -80,51 +85,58 @@ fn f11<T1: ByteRepr>(ret: Ptr<Option<Value<Box<[T1]>>>>) {
     ret.write(None)
 }
 
-fn f12<T1: ByteRepr>(ret: Ptr<Option<Value<T1>>>, a0: &mut Option<Value<T1>>) {
-    ret.write(a0.take())
+fn f12<T1: ByteRepr>(ret: Ptr<Option<Value<T1>>>, a0: RvalueRef<Option<Value<T1>>>) {
+    ret.write(a0.as_pointer().with_mut(Option::take))
 }
 
-fn f13<T1: ByteRepr>(ret: Ptr<Option<Value<Box<[T1]>>>>, a0: &mut Option<Value<Box<[T1]>>>) {
-    ret.write(a0.take())
+fn f13<T1: ByteRepr>(
+    ret: Ptr<Option<Value<Box<[T1]>>>>,
+    a0: RvalueRef<Option<Value<Box<[T1]>>>>,
+) {
+    ret.write(a0.as_pointer().with_mut(Option::take))
 }
 
 fn f14<T1: ByteRepr>(
-    a0: Ptr<Option<Value<T1>>>,
-    a1: &mut Option<Value<T1>>,
+    a0: LvalueRef<Option<Value<T1>>>,
+    a1: RvalueRef<Option<Value<T1>>>,
 ) -> LvalueRef<Option<Value<T1>>> {
-    let __value = a1.take();
-    a0.write(__value);
-    a0.bind_lvalue()
+    <Option<Value<T1>> as MoveAssignable>::move_assign(a0, a1)
 }
 
 fn f15<T1: ByteRepr>(
-    a0: Ptr<Option<Value<Box<[T1]>>>>,
-    a1: &mut Option<Value<Box<[T1]>>>,
+    a0: LvalueRef<Option<Value<Box<[T1]>>>>,
+    a1: RvalueRef<Option<Value<Box<[T1]>>>>,
 ) -> LvalueRef<Option<Value<Box<[T1]>>>> {
-    let __value = a1.take();
-    a0.write(__value);
-    a0.bind_lvalue()
+    <Option<Value<Box<[T1]>>> as MoveAssignable>::move_assign(a0, a1)
 }
 
-fn f17<T1: ByteRepr>(a0: Option<Value<T1>>) -> LvalueRef<T1> {
-    a0.as_pointer().bind_lvalue()
-}
-
-fn f18<T1: ByteRepr>(a0: Option<Value<T1>>) -> Ptr<T1> {
+fn f17<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<T1>>>>) -> LvalueRef<T1> {
     a0.as_pointer()
+        .with(|__p: &Option<Value<T1>>| __p.as_pointer())
+        .bind_lvalue()
+}
+
+fn f18<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<T1>>>>) -> Ptr<T1> {
+    a0.as_pointer()
+        .with(|__p: &Option<Value<T1>>| __p.as_pointer())
 }
 
 fn f19<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<Box<[T1]>>>>>, a1: usize) -> LvalueRef<T1> {
     a0.as_pointer()
-        .with(|__p: &Option<Value<Box<[T1]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[T1]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset(a1)
         .bind_lvalue()
 }
 
-fn f20<T1>(a0: Option<Value<T1>>) -> bool {
-    a0.is_none()
+fn f20<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<T1>>>>) -> bool {
+    a0.as_pointer()
+        .with(|__p: &Option<Value<T1>>| __p.is_none())
 }
 
-fn f21<T1>(a0: Option<Value<T1>>) -> bool {
-    a0.is_some()
+fn f21<T1: ByteRepr>(a0: LvalueRef<Const<Option<Value<T1>>>>) -> bool {
+    a0.as_pointer()
+        .with(|__p: &Option<Value<T1>>| __p.is_some())
 }

@@ -30,8 +30,12 @@ pub struct Outer {
 impl Outer {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
         let _a0 = _a0.as_pointer();
-        (field_ptr!(this, inner))
-            .write(field!(_a0, inner).with_mut(|__v: &mut Option<Value<Inner>>| __v.take()));
+        (field_ptr!(this, inner)).write(
+            (field_ptr!(_a0, inner))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         (field_ptr!(this, inner)).write(None);
@@ -53,24 +57,70 @@ fn main_0() -> i32 {
     });
     {
         field!(
-            ({ ((*({ (*o.borrow()).as_pointer() }).upgrade().deref()).inner).as_pointer() }),
+            (field_ptr!(
+                (o.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<Outer>>| __p.as_pointer()),
+                inner
+            ))
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Inner>>| __p.as_pointer()),
             x
         )
         .with_mut(|__v| *__v = *__v + 5)
     };
-    let mut sum: i32 =
-        (({ ((*({ (*o.borrow()).as_pointer() }).upgrade().deref()).inner).as_pointer() })
-            .with(|__s| __s.x)
-            + ({ ((*({ (*o.borrow()).as_pointer() }).upgrade().deref()).inner).as_pointer() })
-                .with(|__s| __s.y));
+    let mut sum: i32 = ((field_ptr!(
+        (o.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Outer>>| __p.as_pointer()),
+        inner
+    ))
+    .bind_lvalue_const()
+    .as_pointer()
+    .with(|__p: &Option<Value<Inner>>| __p.as_pointer())
+    .with(|__s| __s.x)
+        + (field_ptr!(
+            (o.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Outer>>| __p.as_pointer()),
+            inner
+        ))
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<Inner>>| __p.as_pointer())
+        .with(|__s| __s.y));
     object!(a, (Option<Value<i32>>), |a| (a.clone())
         .write(Some(new_object::<i32, _, _>(100))));
     object!(b, (Option<Value<i32>>), |b| (b.clone())
         .write(Some(new_object::<i32, _, _>(0))));
-    ({ (*b.borrow()).as_pointer().bind_lvalue() })
+    ((b.as_pointer())
+        .bind_lvalue_const()
         .as_pointer()
-        .write((({ (*a.borrow()).as_pointer().bind_lvalue() }).read()));
-    assert!(((sum + (({ (*b.borrow()).as_pointer().bind_lvalue() }).read())) == 135));
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer()
+    .write(
+        ((a.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read()),
+    );
+    assert!(
+        ((sum
+            + ((b.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read()))
+            == 135)
+    );
     return 0;
 }
 pub struct OrphanRuleMarker;

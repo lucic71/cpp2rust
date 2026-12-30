@@ -28,8 +28,10 @@ fn f3(a0: Ptr<CFile>) -> i64 {
     a0.with(|__f| __f.tell())
 }
 
-fn f4(a0: &mut CFile, a1: i64, a2: i32) -> i32 {
-    match a0.seek(a1, a2) {
+fn f4(a0: Ptr<CFile>, a1: i64, a2: i32) -> i32 {
+    let __offset = a1;
+    let __whence = a2;
+    match a0.with_mut(|__f| __f.seek(__offset, __whence)) {
         -1 => -1,
         _ => 0,
     }

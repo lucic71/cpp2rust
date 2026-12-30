@@ -19,16 +19,24 @@ pub struct SafePointer {
 impl SafePointer {
     pub fn inc(this: LvalueRef<Self>) {
         let this = this.as_pointer();
-        ({ ((*this.upgrade().deref()).ptr).as_pointer().bind_lvalue() })
+        ((field_ptr!(this, ptr))
+            .bind_lvalue_const()
             .as_pointer()
-            .with_mut(|__v| {
-                __v.prefix_inc();
-            });
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()
+        .with_mut(|__v| {
+            __v.prefix_inc();
+        });
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<SafePointer>) {
         let _a0 = _a0.as_pointer();
-        (field_ptr!(this, ptr))
-            .write(field!(_a0, ptr).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
+        (field_ptr!(this, ptr)).write(
+            (field_ptr!(_a0, ptr))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         (field_ptr!(this, ptr)).write(None);
@@ -62,71 +70,93 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
         .write(Some(new_object::<i32, _, _>(0))));
     object!(x2, (Option<Value<i32>>), |x2| (x2.clone())
         .write(Some(new_object::<i32, _, _>(0))));
-    ({ (*x2.borrow()).as_pointer().bind_lvalue() })
+    ((x2.as_pointer())
+        .bind_lvalue_const()
         .as_pointer()
-        .write(1);
-    match (x1.as_pointer(),) {
-        (__tmp_0,) => {
-            ({
-                {
-                    let __value = (*x2.borrow_mut()).take();
-                    (__tmp_0).write(__value);
-                    ((__tmp_0).clone()).bind_lvalue()
-                }
-            })
-        }
-    };
-    let mut raw_ptr1: Ptr<i32> = (({ (*x1.borrow()).as_pointer().bind_lvalue() }).as_pointer());
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer()
+    .write(1);
+    <Option<Value<i32>> as MoveAssignable>::move_assign(
+        (x1.as_pointer()).bind_lvalue(),
+        (x2.as_pointer()).bind_rvalue(),
+    );
+    let mut raw_ptr1: Ptr<i32> = (((x1.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer());
     raw_ptr1.with_mut(|__v| {
         __v.prefix_inc();
     });
-    match (field_ptr!(
-        (({ (*safe_ptr.upgrade().deref()).as_pointer().bind_lvalue() }).as_pointer()),
-        ptr
-    ),)
-    {
-        (__tmp_1,) => {
-            ({
-                {
-                    let __value = (*x1.borrow_mut()).take();
-                    (__tmp_1).write(__value);
-                    ((__tmp_1).clone()).bind_lvalue()
-                }
-            })
-        }
-    };
+    <Option<Value<i32>> as MoveAssignable>::move_assign(
+        (field_ptr!(
+            ((((safe_ptr).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
+            ptr
+        ))
+        .bind_lvalue(),
+        (x1.as_pointer()).bind_rvalue(),
+    );
     ({
         SafePointer::inc(LvalueRef::bind(
-            (({ (*safe_ptr.upgrade().deref()).as_pointer().bind_lvalue() }).as_pointer()),
+            ((((safe_ptr).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         ))
     });
     ({
         SafePointer::inc(LvalueRef::bind(
-            (({ (*safe_ptr.upgrade().deref()).as_pointer().bind_lvalue() }).as_pointer()),
+            ((((safe_ptr).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         ))
     });
     object!(x3, (Option<Value<i32>>), |x3| (x3.clone())
         .write(Some(new_object::<i32, _, _>(10))));
     object!(x4, (Option<Value<i32>>), |x4| (x4.clone())
         .write(Some(new_object::<i32, _, _>(20))));
-    ({ (*x3.borrow()).as_pointer().bind_lvalue() })
+    ((x3.as_pointer())
+        .bind_lvalue_const()
         .as_pointer()
-        .write(
-            ((({ (*x3.borrow()).as_pointer().bind_lvalue() }).read())
-                + (({ (*x4.borrow()).as_pointer().bind_lvalue() }).read())),
-        );
-    match (x4.as_pointer(),) {
-        (__tmp_2,) => {
-            ({
-                {
-                    let __value = (*x3.borrow_mut()).take();
-                    (__tmp_2).write(__value);
-                    ((__tmp_2).clone()).bind_lvalue()
-                }
-            })
-        }
-    };
-    let mut raw_ptr2: Ptr<i32> = (({ (*x4.borrow()).as_pointer().bind_lvalue() }).as_pointer());
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer()
+    .write(
+        (((x3.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read())
+            + ((x4.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())),
+    );
+    <Option<Value<i32>> as MoveAssignable>::move_assign(
+        (x4.as_pointer()).bind_lvalue(),
+        (x3.as_pointer()).bind_rvalue(),
+    );
+    let mut raw_ptr2: Ptr<i32> = (((x4.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer());
     {
         raw_ptr2.with_mut(|__v| *__v = *__v + 1)
     };
@@ -138,63 +168,97 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     ));
     ({
         Pair::inc(
-            LvalueRef::bind((({ (*pair.borrow()).as_pointer().bind_lvalue() }).as_pointer())),
+            LvalueRef::bind(
+                (((pair.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<Pair>>| __p.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()),
+            ),
             10,
         )
     });
-    ({
-        ((*({ (*safe_ptr.upgrade().deref()).as_pointer().bind_lvalue() })
+    ((field_ptr!(
+        ((((safe_ptr).clone())
+            .bind_lvalue_const()
             .as_pointer()
-            .upgrade()
-            .deref())
-        .ptr)
-            .as_pointer()
-            .bind_lvalue()
-    })
+            .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()),
+        ptr
+    ))
+    .bind_lvalue_const()
+    .as_pointer()
+    .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+    .bind_lvalue())
     .as_pointer()
     .write(
         ({
             ({
-                (({
-                    ((*({ (*safe_ptr.upgrade().deref()).as_pointer().bind_lvalue() })
+                ((field_ptr!(
+                    ((((safe_ptr).clone())
+                        .bind_lvalue_const()
                         .as_pointer()
-                        .upgrade()
-                        .deref())
-                    .ptr)
-                        .as_pointer()
-                        .bind_lvalue()
-                })
+                        .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+                        .bind_lvalue())
+                    .as_pointer()),
+                    ptr
+                ))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
                 .read())
             } + {
-                ({ (*pair.borrow()).as_pointer().bind_lvalue() })
+                ((pair.as_pointer())
+                    .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__s| (__s).x)
+                    .with(|__p: &Option<Value<Pair>>| __p.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()
+                .with(|__s| (__s).x)
             })
         } + {
-            ({ (*pair.borrow()).as_pointer().bind_lvalue() })
+            ((pair.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .with(|__s| (__s).y)
+                .with(|__p: &Option<Value<Pair>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()
+            .with(|__s| (__s).y)
         }),
     );
 }
 pub fn Consume_1(safe_ptr: ParameterObject<Option<Value<SafePointer>>>) -> i32 {
     let safe_ptr = safe_ptr.as_pointer();
     object!(x, (Option<Value<SafePointer>>), |x| (x.clone()).write(
-        safe_ptr.with_mut(|__v: &mut Option<Value<SafePointer>>| __v.take())
+        ((safe_ptr).clone())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take)
     ));
     object!(p, (Option<Value<Pair>>), |p| (p.clone())
         .write((Ptr::alloc(<Pair>::default())).to_owned_opt()));
-    return ((({
-        ((*({ (*x.borrow()).as_pointer().bind_lvalue() })
+    return (((field_ptr!(
+        (((x.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .upgrade()
-            .deref())
-        .ptr)
-            .as_pointer()
-            .bind_lvalue()
-    })
+            .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
+            .bind_lvalue())
+        .as_pointer()),
+        ptr
+    ))
+    .bind_lvalue_const()
+    .as_pointer()
+    .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+    .bind_lvalue()
     .read())
-        + ({ (*p.borrow()).as_pointer() }).with(|__s| __s.x));
+        + (p.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Pair>>| __p.as_pointer())
+            .with(|__s| __s.x));
 }
 pub fn RndStuff_2() {
     object!(x1, (Option<Value<Box<[i32]>>>), |x1| (x1.clone())
@@ -209,7 +273,10 @@ pub fn RndStuff_2() {
                 ((x2.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -218,7 +285,7 @@ pub fn RndStuff_2() {
             i.prefix_inc();
         }
     }
-    (x2.as_pointer()).write(
+    (x2.as_pointer()).bind_lvalue().as_pointer().write(
         (Ptr::alloc_array((0..200_usize).map(|_| 0_i32).collect::<Box<[i32]>>())).to_owned_opt(),
     );
     {
@@ -228,7 +295,10 @@ pub fn RndStuff_2() {
                 ((x2.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -237,7 +307,12 @@ pub fn RndStuff_2() {
             i.prefix_inc();
         }
     }
-    let mut p2: Ptr<i32> = ({ (*x2.borrow()).decay() });
+    let mut p2: Ptr<i32> = (x2.as_pointer()).bind_lvalue_const().as_pointer().with(
+        |__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        },
+    );
     {
         let mut i: i32 = 0;
         'loop_: while (i < 200) {
@@ -261,7 +336,10 @@ pub fn RndStuff_2() {
                 ((x3.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Pair]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Pair]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -270,7 +348,12 @@ pub fn RndStuff_2() {
             i.prefix_inc();
         }
     }
-    let mut p3_0: Ptr<Pair> = ({ (*x3.borrow()).decay() });
+    let mut p3_0: Ptr<Pair> = (x3.as_pointer()).bind_lvalue_const().as_pointer().with(
+        |__p: &Option<Value<Box<[Pair]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        },
+    );
     {
         let mut i: i32 = 0;
         'loop_: while (i < 10) {
@@ -283,7 +366,10 @@ pub fn RndStuff_2() {
                             ((x3.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[Pair]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[Pair]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((i as usize))
                                 .bind_lvalue())
                             .as_pointer(),
@@ -297,7 +383,7 @@ pub fn RndStuff_2() {
             i.prefix_inc();
         }
     }
-    (x3.as_pointer()).write(
+    (x3.as_pointer()).bind_lvalue().as_pointer().write(
         (Ptr::alloc_array(
             (0..50_usize)
                 .map(|_| <Pair>::default())
@@ -312,7 +398,10 @@ pub fn RndStuff_2() {
                 ((x3.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Pair]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Pair]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -324,7 +413,12 @@ pub fn RndStuff_2() {
             i.prefix_inc();
         }
     }
-    let mut p3_1: Ptr<Pair> = ({ (*x3.borrow()).decay() });
+    let mut p3_1: Ptr<Pair> = (x3.as_pointer()).bind_lvalue_const().as_pointer().with(
+        |__p: &Option<Value<Box<[Pair]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        },
+    );
     assert!(({ (p3_0).clone() } != { (p3_1).clone() }));
     {
         let mut i: i32 = 0;
@@ -338,7 +432,10 @@ pub fn RndStuff_2() {
                             ((x3.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[Pair]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[Pair]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((i as usize))
                                 .bind_lvalue())
                             .as_pointer(),
@@ -360,36 +457,36 @@ pub fn unique_ptr_that_wraps_container_3() {
         )))
     ));
     assert!(
-        ({
-            (((*((v.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p: &Option<Value<Box<[Vec<i8>]>>>| __p.decay())
-                .offset((0_usize))
-                .bind_lvalue())
+        ((((v.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .upgrade()
-            .deref())
-            .len()
-                - 1)
-                == 0_usize)
-        })
+            .with(|__p: &Option<Value<Box<[Vec<i8>]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
+            .offset((0_usize))
+            .bind_lvalue())
+        .as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__v| __v.len() - 1)
+            == 0_usize)
     );
     assert!(
-        ({
-            (((*((v.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p: &Option<Value<Box<[Vec<i8>]>>>| __p.decay())
-                .offset((1_usize))
-                .bind_lvalue())
+        ((((v.as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .upgrade()
-            .deref())
-            .len()
-                - 1)
-                == 0_usize)
-        })
+            .with(|__p: &Option<Value<Box<[Vec<i8>]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
+            .offset((1_usize))
+            .bind_lvalue())
+        .as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__v| __v.len() - 1)
+            == 0_usize)
     );
 }
 #[derive(TypeTraits)]
@@ -515,23 +612,57 @@ pub fn make_unique_constructors_4() {
         }))));
     object!(copy, (Option<Value<Point>>), |copy| (copy.clone()).write(
         Some(new_object::<Point, _, _>({
-            (*({ (*simple.borrow()).as_pointer().bind_lvalue() })
+            (*((simple.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .upgrade()
-                .deref())
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
         }))
     ));
     assert!(
-        ((({ (*simple.borrow()).as_pointer() }).with(|__s| __s.x) == 3)
-            && (({ (*simple.borrow()).as_pointer() }).with(|__s| __s.y) == 4_i64))
+        (((simple.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.x)
+            == 3)
+            && ((simple.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .with(|__s| __s.y)
+                == 4_i64))
     );
     assert!(
-        ((({ (*lvalues.borrow()).as_pointer() }).with(|__s| __s.x) == 5)
-            && (({ (*lvalues.borrow()).as_pointer() }).with(|__s| __s.y) == 5_i64))
+        (((lvalues.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.x)
+            == 5)
+            && ((lvalues.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .with(|__s| __s.y)
+                == 5_i64))
     );
     assert!(
-        ((({ (*copy.borrow()).as_pointer() }).with(|__s| __s.x) == 3)
-            && (({ (*copy.borrow()).as_pointer() }).with(|__s| __s.y) == 4_i64))
+        (((copy.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.x)
+            == 3)
+            && ((copy.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .with(|__s| __s.y)
+                == 4_i64))
     );
     object!(reads_last, (Option<Value<Point>>), |reads_last| {
         (reads_last.clone()).write(Some(new_object::<Point, _, _>((
@@ -542,74 +673,111 @@ pub fn make_unique_constructors_4() {
         ))))
     });
     assert!(
-        ((({ (*reads_last.borrow()).as_pointer() }).with(|__s| __s.x) == 6)
-            && (({ (*reads_last.borrow()).as_pointer() }).with(|__s| __s.y) == 5_i64))
+        (((reads_last.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.x)
+            == 6)
+            && ((reads_last.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .with(|__s| __s.y)
+                == 5_i64))
     );
     object!(self_, (Option<Value<SelfPointer>>), |self_| (self_.clone())
         .write(Some(new_object::<SelfPointer, _, _>((
             <RvalueRef<i32>>::bind((Rc::new(RefCell::new(1))).as_pointer()),
         )))));
     assert!(
-        ({ ({ (*self_.borrow()).as_pointer() }).with(|__s| __s.self_.clone()) } == {
-            ({ (*self_.borrow()).as_pointer() })
+        ({
+            (self_.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<SelfPointer>>| __p.as_pointer())
+                .with(|__s| __s.self_.clone())
+        } == {
+            (self_.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<SelfPointer>>| __p.as_pointer())
         })
     );
     object!(body, (Option<Value<Incremented>>), |body| (body.clone())
         .write(Some(new_object::<Incremented, _, _>((
             <RvalueRef<i32>>::bind((Rc::new(RefCell::new(1))).as_pointer()),
         )))));
-    assert!((({ (*body.borrow()).as_pointer() }).with(|__s| __s.n) == 2));
+    assert!(
+        ((body.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Incremented>>| __p.as_pointer())
+            .with(|__s| __s.n)
+            == 2)
+    );
     object!(in_place, (Option<Value<MoveCounter>>), |in_place| {
         (in_place.clone()).write(Some(new_object::<MoveCounter, _, _>((
             <RvalueRef<i32>>::bind((Rc::new(RefCell::new(0))).as_pointer()),
         ))))
     });
     object!(moved, (Option<Value<MoveCounter>>), |moved| {
-        temporary!(__tmp_3: Value<MoveCounter > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_0: Value<MoveCounter > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         (moved.clone()).write(Some(new_object::<MoveCounter, _, _>((<RvalueRef<
             MoveCounter,
         >>::bind(
             temporary!(
-            __tmp_3,
-            MoveCounter::constructor_1(__tmp_3.as_pointer(), 0)
+            __tmp_0,
+            MoveCounter::constructor_1(__tmp_0.as_pointer(), 0)
         )
         ),))))
     });
     assert!(
-        ((({ (*in_place.borrow()).as_pointer() }).with(|__s| __s.moves) == 0)
-            && (({ (*moved.borrow()).as_pointer() }).with(|__s| __s.moves) == 1))
+        (((in_place.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<MoveCounter>>| __p.as_pointer())
+            .with(|__s| __s.moves)
+            == 0)
+            && ((moved.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<MoveCounter>>| __p.as_pointer())
+                .with(|__s| __s.moves)
+                == 1))
     );
     let buffer: Value<Box<[i8]>> = Rc::new(RefCell::new(i8::array_from_literal(b"a\0")));
-    let text: Value<Ptr<i8>> = Rc::new(RefCell::new(buffer.decay()));
-    let constant_text: Value<Ptr<i8>> = Rc::new(RefCell::new(buffer.decay()));
+    let text: Value<Ptr<i8>> = Rc::new(RefCell::new(decay_copy(buffer.as_pointer().bind_lvalue())));
+    let constant_text: Value<Ptr<i8>> =
+        Rc::new(RefCell::new(decay_copy(buffer.as_pointer().bind_lvalue())));
     {
-        temporary!(__tmp_4: Value<Option<Value<Text>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_1: Value<Option<Value<Text>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            (!((*temporary!(
-                __tmp_4,
-                (__tmp_4.as_pointer()).write(Some(new_object::<Text, _, _>((
+            (!((temporary!(
+                __tmp_1,
+                (__tmp_1.as_pointer()).write(Some(new_object::<Text, _, _>((
                     <LvalueRef<Ptr<i8>>>::bind(text.as_pointer()),
                 ))))
-            )
-            .upgrade()
-            .deref())
+            ))
+            .bind_lvalue_const()
             .as_pointer()
+            .with(|__p: &Option<Value<Text>>| __p.as_pointer())
             .with(|__s| __s.constant)))
         )
     };
     {
-        temporary!(__tmp_5: Value<Option<Value<Text>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<Option<Value<Text>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((*temporary!(
-                __tmp_5,
-                (__tmp_5.as_pointer()).write(Some(new_object::<Text, _, _>((
+            ((temporary!(
+                __tmp_2,
+                (__tmp_2.as_pointer()).write(Some(new_object::<Text, _, _>((
                     <LvalueRef<Ptr<i8>>>::bind(constant_text.as_pointer()),
                     OverloadMarker::<1>,
                 ))))
-            )
-            .upgrade()
-            .deref())
+            ))
+            .bind_lvalue_const()
             .as_pointer()
+            .with(|__p: &Option<Value<Text>>| __p.as_pointer())
             .with(|__s| __s.constant))
         )
     };
@@ -638,15 +806,34 @@ pub fn make_unique_constructors_4() {
                 .collect::<Box<[_]>>(),
         )))));
     assert!(
-        (((({ (*from_size.borrow()).as_pointer() }).with(|__s| __s.y) == 6_i64)
-            && (({ (*moves.borrow()).as_pointer() }).with(|__s| __s.moves) == 6))
-            && ((({ (*scalar.borrow()).as_pointer().bind_lvalue() }).read()) == 6_u64))
+        ((((from_size.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.y)
+            == 6_i64)
+            && ((moves.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<MoveCounter>>| __p.as_pointer())
+                .with(|__s| __s.moves)
+                == 6))
+            && (((scalar.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<u64>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())
+                == 6_u64))
     );
     assert!(
         (((array.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset(({ (*size.borrow()).wrapping_sub(1_usize) }))
             .bind_lvalue()
             .read())
@@ -663,9 +850,13 @@ pub fn make_unique_constructors_4() {
     assert!(
         ({
             ((*destroyed.borrow()) == 0)
-                && ({ ({ (*counter.borrow()).as_pointer() }).with(|__s| __s.target.clone()) } == {
-                    (destroyed.as_pointer())
-                })
+                && ({
+                    (counter.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<DestroyCounter>>| __p.as_pointer())
+                        .with(|__s| __s.target.clone())
+                } == { (destroyed.as_pointer()) })
         })
     );
 }
@@ -677,37 +868,63 @@ fn main_0() -> i32 {
     object!(x, (Option<Value<i32>>), |x| (x.clone())
         .write(Some(new_object::<i32, _, _>(0))));
     object!(safe_ptr, (Option<Value<SafePointer>>), |safe_ptr| {
-        temporary!(__tmp_6: Value<SafePointer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<SafePointer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         (safe_ptr.clone()).write(Some(new_object::<SafePointer, _, _>((<RvalueRef<
             SafePointer,
         >>::bind(
             temporary!(
-            __tmp_6,
+            __tmp_3,
             {
-                (field_ptr!(__tmp_6.as_pointer(), ptr)).write((*x.borrow_mut()).take());
+                (field_ptr!(__tmp_3.as_pointer(), ptr)).write(
+                    (x.as_pointer())
+                        .bind_rvalue()
+                        .as_pointer()
+                        .with_mut(Option::take),
+                );
             }
         )
         ),))))
     });
     ({ DoStuffWithSafePointer_0(LvalueRef::bind(safe_ptr.as_pointer())) });
     {
-        temporary!(__tmp_7: Value<Option<Value<SafePointer>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_4: Value<Option<Value<SafePointer>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_7,
-                    (__tmp_7.as_pointer()).write((*safe_ptr.borrow_mut()).take())
+                    __tmp_4,
+                    (__tmp_4.as_pointer()).write(
+                        (safe_ptr.as_pointer())
+                            .bind_rvalue()
+                            .as_pointer()
+                            .with_mut(Option::take)
+                    )
                 );
-                Consume_1(ParameterObject::bind(__tmp_7.as_pointer()))
+                Consume_1(ParameterObject::bind(__tmp_4.as_pointer()))
             }) == 60)
         )
     };
     object!(p, (Option<Value<i32>>), |p| (p.clone())
         .write((Ptr::alloc(1)).to_owned_opt()));
-    (p.as_pointer()).write((Ptr::alloc(2)).to_owned_opt());
-    assert!(((({ (*p.borrow()).as_pointer().bind_lvalue() }).read()) == 2));
-    (p.as_pointer()).write(None);
-    assert!(({ (*p.borrow()).is_none() }));
+    (p.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .write((Ptr::alloc(2)).to_owned_opt());
+    assert!(
+        (((p.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read())
+            == 2)
+    );
+    (p.as_pointer()).bind_lvalue().as_pointer().write(None);
+    assert!(
+        ((p.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.is_none()))
+    );
     ({ unique_ptr_that_wraps_container_3() });
     ({ make_unique_constructors_4() });
     return 0;

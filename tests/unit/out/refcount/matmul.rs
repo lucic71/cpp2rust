@@ -22,30 +22,32 @@ pub fn matalloc_0(
         'loop_: while (i < n) {
             'for_body: {
                 {
-                    temporary!(__tmp_2: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                    match (
-                        ((m.as_pointer())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| {
-                                __p.decay()
-                            })
-                            .offset((i as usize))
-                            .bind_lvalue())
-                        .as_pointer(),
-                        temporary!(
-                            __tmp_2,
-                            (__tmp_2.as_pointer()).write(Some(Rc::new(RefCell::new(
-                                (0..(p as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
-                            ))))
+                    temporary!(__tmp_1: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                    match (temporary!(
+                        __tmp_1,
+                        (__tmp_1.as_pointer()).write(Some(Rc::new(RefCell::new(
+                            (0..(p as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
+                        ))))
+                    ),)
+                    {
+                        (__tmp_0,) => <Option<Value<Box<[i32]>>> as MoveAssignable>::move_assign(
+                            (((m.as_pointer())
+                                .bind_lvalue_const()
+                                .as_pointer()
+                                .with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| {
+                                    match __p {
+                                        None => Ptr::null(),
+                                        Some(__array) => {
+                                            decay_copy(__array.as_pointer().bind_lvalue())
+                                        }
+                                    }
+                                })
+                                .offset((i as usize))
+                                .bind_lvalue())
+                            .as_pointer())
+                            .bind_lvalue(),
+                            ((__tmp_0).clone()).bind_rvalue(),
                         ),
-                    ) {
-                        (__tmp_0, __tmp_1) => {
-                            let __value =
-                                __tmp_1.with_mut(|__v: &mut Option<Value<Box<[i32]>>>| __v.take());
-                            (__tmp_0).write(__value);
-                            ((__tmp_0).clone()).bind_lvalue()
-                        }
                     }
                 };
                 {
@@ -56,14 +58,22 @@ pub fn matalloc_0(
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| {
-                                    __p.decay()
+                                    match __p {
+                                        None => Ptr::null(),
+                                        Some(__array) => {
+                                            decay_copy(__array.as_pointer().bind_lvalue())
+                                        }
+                                    }
                                 })
                                 .offset((i as usize))
                                 .bind_lvalue())
                             .as_pointer())
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset((j as usize))
                             .bind_lvalue())
                             .as_pointer()
@@ -76,7 +86,12 @@ pub fn matalloc_0(
             i.prefix_inc();
         }
     }
-    (__return.clone()).write((*m.borrow_mut()).take());
+    (__return.clone()).write(
+        (m.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn matmul_1(
@@ -108,7 +123,7 @@ pub fn matmul_1(
                                 let mut k: i32 = 0;
                                 'loop_: while (k < p1) {
                                     'for_body: {
-                                        sum += ( (((((m1 ).clone()).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>> ]>>>| __p.decay()).offset((( i as usize ) )).bind_lvalue() ).as_pointer() ).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[i32 ]>>>| __p.decay()).offset((( k as usize ) )).bind_lvalue() .read()) * (((((m2 ).clone()).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>> ]>>>| __p.decay()).offset((( k as usize ) )).bind_lvalue() ).as_pointer() ).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[i32 ]>>>| __p.decay()).offset((( j as usize ) )).bind_lvalue() .read()) ) ;
+                                        sum += ( (((((m1 ).clone()).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>> ]>>>| match __p { None => Ptr::null(), Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()), }).offset((( i as usize ) )).bind_lvalue() ).as_pointer() ).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[i32 ]>>>| match __p { None => Ptr::null(), Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()), }).offset((( k as usize ) )).bind_lvalue() .read()) * (((((m2 ).clone()).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>> ]>>>| match __p { None => Ptr::null(), Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()), }).offset((( k as usize ) )).bind_lvalue() ).as_pointer() ).bind_lvalue_const().as_pointer().with(|__p: &Option<Value<Box<[i32 ]>>>| match __p { None => Ptr::null(), Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()), }).offset((( j as usize ) )).bind_lvalue() .read()) ) ;
                                     }
                                     k.prefix_inc();
                                 }
@@ -117,14 +132,22 @@ pub fn matmul_1(
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| {
-                                    __p.decay()
+                                    match __p {
+                                        None => Ptr::null(),
+                                        Some(__array) => {
+                                            decay_copy(__array.as_pointer().bind_lvalue())
+                                        }
+                                    }
                                 })
                                 .offset((i as usize))
                                 .bind_lvalue())
                             .as_pointer())
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset((j as usize))
                             .bind_lvalue())
                             .as_pointer()
@@ -137,7 +160,12 @@ pub fn matmul_1(
             i.prefix_inc();
         }
     }
-    (__return.clone()).write((*m3.borrow_mut()).take());
+    (__return.clone()).write(
+        (m3.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn main() {
@@ -161,23 +189,33 @@ fn main_0() -> i32 {
         m3,
         (Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>),
         |m3| {
+            temporary!(__tmp_2: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             temporary!(__tmp_3: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            temporary!(__tmp_4: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             ({
                 temporary!(
-                    __tmp_3,
-                    (__tmp_3.as_pointer()).write((*m1.borrow_mut()).take())
+                    __tmp_2,
+                    (__tmp_2.as_pointer()).write(
+                        (m1.as_pointer())
+                            .bind_rvalue()
+                            .as_pointer()
+                            .with_mut(Option::take)
+                    )
                 );
                 temporary!(
-                    __tmp_4,
-                    (__tmp_4.as_pointer()).write((*m2.borrow_mut()).take())
+                    __tmp_3,
+                    (__tmp_3.as_pointer()).write(
+                        (m2.as_pointer())
+                            .bind_rvalue()
+                            .as_pointer()
+                            .with_mut(Option::take)
+                    )
                 );
                 matmul_1(
                     m3.clone(),
-                    ParameterObject::bind(__tmp_3.as_pointer()),
+                    ParameterObject::bind(__tmp_2.as_pointer()),
                     n,
                     p,
-                    ParameterObject::bind(__tmp_4.as_pointer()),
+                    ParameterObject::bind(__tmp_3.as_pointer()),
                     p,
                     n,
                 )
@@ -188,13 +226,21 @@ fn main_0() -> i32 {
         (((((m3.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| __p.decay())
+            .with(
+                |__p: &Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                }
+            )
             .offset((0_usize))
             .bind_lvalue())
         .as_pointer())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((0_usize))
         .bind_lvalue()
         .read())

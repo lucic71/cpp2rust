@@ -24,10 +24,14 @@ pub unsafe fn test_2() {
     assert!(((v) == (8)));
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1,]) as *const i32), 1)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            1
+        )))
+            .bind_parameter_object(),)
     ));
     let cvec: *const CxxVector<i32> = &vec_;
     CxxVector::push_back_rvalue(

@@ -31,7 +31,7 @@ pub fn hint_1(
     (CxxVector::element(((v).clone()).bind_lvalue(), (2_usize)))
         .as_pointer()
         .write(7);
-    (__return.clone()).write(Map::end(((m).clone())));
+    (__return.clone()).write(Map::end(((m).clone()).bind_lvalue().as_pointer()));
     return;
 }
 pub fn main() {
@@ -49,7 +49,10 @@ fn main_0() -> i32 {
                 object!(v, (CxxVector<i32>), |v| Constructor::construct(
                     (v.clone()),
                     (((Rc::new(RefCell::new(CxxInitializerList::new(
-                        ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
+                        decay_copy(
+                            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).as_pointer())
+                                .bind_lvalue_const()
+                        ),
                         3
                     ))))
                     .as_pointer())
@@ -169,14 +172,24 @@ fn main_0() -> i32 {
                         }
                     };
                 }
-                let inserted: Ptr<CxxVector<i32>> = ((*m.borrow())
-                    .get(&((Rc::new(RefCell::new(1))).as_pointer()))
-                    .expect("out of range!")
-                    .borrow()
-                    .1
-                    .as_pointer()
-                    .bind_lvalue())
-                .as_pointer();
+                let inserted: Ptr<CxxVector<i32>> = {
+                    temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                    ({
+                        temporary!(__tmp_7 = Rc::new(RefCell::new(1)));
+                        ({
+                            let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                            let __key = (__tmp_7.as_pointer()).bind_lvalue_const().as_pointer();
+                            __map
+                                .with(|__m| __m.get(&__key))
+                                .expect("out of range!")
+                                .borrow()
+                                .1
+                                .as_pointer()
+                                .bind_lvalue()
+                        })
+                        .as_pointer()
+                    })
+                };
                 printf!(
                     b"receiver=%d hint=%d source=%d inserted=%d\n",
                     (*a.borrow()),
@@ -211,8 +224,8 @@ impl
         &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<i32>, Value<CxxVector<i32>>)>();
             (__p.clone()).write((
-                Rc::new(RefCell::new((args_2.read()))),
-                Rc::new(RefCell::new(({ (*args_3.upgrade().deref()).clone() }))),
+                new_object::<i32, _, _>(((args_2).clone()).bind_rvalue()),
+                new_object::<CxxVector<i32>, _, _>(((args_3).clone()).bind_lvalue()),
             ));
             __p
         });

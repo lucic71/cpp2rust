@@ -93,7 +93,10 @@ fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 3, 0, 2, 8, 7,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 3, 0, 2, 8, 7,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             6
         ))))
         .as_pointer())
@@ -118,7 +121,12 @@ fn main_0() -> i32 {
         })
     };
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    ({ f1_1(a.decay(), a.decay().offset((2) as isize)) });
+    ({
+        f1_1(
+            decay_copy(a.as_pointer().bind_lvalue()),
+            decay_copy(a.as_pointer().bind_lvalue()).offset((2) as isize),
+        )
+    });
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

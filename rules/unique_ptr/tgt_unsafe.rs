@@ -27,8 +27,9 @@ unsafe fn f1<T1: CppArray<T2>, T2: DefaultConstructible>(ret: *mut Option<Box<[T
             .collect::<Box<[_]>>(),
     ))
 }
-fn f2<T1>(a0: &mut Option<Box<T1>>) -> *mut T1 {
-    a0.as_deref_mut()
+unsafe fn f2<T1>(a0: LvalueRef<Const<Option<Box<T1>>>>) -> *mut T1 {
+    (*a0.as_const_ptr().cast_mut())
+        .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |v| v as *mut T1)
 }
 unsafe fn f3<T1>(ret: *mut Option<Box<T1>>, a0: *mut T1) {
@@ -37,18 +38,19 @@ unsafe fn f3<T1>(ret: *mut Option<Box<T1>>, a0: *mut T1) {
 unsafe fn f4<T1>(ret: *mut Option<Box<T1>>, a0: *mut T1) {
     ret.write(Some(Box::from_raw(a0)))
 }
-unsafe fn f5<T1>(a0: &mut Option<Box<T1>>, a1: *mut T1) {
-    *a0 = if a1.is_null() {
+unsafe fn f5<T1>(a0: LvalueRef<Option<Box<T1>>>, a1: *mut T1) {
+    *a0.as_ptr() = if a1.is_null() {
         None
     } else {
         Some(Box::from_raw(a1))
     }
 }
-unsafe fn f6<T1>(a0: &mut Option<Box<T1>>, a1: *mut T1) {
-    *a0 = Some(Box::from_raw(a1))
+unsafe fn f6<T1>(a0: LvalueRef<Option<Box<T1>>>, a1: *mut T1) {
+    *a0.as_ptr() = Some(Box::from_raw(a1))
 }
-fn f7<T1>(a0: &mut Option<Box<[T1]>>) -> *mut T1 {
-    a0.as_deref_mut()
+unsafe fn f7<T1>(a0: LvalueRef<Const<Option<Box<[T1]>>>>) -> *mut T1 {
+    (*a0.as_const_ptr().cast_mut())
+        .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |s| s.as_mut_ptr())
 }
 
@@ -59,12 +61,12 @@ unsafe fn f8<T1: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization, T
     ret.write(Some(new_object::<T1, _, _>(a0)))
 }
 
-fn f9<T1>(a0: &mut Option<Box<[T1]>>) {
-    *a0 = None
+unsafe fn f9<T1>(a0: LvalueRef<Option<Box<[T1]>>>) {
+    *a0.as_ptr() = None
 }
 
-fn f16<T1>(a0: &mut Option<Box<T1>>) {
-    *a0 = None
+unsafe fn f16<T1>(a0: LvalueRef<Option<Box<T1>>>) {
+    *a0.as_ptr() = None
 }
 
 unsafe fn f10<T1>(ret: *mut Option<Box<T1>>) {
@@ -75,46 +77,53 @@ unsafe fn f11<T1>(ret: *mut Option<Box<[T1]>>) {
     ret.write(None)
 }
 
-unsafe fn f12<T1>(ret: *mut Option<Box<T1>>, a0: &mut Option<Box<T1>>) {
-    ret.write(a0.take())
+unsafe fn f12<T1>(ret: *mut Option<Box<T1>>, a0: RvalueRef<Option<Box<T1>>>) {
+    ret.write((*a0.as_ptr()).take())
 }
 
-unsafe fn f13<T1>(ret: *mut Option<Box<[T1]>>, a0: &mut Option<Box<[T1]>>) {
-    ret.write(a0.take())
+unsafe fn f13<T1>(ret: *mut Option<Box<[T1]>>, a0: RvalueRef<Option<Box<[T1]>>>) {
+    ret.write((*a0.as_ptr()).take())
 }
 
-fn f14<T1>(a0: &mut Option<Box<T1>>, a1: &mut Option<Box<T1>>) -> LvalueRef<Option<Box<T1>>> {
-    *a0 = a1.take();
-    (&raw mut *a0).bind_lvalue()
+unsafe fn f14<T1>(
+    a0: LvalueRef<Option<Box<T1>>>,
+    a1: RvalueRef<Option<Box<T1>>>,
+) -> LvalueRef<Option<Box<T1>>> {
+    <Option<Box<T1>> as MoveAssignable>::move_assign(a0, a1)
 }
 
-fn f15<T1>(a0: &mut Option<Box<[T1]>>, a1: &mut Option<Box<[T1]>>) -> LvalueRef<Option<Box<[T1]>>> {
-    *a0 = a1.take();
-    (&raw mut *a0).bind_lvalue()
+unsafe fn f15<T1>(
+    a0: LvalueRef<Option<Box<[T1]>>>,
+    a1: RvalueRef<Option<Box<[T1]>>>,
+) -> LvalueRef<Option<Box<[T1]>>> {
+    <Option<Box<[T1]>> as MoveAssignable>::move_assign(a0, a1)
 }
 
-fn f17<T1>(a0: &mut Option<Box<T1>>) -> LvalueRef<T1> {
-    a0.as_deref()
+unsafe fn f17<T1>(a0: LvalueRef<Const<Option<Box<T1>>>>) -> LvalueRef<T1> {
+    (*a0.as_const_ptr())
+        .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const T1 as *mut T1)
         .bind_lvalue()
 }
 
-fn f18<T1>(a0: &mut Option<Box<T1>>) -> *mut T1 {
-    a0.as_deref()
+unsafe fn f18<T1>(a0: LvalueRef<Const<Option<Box<T1>>>>) -> *mut T1 {
+    (*a0.as_const_ptr())
+        .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const T1 as *mut T1)
 }
 
-unsafe fn f19<T1>(a0: &mut Option<Box<[T1]>>, a1: usize) -> LvalueRef<T1> {
-    a0.as_deref()
+unsafe fn f19<T1>(a0: LvalueRef<Const<Option<Box<[T1]>>>>, a1: usize) -> LvalueRef<T1> {
+    (*a0.as_const_ptr())
+        .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut T1)
         .add(a1)
         .bind_lvalue()
 }
 
-fn f20<T1>(a0: &mut Option<Box<T1>>) -> bool {
-    a0.is_none()
+unsafe fn f20<T1>(a0: LvalueRef<Const<Option<Box<T1>>>>) -> bool {
+    (*a0.as_const_ptr()).is_none()
 }
 
-fn f21<T1>(a0: &mut Option<Box<T1>>) -> bool {
-    a0.is_some()
+unsafe fn f21<T1>(a0: LvalueRef<Const<Option<Box<T1>>>>) -> bool {
+    (*a0.as_const_ptr()).is_some()
 }

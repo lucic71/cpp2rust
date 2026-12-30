@@ -27,16 +27,45 @@ impl p1_as_const_Counter {
 }
 pub fn test_0() {
     let number: Value<i32> = Rc::new(RefCell::new(3));
-    let ref_: Ptr<i32> = number.as_pointer();
+    let ref_: Ptr<i32> = ((number.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .bind_lvalue_const())
+    .as_pointer();
     assert!(({ (ref_).clone() } == { (number.as_pointer()) }));
     (*number.borrow_mut()) = 4;
     assert!(((ref_.read()) == 4));
-    assert!(({ ((*number.borrow()) == 4) }));
-    let mut pointer: Ptr<i32> = (number.as_pointer());
-    assert!(({ (pointer).clone() } == { (number.as_pointer()) }));
+    assert!(
+        (((number.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .bind_lvalue_const()
+            .read())
+            == 4)
+    );
+    let pointer: Value<Ptr<i32>> = Rc::new(RefCell::new((number.as_pointer())));
+    assert!(
+        ({
+            ((pointer.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const()
+                .read())
+        } == { (number.as_pointer()) })
+    );
     let counter: Value<p1_as_const_Counter> =
         Rc::new(RefCell::new(p1_as_const_Counter { value: 5 }));
-    assert!((({ p1_as_const_Counter::get_2(LvalueRef::bind(counter.as_pointer()),) }) == 5));
+    assert!(
+        (({
+            p1_as_const_Counter::get_2(LvalueRef::bind(
+                ((counter.as_pointer())
+                    .bind_lvalue()
+                    .as_pointer()
+                    .bind_lvalue_const())
+                .as_pointer(),
+            ))
+        }) == 5)
+    );
     assert!((({ p1_as_const_Counter::get_1(LvalueRef::bind(counter.as_pointer()),) }) == 6));
 }
 pub fn main() {

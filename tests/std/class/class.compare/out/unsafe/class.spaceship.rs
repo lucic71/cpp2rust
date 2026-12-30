@@ -347,8 +347,8 @@ pub unsafe fn test_2() {
     );
     assert!(
         (((*(({
-            let __a: *const _ = (&mut third);
-            let __b: *const _ = (&mut half);
+            let __a = (&mut third).bind_lvalue_const().as_const_ptr();
+            let __b = (&mut half).bind_lvalue_const().as_const_ptr();
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
                 __b.bind_lvalue_const()
             } else {
@@ -361,8 +361,8 @@ pub unsafe fn test_2() {
     );
     assert!(
         (((*(({
-            let __a: *const _ = (&mut third);
-            let __b: *const _ = (&mut half);
+            let __a = (&mut third).bind_lvalue_const().as_const_ptr();
+            let __b = (&mut half).bind_lvalue_const().as_const_ptr();
             if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
                 __b.bind_lvalue_const()
             } else {

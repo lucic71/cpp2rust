@@ -46,16 +46,23 @@ pub struct P {
 }
 pub fn typed_0() {
     let w: Value<W> = Rc::new(RefCell::new(<W>::default()));
-    let mut p: Ptr<S> = (array_field_ptr!(w.as_pointer(), arr).offset((2) as isize));
+    let mut p: Ptr<S> =
+        (decay_copy(field_ptr!(w.as_pointer(), arr).bind_lvalue()).offset((2) as isize));
     let mut q: Ptr<S> = ((w.as_pointer())
         .reinterpret_cast::<i8>()
         .offset((::std::mem::size_of::<i32>()) as isize)
         .offset(((2_usize).wrapping_mul((8usize as usize))) as isize))
     .reinterpret_cast::<S>();
     assert!(({ (p).clone() } == { (q).clone() }));
-    assert!(({ (array_field_ptr!(w.as_pointer(), arr).offset((1) as isize)) } < { (q).clone() }));
     assert!(
-        (((q).clone() - (array_field_ptr!(w.as_pointer(), arr).offset((0) as isize))) as i64
+        ({ (decay_copy(field_ptr!(w.as_pointer(), arr).bind_lvalue()).offset((1) as isize)) } < {
+            (q).clone()
+        })
+    );
+    assert!(
+        (((q).clone()
+            - (decay_copy(field_ptr!(w.as_pointer(), arr).bind_lvalue()).offset((0) as isize)))
+            as i64
             == 2_i64)
     );
     let v: Value<i32> = Rc::new(RefCell::new(0));
@@ -65,19 +72,19 @@ pub fn typed_0() {
         (v.as_pointer()),
         (v.as_pointer()),
     ])));
-    let mut e: Ptr<Ptr<i32>> = (ptrs.decay().offset(2));
-    let mut f: Ptr<Ptr<i32>> = (ptrs
-        .decay()
+    let mut e: Ptr<Ptr<i32>> = (decay_copy(ptrs.as_pointer().bind_lvalue()).offset(2));
+    let mut f: Ptr<Ptr<i32>> = (decay_copy(ptrs.as_pointer().bind_lvalue())
         .reinterpret_cast::<i8>()
         .offset(((2_usize).wrapping_mul((8usize as usize))) as isize))
     .reinterpret_cast::<Ptr<i32>>();
     assert!(({ (e).clone() } == { (f).clone() }));
-    assert!(({ (ptrs.decay().offset(1)) } < { (f).clone() }));
-    assert!(({ (f).clone() } < { (ptrs.decay().offset(3)) }));
-    assert!((((f).clone() - ptrs.decay()) as i64 == 2_i64));
+    assert!(({ (decay_copy(ptrs.as_pointer().bind_lvalue()).offset(1)) } < { (f).clone() }));
+    assert!(({ (f).clone() } < { (decay_copy(ptrs.as_pointer().bind_lvalue()).offset(3)) }));
+    assert!((((f).clone() - decay_copy(ptrs.as_pointer().bind_lvalue())) as i64 == 2_i64));
     let s: Value<P> = Rc::new(RefCell::new(<P>::default()));
     let mut a: Ptr<Ptr<i32>> = (field_ptr!(s.as_pointer(), a));
-    let mut b: Ptr<Ptr<i32>> = (array_field_ptr!(s.as_pointer(), arr).offset((1) as isize));
+    let mut b: Ptr<Ptr<i32>> =
+        (decay_copy(field_ptr!(s.as_pointer(), arr).bind_lvalue()).offset((1) as isize));
     assert!(({ (a).clone() } < { (b).clone() }));
     assert!(
         ({

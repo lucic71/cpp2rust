@@ -12,7 +12,7 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    let mut p: Ptr<i32> = arr.decay();
+    let mut p: Ptr<i32> = decay_copy(arr.as_pointer().bind_lvalue());
     p.delete();
     return 0;
 }

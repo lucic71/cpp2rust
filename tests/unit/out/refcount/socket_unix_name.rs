@@ -44,9 +44,12 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
             })
         );
         assert!(
-            (((array_field_ptr!(
-                ((full.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>()),
-                sun_path
+            (((decay_copy(
+                field_ptr!(
+                    ((full.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>()),
+                    sun_path
+                )
+                .bind_lvalue()
             ))
             .to_any())
             .memcmp(&((path).to_any()), ((path).to_c_string_iterator().count()))
@@ -63,9 +66,9 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
     printf!(
         b"%s: length %u\n",
         if !(path).is_null() {
-            Ptr::<i8>::from_string_literal(b"named")
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"named").bind_lvalue())
         } else {
-            Ptr::<i8>::from_string_literal(b"unnamed")
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"unnamed").bind_lvalue())
         },
         ((*actual.borrow()) as u32)
     );
@@ -87,14 +90,17 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
                 let out: Value<Box<[u8]>> =
                     Rc::new(RefCell::new((0..136).map(|_| 0_u8).collect::<Box<[u8]>>()));
                 {
-                    let mut __tmp_3 = { (out.decay()).to_any() };
+                    let mut __tmp_3 = { (decay_copy(out.as_pointer().bind_lvalue())).to_any() };
                     (__tmp_3).memset((165) as u8, (::std::mem::size_of::<[u8; 136]>()));
                     ((__tmp_3).clone())
                 };
                 let len: Value<libc::socklen_t> = Rc::new(RefCell::new(capacities[(i) as usize]));
                 assert!(
                     ({
-                        let mut __tmp_4 = { out.decay().reinterpret_cast::<libcc2rs::Sockaddr>() };
+                        let mut __tmp_4 = {
+                            decay_copy(out.as_pointer().bind_lvalue())
+                                .reinterpret_cast::<libcc2rs::Sockaddr>()
+                        };
                         let mut __tmp_5 = { (len.as_pointer()) };
                         match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>(
                             (fd),
@@ -117,7 +123,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
                     (*actual.borrow())
                 } as u32);
                 assert!(
-                    (((out.decay()).to_any())
+                    (((decay_copy(out.as_pointer().bind_lvalue())).to_any())
                         .memcmp(&((full.as_pointer()).to_any()), (copied as usize))
                         == 0)
                 );
@@ -195,9 +201,12 @@ fn main_0() -> i32 {
     let mut un: Ptr<libcc2rs::SockaddrUn> =
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
     {
-        let mut __tmp_9 = { (array_field_ptr!(un, sun_path)).to_any() };
+        let mut __tmp_9 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
         (__tmp_9).memcpy(
-            &((Ptr::<i8>::from_string_literal(b"socket-unix-name")).to_any()),
+            &((decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"socket-unix-name").bind_lvalue(),
+            ))
+            .to_any()),
             (::std::mem::size_of::<[i8; 17]>()),
         );
         ((__tmp_9).clone())
@@ -206,7 +215,7 @@ fn main_0() -> i32 {
         (match Sockaddr::decode(
             &((addr.as_pointer()).reinterpret_cast::<libcc2rs::Sockaddr>()),
             (((2_usize as usize).wrapping_add(
-                (array_field_ptr!(un, sun_path))
+                (decay_copy(field_ptr!(un, sun_path).bind_lvalue()))
                     .to_c_string_iterator()
                     .count()
             )) as libc::socklen_t)
@@ -224,10 +233,12 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    ({ check_name_0(fd, array_field_ptr!(un, sun_path)) });
+    ({ check_name_0(fd, decay_copy(field_ptr!(un, sun_path).bind_lvalue())) });
     assert!((FdRegistry::close((fd)) == 0));
     assert!(
-        (match (array_field_ptr!(un, sun_path)).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+        (match (decay_copy(field_ptr!(un, sun_path).bind_lvalue()))
+            .with_c_bytes(|__path| nix::unistd::unlink(__path))
+        {
             Ok(()) => 0,
             Err(__e) => {
                 libcc2rs::cpp2rust_errno().write(__e as i32);

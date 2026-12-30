@@ -27,7 +27,7 @@ pub struct Outer {
 impl Outer {
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
         let _a0 = (_a0.as_ptr() as *mut Outer);
-        (&raw mut (*this).inner).write(((*_a0).inner).take());
+        (&raw mut (*this).inner).write((*(&mut (*_a0).inner).bind_rvalue().as_ptr()).take());
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).inner).write(None);
@@ -49,25 +49,31 @@ unsafe fn main_0() -> i32 {
             }),
         ),))))
     });
-    (*((*(o)
+    (*(*(&mut (*(*(&mut o).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Outer as *mut Outer))
     .inner)
-        .as_deref()
-        .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
+        .bind_lvalue_const()
+        .as_const_ptr())
+    .as_deref()
+    .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
     .x += 5;
-    let mut sum: i32 = (((*((*(o)
+    let mut sum: i32 = (((*(*(&mut (*(*(&mut o).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Outer as *mut Outer))
     .inner)
-        .as_deref()
-        .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
-    .x) + ((*((*(o)
+        .bind_lvalue_const()
+        .as_const_ptr())
+    .as_deref()
+    .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
+    .x) + ((*(*(&mut (*(*(&mut o).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const Outer as *mut Outer))
     .inner)
-        .as_deref()
-        .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
+        .bind_lvalue_const()
+        .as_const_ptr())
+    .as_deref()
+    .map_or(::std::ptr::null_mut(), |v| v as *const Inner as *mut Inner))
     .y));
     object!(a, (Option<Box<i32>>), |a| (a).write(Some(new_object::<
         i32,
@@ -79,18 +85,18 @@ unsafe fn main_0() -> i32 {
         _,
         _,
     >(0))));
-    (*(((b)
+    (*(((*(&mut b).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
-    .as_ptr() as *mut i32)) = ((a)
+    .as_ptr() as *mut i32)) = ((*(&mut a).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue()
         .read());
     assert!(
         (((sum)
-            + ((b)
+            + ((*(&mut b).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
                 .bind_lvalue()
@@ -105,7 +111,7 @@ impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for Outer {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
         &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
             Outer::constructor_3(__p, RvalueRef::bind(args));
             __p
         });

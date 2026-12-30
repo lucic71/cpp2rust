@@ -297,12 +297,6 @@ std::string Converter::ConvertPointerReceiver(
   return std::format("({} as {})", ptr, param_type);
 }
 
-std::string Converter::ConvertElementPtr(clang::Expr *arg) {
-  auto elem = ctx_.getAsArrayType(arg->getType())->getElementType();
-  return std::format("({} as {})", ConvertFreshPointer(arg),
-                     ToStringBase(ctx_.getPointerType(elem)));
-}
-
 Converter::Temporary Converter::CreateTemporary(clang::Expr *init,
                                                 clang::QualType bound_type) {
   bool extended = IsExtendedTemporary(init->IgnoreImpCasts());
@@ -375,7 +369,7 @@ Converter::Temporary Converter::CreateTemporary(clang::Expr *init,
   }
   temporary.ref = TemporaryPointer(name, type, is_static);
   if (!is_static) {
-    temporary.expression = TemporaryReferencePointer(temporary.binding, type);
+    temporary.expression = temporary.binding;
     temporary.binding += ';';
   }
   borrows_ = outer_borrows;
@@ -397,11 +391,6 @@ std::string Converter::TemporaryPointer(std::string_view name, clang::QualType,
                                         bool is_static) {
   return is_static ? std::format("& mut *& raw mut {}", name)
                    : std::format("& mut {}", name);
-}
-
-std::string Converter::TemporaryReferencePointer(std::string pointer,
-                                                 clang::QualType) {
-  return pointer;
 }
 
 std::string Converter::ConvertLValue(clang::Expr *expr) {
@@ -1204,16 +1193,7 @@ bool Converter::IsPassThroughRule(clang::Expr *expr) {
   }
   // The rule returns its argument.
   auto *ph = std::get_if<TranslationRule::PlaceholderFragment>(&rule->body[0]);
-  if (!ph) {
-    return false;
-  }
-  // A pointer to the elements of a container argument is a new pointer.
-  auto *call = clang::dyn_cast<clang::CallExpr>(expr);
-  return !call || !ParamIsElementPtr(
-                      expr,
-                      RuleRegistry::GetRuleArgs(ctx_, call, call->getArgs(),
-                                                call->getNumArgs())[ph->n],
-                      ph->n);
+  return ph != nullptr;
 }
 
 bool Converter::RecordDerivesCopy(clang::QualType type) {
@@ -6908,10 +6888,7 @@ const std::string &Converter::TempMaterializationCtx::GetOrMaterialize(
 void Converter::PlaceholderCtx::dump() const {
   llvm::errs() << "is_receiver: " << is_receiver
                << ", is_cpp_ptr: " << is_cpp_ptr
-               << ", maps_to_rust_ptr: " << maps_to_rust_ptr
-               << ", declared_in_rule_as_rust_ptr: "
-               << declared_in_rule_as_rust_ptr
-               << ", access: " << static_cast<int>(access)
+               << ", binds_reference: " << binds_reference
                << ", arg_idx: " << arg_idx
                << ", materialize_idx: " << materialize_idx << '\n';
 }
@@ -6924,10 +6901,6 @@ std::string Converter::ConvertPlaceholder(clang::Expr *expr, clang::Expr *arg,
       rule_temporaries_in_place_ && !ph_ctx.conditional &&
           (is_call ? !CallCanReturnArg(ctx_, expr, ph_ctx.arg_idx)
                    : inline_temporaries_));
-  if (ph_ctx.declared_in_rule_as_rust_ptr && arg->getType()->isArrayType()) {
-    return ConvertElementPtr(arg);
-  }
-
   if (auto *init =
           RuleRegistry::BuildParamConversion(ctx_, expr, ph_ctx.arg_idx, arg)) {
     Buffer buf(*this);
@@ -6962,33 +6935,12 @@ std::string Converter::ConvertPlaceholder(clang::Expr *expr, clang::Expr *arg,
     }
   }
 
-  // A pointer to the elements of the container is a new pointer, whatever the
-  // rule does with it.
-  if ((ph_ctx.needs_pointer_receiver() || ph_ctx.needs_ptr_wrap()) &&
-      ParamIsElementPtr(expr, arg, ph_ctx.arg_idx)) {
-    return ConvertElementPtr(arg);
-  }
-
   if (ph_ctx.needs_pointer_receiver()) {
-    // A reference marker is bound to the pointer, which it takes by value
-    // and does not cast.
-    bool binds = RuleRegistry::ParamBindsReference(ctx_, expr, ph_ctx.arg_idx);
-    auto param_type = binds ? std::string()
-                            : Mapper::GetParamType(*this, expr, ph_ctx.arg_idx);
-    bool borrowed =
-        !binds && (ph_ctx.access == TranslationRule::Access::kBorrow ||
-                   ph_ctx.access == TranslationRule::Access::kBorrowMut);
-    PushExprKind push(*this, borrowed ? ExprKind::Object : ExprKind::XValue);
-    return ConvertPointerReceiver(arg, param_type, ph_ctx.implicit_convert_to);
+    PushExprKind push(*this, ExprKind::XValue);
+    return ConvertPointerReceiver(arg, "", ph_ctx.implicit_convert_to);
   }
 
-  // A container reached through a pointer, e.g., a reference, is indexed
-  // through an explicit reference to it.
-  ScopedValue autoref(
-      autoref_mut_,
-      ph_ctx.is_index_base
-          ? std::optional(ph_ctx.access == TranslationRule::Access::kBorrowMut)
-          : std::nullopt);
+  ScopedValue no_autoref(autoref_mut_, std::nullopt);
 
   if (ph_ctx.needs_object_receiver()) {
     Buffer buf(*this);
@@ -7019,55 +6971,13 @@ std::string Converter::ConvertPlaceholder(clang::Expr *expr, clang::Expr *arg,
     return ConvertFreshObject(arg);
   }
 
-  if (ph_ctx.needs_lvalue()) {
-    return ConvertBorrowMut(arg);
-  }
-
-  // The rule takes the argument by value from an rvalue reference parameter,
-  // e.g., push_back(T &&), and so C++ moves it.
-  if (MovesRuleArg(expr, ph_ctx.arg_idx, arg, ph_ctx.access)) {
-    if (auto *record = arg->getType()->getAsCXXRecordDecl();
-        record && IsUserDefinedDecl(record)) {
-      if (auto moved = ConvertMoveConstruction(arg)) {
-        return *moved;
-      }
-      if (TypeIsCopyable(arg->getType())) {
-        return ConvertRValue(arg);
-      }
-      return ConvertFreshRValue(arg);
-    }
-  }
-
-  // C++ constructs the object from a temporary too, e.g., push_back(T(1)),
-  // which runs user code only for a user-defined type.
-  if (auto *record = arg->getType()->getAsCXXRecordDecl();
-      record && IsUserDefinedDecl(record) &&
-      clang::isa<clang::MaterializeTemporaryExpr>(arg) &&
-      (ph_ctx.access == TranslationRule::Access::kTake ||
-       ph_ctx.access == TranslationRule::Access::kMove)) {
+  // An argument that C++ moves from is moved from.
+  if (MovesFromArg(expr, ph_ctx.arg_idx, arg)) {
     if (auto moved = ConvertMoveConstruction(arg)) {
       return *moved;
     }
   }
-
-  if (ph_ctx.access == TranslationRule::Access::kTake) {
-    if (clang::isa<clang::MaterializeTemporaryExpr>(arg) ||
-        arg->getType().isTriviallyCopyableType(ctx_)) {
-      return ConvertFreshRValue(arg);
-    }
-    return ConvertTake(arg);
-  }
-
-  if (ph_ctx.access == TranslationRule::Access::kMove) {
-    if (MovesFromArg(expr, ph_ctx.arg_idx, arg)) {
-      if (auto moved = ConvertMoveConstruction(arg)) {
-        return *moved;
-      }
-    }
-    return ConvertFreshRValue(arg, ph_ctx.implicit_convert_to);
-  }
-
-  return ConvertRValue(arg, ph_ctx.implicit_convert_to);
+  return ConvertFreshRValue(arg, ph_ctx.implicit_convert_to);
 }
 
 std::optional<std::string>
@@ -7110,16 +7020,6 @@ Converter::ConvertMoveConstruction(clang::Expr *arg) {
   return std::move(buf).str();
 }
 
-std::string Converter::ConvertBorrowMut(clang::Expr *arg) {
-  return ConvertLValue(arg);
-}
-
-std::string Converter::ConvertTake(clang::Expr *arg) {
-  auto lvalue = ConvertLValue(arg);
-  MarkFresh();
-  return std::format("std::mem::take(&mut {})", std::move(lvalue));
-}
-
 std::string Converter::ConvertCopyThroughPointer(const std::string &ptr) {
   return std::format("unsafe {{ copy_constructed({}) }}", ptr);
 }
@@ -7155,7 +7055,6 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
   bool temporaries_in_place = tgt_ir->isFlatExpression();
   ScopedValue in_place(rule_temporaries_in_place_, temporaries_in_place);
   auto bind = tgt_ir->argsToBind(ctx_, expr, all_args, temporaries_in_place);
-  auto first = ArgsToEvaluateFirst(expr, *tgt_ir, all_args, bind);
   std::vector<std::string> values, names;
   bool all_by_value = true;
 
@@ -7177,15 +7076,15 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
   }
 
   for (size_t i = 0; binding_context && i < all_args.size(); ++i) {
-    if (!bind[i] && !first[i]) {
+    if (!bind[i]) {
       continue;
     }
 
     // The rule takes the value of a transparent union.
     auto *arg = IgnoreTransparentUnion(all_args[i]);
     auto type = arg->getType();
-    bool by_value = (arg->isPRValue() || first[i]) &&
-                    !tgt_ir->takesAddress(ctx_, expr, i, arg);
+    bool by_value =
+        arg->isPRValue() && !tgt_ir->takesAddress(ctx_, expr, i, arg);
     all_by_value &= by_value;
     if (!by_value && arg->isPRValue()) {
       arg = new (ctx_) clang::MaterializeTemporaryExpr(type, arg, false);
@@ -7208,10 +7107,7 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
     auto *var = clang::VarDecl::Create(
         ctx_, binding_context, loc, loc, &ctx_.Idents.get(NewTempName()),
         var_type, ctx_.getTrivialTypeSourceInfo(var_type, loc), clang::SC_None);
-    bound_vars_[var] = {
-        .by_value = by_value,
-        .moved = first[i] && UsedOnce(*tgt_ir, i),
-    };
+    bound_vars_[var] = {.by_value = by_value};
 
     // The temporaries of a value, e.g., borrows, end with its block. The
     // value is of the type of the variable, which may differ in Rust from the
@@ -7251,30 +7147,15 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
     }
   }
 
-  auto saved_borrows = std::exchange(mut_borrows_, {});
-  auto saved_borrowed_args = std::exchange(borrowed_args_, {});
   auto outer_borrows = std::exchange(borrows_, false);
-  BorrowArgsForCall(expr, *tgt_ir, all_args);
 
   // The statements of the rule are in the block that binds the values, if
   // they are bound by lets.
-  bool let_block = !values.empty() && all_by_value && mut_borrows_.empty();
+  bool let_block = !values.empty() && all_by_value;
   auto result = ConvertIRFragment(tgt_ir->body, bindings, expr, all_args, ctx);
   if (tgt_ir->multi_statement && !let_block) {
     result = '{' + result + '}';
   }
-
-  // The arguments borrowed through pointers are borrowed for the whole call.
-  // The borrows made while converting the rule wrap its statements too, which
-  // weren't put in a block if they were to be in the block of the lets.
-  if (let_block && !mut_borrows_.empty()) {
-    result = '{' + result + '}';
-  }
-  for (auto &[place, name] : std::ranges::reverse_view(mut_borrows_)) {
-    result = std::format("{}.with_mut(|{}| {})", place, name, result);
-  }
-  mut_borrows_ = std::move(saved_borrows);
-  borrowed_args_ = std::move(saved_borrowed_args);
 
   // A pointer or reference that the rule returns doesn't need the borrows of
   // its arguments, e.g., of the map that std::map::operator[] inserts into,
@@ -7312,25 +7193,6 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
   }
   return GetReferredObjectPointer(std::format("({})", result),
                                   ctx_.getLValueReferenceType(expr->getType()));
-}
-
-bool Converter::UsedOnce(const TranslationRule::ExprRule &rule, unsigned n) {
-  unsigned uses = 0;
-  TranslationRule::AnyFragment(rule.body, [&](const auto &frag) {
-    auto *ph = std::get_if<TranslationRule::PlaceholderFragment>(&frag);
-    if (ph && ph->n == n) {
-      uses += ph->conditional ? 2 : 1;
-    }
-    return false;
-  });
-  return uses == 1;
-}
-
-std::vector<bool>
-Converter::ArgsToEvaluateFirst(clang::Expr *, const TranslationRule::ExprRule &,
-                               llvm::ArrayRef<clang::Expr *> args,
-                               const std::vector<bool> &) {
-  return std::vector<bool>(args.size());
 }
 
 std::string Converter::GetCvObjectAsString(clang::QualType object) {
@@ -7406,12 +7268,6 @@ std::string Converter::ConvertIRFragment(
       }
       assert(arg_idx < all_args.size());
       auto *arg = all_args[arg_idx];
-      // The argument is borrowed for the whole call.
-      if (auto it = borrowed_args_.find(arg); it != borrowed_args_.end()) {
-        result += std::format("(*{})", it->second);
-        MarkNotFresh();
-        continue;
-      }
       bool is_receiver = HasReceiver(expr) && arg_idx == 0;
       bool cpp_ptr = arg->getType()->isPointerType();
       bool is_cpp_ptr =
@@ -7424,16 +7280,10 @@ std::string Converter::ConvertIRFragment(
           .conditional = ph->conditional,
           .materialize_idx =
               is_receiver ? -1 : ((int)arg_idx - HasReceiver(expr)),
-          .access = ph->access,
           .is_receiver = is_receiver,
           .is_cpp_ptr = is_cpp_ptr,
-          // Whatever its spelling, a pointer in C++ is converted as one.
-          .maps_to_rust_ptr =
-              !cpp_ptr && RuleRegistry::MapsToPointer(
-                              ctx_, arg->IgnoreParenNoopCasts(ctx_)->getType()),
-          .declared_in_rule_as_rust_ptr =
-              RuleRegistry::ParamIsPointer(ctx_, expr, arg_idx),
-          .is_index_base = ph->is_index_base,
+          .binds_reference =
+              RuleRegistry::ParamBindsReference(ctx_, expr, arg_idx),
       };
       // A value is read in a block, which ends its borrows before the rule
       // accesses what they borrow, unless it may point to a temporary, which
@@ -7446,7 +7296,7 @@ std::string Converter::ConvertIRFragment(
       }
       borrows_ |= outer_borrows;
       if (auto marker =
-              RuleRegistry::GetParamReferenceMarker(ctx_, expr, arg_idx)) {
+              RuleRegistry::GetParamReferenceMarker(ctx_, expr, arg_idx, arg)) {
         value = std::format("({}).{}()", value,
                             TranslationRule::GetBindMethod(*marker));
       } else if (RuleRegistry::ParamIsParameterObject(ctx_, expr, arg_idx)) {

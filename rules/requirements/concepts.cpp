@@ -24,7 +24,7 @@ namespace ConstructibleFrom {
 template <class Self, class... Args>
 auto construct_from(Self *p, Args &&...args) ->
     typename std::enable_if<std::is_nothrow_destructible<Self>::value>::type {
-  return (void)::new (static_cast<void *>(p))
+  return (void)::new (const_cast<void *>(static_cast<const volatile void *>(p)))
       Self(static_cast<Args &&>(args)...);
 }
 } // namespace ConstructibleFrom

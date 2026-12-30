@@ -471,33 +471,25 @@ public:
     TempMaterializationCtx *materialize_ctx;
     bool conditional;
     int materialize_idx; // <0 = no idx, >=0 idx valid
-    TranslationRule::Access access;
     bool is_receiver;
     bool is_cpp_ptr;
-    bool maps_to_rust_ptr;
-    bool declared_in_rule_as_rust_ptr;
-    bool is_index_base;
+    bool binds_reference;
 
     bool needs_materialization() const {
       return materialize_ctx && materialize_idx >= 0 &&
-             declared_in_rule_as_rust_ptr && !is_cpp_ptr && !maps_to_rust_ptr;
+             binds_reference && !is_cpp_ptr;
     }
 
     bool needs_pointer_receiver() const {
-      return is_receiver && !maps_to_rust_ptr && declared_in_rule_as_rust_ptr;
+      return is_receiver && binds_reference;
     }
 
     bool needs_object_receiver() const {
-      return is_receiver && is_cpp_ptr && !declared_in_rule_as_rust_ptr;
+      return is_receiver && is_cpp_ptr && !binds_reference;
     }
 
     bool needs_ptr_wrap() const {
-      return !is_receiver && !is_cpp_ptr && !maps_to_rust_ptr &&
-             declared_in_rule_as_rust_ptr;
-    }
-
-    bool needs_lvalue() const {
-      return access == TranslationRule::Access::kBorrowMut;
+      return !is_receiver && !is_cpp_ptr && binds_reference;
     }
 
     void dump() const;
@@ -1089,28 +1081,14 @@ protected:
   std::string ConvertPlaceholder(clang::Expr *expr, clang::Expr *arg,
                                  const PlaceholderCtx &ph_ctx);
 
-  // Moves the value out of `arg`, leaving a default value behind.
-  virtual std::string ConvertTake(clang::Expr *arg);
-
   // A copy of the object that ptr points to, by its copy constructor.
   virtual std::string ConvertCopyThroughPointer(const std::string &ptr);
 
   virtual std::string ConvertCloneThroughPointer(const std::string &ptr);
 
-  // The place of `arg`, which is borrowed mutably by a rule.
-  virtual std::string ConvertBorrowMut(clang::Expr *arg);
-
   // The construction of an object from the rvalue arg, by the constructor
   // that C++ picks, if it isn't a bitwise move.
   std::optional<std::string> ConvertMoveConstruction(clang::Expr *arg);
-
-  // The places that the arguments of the rule being converted are borrowed
-  // through, with the names they are borrowed as, e.g., a pointer and the
-  // closure parameter of its with_mut.
-  std::vector<std::pair<std::string, std::string>> mut_borrows_;
-  // The arguments of the rule being converted that are borrowed for the whole
-  // call, with the names they are borrowed as.
-  std::unordered_map<const clang::Expr *, std::string> borrowed_args_;
 
   // Whether the expression being converted borrows a value in a temporary,
   // e.g., a guard of a RefCell, which lives until the end of the statement.
@@ -1121,8 +1099,6 @@ protected:
     // Bound to the value, whose address is not taken, rather than to a
     // pointer.
     bool by_value = false;
-    // The value, or the pointer, is moved into the body of the rule.
-    bool moved = false;
   };
   std::unordered_map<const clang::VarDecl *, BoundVar> bound_vars_;
 
@@ -1131,9 +1107,6 @@ protected:
     auto it = bound_vars_.find(var);
     return it == bound_vars_.end() ? BoundVar() : it->second;
   }
-
-  // Whether the body of rule evaluates argument n once.
-  static bool UsedOnce(const TranslationRule::ExprRule &rule, unsigned n);
 
   // Updates the pointee using its previous value, borrowing it once.
   virtual std::string
@@ -1152,20 +1125,6 @@ protected:
   virtual void ConvertConstructedValue(clang::QualType type,
                                        clang::CXXConstructExpr *ctor);
 
-  // The arguments of a rule to evaluate before its body, besides those bound
-  // by argsToBind, e.g., so that they are not evaluated while the body
-  // borrows another argument.
-  virtual std::vector<bool>
-  ArgsToEvaluateFirst(clang::Expr *expr, const TranslationRule::ExprRule &rule,
-                      llvm::ArrayRef<clang::Expr *> args,
-                      const std::vector<bool> &bind);
-
-  // Borrows the arguments that the body of a rule borrows mutably and uses
-  // more than once for the whole call, rather than once for each use.
-  virtual void BorrowArgsForCall(clang::Expr *expr,
-                                 const TranslationRule::ExprRule &rule,
-                                 llvm::ArrayRef<clang::Expr *> args) {}
-
   virtual std::string ConvertMappedMethodCall(
       clang::Expr *expr, const TranslationRule::MethodCallFragment &mc,
       llvm::ArrayRef<clang::TemplateArgument> bindings,
@@ -1180,13 +1139,6 @@ protected:
   bool RecordDerivesCopy(clang::QualType type);
 
   bool IsPassThroughRule(clang::Expr *expr);
-
-  // Whether the rule of expr takes its argument number index, arg, a container
-  // in C++, as a pointer to its elements rather than to the container.
-  virtual bool ParamIsElementPtr(clang::Expr * /*expr*/, clang::Expr * /*arg*/,
-                                 unsigned /*index*/) {
-    return false;
-  }
 
   bool RecordHasCopyableFields(const clang::RecordDecl *decl);
 
@@ -1484,9 +1436,6 @@ protected:
   ConvertPointerReceiver(clang::Expr *arg, std::string_view param_type,
                          std::optional<clang::QualType> implicit_convert_to);
 
-  // A pointer to the elements of the container arg.
-  virtual std::string ConvertElementPtr(clang::Expr *arg);
-
   struct Temporary {
     std::string name;
     std::string binding;
@@ -1510,9 +1459,6 @@ protected:
 
   virtual std::string TemporaryPointer(std::string_view name,
                                        clang::QualType type, bool is_static);
-
-  virtual std::string TemporaryReferencePointer(std::string pointer,
-                                                clang::QualType type);
 
   std::string
   ConvertPointer(clang::Expr *expr,

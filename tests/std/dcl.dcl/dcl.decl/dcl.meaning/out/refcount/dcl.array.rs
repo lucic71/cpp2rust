@@ -65,8 +65,12 @@ pub fn test_0() {
                 == 5)
         })
     );
-    let mut element: Ptr<DataMemberPointer> = members.decay();
-    assert!(({ element.offset((1) as isize) } == { (members.decay().offset(1)) }));
+    let mut element: Ptr<DataMemberPointer> = decay_copy(members.as_pointer().bind_lvalue());
+    assert!(
+        ({ element.offset((1) as isize) } == {
+            (decay_copy(members.as_pointer().bind_lvalue()).offset(1))
+        })
+    );
     assert!(
         (((obj.as_pointer())
             .member::<i32>((elem!(element, 1).read()))
@@ -75,7 +79,9 @@ pub fn test_0() {
     );
     element.prefix_inc();
     element.prefix_inc();
-    assert!(({ (element).clone() } == { (members.decay().offset(2)) }));
+    assert!(
+        ({ (element).clone() } == { (decay_copy(members.as_pointer().bind_lvalue()).offset(2)) })
+    );
     assert!((((obj.as_pointer()).member::<i32>((element.read())).read()) == 5));
     (*members.borrow_mut())[(2) as usize] = DataMemberPointer::from_offset(offset_of_field!(
         p6_array_of_pointers_to_data_members_HasThreeInts,

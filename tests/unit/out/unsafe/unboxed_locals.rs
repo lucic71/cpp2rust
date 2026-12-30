@@ -174,8 +174,8 @@ unsafe fn main_0() -> i32 {
         (*{
             temporary!(__tmp_0 = 2);
             (({
-                let __a: *const _ = (&mut high);
-                let __b: *const _ = (&mut __tmp_0);
+                let __a = (&mut high).bind_lvalue_const().as_const_ptr();
+                let __b = (&mut __tmp_0).bind_lvalue_const().as_const_ptr();
                 if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
                     __b.bind_lvalue_const()
                 } else {

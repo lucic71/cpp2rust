@@ -19,7 +19,10 @@ fn main_0() -> i32 {
     ((g.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((0_usize))
         .bind_lvalue())
     .as_pointer()
@@ -27,26 +30,40 @@ fn main_0() -> i32 {
     ((g.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((1_usize))
         .bind_lvalue())
     .as_pointer()
     .write(12);
-    let mut g_ptr: Ptr<i32> = ({ (*g.borrow()).decay() });
+    let mut g_ptr: Ptr<i32> = (g.as_pointer()).bind_lvalue_const().as_pointer().with(
+        |__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        },
+    );
     elem!(g_ptr, 0).write(13);
     elem!(g_ptr, 1).write(14);
     assert!(
         ((((g.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue()
             .read())
             + ((g.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((1_usize))
                 .bind_lvalue()
                 .read()))

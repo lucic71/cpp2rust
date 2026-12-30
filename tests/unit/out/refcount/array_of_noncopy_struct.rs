@@ -42,21 +42,24 @@ fn main_0() -> i32 {
         (0..3).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
     for __tmp_0 in 0..3 {
-        NonCopy::constructor_1(arr.as_pointer().decay().offset(__tmp_0));
+        NonCopy::constructor_1(decay_copy(arr.as_pointer().bind_lvalue()).offset(__tmp_0));
     }
     let _dtor_arr = DestroyGuard::new(&arr);
     (*arr.borrow_mut())[(0) as usize].tag = 7;
     CxxVector::push_back_rvalue(
-        (field_ptr!(arr.decay().offset(1), data)).bind_lvalue(),
+        (field_ptr!(decay_copy(arr.as_pointer().bind_lvalue()).offset(1), data)).bind_lvalue(),
         ((Rc::new(RefCell::new(42))).as_pointer()).bind_rvalue(),
     );
     assert!(({ (*arr.borrow())[(0) as usize].tag } == 7));
     assert!(
-        (CxxVector::size((field_ptr!(arr.decay().offset(1), data)).bind_lvalue_const()) == 1_usize)
+        (CxxVector::size(
+            (field_ptr!(decay_copy(arr.as_pointer().bind_lvalue()).offset(1), data))
+                .bind_lvalue_const()
+        ) == 1_usize)
     );
     assert!(
         ((CxxVector::element(
-            (field_ptr!(arr.decay().offset(1), data)).bind_lvalue(),
+            (field_ptr!(decay_copy(arr.as_pointer().bind_lvalue()).offset(1), data)).bind_lvalue(),
             (0_usize)
         )
         .read())
@@ -64,7 +67,10 @@ fn main_0() -> i32 {
     );
     assert!(({ (*arr.borrow())[(2) as usize].tag } == 0));
     assert!(
-        (CxxVector::size((field_ptr!(arr.decay().offset(2), data)).bind_lvalue_const()) == 0_usize)
+        (CxxVector::size(
+            (field_ptr!(decay_copy(arr.as_pointer().bind_lvalue()).offset(2), data))
+                .bind_lvalue_const()
+        ) == 0_usize)
     );
     return 0;
 }

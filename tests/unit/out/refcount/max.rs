@@ -18,7 +18,7 @@ pub fn size_of_2(mut i: i32) -> usize {
 }
 pub fn pick_3(mut i: i32) -> LvalueRef<i32> {
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind(xs_1.with(|v| v.decay()).offset(i));
+    return LvalueRef::bind(decay_copy(xs_1.with(|v| v.as_pointer()).bind_lvalue()).offset(i));
 }
 #[derive(TypeTraits)]
 #[is_copy_constructible]
@@ -59,73 +59,96 @@ fn main_0() -> i32 {
     let x4: Value<i32> = Rc::new(RefCell::new(20));
     let mut p1: Ptr<i32> = (x1.as_pointer());
     let mut p2: Ptr<i32> = (x2.as_pointer());
-    let mut r1: i32 = (if LessThanComparable::is_less(
-        (x1.as_pointer()).clone().bind_lvalue_const(),
-        (x2.as_pointer()).clone().bind_lvalue_const(),
-    ) {
-        (x2.as_pointer()).bind_lvalue_const()
-    } else {
-        (x1.as_pointer()).bind_lvalue_const()
+    let mut r1: i32 = ({
+        let __a = (x1.as_pointer()).bind_lvalue_const().as_pointer();
+        let __b = (x2.as_pointer()).bind_lvalue_const().as_pointer();
+        if LessThanComparable::is_less(
+            __a.clone().bind_lvalue_const(),
+            __b.clone().bind_lvalue_const(),
+        ) {
+            __b.bind_lvalue_const()
+        } else {
+            __a.bind_lvalue_const()
+        }
     }
     .read());
-    let mut r2: i32 = (if LessThanComparable::is_less(
-        (x4.as_pointer()).clone().bind_lvalue_const(),
-        (x3.as_pointer()).clone().bind_lvalue_const(),
-    ) {
-        (x4.as_pointer()).bind_lvalue_const()
-    } else {
-        (x3.as_pointer()).bind_lvalue_const()
+    let mut r2: i32 = ({
+        let __a = (x3.as_pointer()).bind_lvalue_const().as_pointer();
+        let __b = (x4.as_pointer()).bind_lvalue_const().as_pointer();
+        if LessThanComparable::is_less(
+            __b.clone().bind_lvalue_const(),
+            __a.clone().bind_lvalue_const(),
+        ) {
+            __b.bind_lvalue_const()
+        } else {
+            __a.bind_lvalue_const()
+        }
     }
     .read());
-    let mut r3: i32 = (if LessThanComparable::is_less(
-        ((p1).clone()).clone().bind_lvalue_const(),
-        (x2.as_pointer()).clone().bind_lvalue_const(),
-    ) {
-        (x2.as_pointer()).bind_lvalue_const()
-    } else {
-        ((p1).clone()).bind_lvalue_const()
+    let mut r3: i32 = ({
+        let __a = ((p1).clone()).bind_lvalue_const().as_pointer();
+        let __b = (x2.as_pointer()).bind_lvalue_const().as_pointer();
+        if LessThanComparable::is_less(
+            __a.clone().bind_lvalue_const(),
+            __b.clone().bind_lvalue_const(),
+        ) {
+            __b.bind_lvalue_const()
+        } else {
+            __a.bind_lvalue_const()
+        }
     }
     .read());
-    let mut r4: i32 = (if LessThanComparable::is_less(
-        (x3.as_pointer()).clone().bind_lvalue_const(),
-        ((p2).clone()).clone().bind_lvalue_const(),
-    ) {
-        (x3.as_pointer()).bind_lvalue_const()
-    } else {
-        ((p2).clone()).bind_lvalue_const()
+    let mut r4: i32 = ({
+        let __a = ((p2).clone()).bind_lvalue_const().as_pointer();
+        let __b = (x3.as_pointer()).bind_lvalue_const().as_pointer();
+        if LessThanComparable::is_less(
+            __b.clone().bind_lvalue_const(),
+            __a.clone().bind_lvalue_const(),
+        ) {
+            __b.bind_lvalue_const()
+        } else {
+            __a.bind_lvalue_const()
+        }
     }
     .read());
     let mut r5: i32 = {
+        temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (
-            temporary!(__tmp_1 = Rc::new(RefCell::new(30))),
-            temporary!(__tmp_3 = Rc::new(RefCell::new(40))),
-        ) {
-            (__tmp_0, __tmp_2) => {
+        {
+            temporary!(__tmp_0 = Rc::new(RefCell::new(30)));
+            temporary!(__tmp_1 = Rc::new(RefCell::new(40)));
+            (({
+                let __a = (__tmp_0.as_pointer()).bind_lvalue_const().as_pointer();
+                let __b = (__tmp_1.as_pointer()).bind_lvalue_const().as_pointer();
                 if LessThanComparable::is_less(
-                    ((__tmp_0).clone()).clone().bind_lvalue_const(),
-                    ((__tmp_2).clone()).clone().bind_lvalue_const(),
+                    __a.clone().bind_lvalue_const(),
+                    __b.clone().bind_lvalue_const(),
                 ) {
-                    ((__tmp_2).clone()).bind_lvalue_const()
+                    __b.bind_lvalue_const()
                 } else {
-                    ((__tmp_0).clone()).bind_lvalue_const()
+                    __a.bind_lvalue_const()
                 }
-            }
+            })
+            .as_pointer()
+            .read())
         }
-        .read())
     };
     assert!((((((r1 + r2) + r3) + r4) + r5) == 56));
     let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 7, 7, 3])));
     object!(max, (Ptr<i32>), |max| {
-        temporary!(__tmp_4: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_5: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __it = (temporary!(__tmp_4 = Rc::new(RefCell::new(values.decay()))))
-                .bind_parameter_object();
-            let __last =
-                (temporary!(__tmp_5 = Rc::new(RefCell::new(values.decay().offset((4) as isize)))))
-                    .bind_parameter_object();
+            let __it = (temporary!(
+                __tmp_2 = Rc::new(RefCell::new(decay_copy(values.as_pointer().bind_lvalue())))
+            ))
+            .bind_parameter_object();
+            let __last = (temporary!(
+                __tmp_3 = Rc::new(RefCell::new(
+                    decay_copy(values.as_pointer().bind_lvalue()).offset((4) as isize)
+                ))
+            ))
+            .bind_parameter_object();
             object!(__best, Ptr<i32>, |__this| Constructor::construct(
                 __this,
                 (__it.as_pointer().bind_lvalue_const(),)
@@ -154,18 +177,28 @@ fn main_0() -> i32 {
             Constructor::construct((max.clone()), (__best.as_pointer().bind_rvalue(),));
         }
     });
-    assert!(({ ({ (*max.borrow()).clone() } == { values.decay().offset((1) as isize) }) }));
     assert!(
-        (((match (({ pick_3(0,) }).as_pointer(), ({ pick_3(1,) }).as_pointer(),) {
-            (__tmp_6, __tmp_7) => {
-                if LessThanComparable::is_less(
-                    ((__tmp_6).clone()).clone().bind_lvalue_const(),
-                    ((__tmp_7).clone()).clone().bind_lvalue_const(),
-                ) {
-                    ((__tmp_7).clone()).bind_lvalue_const()
-                } else {
-                    ((__tmp_6).clone()).bind_lvalue_const()
-                }
+        ({
+            ({ (*max.borrow()).clone() } == {
+                decay_copy(values.as_pointer().bind_lvalue()).offset((1) as isize)
+            })
+        })
+    );
+    assert!(
+        ((({
+            let __a = (({ pick_3(0) }).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer();
+            let __b = (({ pick_3(1) }).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer();
+            if LessThanComparable::is_less(
+                __a.clone().bind_lvalue_const(),
+                __b.clone().bind_lvalue_const(),
+            ) {
+                __b.bind_lvalue_const()
+            } else {
+                __a.bind_lvalue_const()
             }
         }
         .read())
@@ -173,16 +206,20 @@ fn main_0() -> i32 {
             && (calls_0.with(|rc| *rc.borrow()) == 2))
     );
     assert!(
-        (((match (({ pick_3(1,) }).as_pointer(), ({ pick_3(0,) }).as_pointer(),) {
-            (__tmp_8, __tmp_9) => {
-                if LessThanComparable::is_less(
-                    ((__tmp_9).clone()).clone().bind_lvalue_const(),
-                    ((__tmp_8).clone()).clone().bind_lvalue_const(),
-                ) {
-                    ((__tmp_9).clone()).bind_lvalue_const()
-                } else {
-                    ((__tmp_8).clone()).bind_lvalue_const()
-                }
+        ((({
+            let __a = (({ pick_3(1) }).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer();
+            let __b = (({ pick_3(0) }).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer();
+            if LessThanComparable::is_less(
+                __b.clone().bind_lvalue_const(),
+                __a.clone().bind_lvalue_const(),
+            ) {
+                __b.bind_lvalue_const()
+            } else {
+                __a.bind_lvalue_const()
             }
         }
         .read())
@@ -191,23 +228,27 @@ fn main_0() -> i32 {
     );
     calls_0.with(|rc| *rc.borrow_mut() = 0);
     {
+        temporary!(__tmp_5: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_7: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_9: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_11: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_13: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_15: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_17: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (((match (
-                temporary!(__tmp_11, ({ make_5(__tmp_11.as_pointer(), 1,) })),
-                temporary!(__tmp_13, ({ make_5(__tmp_13.as_pointer(), 2,) })),
+                temporary!(__tmp_5, ({ make_5(__tmp_5.as_pointer(), 1,) })),
+                temporary!(__tmp_7, ({ make_5(__tmp_7.as_pointer(), 2,) })),
             ) {
-                (__tmp_10, __tmp_12) => {
-                    if LessThanComparable::is_less(
-                        ((__tmp_10).clone()).clone().bind_lvalue_const(),
-                        ((__tmp_12).clone()).clone().bind_lvalue_const(),
-                    ) {
-                        ((__tmp_12).clone()).bind_lvalue_const()
-                    } else {
-                        ((__tmp_10).clone()).bind_lvalue_const()
+                (__tmp_4, __tmp_6) => {
+                    {
+                        let __a = ((__tmp_4).clone()).bind_lvalue_const().as_pointer();
+                        let __b = ((__tmp_6).clone()).bind_lvalue_const().as_pointer();
+                        if LessThanComparable::is_less(
+                            __a.clone().bind_lvalue_const(),
+                            __b.clone().bind_lvalue_const(),
+                        ) {
+                            __b.bind_lvalue_const()
+                        } else {
+                            __a.bind_lvalue_const()
+                        }
                     }
                 }
             })
@@ -215,17 +256,21 @@ fn main_0() -> i32 {
             .with(|__s| __s.n)
                 == 2)
                 && ((match (
-                    temporary!(__tmp_15, ({ make_5(__tmp_15.as_pointer(), 1,) })),
-                    temporary!(__tmp_17, ({ make_5(__tmp_17.as_pointer(), 2,) })),
+                    temporary!(__tmp_9, ({ make_5(__tmp_9.as_pointer(), 1,) })),
+                    temporary!(__tmp_11, ({ make_5(__tmp_11.as_pointer(), 2,) })),
                 ) {
-                    (__tmp_14, __tmp_16) => {
-                        if LessThanComparable::is_less(
-                            ((__tmp_16).clone()).clone().bind_lvalue_const(),
-                            ((__tmp_14).clone()).clone().bind_lvalue_const(),
-                        ) {
-                            ((__tmp_16).clone()).bind_lvalue_const()
-                        } else {
-                            ((__tmp_14).clone()).bind_lvalue_const()
+                    (__tmp_8, __tmp_10) => {
+                        {
+                            let __a = ((__tmp_8).clone()).bind_lvalue_const().as_pointer();
+                            let __b = ((__tmp_10).clone()).bind_lvalue_const().as_pointer();
+                            if LessThanComparable::is_less(
+                                __b.clone().bind_lvalue_const(),
+                                __a.clone().bind_lvalue_const(),
+                            ) {
+                                __b.bind_lvalue_const()
+                            } else {
+                                __a.bind_lvalue_const()
+                            }
                         }
                     }
                 })
@@ -241,22 +286,24 @@ fn main_0() -> i32 {
         'loop_: while (i < 3) {
             'for_body: {
                 {
-                    temporary!(__tmp_19: Value<u64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                    temporary!(__tmp_20: Value<u64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                    temporary!(__tmp_13: Value<u64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                    temporary!(__tmp_14: Value<u64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     largest = (({
-                        temporary!(__tmp_20 = Rc::new(RefCell::new((largest as u64))));
+                        temporary!(__tmp_14 = Rc::new(RefCell::new((largest as u64))));
                         ((match (temporary!(
-                            __tmp_19 = Rc::new(RefCell::new((({ size_of_2(i,) }) as u64)))
+                            __tmp_13 = Rc::new(RefCell::new((({ size_of_2(i,) }) as u64)))
                         ),)
                         {
-                            (__tmp_18,) => {
+                            (__tmp_12,) => {
+                                let __a = (__tmp_14.as_pointer()).bind_lvalue_const().as_pointer();
+                                let __b = ((__tmp_12).clone()).bind_lvalue_const().as_pointer();
                                 if LessThanComparable::is_less(
-                                    (__tmp_20.as_pointer()).clone().bind_lvalue_const(),
-                                    ((__tmp_18).clone()).clone().bind_lvalue_const(),
+                                    __a.clone().bind_lvalue_const(),
+                                    __b.clone().bind_lvalue_const(),
                                 ) {
-                                    ((__tmp_18).clone()).bind_lvalue_const()
+                                    __b.bind_lvalue_const()
                                 } else {
-                                    (__tmp_20.as_pointer()).bind_lvalue_const()
+                                    __a.bind_lvalue_const()
                                 }
                             }
                         })

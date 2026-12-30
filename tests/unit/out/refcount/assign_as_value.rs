@@ -12,19 +12,21 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..2).map(|_| 0_i8).collect::<Box<[i8]>>()));
-    let p: Value<Ptr<i8>> = Rc::new(RefCell::new(buf.decay()));
+    let p: Value<Ptr<i8>> = Rc::new(RefCell::new(decay_copy(buf.as_pointer().bind_lvalue())));
     let mut q: Ptr<i8> = Ptr::<i8>::null();
     q = {
         (*p.borrow_mut()) += 1;
         (*p.borrow()).clone()
     };
-    assert!(({ (q).clone() } == { buf.decay().offset((1) as isize) }));
+    assert!(
+        ({ (q).clone() } == { decay_copy(buf.as_pointer().bind_lvalue()).offset((1) as isize) })
+    );
     q = {
         (*p.borrow_mut()) -= 1;
         (*p.borrow()).clone()
     };
-    assert!(({ ({ (*p.borrow()).clone() } == { buf.decay() }) }));
-    assert!(({ (q).clone() } == { buf.decay() }));
+    assert!(({ ({ (*p.borrow()).clone() } == { decay_copy(buf.as_pointer().bind_lvalue()) }) }));
+    assert!(({ (q).clone() } == { decay_copy(buf.as_pointer().bind_lvalue()) }));
     (*p.borrow_mut()) += 1;
     let mut i: i32 = 0;
     q = {
@@ -38,8 +40,8 @@ fn main_0() -> i32 {
         }
     };
     assert!((i == 1));
-    assert!(({ ({ (*p.borrow()).clone() } == { buf.decay() }) }));
-    assert!(({ (q).clone() } == { buf.decay() }));
+    assert!(({ ({ (*p.borrow()).clone() } == { decay_copy(buf.as_pointer().bind_lvalue()) }) }));
+    assert!(({ (q).clone() } == { decay_copy(buf.as_pointer().bind_lvalue()) }));
     let mut out: i8 = 0_i8;
     'switch: {
         match {

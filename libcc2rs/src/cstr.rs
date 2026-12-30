@@ -105,7 +105,7 @@ macro_rules! impl_string_literal {
                 RefCell::new(HashMap::new());
         }
 
-        impl Ptr<$t> {
+        impl Ptr<Box<[$t]>> {
             #[inline]
             pub fn from_string_literal(s: &'static [$t]) -> Self {
                 $cache.with(|literals| {
@@ -120,7 +120,7 @@ macro_rules! impl_string_literal {
                     }));
                     Ptr {
                         offset: 0,
-                        kind: PtrKind::StackArray(weak),
+                        kind: PtrKind::StackSingle(weak),
                     }
                 })
             }
@@ -138,7 +138,7 @@ thread_local! {
         RefCell::new(HashMap::new());
 }
 
-impl Ptr<i8> {
+impl Ptr<Box<[i8]>> {
     // Narrow string literals are emitted as byte strings (b"..."), as Rust has
     // no literal syntax for `[i8]`.
     #[inline]
@@ -155,7 +155,7 @@ impl Ptr<i8> {
             }));
             Ptr {
                 offset: 0,
-                kind: PtrKind::StackArray(weak),
+                kind: PtrKind::StackSingle(weak),
             }
         })
     }
@@ -329,7 +329,7 @@ mod tests {
 
     #[test]
     fn empty_string() {
-        let p = Ptr::<u8>::from_string_literal(b"");
+        let p = Ptr::<Box<[u8]>>::from_string_literal(b"").decay();
         assert_eq!(p.c_str_len(), 0);
         assert!(p.to_c_bytes().is_empty());
         assert_eq!(p.with_c_os_str(|s| s.to_owned()), "");
@@ -337,14 +337,14 @@ mod tests {
 
     #[test]
     fn signed_char_strings() {
-        let p = Ptr::<i8>::from_string_literal(b"\xe9a");
+        let p = Ptr::<Box<[i8]>>::from_string_literal(b"\xe9a").decay();
         assert_eq!(p.read(), -23);
         assert_eq!(p.c_str_len(), 2);
         assert_eq!(p.to_c_bytes(), [-23, b'a' as i8]);
         assert_eq!(p.to_c_u8_bytes(), b"\xe9a");
         assert_eq!(p.with_c_os_str(|s| s.as_encoded_bytes().to_vec()), b"\xe9a");
         // memcmp compares bytes as unsigned char.
-        let q = Ptr::<i8>::from_string_literal(b"a");
+        let q = Ptr::<Box<[i8]>>::from_string_literal(b"a").decay();
         assert!(p.memcmp(&q, 1) > 0);
 
         let buf = Ptr::<i8>::alloc_c_str(b"xyz");

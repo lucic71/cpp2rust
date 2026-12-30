@@ -45,31 +45,11 @@ use std::rc::{Rc, Weak};
 )");
 }
 
-bool ConverterRefCount::IsBoxedType(clang::QualType type) {
-  return Mapper::Elems(*this, type.getUnqualifiedType()).has_value();
-}
-
-bool ConverterRefCount::IsVecType(clang::QualType type) {
-  auto elems = Mapper::Elems(*this, type.getUnqualifiedType());
-  return elems && elems->kind == TranslationRule::ElemsKind::kVec;
-}
-
-// A Rust type without whitespace, and with the paths into libcc2rs, which the
-// rules import, unqualified, to compare it with another.
-static std::string NormalizeType(std::string type) {
-  std::erase_if(type, [](char c) { return std::isspace(c); });
-  static constexpr std::string_view kLib = "libcc2rs::";
-  for (size_t pos; (pos = type.find(kLib)) != std::string::npos;) {
-    type.erase(pos, kLib.size());
-  }
-  return type;
-}
-
 // Virtual methods take &mut self, as the fields of the struct are stored in
 // it.
 bool ConverterRefCount::NeedsMutAccess(const clang::CXXMethodDecl *method,
                                        clang::QualType base_type) {
-  return !method->isConst() && (IsBoxedType(base_type) || method->isVirtual());
+  return !method->isConst() && method->isVirtual();
 }
 
 // Whether `expr` is an array field whose elements are accessed through
@@ -87,32 +67,6 @@ static bool IsArrayFieldPtr(clang::ASTContext &ctx, const clang::Expr *expr) {
   }
   auto *type = field->getType()->getAsArrayTypeUnsafe();
   return type && !type->getElementType()->isArrayType();
-}
-
-// Whether `expr` is a field of an element of a Vec (e.g., std::deque)
-// reached through a pointer, whose arrays and vectors are accessed through the
-// place of the element, which is never reinterpreted memory.
-bool ConverterRefCount::IsFieldOfVectorElem(
-    const clang::MemberExpr *expr) const {
-  auto *op = clang::dyn_cast<clang::CXXOperatorCallExpr>(
-      expr->getBase()->IgnoreParenImpCasts());
-  return !expr->isArrow() && op && op->getOperator() == clang::OO_Subscript &&
-         !Mapper::Contains(ctx_, op) && !IsElemOfBorrowedValue(op);
-}
-
-// Whether the element that a subscript accesses is reached by borrowing the
-// container, which is stored in a Value, unless computing the index may
-// access the container too, as it stays borrowed meanwhile.
-bool ConverterRefCount::IsElemOfBorrowedValue(
-    const clang::CXXOperatorCallExpr *expr) const {
-  auto *idx = expr->getArg(1);
-  return IsValueLocal(expr->getArg(0)) && !idx->HasSideEffects(ctx_) &&
-         !RefersToPointer(idx) && !ReferToCommonVar(idx, expr->getArg(0));
-}
-
-static bool IsPointerType(clang::ASTContext &ctx, clang::QualType type) {
-  return type->isPointerType() ||
-         RuleRegistry::MapsToRefcountPointer(ctx, type);
 }
 
 void ConverterRefCount::PendingDeref::set(std::string str, bool fresh) {
@@ -171,14 +125,6 @@ bool ConverterRefCount::IsUnboxedPlace(const clang::Expr *expr) const {
   }
   auto *object = GetEnclosingObject(expr);
   return object && IsUnboxedPlace(object);
-}
-
-bool ConverterRefCount::IsValueLocal(const clang::Expr *expr) const {
-  auto *ref = clang::dyn_cast<clang::DeclRefExpr>(expr->IgnoreParenImpCasts());
-  auto *var = ref ? clang::dyn_cast<clang::VarDecl>(ref->getDecl()) : nullptr;
-  // Variables captured by reference are accessed through pointers.
-  return var && !IsGlobalVar(var) && !IsUnboxedVar(var) &&
-         !GetDeclRefType(curr_function_, ref, var)->isReferenceType();
 }
 
 bool ConverterRefCount::IsFieldOfUnboxedPlace(
@@ -294,19 +240,6 @@ bool ConverterRefCount::VisitReferenceType(clang::ReferenceType *type) {
     PushConversionKind push(*this, ConversionKind::Unboxed);
     return Convert(ctx_.getPointerType(pointee_type));
   }
-  if (pointee_type->isArrayType() && !IsVaListType(pointee_type)) {
-    // A reference to an array decays straight to a pointer to its first
-    // element, the same way a by-value array parameter would, instead of
-    // going through a pointer to the whole boxed array.
-    auto element_type = pointee_type->getAsArrayTypeUnsafe()->getElementType();
-    PushConversionKind push(*this, element_type->isArrayType()
-                                       ? ConversionKind::Pointee
-                                       : ConversionKind::Ptr);
-    StrCat("Ptr<");
-    Convert(element_type);
-    StrCat(token::kGt);
-    return false;
-  }
   PushConversionKind push(*this, ConversionKind::Pointee);
   StrCat("Ptr<");
   Convert(pointee_type);
@@ -396,23 +329,13 @@ std::string ConverterRefCount::ConvertObject(
     if (is_ptr) {
       type = type->getPointeeType();
     }
-    // A reference to an array is a pointer to its first element.
-    if (IsBoxedType(type) ||
-        (type->isArrayType() && (is_ptr || !IsReferenceType(expr)))) {
-      MarkFresh();
-      return std::move(str) + ".decay()";
+    if (type->isArrayType()) {
+      return std::format(
+          "decay_copy({}.bind_lvalue{}())", MakeFresh(std::move(str)),
+          ctx_.getBaseElementType(type).isConstQualified() ? "_const" : "");
     }
   }
   return str;
-}
-
-std::string ConverterRefCount::AsPointerMethod(clang::QualType type) {
-  if (isObject() && object_shape_ == ObjectShape::Element &&
-      (type->isArrayType() || (type->isRecordType() && IsBoxedType(type)))) {
-    object_shape_ = ObjectShape::Whole;
-    return ".decay()";
-  }
-  return ".as_pointer()";
 }
 
 std::string ConverterRefCount::ConvertPointerReceiver(
@@ -421,49 +344,7 @@ std::string ConverterRefCount::ConvertPointerReceiver(
   if (clang::isa<clang::MaterializeTemporaryExpr>(arg->IgnoreImpCasts())) {
     return Converter::ConvertPointerReceiver(arg, "", implicit_convert_to);
   }
-  if (arg->getType()->isArrayType()) {
-    auto ptr = MakeFresh(ConvertElementPtr(arg));
-    object_shape_ = ObjectShape::Whole;
-    return ptr;
-  }
   return isObject() ? ConvertObject(arg) : ConvertFreshObject(arg);
-}
-
-bool ConverterRefCount::ParamIsElementPtr(clang::Expr *expr, clang::Expr *arg,
-                                          unsigned index) {
-  if (!RuleRegistry::ParamIsPointer(ctx_, expr, index) ||
-      RuleRegistry::ParamBindsReference(ctx_, expr, index)) {
-    return false;
-  }
-  auto type = arg->getType().getNonReferenceType();
-  if (type->isPointerType()) {
-    type = type->getPointeeType();
-  }
-  type = type.getUnqualifiedType();
-  if (!IsBoxedType(type)) {
-    return false;
-  }
-  // The C++ parameter is a reference or pointer to the container, which the
-  // rule takes either as a pointer to it or as one to its elements.
-  auto param = NormalizeType(Mapper::GetParamType(*this, expr, index));
-  auto whole = NormalizeType(ToString(ctx_.getPointerType(type)));
-  if (param == whole) {
-    return false;
-  }
-  auto element = NormalizeType(ConvertPtrType(type));
-  if (param != element) {
-    llvm::errs() << "rule parameter " << index << " of type " << param
-                 << " is neither " << whole << " nor " << element << '\n';
-    llvm::report_fatal_error("rule parameter does not match the C++ one");
-  }
-  return true;
-}
-
-std::string ConverterRefCount::ConvertElementPtr(clang::Expr *arg) {
-  if (IsStringLiteralExpr(arg)) {
-    return ConvertStringLiteralPtr(arg);
-  }
-  return ConvertObject(arg, ObjectShape::Element);
 }
 
 std::string ConverterRefCount::ConvertFreshObject(clang::Expr *expr) {
@@ -516,8 +397,20 @@ std::string ConverterRefCount::ConvertPointeeCast(std::string str,
   PushConversionKind push(*this, ConversionKind::Unboxed);
   auto element = ctx_.getBaseElementType(to->getPointeeType());
   MarkFresh();
-  return std::format("({}).reinterpret_cast::<{}>()", str,
-                     ToString(element.getUnqualifiedType()));
+  // The elements of an array are cast, and viewed as the array again.
+  std::vector<uint64_t> lengths;
+  for (auto *array_type = ctx_.getAsConstantArrayType(to->getPointeeType());
+       array_type;
+       array_type = ctx_.getAsConstantArrayType(array_type->getElementType())) {
+    lengths.push_back(array_type->getSize().getZExtValue());
+    str = std::format("decay_copy(({}).bind_lvalue())", str);
+  }
+  str = std::format("({}).reinterpret_cast::<{}>()", str,
+                    ToString(element.getUnqualifiedType()));
+  for (auto length : llvm::reverse(lengths)) {
+    str += std::format(".to_array({})", length);
+  }
+  return str;
 }
 
 std::string ConverterRefCount::TemporaryType(clang::QualType type) {
@@ -544,29 +437,10 @@ std::string ConverterRefCount::TemporaryValue(clang::Expr *init,
 }
 
 std::string ConverterRefCount::TemporaryPointer(std::string_view name,
-                                                clang::QualType type,
+                                                clang::QualType,
                                                 bool is_static) {
-  // A reference to an array is a pointer to its first element.
-  if (type->isConstantArrayType()) {
-    if (isObject()) {
-      object_shape_ = ObjectShape::Whole;
-    }
-    return std::string(name) +
-           (is_static ? ".with(|__v| __v.decay())" : ".decay()");
-  }
   return std::string(name) +
          (is_static ? ".with(Value::as_pointer)" : ".as_pointer()");
-}
-
-std::string ConverterRefCount::TemporaryReferencePointer(std::string pointer,
-                                                         clang::QualType type) {
-  if (type->isConstantArrayType()) {
-    if (isObject()) {
-      object_shape_ = ObjectShape::Whole;
-    }
-    return std::format("{}.decay()", pointer);
-  }
-  return pointer;
 }
 
 std::string ConverterRefCount::GetStoragePointerAsString(std::string object) {
@@ -574,15 +448,8 @@ std::string ConverterRefCount::GetStoragePointerAsString(std::string object) {
 }
 
 std::string ConverterRefCount::ConvertPtrType(clang::QualType type) {
-  std::string str;
-  if (auto elems = Mapper::Elems(*this, type.getUnqualifiedType())) {
-    PushConversionKind push(*this, ConversionKind::Unboxed);
-    str = std::move(elems->type);
-  } else {
-    PushConversionKind push(*this, ConversionKind::Ptr);
-    str = ToString(type);
-  }
-  return std::format("Ptr<{}>", std::move(str));
+  PushConversionKind push(*this, ConversionKind::Ptr);
+  return std::format("Ptr<{}>", ToString(type));
 }
 
 bool ConverterRefCount::IsPointerSubscript(
@@ -1040,11 +907,7 @@ void ConverterRefCount::ConvertDeclRefValue(clang::Expr *expr,
     // references are not boxed
     if (isAddrOf()) {
       StrCat(str);
-      if (GetBoundVar(clang::dyn_cast<clang::VarDecl>(decl)).moved) {
-        MarkFresh();
-      } else {
-        MarkNotFresh();
-      }
+      MarkNotFresh();
     } else {
       if (str == "self") {
         StrCat(str);
@@ -1067,8 +930,7 @@ void ConverterRefCount::ConvertDeclRefValue(clang::Expr *expr,
     assert(!isAddrOf() && "pointer to an unboxed variable");
     StrCat(str);
     if (isRValue() &&
-        (moved_reads_.contains(clang::dyn_cast<clang::DeclRefExpr>(expr)) ||
-         GetBoundVar(clang::dyn_cast<clang::VarDecl>(decl)).moved)) {
+        moved_reads_.contains(clang::dyn_cast<clang::DeclRefExpr>(expr))) {
       MarkFresh();
     } else {
       SetValueFreshness(expr->getType());
@@ -1078,12 +940,11 @@ void ConverterRefCount::ConvertDeclRefValue(clang::Expr *expr,
 
   if (isAddrOf()) {
     if (is_global_value) {
-      StrCat(std::format("{}.with(|v| v{})", std::move(str),
-                         AsPointerMethod(decl_t)));
+      StrCat(std::format("{}.with(|v| v.as_pointer())", std::move(str)));
     } else if (named_object) {
       StrCat(str);
     } else {
-      StrCat(str, AsPointerMethod(decl_t));
+      StrCat(str, ".as_pointer()");
     }
     MarkFresh();
     return;
@@ -1165,9 +1026,9 @@ void ConverterRefCount::EmitCallResult(clang::CallExpr *expr, std::string str,
     return;
   }
 
-  if (isAddrOf() && !ty->isReferenceType() && !IsPointerType(ctx_, ty)) {
+  if (isAddrOf() && !ty->isReferenceType() && !ty->isPointerType()) {
     PushConversionKind push(*this, ConversionKind::FullRefCount);
-    StrCat(BoxValue(wrap(std::move(str))), AsPointerMethod(ty));
+    StrCat(BoxValue(wrap(std::move(str))), ".as_pointer()");
     return;
   }
 
@@ -1181,11 +1042,17 @@ void ConverterRefCount::EmitCallResult(clang::CallExpr *expr, std::string str,
 }
 
 std::string ConverterRefCount::GetSourceFileAsString(clang::QualType type) {
-  return std::format("Ptr::<{}>::from_string_literal(file!().as_bytes())",
-                     ToStringBase(type->getPointeeType().getUnqualifiedType()));
+  return std::format(
+      "decay_copy(Ptr::<Box<[{}]>>::from_string_literal(file!().as_bytes())"
+      ".bind_lvalue_const())",
+      ToStringBase(type->getPointeeType().getUnqualifiedType()));
 }
 
 bool ConverterRefCount::VisitStringLiteral(clang::StringLiteral *expr) {
+  if (isAddrOf()) {
+    EmitFresh(ConvertStringLiteralPtr(expr));
+    return false;
+  }
   if (IsCodeUnitStringLiteral(expr)) {
     auto arr = GetCodeUnitArrayLiteral(expr);
     if (!IsArrayInitContext()) {
@@ -1276,10 +1143,6 @@ bool ConverterRefCount::VisitImplicitCastExpr(clang::ImplicitCastExpr *expr) {
   case clang::CastKind::CK_ArrayToPointerDecay:
     if (IsVaListType(sub_expr->getType())) {
       Convert(sub_expr);
-      return false;
-    }
-    if (IsStringLiteralExpr(sub_expr)) {
-      EmitFresh(ConvertStringLiteralPtr(sub_expr));
       return false;
     }
     {
@@ -1525,17 +1388,20 @@ ConverterRefCount::ConvertReinterpretedPointer(clang::ExplicitCastExpr *expr) {
                        ConvertFunctionPointerType(proto));
   }
   PushConversionKind push(*this, ConversionKind::Unboxed);
-  auto ptr = object->getType()->isArrayType() ? ConvertElementPtr(object)
+  auto ptr = object->getType()->isArrayType()
+                 ? ConvertObject(object, ObjectShape::Element)
                                               : ConvertPointer(object);
   auto element = ctx_.getPointerType(ctx_.getBaseElementType(type));
   auto str = std::format("{}.reinterpret_cast::<{}>()", ptr,
                          ConvertPointeeType(element));
-  // A reference to an array is a pointer to its first element, which is itself
-  // an array for an array of arrays.
-  if (auto *array_type = ctx_.getAsArrayType(type)) {
-    if (auto *row = ctx_.getAsConstantArrayType(array_type->getElementType())) {
-      str += std::format(".to_array({})", row->getSize().getZExtValue());
-    }
+  // The elements are viewed as the array, from its innermost dimension.
+  std::vector<uint64_t> lengths;
+  for (auto *array_type = ctx_.getAsConstantArrayType(type); array_type;
+       array_type = ctx_.getAsConstantArrayType(array_type->getElementType())) {
+    lengths.push_back(array_type->getSize().getZExtValue());
+  }
+  for (auto length : llvm::reverse(lengths)) {
+    str += std::format(".to_array({})", length);
   }
   return str;
 }
@@ -1732,10 +1598,6 @@ bool ConverterRefCount::VisitMemberExpr(clang::MemberExpr *expr) {
   if (known && expr->isGLValue()) {
     auto str = GetMappedAsString(expr);
     if (isAddrOf()) {
-      // The rule of an array gives a pointer to its first element.
-      if (isObject() && expr->getType()->isArrayType()) {
-        object_shape_ = ObjectShape::Whole;
-      }
       EmitFresh(str);
       return false;
     }
@@ -1796,7 +1658,7 @@ bool ConverterRefCount::VisitMemberExpr(clang::MemberExpr *expr) {
     if (member->getType()->isReferenceType()) {
       MarkNotFresh();
     } else {
-      EmitFresh(AsPointerMethod(member->getType()));
+      EmitFresh(".as_pointer()");
     }
     return false;
   }
@@ -1849,19 +1711,8 @@ void ConverterRefCount::ConvertInlineField(clang::MemberExpr *expr) {
       Buffer buf(*this);
       ScopedValue push(field_temporary_,
                        outermost ? &temporary : field_temporary_);
-      // A pointer to the struct, offset to the field. An array that decays
-      // is a pointer to its first element, and a vector can be used as one.
-      if (type->isArrayType() && isObject() &&
-          object_shape_ == ObjectShape::Element) {
-        object_shape_ = ObjectShape::Whole;
-        StrCat(std::format("array_field_ptr!({}, {})", ConvertRecordPtr(expr),
-                           name));
-      } else if (IsBoxedType(type)) {
-        StrCat(std::format("field_ref!({}, {}){}", ConvertRecordPtr(expr), name,
-                           AsPointerMethod(type)));
-      } else {
-        StrCat(std::format("field_ptr!({}, {})", ConvertRecordPtr(expr), name));
-      }
+      // A pointer to the struct, offset to the field.
+      StrCat(std::format("field_ptr!({}, {})", ConvertRecordPtr(expr), name));
       str = std::move(buf).str();
     }
     if (temporary.var.empty()) {
@@ -2129,9 +1980,8 @@ bool ConverterRefCount::VisitCXXConstructExpr(clang::CXXConstructExpr *expr) {
       MarkFresh();
     }
     if (isAddrOf()) {
-      EmitFresh(std::format("Rc::new(RefCell::new({})){}",
-                            MakeFresh(std::move(str)),
-                            AsPointerMethod(expr->getType())));
+      EmitFresh(std::format("Rc::new(RefCell::new({})).as_pointer()",
+                            MakeFresh(std::move(str))));
     } else {
       StrCat(str);
     }
@@ -2380,14 +2230,6 @@ std::string ConverterRefCount::ConvertVarInitValue(clang::QualType qual_type,
         !IsExtendedTemporary(temp)) {
       return CreateTemporary(expr, qual_type).Expression();
     }
-    if (auto pointee = qual_type.getNonReferenceType();
-        pointee->isArrayType() && !IsVaListType(pointee)) {
-      // A reference to an array is a pointer to its first element.
-      if (IsStringLiteralExpr(expr)) {
-        return ConvertStringLiteralPtr(expr);
-      }
-      return MakeFresh(ConvertObject(expr, ObjectShape::Element, qual_type));
-    }
     return ConvertFreshPointer(expr, qual_type);
   }
   return ConvertFreshRValue(expr, qual_type);
@@ -2629,65 +2471,6 @@ bool ConverterRefCount::ConvertCXXOperatorCallExpr(
     }
     break;
 
-  case clang::OverloadedOperatorKind::OO_Subscript: {
-    auto *base = expr->getArg(0);
-    auto *idx = expr->getArg(1);
-    bool is_inner_boxed = IsBoxedType(expr->getType().getNonReferenceType()) &&
-                          IsBoxedType(base->getType().getNonReferenceType());
-
-    // An element of an unboxed container is accessed directly, as is one of
-    // a container stored in a Value that can be borrowed.
-    bool is_unboxed = IsUnboxedPlace(base);
-    if ((isLValue() || isRValue()) && !is_inner_boxed &&
-        (is_unboxed || IsElemOfBorrowedValue(expr))) {
-      // The index is a size_t, i.e., a usize.
-      bool outer_borrows = borrows_;
-      auto str = std::format("{}[{}]", ToString(base), ConvertRValue(idx));
-      // A copied element is read in a block, which ends the borrow.
-      if (!is_unboxed && isRValue() && TypeIsCopyable(expr->getType())) {
-        borrows_ = outer_borrows;
-        EmitFresh(std::format("{{ {} }}", str));
-      } else {
-        StrCat(str);
-        SetValueFreshness(expr->getType());
-      }
-      break;
-    }
-
-    if (isLValue()) {
-      PushConversionKind push_ck(*this, ConversionKind::Unboxed);
-      pending_deref_.set(ConvertElemPlace(base, idx),
-                         /*fresh=*/true);
-      break;
-    }
-
-    // A field of an element is read in a closure that borrows the element,
-    // and a copied element is read as a whole.
-    if (expr->getType()->isRecordType() && isRValue() && !is_inner_boxed &&
-        (record_ptr_ || expr == copied_expr_)) {
-      PushConversionKind push(*this, ConversionKind::Unboxed);
-      EmitRecordElemRead(ConvertElemPlace(base, idx), expr->getType());
-      break;
-    }
-
-    {
-      bool deref = !isAddrOf();
-      PushDeref push_deref(*this, expr->getType(), deref);
-      PushConversionKind push(*this, ConversionKind::Unboxed);
-      if (deref && !is_inner_boxed) {
-        StrCat(ConvertElemPlace(base, idx));
-      } else {
-        StrCat(std::format("{}.offset({})",
-                           ConvertObject(base, ObjectShape::Element),
-                           ConvertSubscriptIndex(idx)));
-      }
-      if (!deref) {
-        MarkFresh();
-      }
-    }
-    break;
-  }
-
   case clang::OverloadedOperatorKind::OO_Call: {
     PushConversionKind push(*this, ConversionKind::Unboxed);
     return Converter::ConvertCXXOperatorCallExpr(expr);
@@ -2723,45 +2506,6 @@ std::string ConverterRefCount::ConvertPlace(clang::Expr *expr) {
   return pending_deref_.take();
 }
 
-std::string ConverterRefCount::ConvertElemPlace(clang::Expr *container,
-                                                clang::Expr *idx) {
-  // An element of a vector field is accessed in place, through the struct.
-  auto *member =
-      clang::dyn_cast<clang::MemberExpr>(container->IgnoreParenNoopCasts(ctx_));
-  auto *field = member
-                    ? clang::dyn_cast<clang::FieldDecl>(member->getMemberDecl())
-                    : nullptr;
-  if (field && !field->getType()->isReferenceType() &&
-      !field->getParent()->isUnion() && !Mapper::Contains(ctx_, member) &&
-      !IsUnboxedPlace(member) && IsVecType(field->getType())) {
-    if (IsFieldOfVectorElem(member)) {
-      return std::format("index!({}, {})", ConvertPlace(member),
-                         ConvertSubscriptIndex(idx));
-    }
-    auto ptr = ConvertRecordPtr(member);
-    return std::format("vec_elem!({}, {}, {})", ptr,
-                       GetNamedDeclAsString(field), ConvertSubscriptIndex(idx));
-  }
-
-  // An element of a vector reached through a pointer, e.g., a reference, is
-  // accessed in place, through the pointer.
-  auto *deref = clang::dyn_cast<clang::UnaryOperator>(
-      container->IgnoreParenNoopCasts(ctx_));
-  if ((IsReferenceType(container) ||
-       (deref && deref->getOpcode() == clang::UO_Deref)) &&
-      IsVecType(container->getType())) {
-    ConvertLValue(container);
-    if (!pending_deref_.empty()) {
-      auto place = pending_deref_.take();
-      return std::format("index!({}, {})", place, ConvertSubscriptIndex(idx));
-    }
-  }
-
-  return std::format("elem!({}, {})",
-                     ConvertObject(container, ObjectShape::Element),
-                     ConvertSubscriptIndex(idx));
-}
-
 void ConverterRefCount::ConvertFunctionParameters(clang::FunctionDecl *decl) {
   PushConversionKind push(*this, ConversionKind::Unboxed);
   if (decl->isMain() && (decl->getNumParams() != 0U)) {
@@ -2777,7 +2521,8 @@ std::string ConverterRefCount::ConvertStringLiteralPtr(clang::Expr *expr) {
   auto *literal = expr->IgnoreParens()->IgnoreImplicit();
   auto code_unit =
       ToStringBase(ctx_.getAsArrayType(literal->getType())->getElementType());
-  return std::format("Ptr::<{}>::from_string_literal({})", code_unit,
+  PushExprKind push(*this, ExprKind::RValue);
+  return std::format("Ptr::<Box<[{}]>>::from_string_literal({})", code_unit,
                      ToString(literal));
 }
 
@@ -2813,15 +2558,10 @@ void ConverterRefCount::ConvertArraySubscript(clang::Expr *base,
                                               clang::Expr *idx,
                                               clang::QualType type) {
   if (isAddrOf()) {
-    if (IsStringLiteralExpr(base)) {
-      StrCat(std::format("{}.offset({})", ConvertStringLiteralPtr(base),
-                         ConvertSubscriptIndex(idx)));
-    } else {
-      StrCat(std::format(
-          "{}.offset({})",
-          ConvertObject(base->IgnoreImpCasts(), ObjectShape::Element),
-          ConvertSubscriptIndex(idx)));
-    }
+    StrCat(std::format(
+        "{}.offset({})",
+        ConvertObject(base->IgnoreImpCasts(), ObjectShape::Element),
+        ConvertSubscriptIndex(idx)));
     MarkFresh();
   } else if (auto *global = GetGlobalArrayRValue(SubscriptedArray(base))) {
     // The element is read in a block, which ends the borrows of the indices.
@@ -2863,11 +2603,6 @@ void ConverterRefCount::ConvertPointerElem(clang::Expr *base,
   // An element of an array field is accessed in place, through the struct.
   if (IsArrayFieldPtr(ctx_, base)) {
     auto *member = clang::cast<clang::MemberExpr>(base->IgnoreParenImpCasts());
-    if (IsFieldOfVectorElem(member)) {
-      EmitFresh(std::format("index!({}, {})", ConvertPlace(member),
-                            ConvertRValue(idx)));
-      return;
-    }
     auto ptr = ConvertRecordPtr(member);
     StrCat(std::format("array_elem!({}, {}, {})", ptr,
                        GetNamedDeclAsString(member->getMemberDecl()),
@@ -2951,15 +2686,6 @@ void ConverterRefCount::ConvertAddrOf(clang::Expr *expr,
       expr->getType()->isArrayType()) {
     object_shape_ = ObjectShape::Whole;
     StrCat(ConvertObject(expr, ObjectShape::Element));
-    return;
-  }
-  // A string literal and a reference to an array are pointers to the first
-  // element.
-  auto *array_type = ctx_.getAsConstantArrayType(expr->getType());
-  if (array_type && !IsVaListType(expr->getType()) &&
-      (IsStringLiteralExpr(expr) || IsReferenceType(expr))) {
-    EmitFresh(std::format("{}.to_array({})", ConvertElementPtr(expr),
-                          array_type->getSize().getZExtValue()));
     return;
   }
   StrCat(ConvertPointer(expr));
@@ -3113,19 +2839,6 @@ bool ConverterRefCount::IsReferenceType(const clang::Expr *expr) const {
   return false;
 }
 
-std::string ConverterRefCount::ConvertBorrowMut(clang::Expr *arg) {
-  auto lvalue = ConvertLValue(arg);
-  // An object reached through a pointer is borrowed through it, unless it is
-  // the receiver of a method call, which is borrowed by the call.
-  if (!pending_deref_.empty() && !in_receiver_) {
-    auto name = std::format("__b{}", mut_borrows_.size());
-    mut_borrows_.emplace_back(pending_deref_.take(), name);
-    MarkNotFresh();
-    return std::format("(*{})", name);
-  }
-  return lvalue;
-}
-
 std::string
 ConverterRefCount::ConvertCopyThroughPointer(const std::string &ptr) {
   return std::format("copy_constructed({})", ptr);
@@ -3134,273 +2847,6 @@ ConverterRefCount::ConvertCopyThroughPointer(const std::string &ptr) {
 std::string
 ConverterRefCount::ConvertCloneThroughPointer(const std::string &ptr) {
   return std::format("{}.with(Clone::clone)", ptr);
-}
-
-std::string ConverterRefCount::ConvertTake(clang::Expr *arg) {
-  auto lvalue = ConvertLValue(arg);
-  MarkFresh();
-  // An object reached through a pointer is taken through it.
-  if (!pending_deref_.empty()) {
-    return std::format("{}.with_mut(std::mem::take)", pending_deref_.take());
-  }
-  return std::format("std::mem::take(&mut {})", std::move(lvalue));
-}
-
-std::string ConverterRefCount::ConvertMappedMethodCall(
-    clang::Expr *expr, const TranslationRule::MethodCallFragment &mc,
-    llvm::ArrayRef<clang::TemplateArgument> bindings,
-    llvm::ArrayRef<clang::Expr *> args, TempMaterializationCtx *ctx) {
-  auto receiver_ph = mc.getReceiverPlaceholder();
-  // A receiver borrowed for the whole call is used through that borrow.
-  if (!receiver_ph || receiver_ph->access == TranslationRule::Access::kBorrow ||
-      receiver_ph->access == TranslationRule::Access::kMove ||
-      borrowed_args_.contains(args[receiver_ph->n])) {
-    return Converter::ConvertMappedMethodCall(expr, mc, bindings, args, ctx);
-  }
-
-  auto arg_idx = receiver_ph->n;
-  auto *arg = args[arg_idx];
-  if (auto *call = clang::dyn_cast<clang::CallExpr>(arg->IgnoreCasts());
-      call && IsTransparentStdCall(ctx_, call)) {
-    arg = call->getArg(0);
-  }
-
-  auto param_type = Mapper::GetParamType(*this, expr, arg_idx);
-
-  if (arg->getType()->isPointerType()) {
-    return std::format("{}.with_mut(|__v: {}| __v{})", ConvertPointer(arg),
-                       param_type,
-                       ConvertIRFragment(mc.body, bindings, expr, args, ctx));
-  }
-
-  // A receiver reached through a pointer is modified through it, only for
-  // the call, after the other arguments are computed.
-  std::string receiver;
-  {
-    ScopedValue in_receiver(in_receiver_, true);
-    receiver = ConvertIRFragment(mc.receiver, bindings, expr, args, ctx);
-  }
-  if (pending_deref_.empty()) {
-    return receiver + ConvertIRFragment(mc.body, bindings, expr, args, ctx);
-  }
-
-  auto ptr = pending_deref_.take();
-  auto body = ConvertIRFragment(mc.body, bindings, expr, args, ctx);
-  MarkFresh();
-
-  return std::format("{}.with_mut(|__v: {}| __v{})", ptr, param_type, body);
-}
-
-namespace {
-// How the body of a rule uses an argument: the number of its placeholders,
-// whether any borrows it mutably, and whether all only read it or move it.
-struct ArgUses {
-  unsigned count = 0;
-  bool borrow_mut = false;
-  bool only_read = true;
-  bool only_moved = true;
-};
-
-std::vector<ArgUses> GetArgUses(const TranslationRule::ExprRule &rule,
-                                size_t num_args) {
-  std::vector<ArgUses> uses(num_args);
-  TranslationRule::AnyFragment(rule.body, [&](const auto &frag) {
-    auto *ph = std::get_if<TranslationRule::PlaceholderFragment>(&frag);
-    if (ph && ph->n < num_args) {
-      auto &use = uses[ph->n];
-      ++use.count;
-      use.borrow_mut |= ph->access == TranslationRule::Access::kBorrowMut;
-      use.only_read &= ph->access == TranslationRule::Access::kBorrow ||
-                       ph->access == TranslationRule::Access::kMove;
-      use.only_moved &= ph->access == TranslationRule::Access::kMove;
-    }
-    return false;
-  });
-  return uses;
-}
-
-const clang::VarDecl *GetReferencedVar(const clang::Expr *expr) {
-  auto *ref = clang::dyn_cast<clang::DeclRefExpr>(expr->IgnoreParenImpCasts());
-  return ref ? clang::dyn_cast<clang::VarDecl>(ref->getDecl()) : nullptr;
-}
-} // namespace
-
-namespace {
-// Whether evaluating an expression borrows no value that another expression
-// may borrow mutably: constants, and the values of the variables that are
-// values of their own, as is_own_value tells.
-class BorrowsNothingVisitor
-    : public clang::ConstStmtVisitor<BorrowsNothingVisitor, bool> {
-public:
-  BorrowsNothingVisitor(
-      clang::ASTContext &ctx,
-      llvm::function_ref<bool(const clang::DeclRefExpr *)> is_own_value)
-      : ctx_(ctx), is_own_value_(is_own_value) {}
-
-  bool Traverse(const clang::Expr *expr) {
-    return expr->isEvaluatable(ctx_) || Visit(expr);
-  }
-
-  bool VisitExpr(const clang::Expr *) { return false; }
-
-  bool VisitStringLiteral(const clang::StringLiteral *) { return true; }
-
-  bool VisitCXXThisExpr(const clang::CXXThisExpr *) { return true; }
-
-  bool VisitParenExpr(const clang::ParenExpr *expr) {
-    return Traverse(expr->getSubExpr());
-  }
-
-  bool
-  VisitMaterializeTemporaryExpr(const clang::MaterializeTemporaryExpr *expr) {
-    return Traverse(expr->getSubExpr());
-  }
-
-  bool
-  VisitCXXStdInitializerListExpr(const clang::CXXStdInitializerListExpr *expr) {
-    return Traverse(expr->getSubExpr());
-  }
-
-  bool VisitInitListExpr(const clang::InitListExpr *expr) {
-    return llvm::all_of(
-        expr->inits(), [&](const clang::Expr *init) { return Traverse(init); });
-  }
-
-  bool VisitCastExpr(const clang::CastExpr *expr) {
-    return !expr->getConversionFunction() && Traverse(expr->getSubExpr());
-  }
-
-  bool VisitUnaryOperator(const clang::UnaryOperator *expr) {
-    return !expr->isIncrementDecrementOp() &&
-           expr->getOpcode() != clang::UO_Deref && Traverse(expr->getSubExpr());
-  }
-
-  bool VisitBinaryOperator(const clang::BinaryOperator *expr) {
-    return !expr->isAssignmentOp() && !expr->isCommaOp() &&
-           !expr->isPtrMemOp() && Traverse(expr->getLHS()) &&
-           Traverse(expr->getRHS());
-  }
-
-  bool VisitDeclRefExpr(const clang::DeclRefExpr *expr) {
-    return is_own_value_(expr);
-  }
-
-  bool VisitCXXBindTemporaryExpr(const clang::CXXBindTemporaryExpr *expr) {
-    return Traverse(expr->getSubExpr());
-  }
-
-  bool VisitExprWithCleanups(const clang::ExprWithCleanups *expr) {
-    return Traverse(expr->getSubExpr());
-  }
-
-  bool VisitCXXDefaultArgExpr(const clang::CXXDefaultArgExpr *expr) {
-    return Traverse(expr->getExpr());
-  }
-
-private:
-  clang::ASTContext &ctx_;
-  llvm::function_ref<bool(const clang::DeclRefExpr *)> is_own_value_;
-};
-} // namespace
-
-bool ConverterRefCount::BorrowsNothing(
-    const clang::Expr *arg, llvm::ArrayRef<const clang::VarDecl *> vars) const {
-  // A scalar is a value of its own, unless it is accessed through a
-  // reference, as is an unboxed variable.
-  return BorrowsNothingVisitor(
-             ctx_,
-             [&](const clang::DeclRefExpr *ref) {
-               auto *var = clang::dyn_cast<clang::VarDecl>(ref->getDecl());
-               if (!var || !var->hasLocalStorage() ||
-                   llvm::is_contained(vars, var) ||
-                   GetDeclRefType(curr_function_, ref, var)
-                       ->isReferenceType()) {
-                 return false;
-               }
-               return var->getType()->isScalarType() || IsUnboxedVar(var);
-             })
-      .Traverse(arg);
-}
-
-// The arguments that the rule reads, evaluated while it borrows another one
-// mutably through a RefCell, are evaluated first, as a borrow of the same value
-// would panic. An object is copied first only if the rule moves the copy,
-// which it would make anyway; a pointer to it is taken first otherwise, if the
-// rule takes one.
-std::vector<bool> ConverterRefCount::ArgsToEvaluateFirst(
-    clang::Expr *expr, const TranslationRule::ExprRule &rule,
-    llvm::ArrayRef<clang::Expr *> args, const std::vector<bool> &bind) {
-  auto first = Converter::ArgsToEvaluateFirst(expr, rule, args, bind);
-  auto uses = GetArgUses(rule, args.size());
-  std::vector<const clang::VarDecl *> borrowed;
-  for (unsigned i = 0; i < args.size(); ++i) {
-    // The receiver of a call through a pointer is reached through it.
-    if (uses[i].borrow_mut && !RuleRegistry::ParamIsPointer(ctx_, expr, i) &&
-        (args[i]->getType()->isPointerType() || !IsUnboxedPlace(args[i]))) {
-      borrowed.push_back(GetReferencedVar(args[i]));
-    }
-  }
-  if (borrowed.empty()) {
-    return first;
-  }
-  bool returns_pointer =
-      (expr->isPRValue() && expr->getType()->isObjectPointerType()) ||
-      (expr->isGLValue() && IsReferredObjectType(expr->getType()));
-  // Those evaluated after others with side effects stay in order.
-  auto num_args = std::min(args.size(), rule.params.size());
-  for (unsigned i = 0; i < num_args; ++i) {
-    auto *arg = args[i];
-    if (bind[i]) {
-      continue;
-    }
-    // The temporaries that a returned pointer may point to are made first, so
-    // that they outlive the borrows, which end with the call.
-    first[i] = uses[i].count && !uses[i].borrow_mut && uses[i].only_read &&
-               (!BorrowsNothing(arg, borrowed) ||
-                (returns_pointer && CreatesTemporary(arg))) &&
-               (arg->isPRValue() || rule.takesAddress(ctx_, expr, i, arg) ||
-                (arg->isLValue() && uses[i].only_moved));
-    if (!first[i] && arg->HasSideEffects(ctx_)) {
-      return first;
-    }
-  }
-  return first;
-}
-
-// An argument reached through a pointer is borrowed once for the whole call,
-// rather than once for each use, which would also panic if nested.
-void ConverterRefCount::BorrowArgsForCall(clang::Expr *expr,
-                                          const TranslationRule::ExprRule &rule,
-                                          llvm::ArrayRef<clang::Expr *> args) {
-  auto uses = GetArgUses(rule, args.size());
-  for (unsigned i = 0; i < args.size(); ++i) {
-    auto *arg = args[i];
-    if (!uses[i].borrow_mut || uses[i].count < 2 ||
-        RuleRegistry::ParamIsPointer(ctx_, expr, i) ||
-        arg->HasSideEffects(ctx_) || borrowed_args_.contains(arg)) {
-      continue;
-    }
-    // The receiver of a call through a pointer is reached through it.
-    std::string ptr;
-    if (arg->getType()->isPointerType()) {
-      ptr = ConvertRValue(arg);
-    } else if (ConvertLValue(arg); !pending_deref_.empty()) {
-      ptr = pending_deref_.take();
-    } else {
-      // A local value is borrowed in place.
-      auto *ref = clang::dyn_cast<clang::DeclRefExpr>(arg->IgnoreParens());
-      auto *var =
-          ref ? clang::dyn_cast<clang::VarDecl>(ref->getDecl()) : nullptr;
-      if (!var || !var->hasLocalStorage() || IsUnboxedVar(var) ||
-          GetDeclRefType(curr_function_, ref, var)->isReferenceType()) {
-        continue;
-      }
-      ptr = ConvertDeclRef(ref, var);
-    }
-    auto name = std::format("__b{}", mut_borrows_.size());
-    mut_borrows_.emplace_back(std::move(ptr), name);
-    borrowed_args_.emplace(arg, std::move(name));
-  }
 }
 
 std::string ConverterRefCount::ConvertPointeeType(clang::QualType ptr_type) {
@@ -3569,7 +3015,8 @@ std::string ConverterRefCount::GetFieldReceiver(std::string_view receiver,
 std::string
 ConverterRefCount::GetElementReceiver(std::string_view receiver,
                                       std::string_view index) const {
-  return std::format("{}.decay().offset({})", receiver, index);
+  return std::format("decay_copy({}.bind_lvalue()).offset({})", receiver,
+                     index);
 }
 
 void ConverterRefCount::ConvertStoredValue(clang::QualType type,

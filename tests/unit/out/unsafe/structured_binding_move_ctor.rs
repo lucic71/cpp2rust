@@ -90,17 +90,25 @@ unsafe fn main_0() -> i32 {
     object!(h, (Holder), |h| {
         Constructor::construct(
             (&raw mut (*h).xs),
-            (
-                (&mut (CxxInitializerList::new((&mut ([1, 2, 3]) as *const i32), 3)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([1, 2, 3]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                3,
+            )))
+                .bind_parameter_object(),),
         );
         Constructor::construct(
             (&raw mut (*h).ys),
-            (
-                (&mut (CxxInitializerList::new((&mut ([4, 5]) as *const i32), 2)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([4, 5]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                2,
+            )))
+                .bind_parameter_object(),),
         );
     });
     object!(__decomp_3, (Holder), |__decomp_3| Holder::extract(

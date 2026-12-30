@@ -80,9 +80,13 @@ impl S {
         let p = p.as_pointer();
         let this = this.as_pointer();
         return (this.with(|__s| __s.base)
-            + (({ (*p.upgrade().deref()).0.as_pointer().bind_lvalue_const() })
+            + ((((p).clone())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read()));
+                .with(|__p| __p.0.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read()));
     }
     pub fn pick_9(
         this: LvalueRef<Const<Self>>,
@@ -91,9 +95,13 @@ impl S {
         let p = p.as_pointer();
         let this = this.as_pointer();
         return (this.with(|__s| __s.base)
-            + ((({ (*p.upgrade().deref()).1.as_pointer().bind_lvalue_const() })
+            + (((((p).clone())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read()) as i32));
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read()) as i32));
     }
     pub fn apply_10(this: LvalueRef<Const<Self>>, mut f: FnPtr<fn(Ptr<i32>)>, x: i32) -> i32 {
         let this = this.as_pointer();
@@ -123,9 +131,13 @@ impl S {
         return ({
             ({
                 ({ this.with(|__s| __s.base) } + {
-                    ((({ (*p.upgrade().deref()).1.as_pointer().bind_lvalue_const() })
+                    (((((p).clone())
+                        .bind_lvalue_const()
                         .as_pointer()
-                        .read()) as i32)
+                        .with(|__p| __p.1.as_pointer())
+                        .bind_lvalue_const())
+                    .as_pointer()
+                    .read()) as i32)
                 })
             } + { ({ f.call((q.read())) }) })
         } + { (n as i32) });
@@ -142,9 +154,13 @@ impl S {
         ({ f.call((q).clone(), (n as i32)) });
         return ({
             ({ this.with(|__s| __s.base) } + {
-                (({ (*p.upgrade().deref()).0.as_pointer().bind_lvalue_const() })
+                ((((p).clone())
+                    .bind_lvalue_const()
                     .as_pointer()
-                    .read())
+                    .with(|__p| __p.0.as_pointer())
+                    .bind_lvalue_const())
+                .as_pointer()
+                .read())
             })
         } + { (q.read()) });
     }
@@ -223,8 +239,14 @@ fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_1,
-                    (__tmp_1.as_pointer())
-                        .write((Rc::new(RefCell::new((1))), Rc::new(RefCell::new((2)))))
+                    (__tmp_1.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 );
                 S::pick_8(
                     LvalueRef::bind(s.as_pointer()),
@@ -239,8 +261,14 @@ fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_2,
-                    (__tmp_2.as_pointer())
-                        .write((Rc::new(RefCell::new((1))), Rc::new(RefCell::new((2_i64)))))
+                    (__tmp_2.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i64, _, _>(
+                            ((Rc::new(RefCell::new(2_i64))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 );
                 S::pick_9(
                     LvalueRef::bind(s.as_pointer()),
@@ -283,8 +311,14 @@ fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_3,
-                    (__tmp_3.as_pointer())
-                        .write((Rc::new(RefCell::new((1))), Rc::new(RefCell::new((2_i64)))))
+                    (__tmp_3.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i64, _, _>(
+                            ((Rc::new(RefCell::new(2_i64))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 );
                 S::combine_13(
                     LvalueRef::bind(s.as_pointer()),
@@ -303,8 +337,14 @@ fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_4,
-                    (__tmp_4.as_pointer())
-                        .write((Rc::new(RefCell::new((1))), Rc::new(RefCell::new((2)))))
+                    (__tmp_4.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 );
                 S::combine_14(
                     LvalueRef::bind(s.as_pointer()),

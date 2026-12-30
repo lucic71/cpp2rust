@@ -73,28 +73,43 @@ fn main_0() -> i32 {
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
     let mut carr2: [i32; 3] = [1, 0_i32, 0_i32];
-    let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([1, 2, 3]))));
+    let arr: Value<Box<[i32]>> = {
+        temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
+        Rc::new(RefCell::new(
+            (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(std::mem::take),
+        ))
+    };
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             3
         ))))
         .as_pointer())
         .bind_parameter_object(),)
     ));
     {
-        temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..4).map(|_| ZeroInitialization::zero_init()).collect())));
-        temporary!(__tmp_0: Value<CxxInitializerList<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..4).map(|_| ZeroInitialization::zero_init()).collect())));
+        temporary!(__tmp_1: Value<CxxInitializerList<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(
-                __tmp_0 = Rc::new(RefCell::new(CxxInitializerList::new(
-                    (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4,]))))
-                        .decay()),
+                __tmp_1 = Rc::new(RefCell::new(CxxInitializerList::new(
+                    decay_copy(
+                        (temporary!(
+                            __tmp_2 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4,])))
+                        ))
+                        .bind_lvalue_const()
+                    ),
                     4
                 )))
             );
-            f_0(ParameterObject::bind(__tmp_0.as_pointer()))
+            f_0(ParameterObject::bind(__tmp_1.as_pointer()))
         })
     };
     let p: Value<Pair> = Rc::new(RefCell::new(Pair { a: 1, b: 2 }));

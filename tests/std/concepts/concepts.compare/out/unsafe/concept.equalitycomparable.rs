@@ -150,7 +150,10 @@ pub unsafe fn test_3() {
                     p1_different_types_Meters { value: 1 },
                     p1_different_types_Meters { value: 2 },
                     p1_different_types_Meters { value: 3 },
-                ]) as *const p1_different_types_Meters),
+                ]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<p1_different_types_Meters>(),
                 3,
             )))
                 .bind_parameter_object(),),
@@ -182,7 +185,7 @@ pub unsafe fn test_3() {
                         __last.bind_lvalue_const(),
                     ) && !Cpp17EqualityComparable::is_equal(
                         Indirection::indirection(__it.bind_lvalue_const()),
-                        (&(*__tmp_4)).bind_lvalue_const(),
+                        (__tmp_4).bind_lvalue_const(),
                     ) {
                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                     }
@@ -247,7 +250,7 @@ pub unsafe fn test_3() {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (&(*__tmp_11)).bind_lvalue_const(),
+                                    (__tmp_11).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }

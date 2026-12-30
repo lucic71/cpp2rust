@@ -208,8 +208,12 @@ impl Owner {
         field!(this, arr).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
             |__i: usize| (*_a0.upgrade().deref()).arr[(__i) as usize],
         )));
-        (field_ptr!(this, p))
-            .write(field!(_a0, p).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
+        (field_ptr!(this, p)).write(
+            (field_ptr!(_a0, p))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, data)), ());
@@ -267,8 +271,12 @@ impl Holder {
         let _a0 = _a0.as_pointer();
         field!(this, inner).write({ (*_a0.upgrade().deref()).inner });
         field!(this, e).write({ (*_a0.upgrade().deref()).e.clone() });
-        (field_ptr!(this, p))
-            .write(field!(_a0, p).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
+        (field_ptr!(this, p)).write(
+            (field_ptr!(_a0, p))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
     }
 }
 pub fn same_0(a: LvalueRef<Const<Explicit>>, b: LvalueRef<Const<Explicit>>) -> bool {
@@ -785,18 +793,31 @@ fn main_0() -> i32 {
     (*o1.borrow_mut()).n = 5;
     array_elem!(o1.as_pointer(), arr, 0).write(5);
     array_elem!(o1.as_pointer(), arr, 1).write(6);
-    (field_ptr!(o1.as_pointer(), p)).write((Ptr::alloc(7)).to_owned_opt());
+    (field_ptr!(o1.as_pointer(), p))
+        .bind_lvalue()
+        .as_pointer()
+        .write((Ptr::alloc(7)).to_owned_opt());
     object!(o2, Owner::constructor_3(RvalueRef::bind(o1.as_pointer())));
     assert!(
         (((({ (*o2.borrow()).n } == 5)
             && (CxxVector::size((field_ptr!(o2.as_pointer(), data)).bind_lvalue_const())
                 == 1_usize))
             && ((array_elem!(o2.as_pointer(), arr, 1).read()) == 6))
-            && ((({ ((*o2.borrow()).p).as_pointer().bind_lvalue() }).read()) == 7))
+            && (((field_ptr!(o2.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())
+                == 7))
     );
     assert!(
         ((CxxVector::empty((field_ptr!(o1.as_pointer(), data)).bind_lvalue_const()))
-            && (({ ((*o1.borrow()).p).as_pointer() }).is_null()))
+            && (((field_ptr!(o1.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer()))
+            .is_null()))
     );
     object!(o3, Owner::constructor_1());
     assign!(o3 = RvalueRef(o2));
@@ -809,17 +830,30 @@ fn main_0() -> i32 {
             .read())
                 == 5))
             && ((array_elem!(o3.as_pointer(), arr, 0).read()) == 5))
-            && ((({ ((*o3.borrow()).p).as_pointer().bind_lvalue() }).read()) == 7))
+            && (((field_ptr!(o3.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())
+                == 7))
     );
     assert!(
         ((CxxVector::empty((field_ptr!(o2.as_pointer(), data)).bind_lvalue_const()))
-            && (({ ((*o2.borrow()).p).as_pointer() }).is_null()))
+            && (((field_ptr!(o2.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer()))
+            .is_null()))
     );
     object!(c1, (Copyable), |c1| {
         Constructor::construct(
             (field_ptr!(c1.clone(), data)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 2,
             ))))
             .as_pointer())
@@ -847,20 +881,43 @@ fn main_0() -> i32 {
             && (CxxVector::empty((field_ptr!(c3.as_pointer(), data)).bind_lvalue_const())))
     );
     object!(h1, Holder::constructor_1(4));
-    (field_ptr!(h1.as_pointer(), p)).write((Ptr::alloc(9)).to_owned_opt());
+    (field_ptr!(h1.as_pointer(), p))
+        .bind_lvalue()
+        .as_pointer()
+        .write((Ptr::alloc(9)).to_owned_opt());
     object!(h2, Holder::constructor_4(RvalueRef::bind(h1.as_pointer())));
     assert!(
         (((({ (*h2.borrow()).inner.x } == 4) && ({ (*h2.borrow()).e.v } == 4))
-            && ((({ ((*h2.borrow()).p).as_pointer().bind_lvalue() }).read()) == 9))
-            && (({ ((*h1.borrow()).p).as_pointer() }).is_null()))
+            && (((field_ptr!(h2.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())
+                == 9))
+            && (((field_ptr!(h1.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer()))
+            .is_null()))
     );
     object!(h3, Holder::constructor_1(1));
     assign!(h3 = RvalueRef(h2));
     assert!(
         (((({ (*h3.borrow()).inner.x } == 4)
             && ((array_elem!(field_ptr!(h3.as_pointer(), e), arr, 1).read()) == 5))
-            && ((({ ((*h3.borrow()).p).as_pointer().bind_lvalue() }).read()) == 9))
-            && (({ ((*h2.borrow()).p).as_pointer() }).is_null()))
+            && (((field_ptr!(h3.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                .bind_lvalue()
+                .read())
+                == 9))
+            && (((field_ptr!(h2.as_pointer(), p))
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer()))
+            .is_null()))
     );
     object!(t1, HasSeesThis::constructor_1());
     object!(t2, HasSeesThis::constructor_1());

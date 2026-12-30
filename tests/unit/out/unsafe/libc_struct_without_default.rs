@@ -20,12 +20,15 @@ pub struct UserDefined {
 impl UserDefined {
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<UserDefined>) {
         let _a0 = (_a0.as_ptr() as *mut UserDefined);
-        for __i in 0..1 {
-            Constructor::construct(
-                &raw mut (*(&raw mut (*this).a))[__i],
-                ((&raw mut ((&mut (*_a0)).a)[__i]).bind_rvalue(),),
-            );
-        }
+        {
+            let __from = (&mut (*_a0).a).bind_rvalue().as_ptr();
+            for __i in 0..1 {
+                Constructor::construct(
+                    &raw mut (*(&raw mut (*this).a))[__i],
+                    ((&raw mut (*__from)[__i]).bind_rvalue(),),
+                );
+            }
+        };
         Constructor::construct((&raw mut (*this).v), ((&mut (*_a0).v).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -69,8 +72,14 @@ unsafe fn main_0() -> i32 {
     st.st_size = (1024 as ::libc::off_t);
     assert!(((st.st_size) == (1024 as ::libc::off_t)));
     object!(ud, UserDefined::constructor_1());
-    ud.a[(0_usize)] = 3;
-    assert!(((ud.a[(0_usize)]) == (3)));
+    (*(((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr())[(0_usize)]).bind_lvalue()).as_ptr()
+        as *mut i32)) = 3;
+    assert!(
+        (((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr())[(0_usize)])
+            .bind_lvalue()
+            .read())
+            == (3))
+    );
     assert!(((CxxVector::size((&mut ud.v).bind_lvalue_const())) == (0_usize)));
     let mut filt: FieldIsLibcType = <FieldIsLibcType>::default();
     filt.addr.sa_family = (2 as libc::sa_family_t);

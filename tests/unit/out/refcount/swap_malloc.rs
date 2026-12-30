@@ -56,7 +56,8 @@ fn main_0() -> i32 {
     );
     let words: Value<Box<[u32]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([16909060_u32, 84281096_u32])));
-    let mut halves: Ptr<u16> = words.decay().reinterpret_cast::<u16>();
+    let mut halves: Ptr<u16> =
+        decay_copy(words.as_pointer().bind_lvalue()).reinterpret_cast::<u16>();
     swap(
         (halves.offset((0) as isize)).bind_lvalue(),
         (halves.offset((3) as isize)).bind_lvalue(),

@@ -35,7 +35,7 @@ pub fn operator_deref_0(s: LvalueRef<S>) -> LvalueRef<Inner> {
 }
 pub fn operator_addr_1(s: LvalueRef<S>) -> Ptr<i32> {
     let s = s.as_pointer();
-    return (array_field_ptr!(s, data).offset((0) as isize));
+    return (decay_copy(field_ptr!(s, data).bind_lvalue()).offset((0) as isize));
 }
 pub fn main() {
     __cpp2rust_init_globals();

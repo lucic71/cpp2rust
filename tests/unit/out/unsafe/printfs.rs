@@ -10,7 +10,7 @@ use std::rc::Rc;
 pub unsafe fn fn_0(__return: *mut Vec<libc::c_char>, v: ParameterObject<Vec<libc::c_char>>) {
     let v = (v.as_ptr() as *mut Vec<libc::c_char>);
     {
-        let mut __tmp2 = ((*v).clone());
+        let mut __tmp2 = (*(v).bind_lvalue_const().as_const_ptr()).clone();
         __tmp2.pop();
         __tmp2.extend_from_slice(::std::slice::from_raw_parts(
             (c" str".as_ptr()),
@@ -89,13 +89,16 @@ unsafe fn main_0() -> i32 {
         )
         .to_vec(),
     ));
-    libc::printf(c"%s\n".as_ptr() as *const libc::c_char, ((s).as_mut_ptr()));
+    libc::printf(
+        c"%s\n".as_ptr() as *const libc::c_char,
+        ((&mut *(&mut s).bind_lvalue().as_ptr()).as_mut_ptr()),
+    );
     {
         temporary!(__tmp_1: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_0: Vec<libc::c_char> = ZeroInitialization::zero_init());
         libc::printf(
             c"%s\n".as_ptr() as *const libc::c_char,
-            ((*temporary!(
+            ((&*(temporary!(
                 __tmp_0,
                 ({
                     temporary!(
@@ -114,12 +117,17 @@ unsafe fn main_0() -> i32 {
                     fn_0(&raw mut __tmp_0, ParameterObject::bind(&mut __tmp_1))
                 })
             ))
-            .as_ptr()),
+            .bind_lvalue_const()
+            .as_const_ptr())
+                .as_ptr()),
         )
     };
     libc::printf(
         c"%s\n".as_ptr() as *const libc::c_char,
-        ((*((fn2_1(LvalueRef::bind(&s))).as_ptr() as *const Vec<libc::c_char>)).as_ptr()),
+        ((&*((fn2_1(LvalueRef::bind(&s))).as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .as_ptr()),
     );
     log_to_2(
         (*((c_stdout_var().bind_lvalue()).as_ptr() as *mut *mut ::libc::FILE)),

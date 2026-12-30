@@ -235,6 +235,33 @@ pub trait Decay {
 
 pub type DecayT<T> = <T as Decay>::Type;
 
+// [expos.only.entity]: decay-copy, `decay_t<T>(std::forward<T>(v))`.
+pub trait DecayCopy: Decay {
+    fn decay_copy(self) -> Self::Type;
+}
+
+pub fn decay_copy<T: DecayCopy>(v: T) -> DecayT<T> {
+    v.decay_copy()
+}
+
+// [conv.array]: an array decays to the pointer to its first element.
+macro_rules! impl_array_decay_copy {
+    ($($reference:ty),+ $(,)?) => {$(
+        impl<T: crate::ByteRepr> DecayCopy for $reference {
+            fn decay_copy(self) -> Ptr<T> {
+                self.as_pointer().decay()
+            }
+        }
+    )+};
+}
+
+impl_array_decay_copy!(
+    LvalueRef<Box<[T]>>,
+    LvalueRef<Const<Box<[T]>>>,
+    RvalueRef<Box<[T]>>,
+    RvalueRef<Const<Box<[T]>>>,
+);
+
 pub trait RemoveCvref {
     type Type;
 }

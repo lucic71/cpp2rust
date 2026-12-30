@@ -33,11 +33,12 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let mut dummy: Ptr<i8> = Ptr::<i8>::from_string_literal(b"dummy");
+    let mut dummy: Ptr<i8> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"dummy").bind_lvalue());
     assert!(
         (({
             logf_1(
-                Ptr::<i8>::from_string_literal(b"hello %d %d"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello %d %d").bind_lvalue()),
                 Box::new([(10).into(), ((dummy).to_c_string_iterator().count()).into()]),
             )
         }) == 15)
@@ -45,7 +46,7 @@ fn main_0() -> i32 {
     assert!(
         (({
             logf_1(
-                Ptr::<i8>::from_string_literal(b"x %d %d"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x %d %d").bind_lvalue()),
                 Box::new([(1).into(), (2).into()]),
             )
         }) == 3)
@@ -53,7 +54,7 @@ fn main_0() -> i32 {
     assert!(
         (({
             lenf_2(
-                Ptr::<i8>::from_string_literal(b"%s"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%s").bind_lvalue()),
                 Box::new([((dummy).clone()).into()]),
             )
         }) == 5)
@@ -61,11 +62,11 @@ fn main_0() -> i32 {
     assert!(
         (({
             lenf_2(
-                Ptr::<i8>::from_string_literal(b"%s"),
+                decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%s").bind_lvalue()),
                 Box::new([(if (((elem!(dummy, 0).read()) as i32) != 0) {
                     (dummy).clone()
                 } else {
-                    Ptr::<i8>::from_string_literal(b"")
+                    decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"").bind_lvalue())
                 })
                 .into()]),
             )

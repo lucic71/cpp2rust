@@ -69,7 +69,7 @@ fn f3<
     ret: Ptr<T1>,
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: Ptr<T2>,
+    a2: LvalueRef<Const<T2>>,
 ) where
     <T1 as Indirection>::IndirectionResult: RemoveCvref<Type = T3>,
 {
@@ -80,7 +80,7 @@ fn f3<
         __last.as_pointer().bind_lvalue_const(),
     ) && !Cpp17EqualityComparable::is_equal(
         Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-        a2.clone().bind_lvalue_const(),
+        a2.as_pointer().bind_lvalue_const(),
     ) {
         PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
     }
@@ -197,7 +197,7 @@ fn f12<
 >(
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: Ptr<T2>,
+    a2: LvalueRef<Const<T2>>,
 ) {
     let __it = a0;
     let __last = a1;
@@ -207,7 +207,7 @@ fn f12<
     ) {
         T3::assign_from(
             Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-            a2.clone().bind_lvalue_const(),
+            a2.as_pointer().bind_lvalue_const(),
         );
         PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
     }
@@ -243,25 +243,35 @@ fn f13<T1: CppInputIterator<T2>, T2: ByteRepr>(
     ret.write(a2)
 }
 
-fn f16<T1: LessThanComparable>(a0: Ptr<T1>, a1: Ptr<T1>) -> LvalueRef<Const<T1>> {
+fn f16<T1: LessThanComparable>(
+    a0: LvalueRef<Const<T1>>,
+    a1: LvalueRef<Const<T1>>,
+) -> LvalueRef<Const<T1>> {
+    let __a = a0.as_pointer();
+    let __b = a1.as_pointer();
     if LessThanComparable::is_less(
-        a1.clone().bind_lvalue_const(),
-        a0.clone().bind_lvalue_const(),
+        __b.clone().bind_lvalue_const(),
+        __a.clone().bind_lvalue_const(),
     ) {
-        a1.bind_lvalue_const()
+        __b.bind_lvalue_const()
     } else {
-        a0.bind_lvalue_const()
+        __a.bind_lvalue_const()
     }
 }
 
-fn f17<T1: LessThanComparable>(a0: Ptr<T1>, a1: Ptr<T1>) -> LvalueRef<Const<T1>> {
+fn f17<T1: LessThanComparable>(
+    a0: LvalueRef<Const<T1>>,
+    a1: LvalueRef<Const<T1>>,
+) -> LvalueRef<Const<T1>> {
+    let __a = a0.as_pointer();
+    let __b = a1.as_pointer();
     if LessThanComparable::is_less(
-        a0.clone().bind_lvalue_const(),
-        a1.clone().bind_lvalue_const(),
+        __a.clone().bind_lvalue_const(),
+        __b.clone().bind_lvalue_const(),
     ) {
-        a1.bind_lvalue_const()
+        __b.bind_lvalue_const()
     } else {
-        a0.bind_lvalue_const()
+        __a.bind_lvalue_const()
     }
 }
 

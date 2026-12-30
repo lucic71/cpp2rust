@@ -27,8 +27,8 @@ impl Foo {
     pub unsafe fn constructor_2(this: *mut Self, kv: LvalueRef<Const<(i32, i32)>>) {
         let kv = (kv.as_ptr() as *const (i32, i32));
         (&raw mut (*this).v).write(
-            (*(((&raw const (*(kv as *const (i32, i32))).1).bind_lvalue_const()).as_ptr()
-                as *const i32)),
+            (*(((&raw const (*(kv).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
+                .as_ptr() as *const i32)),
         );
         (*std::cell::LazyCell::force_mut(&mut *&raw mut constructions_0)).prefix_inc();
     }
@@ -82,7 +82,9 @@ pub unsafe fn test_3() {
         let mut k: i32 = 1;
         'loop_: while ((k) <= (5)) {
             'for_body: {
-                (*(((src).subscript(&(k), || 0_i32)).as_ptr() as *mut i32)) = ((k) * (10));
+                (*(((*(&mut src).bind_lvalue().as_ptr())
+                    .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32))
+                .as_ptr() as *mut i32)) = ((k) * (10));
             }
             k.prefix_inc();
         }
@@ -98,10 +100,16 @@ pub unsafe fn test_3() {
             CxxVector::<Foo, CxxAllocator<Foo>>::insert_iterators(
                 (v).bind_lvalue(),
                 ParameterObject::bind(&raw mut __pos),
-                (temporary!(__tmp_2, (&raw mut __tmp_2).write((src).begin())))
-                    .bind_parameter_object(),
-                (temporary!(__tmp_3, (&raw mut __tmp_3).write((src).end())))
-                    .bind_parameter_object(),
+                (temporary!(
+                    __tmp_2,
+                    (&raw mut __tmp_2).write((*(&mut src).bind_lvalue().as_ptr()).begin())
+                ))
+                .bind_parameter_object(),
+                (temporary!(
+                    __tmp_3,
+                    (&raw mut __tmp_3).write((*(&mut src).bind_lvalue().as_ptr()).end())
+                ))
+                .bind_parameter_object(),
             );
         }
     });

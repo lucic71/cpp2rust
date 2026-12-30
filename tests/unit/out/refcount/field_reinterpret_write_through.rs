@@ -335,8 +335,9 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), bytes).offset((0) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), bytes).bind_lvalue())
+            .offset((0) as isize))
+        .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s)
             .reinterpret_cast::<u8>()
             .offset(((12_usize as usize).wrapping_add(0_usize)) as isize);
@@ -414,8 +415,9 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), bytes).offset((1) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), bytes).bind_lvalue())
+            .offset((1) as isize))
+        .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s)
             .reinterpret_cast::<u8>()
             .offset(((12_usize as usize).wrapping_add(1_usize)) as isize);
@@ -493,8 +495,9 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), bytes).offset((2) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), bytes).bind_lvalue())
+            .offset((2) as isize))
+        .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s)
             .reinterpret_cast::<u8>()
             .offset(((12_usize as usize).wrapping_add(2_usize)) as isize);
@@ -572,8 +575,9 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), bytes).offset((3) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), bytes).bind_lvalue())
+            .offset((3) as isize))
+        .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s)
             .reinterpret_cast::<u8>()
             .offset(((12_usize as usize).wrapping_add(3_usize)) as isize);
@@ -653,8 +657,8 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), arr).offset((0) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), arr).bind_lvalue()).offset((0) as isize))
+            .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s).reinterpret_cast::<u8>().offset(
             ((16_usize as usize).wrapping_add(
                 ((0_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)) as usize),
@@ -735,8 +739,8 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), arr).offset((1) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), arr).bind_lvalue()).offset((1) as isize))
+            .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s).reinterpret_cast::<u8>().offset(
             ((16_usize as usize).wrapping_add(
                 ((1_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)) as usize),
@@ -817,8 +821,8 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut fb: Ptr<u8> =
-            (array_field_ptr!((s), arr).offset((2) as isize)).reinterpret_cast::<u8>();
+        let mut fb: Ptr<u8> = (decay_copy(field_ptr!((s), arr).bind_lvalue()).offset((2) as isize))
+            .reinterpret_cast::<u8>();
         let mut sb: Ptr<u8> = (s).reinterpret_cast::<u8>().offset(
             ((16_usize as usize).wrapping_add(
                 ((2_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)) as usize),
@@ -1005,7 +1009,7 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     );
     ({
         set_bytes_0(
-            array_field_ptr!(s, arr).reinterpret_cast::<u8>(),
+            decay_copy(field_ptr!(s, arr).bind_lvalue()).reinterpret_cast::<u8>(),
             ::std::mem::size_of::<[i32; 3]>(),
             133_u8,
         )
@@ -1018,7 +1022,7 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     );
     ({
         set_bytes_0(
-            (array_field_ptr!(s, arr)).reinterpret_cast::<u8>(),
+            (decay_copy(field_ptr!(s, arr).bind_lvalue())).reinterpret_cast::<u8>(),
             ::std::mem::size_of::<[i32; 3]>(),
             134_u8,
         )
@@ -1033,12 +1037,12 @@ pub fn check_struct_3(mut s: Ptr<S>) {
         .write((((72340172838076673_u64 as u64).wrapping_mul((((147) as u8) as u64))) as i32));
     array_elem!(s, arr, 2)
         .write((((72340172838076673_u64 as u64).wrapping_mul((((11) as u8) as u64))) as i32));
-    let mut ib: Ptr<i32> = array_field_ptr!(s, bytes).reinterpret_cast::<i32>();
+    let mut ib: Ptr<i32> = decay_copy(field_ptr!(s, bytes).bind_lvalue()).reinterpret_cast::<i32>();
     ib.write((((72340172838076673_u64 as u64).wrapping_mul((((69) as u8) as u64))) as i32));
     assert!(
         (({
             all_bytes_1(
-                array_field_ptr!(s, bytes),
+                decay_copy(field_ptr!(s, bytes).bind_lvalue()),
                 ::std::mem::size_of::<[u8; 4]>(),
                 69_u8,
             )
@@ -1050,7 +1054,7 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     array_elem!(s, bytes, 3).write(115_u8);
     assert!(
         ({ (ib.read()) } == {
-            ((array_field_ptr!(s, bytes))
+            ((decay_copy(field_ptr!(s, bytes).bind_lvalue()))
                 .reinterpret_cast::<i32>()
                 .read())
         })
@@ -1096,15 +1100,15 @@ fn main_0() -> i32 {
         (0..2).map(|_| <S>::default()).collect::<Box<[S]>>(),
     ));
     {
-        let mut __tmp_4 = { (arr.decay()).to_any() };
+        let mut __tmp_4 = { (decay_copy(arr.as_pointer().bind_lvalue())).to_any() };
         (__tmp_4).memset((0) as u8, (80usize));
         ((__tmp_4).clone())
     };
-    ({ check_struct_3((arr.decay().offset(1))) });
+    ({ check_struct_3((decay_copy(arr.as_pointer().bind_lvalue()).offset(1))) });
     assert!(
         (({
             all_bytes_1(
-                (arr.decay().offset(0)).reinterpret_cast::<u8>(),
+                (decay_copy(arr.as_pointer().bind_lvalue()).offset(0)).reinterpret_cast::<u8>(),
                 40usize,
                 0_u8,
             )

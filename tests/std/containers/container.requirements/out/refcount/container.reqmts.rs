@@ -324,7 +324,10 @@ pub fn test_12() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())
@@ -406,7 +409,10 @@ pub fn test_13() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())

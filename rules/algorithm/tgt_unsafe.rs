@@ -75,7 +75,7 @@ unsafe fn f3<
     ret: *mut T1,
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: T2,
+    a2: LvalueRef<Const<T2>>,
 ) where
     <T1 as Indirection>::IndirectionResult: RemoveCvref<Type = T3>,
 {
@@ -84,7 +84,7 @@ unsafe fn f3<
     while NotEqualComparable::is_not_equal(__it.bind_lvalue_const(), __last.bind_lvalue_const())
         && !Cpp17EqualityComparable::is_equal(
             Indirection::indirection(__it.bind_lvalue_const()),
-            (&a2).bind_lvalue_const(),
+            a2,
         )
     {
         PrefixIncrement::prefix_increment(__it.bind_lvalue());
@@ -179,15 +179,12 @@ unsafe fn f12<
 >(
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: T2,
+    a2: LvalueRef<Const<T2>>,
 ) {
     let __it = a0.as_ptr();
     let __last = a1.as_ptr();
     while NotEqualComparable::is_not_equal(__it.bind_lvalue_const(), __last.bind_lvalue_const()) {
-        T3::assign_from(
-            Indirection::indirection(__it.bind_lvalue_const()),
-            (&a2).bind_lvalue_const(),
-        );
+        T3::assign_from(Indirection::indirection(__it.bind_lvalue_const()), a2);
         PrefixIncrement::prefix_increment(__it.bind_lvalue());
     }
 }
@@ -215,9 +212,12 @@ unsafe fn f13<T1: CppInputIterator<T2>, T2>(
     ret.write(a2)
 }
 
-unsafe fn f16<T1: LessThanComparable>(a0: *const T1, a1: *const T1) -> LvalueRef<Const<T1>> {
-    let __a: *const _ = a0;
-    let __b: *const _ = a1;
+unsafe fn f16<T1: LessThanComparable>(
+    a0: LvalueRef<Const<T1>>,
+    a1: LvalueRef<Const<T1>>,
+) -> LvalueRef<Const<T1>> {
+    let __a = a0.as_const_ptr();
+    let __b = a1.as_const_ptr();
     if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
         __b.bind_lvalue_const()
     } else {
@@ -225,9 +225,12 @@ unsafe fn f16<T1: LessThanComparable>(a0: *const T1, a1: *const T1) -> LvalueRef
     }
 }
 
-unsafe fn f17<T1: LessThanComparable>(a0: *const T1, a1: *const T1) -> LvalueRef<Const<T1>> {
-    let __a: *const _ = a0;
-    let __b: *const _ = a1;
+unsafe fn f17<T1: LessThanComparable>(
+    a0: LvalueRef<Const<T1>>,
+    a1: LvalueRef<Const<T1>>,
+) -> LvalueRef<Const<T1>> {
+    let __a = a0.as_const_ptr();
+    let __b = a1.as_const_ptr();
     if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
         __b.bind_lvalue_const()
     } else {

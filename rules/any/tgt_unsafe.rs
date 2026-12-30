@@ -12,23 +12,25 @@ unsafe fn f1(ret: *mut Option<Box<dyn std::any::Any>>) {
     ret.write(None)
 }
 
-fn f6(a0: &mut Option<Box<dyn std::any::Any>>) {
-    *a0 = None
+unsafe fn f6(a0: LvalueRef<Option<Box<dyn std::any::Any>>>) {
+    *a0.as_ptr() = None
 }
 
-fn f8(a0: Option<Box<dyn std::any::Any>>) -> bool {
-    a0.is_some()
+unsafe fn f8(a0: LvalueRef<Const<Option<Box<dyn std::any::Any>>>>) -> bool {
+    (*a0.as_const_ptr()).is_some()
 }
 
 unsafe fn f14<T1: Decay + 'static, T2>(
-    a0: &mut Option<Box<dyn std::any::Any>>,
+    a0: LvalueRef<Option<Box<dyn std::any::Any>>>,
     a1: T2,
 ) -> LvalueRef<DecayT<T1>>
 where
     <T1 as Decay>::Type: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization,
 {
-    *a0 = Some(new_object::<DecayT<T1>, _, _>(a1));
-    a0.as_mut()
+    let __any = a0.as_ptr();
+    *__any = Some(new_object::<DecayT<T1>, _, _>(a1));
+    (*__any)
+        .as_mut()
         .unwrap()
         .downcast_mut::<DecayT<T1>>()
         .unwrap()

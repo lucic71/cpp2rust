@@ -44,14 +44,22 @@ pub fn make_array_6(__return: Ptr<Box<[i32]>>, mut calls: Ptr<i32>) {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    __return.write(Box::<[i32]>::from(([1, 2, 3])));
-    return;
+    {
+        temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
+        __return.write(
+            (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(std::mem::take),
+        );
+        return;
+    };
 }
 pub fn tag_7(mut calls: Ptr<i32>) -> Ptr<i8> {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return Ptr::<i8>::from_string_literal(b"");
+    return decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"").bind_lvalue_const());
 }
 pub fn read_calls_8(mut calls: Ptr<i32>) -> i32 {
     return if false { 1 } else { (calls.read()) };
@@ -75,31 +83,31 @@ fn main_0() -> i32 {
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     let mut n: usize =
         match (({ pick_1(LvalueRef::bind(a.as_pointer()), (calls.as_pointer())) }).as_pointer(),) {
-            (__tmp_1,) => 1,
+            (__tmp_2,) => 1,
         };
     printf!(b"array n=%zu calls=%d\n", n, (*calls.borrow()));
     (*calls.borrow_mut()) = 0;
     let mut result: i64 = {
-        let mut __tmp_2 = { (({ bump_0((calls.as_pointer()), 1) }) as i64) };
-        let mut __tmp_3 = { (({ bump_0((calls.as_pointer()), 2) }) as i64) };
-        (__tmp_2)
+        let mut __tmp_3 = { (({ bump_0((calls.as_pointer()), 1) }) as i64) };
+        let mut __tmp_4 = { (({ bump_0((calls.as_pointer()), 2) }) as i64) };
+        (__tmp_3)
     };
     printf!(b"order value=%ld calls=%d\n", result, (*calls.borrow()));
     (*calls.borrow_mut()) = 0;
     {
-        temporary!(__tmp_5: Value<Box<[i32]> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_6: Value<Box<[i32]> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         n = match (temporary!(
-            __tmp_5,
-            ({ make_array_6(__tmp_5.as_pointer(), (calls.as_pointer()),) })
+            __tmp_6,
+            ({ make_array_6(__tmp_6.as_pointer(), (calls.as_pointer()),) })
         ),)
         {
-            (__tmp_4,) => 3,
+            (__tmp_5,) => 3,
         }
     };
     printf!(b"temporary n=%zu calls=%d\n", n, (*calls.borrow()));
     (*calls.borrow_mut()) = 0;
     let mut nan: f32 = {
-        let mut __tmp_6 = { ({ tag_7((calls.as_pointer())) }) };
+        let mut __tmp_7 = { ({ tag_7((calls.as_pointer())) }) };
         f32::NAN
     };
     printf!(
@@ -109,9 +117,9 @@ fn main_0() -> i32 {
     );
     (*calls.borrow_mut()) = 2;
     result = {
-        let mut __tmp_7 = { (({ read_calls_8((calls.as_pointer())) }) as i64) };
-        let mut __tmp_8 = { (({ bump_0((calls.as_pointer()), 2) }) as i64) };
-        (__tmp_7)
+        let mut __tmp_8 = { (({ read_calls_8((calls.as_pointer())) }) as i64) };
+        let mut __tmp_9 = { (({ bump_0((calls.as_pointer()), 2) }) as i64) };
+        (__tmp_8)
     };
     printf!(b"snapshot value=%ld state=%d\n", result, (*calls.borrow()));
     (*calls.borrow_mut()) = 0;

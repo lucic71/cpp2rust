@@ -66,19 +66,27 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     object!(h, (Holder), |h| {
         (&raw mut (*h).ref_).write(&mut v);
         Constructor::construct(
             (&raw mut (*h).vec_),
-            (
-                (&mut (CxxInitializerList::new((&mut ([4, 5]) as *const i32), 2)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([4, 5]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                2,
+            )))
+                .bind_parameter_object(),),
         );
     });
     assert!(((*CxxVector::data((h.ref_).bind_lvalue())) == (1)));
@@ -98,8 +106,11 @@ unsafe fn main_0() -> i32 {
     object!(m, (Map<i32, (i32, CxxVector<i32>)>), |m| (m)
         .write(Map::new()));
     CxxVector::push_back_rvalue(
-        (((m).subscript_move((&mut (1)), || ZeroInitialization::zero_init())).as_ptr()
-            as *mut CxxVector<i32>)
+        (((*(&mut m).bind_lvalue().as_ptr())
+            .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
+                ZeroInitialization::zero_init()
+            }))
+        .as_ptr() as *mut CxxVector<i32>)
             .bind_lvalue(),
         (&mut (8)).bind_rvalue(),
     );
@@ -110,8 +121,11 @@ unsafe fn main_0() -> i32 {
                 (temporary!(
                     __tmp_1,
                     (&raw mut __tmp_1).write(CxxVector::begin(
-                        (((m).subscript_move((&mut (1)), || ZeroInitialization::zero_init()))
-                            .as_ptr() as *mut CxxVector<i32>)
+                        (((*(&mut m).bind_lvalue().as_ptr())
+                            .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
+                                ZeroInitialization::zero_init()
+                            }))
+                        .as_ptr() as *mut CxxVector<i32>)
                             .bind_lvalue()
                     ))
                 ))

@@ -142,8 +142,8 @@ fn main_0() -> i32 {
                 ));
                 for __tmp_1 in 0..2 {
                     Counted::constructor_2(
-                        __v.as_pointer().decay().offset(__tmp_1),
-                        LvalueRef::bind(arr.decay().offset(__tmp_1)),
+                        decay_copy(__v.as_pointer().bind_lvalue()).offset(__tmp_1),
+                        LvalueRef::bind(decay_copy(arr.as_pointer().bind_lvalue()).offset(__tmp_1)),
                     );
                 }
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()

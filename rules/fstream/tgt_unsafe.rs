@@ -33,16 +33,16 @@ unsafe fn f1(ret: *mut ::std::fs::File, a0: *const libc::c_char) {
     )
 }
 
-unsafe fn f2(ret: *mut *mut ::std::fs::File, a0: *mut ::std::fs::File) {
-    ret.write(a0)
+unsafe fn f2(ret: *mut *mut ::std::fs::File, a0: LvalueRef<Const<*mut ::std::fs::File>>) {
+    ret.write(*a0.as_const_ptr())
 }
 
 unsafe fn f3(ret: *mut *mut ::std::fs::File, a0: LvalueRef<::std::fs::File>) {
     ret.write(a0.as_ptr())
 }
 
-fn f4(a0: *const ::std::fs::File) -> *mut ::std::fs::File {
-    (a0 as *mut ::std::fs::File)
+fn f4(a0: LvalueRef<Const<::std::fs::File>>) -> *mut ::std::fs::File {
+    a0.as_const_ptr().cast_mut()
 }
 unsafe fn f5(ret: *mut ::std::fs::File, a0: *const libc::c_char) {
     use ::std::os::unix::ffi::OsStrExt;
@@ -54,12 +54,12 @@ unsafe fn f5(ret: *mut ::std::fs::File, a0: *const libc::c_char) {
     )
 }
 
-unsafe fn f6(ret: *mut ::std::fs::File, a0: ::std::fs::File) {
-    ret.write(a0.try_clone().unwrap())
+unsafe fn f6(ret: *mut ::std::fs::File, a0: LvalueRef<Const<::std::fs::File>>) {
+    ret.write((&*a0.as_const_ptr()).try_clone().unwrap())
 }
 
-unsafe fn f7(ret: *mut *mut ::std::fs::File, a0: *mut ::std::fs::File) {
-    ret.write(a0)
+unsafe fn f7(ret: *mut *mut ::std::fs::File, a0: LvalueRef<*mut ::std::fs::File>) {
+    ret.write(*a0.as_ptr())
 }
 
 unsafe fn f8(ret: *mut *mut ::std::fs::File, a0: *mut ::std::fs::File) {

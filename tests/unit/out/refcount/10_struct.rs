@@ -99,8 +99,11 @@ fn main_0() -> i32 {
         adj: Ptr::<Ptr<GraphNode>>::null(),
     };
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([3, 1, 4])));
-    object!(it, Partial::constructor_2(arr.decay()));
-    if ({ { (*it.borrow()).p.clone() } } != { arr.decay() }) {
+    object!(
+        it,
+        Partial::constructor_2(decay_copy(arr.as_pointer().bind_lvalue()))
+    );
+    if ({ { (*it.borrow()).p.clone() } } != { decay_copy(arr.as_pointer().bind_lvalue()) }) {
         return 1;
     }
     let mut def: Partial = <Partial>::default();

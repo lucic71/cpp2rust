@@ -21,10 +21,14 @@ unsafe fn main_0() -> i32 {
     );
     object!(v2, (CxxVector<i32>), |v2| Constructor::construct(
         (v2),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1,]) as *const i32), 1)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            1
+        )))
+            .bind_parameter_object(),)
     ));
     CxxVector::push_back((&mut v1).bind_lvalue(), (&mut v2).bind_lvalue_const());
     assert!(

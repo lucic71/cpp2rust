@@ -11,7 +11,11 @@ pub fn second_row_0() -> Ptr<i32> {
         Box::<[_]>::from([1, 2, 3]),
         Box::<[_]>::from([4, 5, 6]),
     ])));
-    return rows.decay().offset(1).decay();
+    return decay_copy(
+        decay_copy(rows.as_pointer().bind_lvalue())
+            .offset(1)
+            .bind_lvalue(),
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();

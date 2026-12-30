@@ -99,7 +99,10 @@ unsafe fn main_0() -> i32 {
     object!(lts, (CxxVector<Lt>), |lts| Constructor::construct(
         (lts),
         ((&mut (CxxInitializerList::new(
-            (&mut ([Lt { v: 3 }, Lt { v: 1 }, Lt { v: 2 },]) as *const Lt),
+            (&mut ([Lt { v: 3 }, Lt { v: 1 }, Lt { v: 2 },]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<Lt>(),
             3
         )))
             .bind_parameter_object(),)
@@ -170,7 +173,10 @@ unsafe fn main_0() -> i32 {
     object!(eqs, (CxxVector<Eq>), |eqs| Constructor::construct(
         (eqs),
         ((&mut (CxxInitializerList::new(
-            (&mut ([Eq { v: 1 }, Eq { v: 2 }, Eq { v: 3 },]) as *const Eq),
+            (&mut ([Eq { v: 1 }, Eq { v: 2 }, Eq { v: 3 },]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<Eq>(),
             3
         )))
             .bind_parameter_object(),)
@@ -206,7 +212,7 @@ unsafe fn main_0() -> i32 {
                                 __last.bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.bind_lvalue_const()),
-                                (&(two)).bind_lvalue_const(),
+                                (&mut two).bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.bind_lvalue());
                             }
@@ -245,7 +251,7 @@ unsafe fn main_0() -> i32 {
                         __last.bind_lvalue_const(),
                     ) && !Cpp17EqualityComparable::is_equal(
                         Indirection::indirection(__it.bind_lvalue_const()),
-                        (&(nine)).bind_lvalue_const(),
+                        (&mut nine).bind_lvalue_const(),
                     ) {
                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                     }
@@ -263,7 +269,10 @@ unsafe fn main_0() -> i32 {
     object!(cmps, (CxxVector<Cmp>), |cmps| Constructor::construct(
         (cmps),
         ((&mut (CxxInitializerList::new(
-            (&mut ([Cmp { v: 3 }, Cmp { v: 1 }, Cmp { v: 2 },]) as *const Cmp),
+            (&mut ([Cmp { v: 3 }, Cmp { v: 1 }, Cmp { v: 2 },]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<Cmp>(),
             3
         )))
             .bind_parameter_object(),)
@@ -358,7 +367,7 @@ unsafe fn main_0() -> i32 {
                                 __last.bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.bind_lvalue_const()),
-                                (&(three)).bind_lvalue_const(),
+                                (&mut three).bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.bind_lvalue());
                             }
@@ -375,7 +384,10 @@ unsafe fn main_0() -> i32 {
     object!(frees, (CxxVector<Free>), |frees| Constructor::construct(
         (frees),
         ((&mut (CxxInitializerList::new(
-            (&mut ([Free { v: 2 }, Free { v: 1 },]) as *const Free),
+            (&mut ([Free { v: 2 }, Free { v: 1 },]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<Free>(),
             2
         )))
             .bind_parameter_object(),)
@@ -466,7 +478,7 @@ unsafe fn main_0() -> i32 {
                                 __last.bind_lvalue_const(),
                             ) && !Cpp17EqualityComparable::is_equal(
                                 Indirection::indirection(__it.bind_lvalue_const()),
-                                (&(ftwo)).bind_lvalue_const(),
+                                (&mut ftwo).bind_lvalue_const(),
                             ) {
                                 PrefixIncrement::prefix_increment(__it.bind_lvalue());
                             }
@@ -481,29 +493,43 @@ unsafe fn main_0() -> i32 {
         )
     };
     object!(m, (Map<Lt, (Lt, i32)>), |m| (m).write(Map::new()));
-    (*(((m).subscript_move((&mut (Lt { v: 2 })), || 0_i32)).as_ptr() as *mut i32)) = 20;
-    (*(((m).subscript_move((&mut (Lt { v: 1 })), || 0_i32)).as_ptr() as *mut i32)) = 10;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (Lt { v: 2 })).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 20;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (Lt { v: 1 })).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 10;
     {
         temporary!(__tmp_23: BidirectionalIterator<(Lt, i32)> = ZeroInitialization::zero_init());
         temporary!(__tmp_22: *mut (Lt, i32) = ZeroInitialization::zero_init());
         assert!(
-            ((*(((&raw const (*((*temporary!(
+            ((*(((&raw const (*(*temporary!(
                 __tmp_22,
                 (&raw mut __tmp_22).write(
                     Indirection::indirection(
-                        (temporary!(__tmp_23, (&raw mut __tmp_23).write((m).begin())))
-                            .bind_lvalue_const()
+                        (temporary!(
+                            __tmp_23,
+                            (&raw mut __tmp_23).write((*(&mut m).bind_lvalue().as_ptr()).begin())
+                        ))
+                        .bind_lvalue_const()
                     )
                     .as_ptr()
                 )
-            )) as *const (Lt, i32)))
-                .1)
+            ))
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut i32))
                 == (10))
         )
     };
-    assert!((((m).subscript_move((&mut (Lt { v: 2 })), || 0_i32).read()) == (20)));
+    assert!(
+        (((*(&mut m).bind_lvalue().as_ptr())
+            .subscript_move((&mut (Lt { v: 2 })).bind_rvalue().as_ptr(), || 0_i32)
+            .read())
+            == (20))
+    );
     return 0;
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Lt {

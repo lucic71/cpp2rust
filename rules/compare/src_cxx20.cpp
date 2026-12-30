@@ -95,15 +95,15 @@ template <typename T1> bool f29(std::partial_ordering a0, T1 a1) {
   return a0 >= 0;
 }
 
-std::weak_ordering f30(std::strong_ordering a0) {
+std::weak_ordering f30(const std::strong_ordering &a0) {
   return a0.operator std::weak_ordering();
 }
 
-std::partial_ordering f31(std::strong_ordering a0) {
+std::partial_ordering f31(const std::strong_ordering &a0) {
   return a0.operator std::partial_ordering();
 }
 
-std::partial_ordering f32(std::weak_ordering a0) {
+std::partial_ordering f32(const std::weak_ordering &a0) {
   return a0.operator std::partial_ordering();
 }
 

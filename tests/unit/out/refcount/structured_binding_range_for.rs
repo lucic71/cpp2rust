@@ -37,8 +37,11 @@ fn main_0() -> i32 {
         },
     ])));
     {
-        let __begin1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay()));
-        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay().offset((3_i64) as isize)));
+        let __begin1: Value<Ptr<Pair>> =
+            Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
+        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(
+            decay_copy(arr.as_pointer().bind_lvalue()).offset((3_i64) as isize),
+        ));
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
@@ -53,8 +56,11 @@ fn main_0() -> i32 {
     assert!(({ (*arr.borrow())[(0) as usize].first } == 3));
     assert!(({ (*arr.borrow())[(2) as usize].first } == 11));
     {
-        let __begin1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay()));
-        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay().offset((3_i64) as isize)));
+        let __begin1: Value<Ptr<Pair>> =
+            Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
+        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(
+            decay_copy(arr.as_pointer().bind_lvalue()).offset((3_i64) as isize),
+        ));
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
@@ -69,8 +75,11 @@ fn main_0() -> i32 {
     assert!(({ (*arr.borrow())[(1) as usize].second } == 4));
     let mut sum: i32 = 0;
     {
-        let __begin1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay()));
-        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(arr.decay().offset((3_i64) as isize)));
+        let __begin1: Value<Ptr<Pair>> =
+            Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
+        let __end1: Value<Ptr<Pair>> = Rc::new(RefCell::new(
+            decay_copy(arr.as_pointer().bind_lvalue()).offset((3_i64) as isize),
+        ));
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),

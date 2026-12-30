@@ -11,8 +11,11 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let mut special: Ptr<i8> = Ptr::<i8>::from_string_literal(
-        b"\x07\x08\t\n\x0b\x0c\r !\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~\xff",
+    let mut special: Ptr<i8> = decay_copy(
+        Ptr::<Box<[i8]>>::from_string_literal(
+            b"\x07\x08\t\n\x0b\x0c\r !\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~\xff",
+        )
+        .bind_lvalue_const(),
     );
     {
         let mut i: i32 = 0;

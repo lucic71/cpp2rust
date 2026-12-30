@@ -10,7 +10,10 @@ pub fn test_0() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 1, 3, 1,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 1, 3, 1,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())
@@ -61,25 +64,28 @@ pub fn test_1() {
         Constructor::construct(
             (v.clone()),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([
-                    p1_erase_records_Item {
-                        key: 1,
-                        payload: 10,
-                    },
-                    p1_erase_records_Item {
-                        key: 2,
-                        payload: 20,
-                    },
-                    p1_erase_records_Item {
-                        key: 1,
-                        payload: 30,
-                    },
-                    p1_erase_records_Item {
-                        key: 3,
-                        payload: 40,
-                    },
-                ]))))
-                .decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([
+                        p1_erase_records_Item {
+                            key: 1,
+                            payload: 10,
+                        },
+                        p1_erase_records_Item {
+                            key: 2,
+                            payload: 20,
+                        },
+                        p1_erase_records_Item {
+                            key: 1,
+                            payload: 30,
+                        },
+                        p1_erase_records_Item {
+                            key: 3,
+                            payload: 40,
+                        },
+                    ]))))
+                    .as_pointer())
+                    .bind_lvalue_const(),
+                ),
                 4,
             ))))
             .as_pointer())
@@ -126,7 +132,10 @@ pub fn test_4() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4, 5,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4, 5,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())
@@ -191,25 +200,28 @@ pub fn test_5() {
         Constructor::construct(
             (v.clone()),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([
-                    p2_erase_if_function_object_Item {
-                        key: 1,
-                        payload: 10,
-                    },
-                    p2_erase_if_function_object_Item {
-                        key: 2,
-                        payload: 20,
-                    },
-                    p2_erase_if_function_object_Item {
-                        key: 1,
-                        payload: 30,
-                    },
-                    p2_erase_if_function_object_Item {
-                        key: 3,
-                        payload: 40,
-                    },
-                ]))))
-                .decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([
+                        p2_erase_if_function_object_Item {
+                            key: 1,
+                            payload: 10,
+                        },
+                        p2_erase_if_function_object_Item {
+                            key: 2,
+                            payload: 20,
+                        },
+                        p2_erase_if_function_object_Item {
+                            key: 1,
+                            payload: 30,
+                        },
+                        p2_erase_if_function_object_Item {
+                            key: 3,
+                            payload: 40,
+                        },
+                    ]))))
+                    .as_pointer())
+                    .bind_lvalue_const(),
+                ),
                 4,
             ))))
             .as_pointer())
@@ -265,7 +277,10 @@ pub fn test_6() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([3, 4, 6, 7, 9,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([3, 4, 6, 7, 9,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             5
         ))))
         .as_pointer())

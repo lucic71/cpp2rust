@@ -14,13 +14,15 @@ fn main_0() -> i32 {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..32).map(|_| 0_i8).collect::<Box<[i8]>>()));
     assert!(
         ({
-            let mut __tmp_0 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"x=%d y=%u")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(
-                    __fmt,
-                    &Box::<[VaArg]>::from([(-3_i32).into(), (7_u32).into()]),
-                )
-            });
+            let mut __tmp_0 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x=%d y=%u").bind_lvalue()))
+                    .with_c_bytes(|__fmt| {
+                        libcc2rs::format_c(
+                            __fmt,
+                            &Box::<[VaArg]>::from([(-3_i32).into(), (7_u32).into()]),
+                        )
+                    });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_0).write_c_bytes(&__b[..__n]);
@@ -31,8 +33,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"x=-3 y=7")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x=-3 y=7").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -47,13 +51,17 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_1 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%s")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(
-                    __fmt,
-                    &Box::<[VaArg]>::from([(Ptr::<i8>::from_string_literal(b"hello")).into()]),
-                )
-            });
+            let mut __tmp_1 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%s").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(
+                        __fmt,
+                        &Box::<[VaArg]>::from([(decay_copy(
+                            Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue(),
+                        ))
+                        .into()]),
+                    )
+                });
             if (4_usize) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (4_usize) - 1);
                 (__tmp_1).write_c_bytes(&__b[..__n]);
@@ -64,8 +72,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"hel")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hel").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -80,13 +90,15 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_2 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%05d|%x|%X")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(
-                    __fmt,
-                    &Box::<[VaArg]>::from([(42).into(), (255).into(), (255).into()]),
-                )
-            });
+            let mut __tmp_2 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%05d|%x|%X").bind_lvalue()))
+                    .with_c_bytes(|__fmt| {
+                        libcc2rs::format_c(
+                            __fmt,
+                            &Box::<[VaArg]>::from([(42).into(), (255).into(), (255).into()]),
+                        )
+                    });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_2).write_c_bytes(&__b[..__n]);
@@ -97,8 +109,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"00042|ff|FF")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"00042|ff|FF").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -113,10 +127,11 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_3 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%.2f")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(3.14159_f64).into()]))
-            });
+            let mut __tmp_3 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%.2f").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(3.14159_f64).into()]))
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_3).write_c_bytes(&__b[..__n]);
@@ -127,8 +142,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"3.14")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"3.14").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -143,13 +160,17 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_4 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%-6s|")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(
-                    __fmt,
-                    &Box::<[VaArg]>::from([(Ptr::<i8>::from_string_literal(b"ab")).into()]),
-                )
-            });
+            let mut __tmp_4 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%-6s|").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(
+                        __fmt,
+                        &Box::<[VaArg]>::from([(decay_copy(
+                            Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue(),
+                        ))
+                        .into()]),
+                    )
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_4).write_c_bytes(&__b[..__n]);
@@ -160,8 +181,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"ab    |")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"ab    |").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -176,10 +199,11 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_5 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%c%%")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(65).into()]))
-            });
+            let mut __tmp_5 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%c%%").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(65).into()]))
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_5).write_c_bytes(&__b[..__n]);
@@ -190,8 +214,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"A%")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"A%").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -206,10 +232,11 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_6 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%+d % d")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(5).into(), (5).into()]))
-            });
+            let mut __tmp_6 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%+d % d").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(5).into(), (5).into()]))
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_6).write_c_bytes(&__b[..__n]);
@@ -220,8 +247,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"+5  5")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"+5  5").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -236,13 +265,19 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_7 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%ld %lu %zu")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(
-                    __fmt,
-                    &Box::<[VaArg]>::from([(-1_i64).into(), (1_u64).into(), (9 as usize).into()]),
-                )
-            });
+            let mut __tmp_7 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%ld %lu %zu").bind_lvalue()))
+                    .with_c_bytes(|__fmt| {
+                        libcc2rs::format_c(
+                            __fmt,
+                            &Box::<[VaArg]>::from([
+                                (-1_i64).into(),
+                                (1_u64).into(),
+                                (9 as usize).into(),
+                            ]),
+                        )
+                    });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_7).write_c_bytes(&__b[..__n]);
@@ -253,8 +288,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"-1 1 9")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"-1 1 9").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -269,10 +306,11 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_8 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%e")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(1234.5678_f64).into()]))
-            });
+            let mut __tmp_8 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%e").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(1234.5678_f64).into()]))
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_8).write_c_bytes(&__b[..__n]);
@@ -283,9 +321,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
             let mut __it2 =
-                (Ptr::<i8>::from_string_literal(b"1.234568e+03")).to_c_string_iterator();
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"1.234568e+03").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -300,10 +339,11 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_9 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%g")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(1234567_f64).into()]))
-            });
+            let mut __tmp_9 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%g").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(1234567_f64).into()]))
+                });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_9).write_c_bytes(&__b[..__n]);
@@ -314,8 +354,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"1.23457e+06")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"1.23457e+06").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -331,10 +373,11 @@ fn main_0() -> i32 {
     (*buf.borrow_mut())[(0) as usize] = (('Z' as i32) as i8);
     assert!(
         ({
-            let mut __tmp_10 = { buf.decay() };
-            let __b = (Ptr::<i8>::from_string_literal(b"%d")).with_c_bytes(|__fmt| {
-                libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(123).into()]))
-            });
+            let mut __tmp_10 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%d").bind_lvalue()))
+                .with_c_bytes(|__fmt| {
+                    libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(123).into()]))
+                });
             if (0_usize) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (0_usize) - 1);
                 (__tmp_10).write_c_bytes(&__b[..__n]);
@@ -353,8 +396,8 @@ fn main_0() -> i32 {
     (*fmt.borrow_mut())[(5) as usize] = 0_i8;
     assert!(
         ({
-            let mut __tmp_11 = { buf.decay() };
-            let __b = (fmt.decay()).with_c_bytes(|__fmt| {
+            let mut __tmp_11 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(fmt.as_pointer().bind_lvalue())).with_c_bytes(|__fmt| {
                 libcc2rs::format_c(__fmt, &Box::<[VaArg]>::from([(3.26_f64).into()]))
             });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
@@ -367,8 +410,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"  3.3")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"  3.3").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -383,19 +428,28 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __tmp_12 = { buf.decay() };
-            let __b =
-                (Ptr::<i8>::from_string_literal(b"\xff%s|%4s|%.1s|%c")).with_c_bytes(|__fmt| {
-                    libcc2rs::format_c(
-                        __fmt,
-                        &Box::<[VaArg]>::from([
-                            (Ptr::<i8>::from_string_literal(b"\xe9")).into(),
-                            (Ptr::<i8>::from_string_literal(b"\xc3\xa9")).into(),
-                            (Ptr::<i8>::from_string_literal(b"\xc3\xa9")).into(),
-                            (233).into(),
-                        ]),
-                    )
-                });
+            let mut __tmp_12 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __b = (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"\xff%s|%4s|%.1s|%c").bind_lvalue(),
+            ))
+            .with_c_bytes(|__fmt| {
+                libcc2rs::format_c(
+                    __fmt,
+                    &Box::<[VaArg]>::from([
+                        (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"\xe9").bind_lvalue()))
+                            .into(),
+                        (decay_copy(
+                            Ptr::<Box<[i8]>>::from_string_literal(b"\xc3\xa9").bind_lvalue(),
+                        ))
+                        .into(),
+                        (decay_copy(
+                            Ptr::<Box<[i8]>>::from_string_literal(b"\xc3\xa9").bind_lvalue(),
+                        ))
+                        .into(),
+                        (233).into(),
+                    ]),
+                )
+            });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
                 (__tmp_12).write_c_bytes(&__b[..__n]);
@@ -406,9 +460,12 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"\xff\xe9|  \xc3\xa9|\xc3|\xe9"))
-                .to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 = (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"\xff\xe9|  \xc3\xa9|\xc3|\xe9")
+                    .bind_lvalue(),
+            ))
+            .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();

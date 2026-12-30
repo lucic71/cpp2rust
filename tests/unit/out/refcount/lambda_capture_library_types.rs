@@ -14,7 +14,10 @@ fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
             2
         ))))
         .as_pointer())
@@ -51,8 +54,18 @@ fn main_0() -> i32 {
             }));
         },
         || -> i32 {
-            return if !({ (*u.borrow()).as_pointer() }).is_null() {
-                (({ (*u.borrow()).as_pointer().bind_lvalue() }).read())
+            return if !((u.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<i32>>| __p.as_pointer()))
+            .is_null()
+            {
+                ((u.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+                    .bind_lvalue()
+                    .read())
             } else {
                 0
             };

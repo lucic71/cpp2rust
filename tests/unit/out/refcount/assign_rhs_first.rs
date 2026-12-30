@@ -38,14 +38,15 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4, 5, 6, 7, 8])));
-    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(a.decay()));
+    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(a.as_pointer().bind_lvalue())));
     g_cursor_0.with(|rc| *rc.borrow_mut() = (q.as_pointer()));
     let __rhs = ({ advance_1() });
     elem!((*q.borrow()), 1).write(__rhs);
     assert!(
         ({
-            ({ (*q.borrow()).clone() } == { a.decay().offset((1) as isize) })
-                && ((*a.borrow())[(2) as usize] == 10)
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize)
+            }) && ((*a.borrow())[(2) as usize] == 10)
         })
     );
     let __rhs = ({ advance_1() });
@@ -54,8 +55,9 @@ fn main_0() -> i32 {
     };
     assert!(
         ({
-            ({ (*q.borrow()).clone() } == { a.decay().offset((2) as isize) })
-                && ((*a.borrow())[(3) as usize] == 14)
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((2) as isize)
+            }) && ((*a.borrow())[(3) as usize] == 14)
         })
     );
     let mut pq: Ptr<Ptr<i32>> = (q.as_pointer());
@@ -65,26 +67,31 @@ fn main_0() -> i32 {
     };
     assert!(
         ({
-            ({ (*q.borrow()).clone() } == { a.decay().offset((3) as isize) })
-                && ((*a.borrow())[(4) as usize] == 15)
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((3) as isize)
+            }) && ((*a.borrow())[(4) as usize] == 15)
         })
     );
     let __rhs = ({ advance_1() });
     elem!((pq.read()), 1).write(__rhs);
     assert!(
         ({
-            ({ (*q.borrow()).clone() } == { a.decay().offset((4) as isize) })
-                && ((*a.borrow())[(5) as usize] == 10)
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((4) as isize)
+            }) && ((*a.borrow())[(5) as usize] == 10)
         })
     );
     ({ by_ref_2(LvalueRef::bind(q.as_pointer())) });
     assert!(
         ({
-            ({ (*q.borrow()).clone() } == { a.decay().offset((5) as isize) })
-                && ((*a.borrow())[(6) as usize] == 17)
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((5) as isize)
+            }) && ((*a.borrow())[(6) as usize] == 17)
         })
     );
-    let s: Value<S> = Rc::new(RefCell::new(S { ptr: a.decay() }));
+    let s: Value<S> = Rc::new(RefCell::new(S {
+        ptr: decay_copy(a.as_pointer().bind_lvalue()),
+    }));
     g_cursor_0.with(|rc| *rc.borrow_mut() = (field_ptr!(s.as_pointer(), ptr)));
     let __rhs = ({ advance_1() });
     {
@@ -92,8 +99,9 @@ fn main_0() -> i32 {
     };
     assert!(
         ({
-            ({ { (*s.borrow()).ptr.clone() } } == { a.decay().offset((1) as isize) })
-                && ((*a.borrow())[(2) as usize] == 20)
+            ({ { (*s.borrow()).ptr.clone() } } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((1) as isize)
+            }) && ((*a.borrow())[(2) as usize] == 20)
         })
     );
     let mut sp: Ptr<S> = (s.as_pointer());
@@ -103,11 +111,12 @@ fn main_0() -> i32 {
     };
     assert!(
         ({
-            ({ { (*s.borrow()).ptr.clone() } } == { a.decay().offset((2) as isize) })
-                && ((*a.borrow())[(3) as usize] == 24)
+            ({ { (*s.borrow()).ptr.clone() } } == {
+                decay_copy(a.as_pointer().bind_lvalue()).offset((2) as isize)
+            }) && ((*a.borrow())[(3) as usize] == 24)
         })
     );
-    let mut b: Ptr<u8> = a.decay().reinterpret_cast::<u8>();
+    let mut b: Ptr<u8> = decay_copy(a.as_pointer().bind_lvalue()).reinterpret_cast::<u8>();
     elem!(b, 0).write(7_u8);
     elem!(b, 4).write({ (((elem!(b, 4).read()) as i32) + 1) as u8 });
     assert!(({ ((*a.borrow())[(0) as usize] == 7) && ((*a.borrow())[(1) as usize] == 3) }));

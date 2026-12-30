@@ -22,6 +22,13 @@ pub trait ByteRepr: 'static {
             std::any::type_name::<Self>()
         )
     }
+    // A pointer to the Self at `byte_offset` of reinterpreted memory.
+    fn reinterpreted_at(alloc: OriginalAlloc, byte_offset: usize) -> Ptr<Self>
+    where
+        Self: Sized,
+    {
+        Ptr::from_original_alloc(alloc, byte_offset)
+    }
     // The alignment of the type in C, where it is larger than that of malloc,
     // as that of over-aligned structs.
     fn byte_align() -> usize
@@ -153,6 +160,12 @@ impl<T: ByteRepr> ByteRepr for std::cell::RefCell<T> {
     }
 }
 impl<T: ByteRepr> ByteRepr for Box<[T]> {
+    // The length of an array is not part of its type, so the pointer views
+    // its first element, which is what it decays to.
+    fn reinterpreted_at(alloc: OriginalAlloc, byte_offset: usize) -> Ptr<Self> {
+        Ptr::view(alloc, byte_offset, T::byte_size())
+    }
+
     fn byte_align() -> usize {
         T::byte_align()
     }

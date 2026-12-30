@@ -2,7 +2,7 @@
 // Distributed under the MIT license that can be found in the LICENSE file.
 
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::iter::Flatten;
 use std::path::{Path, PathBuf};
 
@@ -64,43 +64,12 @@ fn validate_consecutive_keys<'a>(
 pub struct TypeInfo {
     #[serde(rename = "type")]
     pub ty: String,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub is_refcount_pointer: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub is_unsafe_pointer: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub derives: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub elems: Option<Elems>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generic: Option<i32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reference_marker: Option<ReferenceMarker>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub is_parameter_object: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Elems {
-    pub kind: ElemsKind,
-    #[serde(rename = "type")]
-    pub ty: String,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ReferenceMarker {
-    Lvalue,
-    LvalueConst,
-    Rvalue,
-    RvalueConst,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ElemsKind {
-    Vec,
-    Array,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -121,36 +90,6 @@ pub struct FnIr {
 }
 
 impl FnIr {
-    /// Find the next unvisited placeholder for `param`, mark it visited,
-    /// and apply `patch` to it. Searches inside MethodCall bodies
-    /// recursively.
-    pub fn resolve_next_param(
-        &mut self,
-        param: &str,
-        visited: &mut HashMap<String, usize>,
-        patch: impl Fn(&mut PlaceholderInner),
-    ) {
-        let n = visited.entry(param.to_string()).or_insert(0);
-        let nth = std::mem::replace(n, *n + 1);
-        resolve_nth_unknown(&mut self.body, param, nth, patch);
-    }
-
-    pub fn has_unknowns(&self) -> bool {
-        fn check(body: &[BodyFragment]) -> bool {
-            body.iter().any(|f| match f {
-                BodyFragment::Placeholder { placeholder } => placeholder.access == Access::Unknown,
-                BodyFragment::MethodCall { method_call } => {
-                    check(&method_call.receiver) || check(&method_call.body)
-                }
-                BodyFragment::GenericCall { generic_call } => {
-                    generic_call.args.iter().any(|arg| check(arg))
-                }
-                _ => false,
-            })
-        }
-        check(&self.body)
-    }
-
     pub fn validate(&self, name: &str) {
         validate_consecutive_keys(
             self.params
@@ -229,22 +168,9 @@ pub enum BodyFragment {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Access {
-    Borrow,
-    BorrowMut,
-    Move,
-    Take,
-    Unknown,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlaceholderInner {
     pub arg: i32,
-    pub access: Access,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub is_index_base: bool,
     /// Whether the placeholder is in a loop, a closure or a branch, which may
     /// evaluate it other than once.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -305,56 +231,6 @@ impl BodyFragment {
             _ => None,
         }
     }
-}
-
-/// Find the nth occurrence of `param` in a body fragment list and apply
-/// `patch` to it.
-fn resolve_nth_unknown(
-    body: &mut [BodyFragment],
-    param: &str,
-    nth: usize,
-    patch: impl Fn(&mut PlaceholderInner),
-) {
-    let mut count = 0;
-    fn resolve(
-        body: &mut [BodyFragment],
-        param: &str,
-        nth: usize,
-        count: &mut usize,
-        patch: &impl Fn(&mut PlaceholderInner),
-    ) -> bool {
-        for frag in body {
-            match frag {
-                BodyFragment::Placeholder { placeholder }
-                    if placeholder.arg == param[1..].parse().unwrap_or(0) =>
-                {
-                    if *count == nth {
-                        patch(placeholder);
-                        return true;
-                    }
-                    *count += 1;
-                }
-                BodyFragment::MethodCall { method_call } => {
-                    if resolve(&mut method_call.receiver, param, nth, count, patch) {
-                        return true;
-                    }
-                    if resolve(&mut method_call.body, param, nth, count, patch) {
-                        return true;
-                    }
-                }
-                BodyFragment::GenericCall { generic_call } => {
-                    for arg in &mut generic_call.args {
-                        if resolve(arg, param, nth, count, patch) {
-                            return true;
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-        false
-    }
-    resolve(body, param, nth, &mut count, &patch);
 }
 
 // A rule file's IR: mix of function rules (f1, f2, ...) and type rules (t1, t2, ...)

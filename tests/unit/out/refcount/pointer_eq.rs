@@ -78,38 +78,73 @@ fn main_0() -> i32 {
     let mut p3: Ptr<i32> = (y.as_pointer());
     assert!(({ (p1).clone() } != { (p3).clone() }));
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    let mut p: Ptr<i32> = arr.decay();
-    assert!(({ (p).clone() } == { arr.decay() }));
-    assert!(({ p.offset((1) as isize) } == { (arr.decay().offset(1)) }));
-    assert!(({ p.offset((2) as isize) } == { (arr.decay().offset(2)) }));
+    let mut p: Ptr<i32> = decay_copy(arr.as_pointer().bind_lvalue());
+    assert!(({ (p).clone() } == { decay_copy(arr.as_pointer().bind_lvalue()) }));
+    assert!(
+        ({ p.offset((1) as isize) } == { (decay_copy(arr.as_pointer().bind_lvalue()).offset(1)) })
+    );
+    assert!(
+        ({ p.offset((2) as isize) } == { (decay_copy(arr.as_pointer().bind_lvalue()).offset(2)) })
+    );
     let val: Value<i32> = Rc::new(RefCell::new(42));
     let mut orig: Ptr<i32> = (val.as_pointer());
     let mut as_bytes: Ptr<u8> = orig.reinterpret_cast::<u8>();
     let mut back: Ptr<i32> = as_bytes.reinterpret_cast::<i32>();
     assert!(({ (orig).clone() } == { (back).clone() }));
-    let mut arr_bytes: Ptr<u8> = arr.decay().reinterpret_cast::<u8>();
+    let mut arr_bytes: Ptr<u8> =
+        decay_copy(arr.as_pointer().bind_lvalue()).reinterpret_cast::<u8>();
     let mut arr_back: Ptr<i32> = arr_bytes.reinterpret_cast::<i32>();
-    assert!(({ (arr_back).clone() } == { arr.decay() }));
-    assert!(({ arr_back.offset((1) as isize) } == { (arr.decay().offset(1)) }));
+    assert!(({ (arr_back).clone() } == { decay_copy(arr.as_pointer().bind_lvalue()) }));
+    assert!(
+        ({ arr_back.offset((1) as isize) } == {
+            (decay_copy(arr.as_pointer().bind_lvalue()).offset(1))
+        })
+    );
     let o: Value<Outer> = Rc::new(RefCell::new(<Outer>::default()));
     let mut r: Ptr<Rows> = (field_ptr!(o.as_pointer(), rows));
-    let mut m2: Ptr<i32> = array_field_ptr!(r, m).offset(2).decay();
-    let mut a0: Ptr<i32> = array_field_ptr!(r, a).offset(0).decay();
+    let mut m2: Ptr<i32> = decay_copy(
+        decay_copy(field_ptr!(r, m).bind_lvalue())
+            .offset(2)
+            .bind_lvalue(),
+    );
+    let mut a0: Ptr<i32> = decay_copy(
+        decay_copy(field_ptr!(r, a).bind_lvalue())
+            .offset(0)
+            .bind_lvalue(),
+    );
     assert!(({ (m2).clone() } != { (a0).clone() }));
     assert!(({ (m2).clone() } < { (a0).clone() }));
     let mut vm2: AnyPtr = (m2).to_any();
     let mut va0: AnyPtr = (a0).to_any();
     assert!(({ (vm2).clone() } != { (va0).clone() }));
-    assert!(({ (m2).clone() } == { (array_field_ptr!(r, m).offset(2).decay().offset(0)) }));
     assert!(
-        ({ m2.offset((1) as isize) } == { (array_field_ptr!(r, m).offset(2).decay().offset(1)) })
+        ({ (m2).clone() } == {
+            (decay_copy(
+                decay_copy(field_ptr!(r, m).bind_lvalue())
+                    .offset(2)
+                    .bind_lvalue(),
+            )
+            .offset(0))
+        })
+    );
+    assert!(
+        ({ m2.offset((1) as isize) } == {
+            (decay_copy(
+                decay_copy(field_ptr!(r, m).bind_lvalue())
+                    .offset(2)
+                    .bind_lvalue(),
+            )
+            .offset(1))
+        })
     );
     assert!(
         ({
-            array_field_ptr!(r, m)
-                .offset(3)
-                .decay()
-                .offset((2) as isize)
+            decay_copy(
+                decay_copy(field_ptr!(r, m).bind_lvalue())
+                    .offset(3)
+                    .bind_lvalue(),
+            )
+            .offset((2) as isize)
         } == { (a0).clone() })
     );
     let empties: Value<Box<[Empty]>> = Rc::new(RefCell::new(
@@ -117,8 +152,10 @@ fn main_0() -> i32 {
     ));
     let mut count: i32 = 0;
     {
-        let mut e: Ptr<Empty> = empties.decay();
-        'loop_: while ({ (e).clone() } < { empties.decay().offset((3) as isize) }) {
+        let mut e: Ptr<Empty> = decay_copy(empties.as_pointer().bind_lvalue());
+        'loop_: while ({ (e).clone() } < {
+            decay_copy(empties.as_pointer().bind_lvalue()).offset((3) as isize)
+        }) {
             'for_body: {
                 count.prefix_inc();
             }
@@ -126,14 +163,24 @@ fn main_0() -> i32 {
         }
     }
     assert!((count == 3));
-    assert!((empties.decay().offset((1) as isize) != empties.decay()));
-    assert!((((empties.decay().offset(2)) - empties.decay()) as i64 == 2_i64));
+    assert!(
+        (decay_copy(empties.as_pointer().bind_lvalue()).offset((1) as isize)
+            != decay_copy(empties.as_pointer().bind_lvalue()))
+    );
+    assert!(
+        (((decay_copy(empties.as_pointer().bind_lvalue()).offset(2))
+            - decay_copy(empties.as_pointer().bind_lvalue())) as i64
+            == 2_i64)
+    );
     let with_ctor: Value<Box<[EmptyWithCtor]>> = Rc::new(RefCell::new(
         (0..2)
             .map(|_| <EmptyWithCtor>::default())
             .collect::<Box<[EmptyWithCtor]>>(),
     ));
-    assert!(((with_ctor.decay().offset(0)) != (with_ctor.decay().offset(1))));
+    assert!(
+        ((decay_copy(with_ctor.as_pointer().bind_lvalue()).offset(0))
+            != (decay_copy(with_ctor.as_pointer().bind_lvalue()).offset(1)))
+    );
     let mut allocated: Ptr<Empty> = Ptr::alloc_array(Box::<[_]>::from([<Empty>::default(); 2]));
     assert!((allocated.offset((1) as isize) > allocated));
     allocated.delete();

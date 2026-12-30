@@ -1,6 +1,7 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
+use crate::OrphanRuleMarker;
 use libcc2rs::unsafe_model::*;
 
 fn t1<T1: DefaultConstructible, T2: DefaultConstructible>() -> (T1, T2) {
@@ -21,14 +22,37 @@ unsafe fn f2<T1: CopyConstructible, T2: CopyConstructible>(
 ) {
     Constructor::construct(ret, (a0,))
 }
-unsafe fn f7<T1, T2>(ret: *mut (T1, T2), a0: T1, a1: T2) {
-    ret.write((a0, a1))
+unsafe fn f7<
+    T1: ConstructibleFrom<T3, OrphanRuleMarker>,
+    T2: ConstructibleFrom<T4, OrphanRuleMarker>,
+    T3,
+    T4,
+>(
+    ret: *mut (T1, T2),
+    a0: T3,
+    a1: T4,
+) {
+    T1::construct_from(&raw mut (*ret).0, a0);
+    T2::construct_from(&raw mut (*ret).1, a1)
 }
-unsafe fn f9<T1, T2>(ret: *mut (T1, T2), a0: T1, a1: T2) {
-    ret.write((a0, a1))
+
+unsafe fn f9<T1: MoveConstructible, T2: CopyConstructible>(
+    ret: *mut (T1, T2),
+    a0: RvalueRef<T1>,
+    a1: LvalueRef<T2>,
+) {
+    ret.write((
+        move_constructed(a0.as_ptr()),
+        copy_constructed(a1.as_ptr().cast_const()),
+    ))
 }
-unsafe fn f10<T1, T2>(ret: *mut (T1, T2), a0: T1, a1: T2) {
-    ret.write((a0, a1))
+
+unsafe fn f10<T1: MoveConstructible, T2: MoveConstructible>(
+    ret: *mut (T1, T2),
+    a0: RvalueRef<T1>,
+    a1: RvalueRef<T2>,
+) {
+    ret.write((move_constructed(a0.as_ptr()), move_constructed(a1.as_ptr())))
 }
 
 unsafe fn f12<T1: MoveConstructible, T2: MoveConstructible>(
@@ -52,39 +76,39 @@ unsafe fn f14<T1: MoveAssignable, T2: MoveAssignable>(
     MoveAssignable::move_assign(a0, a1)
 }
 
-unsafe fn f15<T1, T2>(a0: *const (T1, T2)) -> LvalueRef<Const<T2>> {
-    (&raw const (*a0).1).bind_lvalue_const()
+unsafe fn f15<T1, T2>(a0: LvalueRef<Const<(T1, T2)>>) -> LvalueRef<Const<T2>> {
+    (&raw const (*a0.as_const_ptr()).1).bind_lvalue_const()
 }
 
-unsafe fn f16<T1, T2>(a0: *const (T1, T2)) -> LvalueRef<Const<T1>> {
-    (&raw const (*a0).0).bind_lvalue_const()
+unsafe fn f16<T1, T2>(a0: LvalueRef<Const<(T1, T2)>>) -> LvalueRef<Const<T1>> {
+    (&raw const (*a0.as_const_ptr()).0).bind_lvalue_const()
 }
 
-fn f17<const T1: usize, T2, T3>(
-    a0: &mut (T2, T3),
+unsafe fn f17<const T1: usize, T2, T3>(
+    a0: LvalueRef<(T2, T3)>,
 ) -> LvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
 where
     (T2, T3): TupleElement<T1>,
 {
-    a0.get_mut::<T1>().bind_lvalue()
+    (&mut *a0.as_ptr()).get_mut::<T1>().bind_lvalue()
 }
 
-fn f19<const T1: usize, T2, T3>(
-    a0: &(T2, T3),
+unsafe fn f19<const T1: usize, T2, T3>(
+    a0: LvalueRef<Const<(T2, T3)>>,
 ) -> LvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
 where
     (T2, T3): TupleElement<T1>,
 {
-    a0.get::<T1>().bind_lvalue_const()
+    (&*a0.as_const_ptr()).get::<T1>().bind_lvalue_const()
 }
 
-fn f21<const T1: usize, T2, T3>(
-    a0: &mut (T2, T3),
+unsafe fn f21<const T1: usize, T2, T3>(
+    a0: RvalueRef<(T2, T3)>,
 ) -> RvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
 where
     (T2, T3): TupleElement<T1>,
 {
-    a0.get_mut::<T1>().bind_rvalue()
+    (&mut *a0.as_ptr()).get_mut::<T1>().bind_rvalue()
 }
 
 unsafe fn f23<
@@ -135,13 +159,13 @@ unsafe fn f26<
     AssignableFrom::assign_from(a0, a1)
 }
 
-fn f27<const T1: usize, T2, T3>(
-    a0: &(T2, T3),
+unsafe fn f27<const T1: usize, T2, T3>(
+    a0: RvalueRef<Const<(T2, T3)>>,
 ) -> RvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
 where
     (T2, T3): TupleElement<T1>,
 {
-    a0.get::<T1>().bind_rvalue_const()
+    (&*a0.as_const_ptr()).get::<T1>().bind_rvalue_const()
 }
 
 unsafe fn f28<T1: Cpp17EqualityComparable<T1>, T2: Cpp17EqualityComparable<T2>>(

@@ -86,7 +86,7 @@ fn main_0() -> i32 {
     (*p_list.borrow_mut()).choice = Choice_enum_C_LIST;
     (*p_list.borrow_mut()).index = 0;
     field!(anon_0::list(field_ptr!(p_list.as_pointer(), v)), items)
-        .write(items_4.with(|v| v.decay()));
+        .write(decay_copy(items_4.with(|v| v.as_pointer()).bind_lvalue()));
     field!(anon_0::list(field_ptr!(p_list.as_pointer(), v)), count).write(3_i64);
     field!(anon_0::list(field_ptr!(p_list.as_pointer(), v)), cursor).write(1_i64);
     assert!((anon_0::list(field_ptr!(p_list.as_pointer(), v)).with(|__s| __s.count) == 3_i64));
@@ -142,9 +142,9 @@ fn main_0() -> i32 {
 }
 thread_local!(
     static items_4: Value<Box<[Ptr<i8>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
-        Ptr::<i8>::from_string_literal(b"a"),
-        Ptr::<i8>::from_string_literal(b"b"),
-        Ptr::<i8>::from_string_literal(b"c"),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"a").bind_lvalue()),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"b").bind_lvalue()),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"c").bind_lvalue()),
     ])));
 );
 pub fn __cpp2rust_init_globals() {}

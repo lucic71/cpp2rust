@@ -13,24 +13,24 @@ fn t5() -> Ptr<::std::fs::File> {
     Ptr::null()
 }
 
-fn f2(ret: Ptr<Ptr<::std::fs::File>>, a0: Ptr<::std::fs::File>) {
-    ret.write(a0)
+fn f2(ret: Ptr<Ptr<::std::fs::File>>, a0: LvalueRef<Const<Ptr<::std::fs::File>>>) {
+    ret.write(a0.as_pointer().with(|__v| __v.clone()))
 }
 
 fn f3(ret: Ptr<Ptr<::std::fs::File>>, a0: LvalueRef<::std::fs::File>) {
     ret.write(a0.as_pointer())
 }
 
-fn f4(a0: Ptr<::std::fs::File>) -> Ptr<::std::fs::File> {
-    a0
+fn f4(a0: LvalueRef<Const<::std::fs::File>>) -> Ptr<::std::fs::File> {
+    a0.as_pointer()
 }
 
-fn f6(ret: Ptr<::std::fs::File>, a0: ::std::fs::File) {
-    ret.write(a0.try_clone().unwrap())
+fn f6(ret: Ptr<::std::fs::File>, a0: LvalueRef<Const<::std::fs::File>>) {
+    ret.write(a0.as_pointer().with(|__v| __v.try_clone().unwrap()))
 }
 
-fn f7(ret: Ptr<Ptr<::std::fs::File>>, a0: Ptr<::std::fs::File>) {
-    ret.write(a0)
+fn f7(ret: Ptr<Ptr<::std::fs::File>>, a0: LvalueRef<Ptr<::std::fs::File>>) {
+    ret.write(a0.as_pointer().with(|__v| __v.clone()))
 }
 
 fn f8(ret: Ptr<Ptr<::std::fs::File>>, a0: Ptr<::std::fs::File>) {

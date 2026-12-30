@@ -26,12 +26,8 @@ struct TextFragment {
   void dump() const;
 };
 
-enum class Access : int8_t { kBorrow, kBorrowMut, kMove, kTake };
-
 struct PlaceholderFragment {
   unsigned n; // "a0", "a1", ...
-  Access access;
-  bool is_index_base = false;
   // Whether it is in a loop, a closure or a branch, which may evaluate it other
   // than once.
   bool conditional = false;
@@ -98,8 +94,6 @@ struct Bound {
 bool AnyFragment(llvm::ArrayRef<BodyFragment> body,
                  llvm::function_ref<bool(const BodyFragment &)> pred);
 
-enum class ElemsKind { kVec, kArray };
-
 enum class ReferenceMarker {
   kLvalue,
   kLvalueConst,
@@ -109,22 +103,11 @@ enum class ReferenceMarker {
 
 std::string_view GetBindMethod(ReferenceMarker marker);
 
-struct Elems {
-  ElemsKind kind;
-  std::string type;
-};
-
 struct TypeInfo {
   std::vector<std::string> derives;
   std::string type;
-  bool is_refcount_pointer = false;
-  bool is_unsafe_pointer = false;
-  std::optional<Elems> elems;
   unsigned generic = 0;
-  std::optional<ReferenceMarker> reference_marker;
   bool is_parameter_object = false;
-
-  bool is_pointer() const { return is_refcount_pointer || is_unsafe_pointer; }
 
   void dump() const;
 };

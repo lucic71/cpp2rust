@@ -53,8 +53,8 @@ pub fn by_global_ref_7(b: LvalueRef<Const<Bar>>) -> i32 {
 pub fn shifted_8(mut x: i32, mut y: i32) -> i32 {
     return (x + y);
 }
-pub fn first_9(r: Ptr<i32>) -> i32 {
-    return (elem!(r, 0).read());
+pub fn first_9(r: Ptr<Box<[i32]>>) -> i32 {
+    return (elem!(decay_copy((r).clone().bind_lvalue()), 0).read());
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -94,7 +94,10 @@ fn main_0() -> i32 {
     ));
     {
         for __tmp_1 in 0..3 {
-            Bar::constructor_1(arr.as_pointer().decay().offset(__tmp_1), 1);
+            Bar::constructor_1(
+                decay_copy(arr.as_pointer().bind_lvalue()).offset(__tmp_1),
+                1,
+            );
         }
     };
     assert!(({ (*arr.borrow())[(0) as usize].v } == 1));
@@ -140,7 +143,7 @@ fn main_0() -> i32 {
         assert!(
             (({
                 temporary!(__tmp_5 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,]))));
-                first_9(__tmp_5.decay())
+                first_9(__tmp_5.as_pointer())
             }) == 4)
         )
     };

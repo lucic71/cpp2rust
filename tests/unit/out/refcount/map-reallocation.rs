@@ -16,56 +16,60 @@ fn main_0() -> i32 {
     object!(m, (Map<i32, (Value<i32>, Value<i32>)>), |m| (m.clone())
         .write(Map::new()));
     let __rhs = (*sentinel.borrow());
-    ({ (*m.borrow_mut()).subscript((sentinel.as_pointer()), || 0_i32) })
-        .as_pointer()
-        .write(__rhs);
+    ({
+        let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+        let __key = (sentinel.as_pointer()).bind_lvalue_const().as_pointer();
+        __map.with_mut(|__m| __m.subscript(__key, || 0_i32))
+    })
+    .as_pointer()
+    .write(__rhs);
     object!(
         it,
         (BidirectionalIterator<(Value<i32>, Value<i32>)>),
-        |it| (it.clone()).write(Map::find((m.as_pointer()), &(sentinel.as_pointer())))
+        |it| (it.clone()).write(Map::find(
+            (m.as_pointer()).bind_lvalue().as_pointer(),
+            &(sentinel.as_pointer()).bind_lvalue_const().as_pointer()
+        ))
     );
     let mut p: Ptr<i32> = {
         temporary!(__tmp_0: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (({
-            (*(temporary!(
-                __tmp_0,
-                (__tmp_0.as_pointer()).write(
-                    Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer()
-                )
+        (((temporary!(
+            __tmp_0,
+            (__tmp_0.as_pointer()).write(
+                Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer()
             )
-            .read())
-            .upgrade()
-            .deref())
-            .1
-            .as_pointer()
-            .bind_lvalue_const()
-        })
+        )
+        .read())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p| __p.1.as_pointer())
+        .bind_lvalue_const())
         .as_pointer())
     };
     {
         temporary!(__tmp_1: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ({
-                ((({
-                    (*(temporary!(
-                        __tmp_1,
-                        (__tmp_1.as_pointer()).write(
-                            Indirection::indirection((it.as_pointer()).bind_lvalue_const())
-                                .as_pointer()
-                        )
+                ((((temporary!(
+                    __tmp_1,
+                    (__tmp_1.as_pointer()).write(
+                        Indirection::indirection((it.as_pointer()).bind_lvalue_const())
+                            .as_pointer()
                     )
-                    .read())
-                    .upgrade()
-                    .deref())
-                    .1
-                    .as_pointer()
-                    .bind_lvalue_const()
-                })
+                )
+                .read())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
                 .as_pointer()
                 .read())
                     == (*sentinel.borrow()))
-                    && (!(Ptr::<i8>::from_string_literal(
-                        b"iterator does not have correct value before insert",
+                    && (!(decay_copy(
+                        Ptr::<Box<[i8]>>::from_string_literal(
+                            b"iterator does not have correct value before insert",
+                        )
+                        .bind_lvalue_const(),
                     ))
                     .is_null())
             })
@@ -74,8 +78,11 @@ fn main_0() -> i32 {
     assert!(
         ({
             ({ (p.read()) } == { (*sentinel.borrow()) })
-                && (!(Ptr::<i8>::from_string_literal(
-                    b"pointer does not have correct value before insert",
+                && (!(decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(
+                        b"pointer does not have correct value before insert",
+                    )
+                    .bind_lvalue_const(),
                 ))
                 .is_null())
         })
@@ -85,9 +92,13 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) < (*sentinel.borrow())) {
             'for_body: {
                 let __rhs = (*i.borrow());
-                ({ (*m.borrow_mut()).subscript((i.as_pointer()), || 0_i32) })
-                    .as_pointer()
-                    .write(__rhs);
+                ({
+                    let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                    let __key = (i.as_pointer()).bind_lvalue_const().as_pointer();
+                    __map.with_mut(|__m| __m.subscript(__key, || 0_i32))
+                })
+                .as_pointer()
+                .write(__rhs);
             }
             (*i.borrow_mut()).prefix_inc();
         }
@@ -97,9 +108,13 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) <= N) {
             'for_body: {
                 let __rhs = (*i.borrow());
-                ({ (*m.borrow_mut()).subscript((i.as_pointer()), || 0_i32) })
-                    .as_pointer()
-                    .write(__rhs);
+                ({
+                    let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+                    let __key = (i.as_pointer()).bind_lvalue_const().as_pointer();
+                    __map.with_mut(|__m| __m.subscript(__key, || 0_i32))
+                })
+                .as_pointer()
+                .write(__rhs);
             }
             (*i.borrow_mut()).prefix_inc();
         }
@@ -107,26 +122,25 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_2: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            (((({
-                (*(temporary!(
-                    __tmp_2,
-                    (__tmp_2.as_pointer()).write(
-                        Indirection::indirection((it.as_pointer()).bind_lvalue_const())
-                            .as_pointer()
-                    )
+            (((((temporary!(
+                __tmp_2,
+                (__tmp_2.as_pointer()).write(
+                    Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer()
                 )
-                .read())
-                .upgrade()
-                .deref())
-                .1
-                .as_pointer()
-                .bind_lvalue_const()
-            })
+            )
+            .read())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p| __p.1.as_pointer())
+            .bind_lvalue_const())
             .as_pointer()
             .read())
                 != 0)
-                && (!(Ptr::<i8>::from_string_literal(
-                    b"in refcount, iterator points to index 0 instead of sentinel"
+                && (!(decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(
+                        b"in refcount, iterator points to index 0 instead of sentinel"
+                    )
+                    .bind_lvalue_const()
                 ))
                 .is_null()))
         )
@@ -135,26 +149,26 @@ fn main_0() -> i32 {
         temporary!(__tmp_3: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ({
-                ((({
-                    (*(temporary!(
-                        __tmp_3,
-                        (__tmp_3.as_pointer()).write(
-                            Indirection::indirection((it.as_pointer()).bind_lvalue_const())
-                                .as_pointer()
-                        )
+                ((((temporary!(
+                    __tmp_3,
+                    (__tmp_3.as_pointer()).write(
+                        Indirection::indirection((it.as_pointer()).bind_lvalue_const())
+                            .as_pointer()
                     )
-                    .read())
-                    .upgrade()
-                    .deref())
-                    .1
-                    .as_pointer()
-                    .bind_lvalue_const()
-                })
+                )
+                .read())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p| __p.1.as_pointer())
+                .bind_lvalue_const())
                 .as_pointer()
                 .read())
                     == (*sentinel.borrow()))
-                    && (!(Ptr::<i8>::from_string_literal(
-                        b"iterator does not have correct value after insert",
+                    && (!(decay_copy(
+                        Ptr::<Box<[i8]>>::from_string_literal(
+                            b"iterator does not have correct value after insert",
+                        )
+                        .bind_lvalue_const(),
                     ))
                     .is_null())
             })
@@ -163,47 +177,60 @@ fn main_0() -> i32 {
     assert!(
         ({
             ({ (p.read()) } == { (*sentinel.borrow()) })
-                && (!(Ptr::<i8>::from_string_literal(
-                    b"pointer does not have correct value after insert",
+                && (!(decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(
+                        b"pointer does not have correct value after insert",
+                    )
+                    .bind_lvalue_const(),
                 ))
                 .is_null())
         })
     );
     {
         temporary!(__tmp_4: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        ({
-            (*(temporary!(
-                __tmp_4,
-                (__tmp_4.as_pointer()).write(
-                    Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer()
-                )
+        ((temporary!(
+            __tmp_4,
+            (__tmp_4.as_pointer()).write(
+                Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer()
             )
-            .read())
-            .upgrade()
-            .deref())
-            .1
-            .as_pointer()
-            .bind_lvalue_const()
-        })
+        )
+        .read())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p| __p.1.as_pointer())
+        .bind_lvalue_const())
         .as_pointer()
         .write(57005)
     };
     assert!(
-        ((({ (*m.borrow_mut()).subscript((sentinel.as_pointer()), || 0_i32) }).read()) == 57005)
+        (({
+            let __map = (m.as_pointer()).bind_lvalue().as_pointer();
+            let __key = (sentinel.as_pointer()).bind_lvalue_const().as_pointer();
+            __map.with_mut(|__m| __m.subscript(__key, || 0_i32))
+        }
+        .read())
+            == 57005)
     );
     assert!(((p.read()) == 57005));
-    assert!(({ ((*m.borrow()).len() == (((N + 1) as u32) as usize)) }));
+    assert!(
+        ((m.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__m| __m.len())
+            == (((N + 1) as u32) as usize))
+    );
     let mut prev: i32 = -1_i32;
     {
         object!(
             __begin1,
             (BidirectionalIterator<(Value<i32>, Value<i32>)>),
-            |__begin1| (__begin1.clone()).write(Map::begin((m.as_pointer())))
+            |__begin1| (__begin1.clone())
+                .write(Map::begin((m.as_pointer()).bind_lvalue().as_pointer()))
         );
         object!(
             __end1,
             (BidirectionalIterator<(Value<i32>, Value<i32>)>),
-            |__end1| (__end1.clone()).write(Map::end((m.as_pointer())))
+            |__end1| (__end1.clone()).write(Map::end((m.as_pointer()).bind_lvalue().as_pointer()))
         );
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
@@ -214,14 +241,22 @@ fn main_0() -> i32 {
                     .as_pointer();
             assert!(
                 ({
-                    (({ (*pair.upgrade().deref()).0.as_pointer().bind_lvalue_const() })
+                    ((((pair).clone())
+                        .bind_lvalue_const()
                         .as_pointer()
-                        .read())
+                        .with(|__p| __p.0.as_pointer())
+                        .bind_lvalue_const())
+                    .as_pointer()
+                    .read())
                 } > { prev })
             );
-            prev = (({ (*pair.upgrade().deref()).0.as_pointer().bind_lvalue_const() })
+            prev = ((((pair).clone())
+                .bind_lvalue_const()
                 .as_pointer()
-                .read());
+                .with(|__p| __p.0.as_pointer())
+                .bind_lvalue_const())
+            .as_pointer()
+            .read());
         }
     }
     return 0;

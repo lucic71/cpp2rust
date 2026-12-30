@@ -65,9 +65,12 @@ pub fn extended_temporaries_4(mut c: bool, mut v: i32) {
         x
     );
     temporary!(__tmp_2: Value<Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let element: Ptr<i32> = array_field_ptr!(
-        temporary!(__tmp_2 = Rc::new(RefCell::new(({ make_pair_1() })))),
-        arr
+    let element: Ptr<i32> = decay_copy(
+        field_ptr!(
+            temporary!(__tmp_2 = Rc::new(RefCell::new(({ make_pair_1() })))),
+            arr
+        )
+        .bind_lvalue(),
     )
     .offset((1) as isize);
     temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -98,7 +101,8 @@ pub fn extended_temporaries_4(mut c: bool, mut v: i32) {
 thread_local!(
     static __tmp_6: Value<Pair> = Rc::new(RefCell::new(({ make_pair_1() })));
     static once_5: Ptr<i32> =
-        array_field_ptr!(__tmp_6.with(Value::as_pointer), arr).offset((0) as isize);
+        decay_copy(field_ptr!(__tmp_6.with(Value::as_pointer), arr).bind_lvalue())
+            .offset((0) as isize);
 );
 thread_local!(
     static __tmp_7: Value<Pair> = Rc::new(RefCell::new(({ make_pair_1() })));

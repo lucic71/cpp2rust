@@ -54,8 +54,13 @@ pub unsafe fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) ->
 }
 pub unsafe fn test_3() {
     temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
-    let mut source: CxxInitializerList<i32> =
-        CxxInitializerList::new((temporary!(__tmp_0 = [1, 2, 3,]) as *const i32), 3);
+    let mut source: CxxInitializerList<i32> = CxxInitializerList::new(
+        (temporary!(__tmp_0 = [1, 2, 3,]))
+            .bind_lvalue_const()
+            .as_const_ptr()
+            .cast::<i32>(),
+        3,
+    );
     object!(moved, (CxxInitializerList<i32>), |moved| {
         Constructor::construct((moved), ((&mut source).bind_rvalue(),))
     });
@@ -63,10 +68,14 @@ pub unsafe fn test_3() {
     assert!(((CxxInitializerList::size((&mut source).bind_lvalue_const())) == (3_usize)));
     object!(values, (CxxVector<i32>), |values| Constructor::construct(
         (values),
-        (
-            (&mut (CxxInitializerList::new((&mut ([7, 8,]) as *const i32), 2)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([7, 8,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            2
+        )))
+            .bind_parameter_object(),)
     ));
     object!(it, (RandomAccessIterator<i32>), |it| (it)
         .write(CxxVector::begin((&mut values).bind_lvalue())));

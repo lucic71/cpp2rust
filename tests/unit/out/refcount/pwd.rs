@@ -53,7 +53,7 @@ pub fn test_getpwuid_r_2() {
         ({
             let mut __tmp_0 = { nix::unistd::geteuid().as_raw() };
             let mut __tmp_1 = { (pw.as_pointer()) };
-            let mut __tmp_2 = { buf.decay() };
+            let mut __tmp_2 = { decay_copy(buf.as_pointer().bind_lvalue()) };
             let mut __tmp_3 = { (result.as_pointer()) };
             match nix::unistd::User::from_uid(nix::unistd::Uid::from_raw((__tmp_0))) {
                 Ok(Some(__u)) => {
@@ -140,7 +140,7 @@ pub fn test_getpwuid_r_erange_3() {
         ({
             let mut __tmp_4 = { nix::unistd::geteuid().as_raw() };
             let mut __tmp_5 = { (pw.as_pointer()) };
-            let mut __tmp_6 = { tiny.decay() };
+            let mut __tmp_6 = { decay_copy(tiny.as_pointer().bind_lvalue()) };
             let mut __tmp_7 = { (result.as_pointer()) };
             match nix::unistd::User::from_uid(nix::unistd::Uid::from_raw((__tmp_4))) {
                 Ok(Some(__u)) => {

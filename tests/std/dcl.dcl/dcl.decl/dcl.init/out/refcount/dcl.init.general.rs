@@ -381,8 +381,10 @@ impl p7_2_default_initialized_array_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_0 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_0),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_0)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_0),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_0),
+                ),
             );
         }
     }
@@ -393,15 +395,15 @@ impl p7_2_default_initialized_array_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_1 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_1),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_1)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_1),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_1)),
             );
         }
     }
     pub fn constructor_1(this: Ptr<Self>) {
         for __tmp_2 in 0..2 {
             p7_2_default_initialized_array_S::constructor_1(
-                field_ptr!(this, items).decay().offset(__tmp_2),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_2),
             );
         }
     }
@@ -411,7 +413,9 @@ pub fn test_23() {
         (0..3).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
     for __tmp_3 in 0..3 {
-        p7_2_default_initialized_array_S::constructor_1(items.as_pointer().decay().offset(__tmp_3));
+        p7_2_default_initialized_array_S::constructor_1(
+            decay_copy(items.as_pointer().bind_lvalue()).offset(__tmp_3),
+        );
     }
     assert!(({ (*items.borrow())[(0) as usize].value } == 7));
     assert!(({ (*items.borrow())[(2) as usize].value } == 7));
@@ -423,11 +427,12 @@ pub fn test_23() {
     for __tmp_4 in 0..2 {
         for __tmp_5 in 0..3 {
             p7_2_default_initialized_array_S::constructor_1(
-                grid.as_pointer()
-                    .decay()
-                    .offset(__tmp_4)
-                    .decay()
-                    .offset(__tmp_5),
+                decay_copy(
+                    decay_copy(grid.as_pointer().bind_lvalue())
+                        .offset(__tmp_4)
+                        .bind_lvalue(),
+                )
+                .offset(__tmp_5),
             );
         }
     }

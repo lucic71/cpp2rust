@@ -35,7 +35,12 @@ fn main_0() -> i32 {
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
         }))
     ));
-    assert!(({ (*a.borrow()).is_some() }));
+    assert!(
+        ((a.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__a: &Option<Rc<dyn std::any::Any>>| __a.is_some()))
+    );
     let mut p: Ptr<Point> = {
         let mut __tmp_0 = { (a.as_pointer()) };
         if (__tmp_0).is_null() {
@@ -75,7 +80,10 @@ fn main_0() -> i32 {
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
         });
         let __ptr = __value.as_pointer();
-        (*a.borrow_mut()) = Some(__value);
+        (a.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .write(Some(__value));
         __ptr.bind_lvalue()
     })
     .as_pointer();
@@ -116,8 +124,13 @@ fn main_0() -> i32 {
         .read())
             == 7)
     );
-    (*b.borrow_mut()) = None;
-    assert!(({ !((*b.borrow()).is_some()) }));
+    (b.as_pointer()).bind_lvalue().as_pointer().write(None);
+    assert!(
+        (!((b.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__a: &Option<Rc<dyn std::any::Any>>| __a.is_some())))
+    );
     assert!(
         (({
             let mut __tmp_4 = { (b.as_pointer()) };

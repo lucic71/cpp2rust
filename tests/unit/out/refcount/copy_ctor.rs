@@ -94,8 +94,10 @@ impl Holder {
         Counted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
         for __tmp_0 in 0..2 {
             Counted::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_0),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_0)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_0),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, arr).bind_lvalue_const()).offset(__tmp_0),
+                ),
             );
         }
     }
@@ -104,8 +106,8 @@ impl Holder {
         Counted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
         for __tmp_1 in 0..2 {
             Counted::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_1),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_1)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_1),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, arr).bind_lvalue()).offset(__tmp_1)),
             );
         }
     }
@@ -317,8 +319,14 @@ fn main_0() -> i32 {
     object!(hold, (Holder), |hold| {
         Counted::constructor_1(field_ptr!(hold.clone(), c), 8);
         {
-            Counted::constructor_1(field_ptr!(hold.clone(), arr).decay().offset(0), 9);
-            Counted::constructor_1(field_ptr!(hold.clone(), arr).decay().offset(1), 10);
+            Counted::constructor_1(
+                decay_copy(field_ptr!(hold.clone(), arr).bind_lvalue()).offset(0),
+                9,
+            );
+            Counted::constructor_1(
+                decay_copy(field_ptr!(hold.clone(), arr).bind_lvalue()).offset(1),
+                10,
+            );
         };
     });
     object!(

@@ -570,11 +570,15 @@ fn main_0() -> i32 {
         }))
     );
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0, 0])));
-    let p1: Value<PtrMember> = Rc::new(RefCell::new(PtrMember { p: arr.decay() }));
-    let p2: Value<PtrMember> = Rc::new(RefCell::new(PtrMember {
-        p: arr.decay().offset((1) as isize),
+    let p1: Value<PtrMember> = Rc::new(RefCell::new(PtrMember {
+        p: decay_copy(arr.as_pointer().bind_lvalue()),
     }));
-    let p3: Value<PtrMember> = Rc::new(RefCell::new(PtrMember { p: arr.decay() }));
+    let p2: Value<PtrMember> = Rc::new(RefCell::new(PtrMember {
+        p: decay_copy(arr.as_pointer().bind_lvalue()).offset((1) as isize),
+    }));
+    let p3: Value<PtrMember> = Rc::new(RefCell::new(PtrMember {
+        p: decay_copy(arr.as_pointer().bind_lvalue()),
+    }));
     assert!(
         (libcc2rs::is_lt(
             ({

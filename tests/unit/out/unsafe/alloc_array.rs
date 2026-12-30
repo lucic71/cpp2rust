@@ -16,7 +16,7 @@ pub unsafe fn All_0(arr: LvalueRef<Option<Box<[i32]>>>, mut N: i32, mut element:
         let mut i: i32 = 0;
         'loop_: while ((i) < (N)) {
             'for_body: {
-                (*(((all)
+                (*(((*(&mut all).bind_lvalue_const().as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                     .add((i as usize))
@@ -26,17 +26,17 @@ pub unsafe fn All_0(arr: LvalueRef<Option<Box<[i32]>>>, mut N: i32, mut element:
             i.prefix_inc();
         }
     }
-    {
-        (*arr) = (all).take();
-        (&raw mut (*arr)).bind_lvalue()
-    };
+    <Option<Box<[i32]>> as MoveAssignable>::move_assign(
+        (arr).bind_lvalue(),
+        (&mut all).bind_rvalue(),
+    );
 }
 pub unsafe fn Consume_1(arr: ParameterObject<Option<Box<[i32]>>>, mut N: i32) -> i32 {
     let arr = (arr.as_ptr() as *mut Option<Box<[i32]>>);
     let mut sum: i32 = 0;
     let mut i: i32 = -1_i32;
     'loop_: while ((*i.prefix_inc()) < (N)) {
-        sum += ((*arr)
+        sum += ((*(arr).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((i as usize))
@@ -61,7 +61,10 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_0: Option<Box<[i32]>> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0, (&raw mut __tmp_0).write((arr).take()));
+                temporary!(
+                    __tmp_0,
+                    (&raw mut __tmp_0).write((*(&mut arr).bind_rvalue().as_ptr()).take())
+                );
                 Consume_1(ParameterObject::bind(&mut __tmp_0), N)
             }) == (10))
         )

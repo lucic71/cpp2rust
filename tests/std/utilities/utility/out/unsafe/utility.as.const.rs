@@ -27,15 +27,35 @@ impl p1_as_const_Counter {
 }
 pub unsafe fn test_0() {
     let mut number: i32 = 3;
-    let ref_: *const i32 = &number;
+    let ref_: *const i32 =
+        (((&mut number).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const i32);
     assert!(((ref_) == ((&mut number as *mut i32).cast_const())));
     number = 4;
     assert!(((*ref_) == (4)));
-    assert!(((number) == (4)));
+    assert!(
+        (((&mut number)
+            .bind_lvalue()
+            .as_ptr()
+            .bind_lvalue_const()
+            .read())
+            == (4))
+    );
     let mut pointer: *mut i32 = (&mut number as *mut i32);
-    assert!(((pointer) == (&mut number as *mut i32)));
+    assert!(
+        (((&mut pointer)
+            .bind_lvalue()
+            .as_ptr()
+            .bind_lvalue_const()
+            .read())
+            == (&mut number as *mut i32))
+    );
     let mut counter: p1_as_const_Counter = p1_as_const_Counter { value: 5 };
-    assert!(((p1_as_const_Counter::get_2(LvalueRef::bind(&raw const counter),)) == (5)));
+    assert!(
+        ((p1_as_const_Counter::get_2(LvalueRef::bind(
+            &raw const (*(((&mut counter).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr()
+                as *const p1_as_const_Counter))
+        ),)) == (5))
+    );
     assert!(((p1_as_const_Counter::get_1(LvalueRef::bind(&raw mut counter),)) == (6)));
 }
 pub fn main() {

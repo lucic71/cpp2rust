@@ -45,18 +45,20 @@ where
     ((a0 as u32) >> a1) as u8
 }
 
-unsafe fn f3<T1>(a0: *mut u8, a1: T1) -> LvalueRef<u8>
+unsafe fn f3<T1>(a0: LvalueRef<u8>, a1: T1) -> LvalueRef<u8>
 where
     u32: ::std::ops::Shl<T1, Output = u32>,
 {
-    *a0 = ((*a0 as u32) << a1) as u8;
-    ReferenceBinding::bind_lvalue(a0)
+    let __byte = a0.as_ptr();
+    *__byte = ((*__byte as u32) << a1) as u8;
+    ReferenceBinding::bind_lvalue(__byte)
 }
 
-unsafe fn f4<T1>(a0: *mut u8, a1: T1) -> LvalueRef<u8>
+unsafe fn f4<T1>(a0: LvalueRef<u8>, a1: T1) -> LvalueRef<u8>
 where
     u32: ::std::ops::Shr<T1, Output = u32>,
 {
-    *a0 = ((*a0 as u32) >> a1) as u8;
-    ReferenceBinding::bind_lvalue(a0)
+    let __byte = a0.as_ptr();
+    *__byte = ((*__byte as u32) >> a1) as u8;
+    ReferenceBinding::bind_lvalue(__byte)
 }

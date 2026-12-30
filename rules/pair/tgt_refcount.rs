@@ -1,6 +1,7 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
+use crate::OrphanRuleMarker;
 use libcc2rs::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -22,16 +23,42 @@ fn f2<T1: CopyConstructible, T2: CopyConstructible>(
     Constructor::construct(ret, (a0,))
 }
 
-fn f7<T1: ByteRepr, T2: ByteRepr>(ret: Ptr<(Value<T1>, Value<T2>)>, a0: T1, a1: T2) {
-    ret.write((Rc::new(RefCell::new(a0)), Rc::new(RefCell::new(a1))))
+fn f7<
+    T1: ConstructibleFrom<T3, OrphanRuleMarker> + ZeroInitialization + ByteRepr,
+    T2: ConstructibleFrom<T4, OrphanRuleMarker> + ZeroInitialization + ByteRepr,
+    T3,
+    T4,
+>(
+    ret: Ptr<(Value<T1>, Value<T2>)>,
+    a0: T3,
+    a1: T4,
+) {
+    ret.write((
+        new_object::<T1, _, _>(a0),
+        new_object::<T2, _, _>(a1),
+    ))
 }
 
-fn f9<T1: ByteRepr, T2: ByteRepr>(ret: Ptr<(Value<T1>, Value<T2>)>, a0: T1, a1: T2) {
-    ret.write((Rc::new(RefCell::new(a0)), Rc::new(RefCell::new(a1))))
+fn f9<T1: MoveConstructible + ZeroInitialization, T2: CopyConstructible + ZeroInitialization>(
+    ret: Ptr<(Value<T1>, Value<T2>)>,
+    a0: RvalueRef<T1>,
+    a1: LvalueRef<T2>,
+) {
+    ret.write((
+        Rc::new(RefCell::new(move_constructed(&a0.as_pointer()))),
+        Rc::new(RefCell::new(copy_constructed(a1.as_pointer()))),
+    ))
 }
 
-fn f10<T1: ByteRepr, T2: ByteRepr>(ret: Ptr<(Value<T1>, Value<T2>)>, a0: T1, a1: T2) {
-    ret.write((Rc::new(RefCell::new(a0)), Rc::new(RefCell::new(a1))))
+fn f10<T1: MoveConstructible + ZeroInitialization, T2: MoveConstructible + ZeroInitialization>(
+    ret: Ptr<(Value<T1>, Value<T2>)>,
+    a0: RvalueRef<T1>,
+    a1: RvalueRef<T2>,
+) {
+    ret.write((
+        Rc::new(RefCell::new(move_constructed(&a0.as_pointer()))),
+        Rc::new(RefCell::new(move_constructed(&a1.as_pointer()))),
+    ))
 }
 
 fn f12<T1: MoveConstructible, T2: MoveConstructible>(
@@ -55,42 +82,56 @@ fn f14<T1: MoveAssignable, T2: MoveAssignable>(
     MoveAssignable::move_assign(a0, a1)
 }
 
-fn f15<T1: ByteRepr, T2: ByteRepr>(a0: (Value<T1>, Value<T2>)) -> LvalueRef<Const<T2>> {
-    a0.1.as_pointer().bind_lvalue_const()
+fn f15<T1: ByteRepr, T2: ByteRepr>(
+    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+) -> LvalueRef<Const<T2>> {
+    a0.as_pointer()
+        .with(|__p| __p.1.as_pointer())
+        .bind_lvalue_const()
 }
 
-fn f16<T1: ByteRepr, T2: ByteRepr>(a0: (Value<T1>, Value<T2>)) -> LvalueRef<Const<T1>> {
-    a0.0.as_pointer().bind_lvalue_const()
+fn f16<T1: ByteRepr, T2: ByteRepr>(
+    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+) -> LvalueRef<Const<T1>> {
+    a0.as_pointer()
+        .with(|__p| __p.0.as_pointer())
+        .bind_lvalue_const()
 }
 
 fn f17<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: (Value<T2>, Value<T3>),
+    a0: LvalueRef<(Value<T2>, Value<T3>)>,
 ) -> LvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
 where
     (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
     <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.get_value::<T1>().as_pointer().bind_lvalue()
+    a0.as_pointer()
+        .with(|__p| __p.get_value::<T1>().as_pointer())
+        .bind_lvalue()
 }
 
 fn f19<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: (Value<T2>, Value<T3>),
+    a0: LvalueRef<Const<(Value<T2>, Value<T3>)>>,
 ) -> LvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
 where
     (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
     <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.get_value::<T1>().as_pointer().bind_lvalue_const()
+    a0.as_pointer()
+        .with(|__p| __p.get_value::<T1>().as_pointer())
+        .bind_lvalue_const()
 }
 
 fn f21<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: (Value<T2>, Value<T3>),
+    a0: RvalueRef<(Value<T2>, Value<T3>)>,
 ) -> RvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
 where
     (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
     <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.get_value::<T1>().as_pointer().bind_rvalue()
+    a0.as_pointer()
+        .with(|__p| __p.get_value::<T1>().as_pointer())
+        .bind_rvalue()
 }
 
 fn f23<
@@ -142,13 +183,15 @@ fn f26<
 }
 
 fn f27<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: (Value<T2>, Value<T3>),
+    a0: RvalueRef<Const<(Value<T2>, Value<T3>)>>,
 ) -> RvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
 where
     (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
     <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.get_value::<T1>().as_pointer().bind_rvalue_const()
+    a0.as_pointer()
+        .with(|__p| __p.get_value::<T1>().as_pointer())
+        .bind_rvalue_const()
 }
 
 fn f28<T1: Cpp17EqualityComparable<T1>, T2: Cpp17EqualityComparable<T2>>(

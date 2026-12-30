@@ -25,10 +25,12 @@ unsafe fn main_0() -> i32 {
         .to_vec(),
     ));
     arr[(1_usize)] = ('b' as libc::c_char);
-    let mut p: *const libc::c_char = (arr).as_ptr().offset((1) as isize);
+    let mut p: *const libc::c_char = (&*(&mut arr).bind_lvalue_const().as_const_ptr())
+        .as_ptr()
+        .offset((1) as isize);
     assert!((((*p) as i32) == (('b' as libc::c_char) as i32)));
     assert!(
-        ((arr) == {
+        (*(&mut arr).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
                 (c"fbo".as_ptr()),
                 (0..)
@@ -39,7 +41,8 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         })
     );
-    let mut names: [*mut libc::c_char; 1] = [(arr).as_mut_ptr()];
+    let mut names: [*mut libc::c_char; 1] =
+        [(&mut *(&mut arr).bind_lvalue().as_ptr()).as_mut_ptr()];
     object!(copy, (Vec<libc::c_char>), |copy| {
         let mut __tmp_0 = { (names[(0) as usize]).cast_const() };
         (copy).write(
@@ -51,7 +54,7 @@ unsafe fn main_0() -> i32 {
         )
     });
     assert!(
-        ((copy) == {
+        (*(&copy).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
                 (c"fbo".as_ptr()),
                 (0..)

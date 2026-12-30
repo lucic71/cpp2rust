@@ -38,7 +38,7 @@ pub fn line_2() -> i32 {
     return (line!() as u32 as i32);
 }
 pub fn function_3() -> Ptr<i8> {
-    return Ptr::<i8>::from_string_literal(b"function");
+    return decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"function").bind_lvalue_const());
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -47,21 +47,25 @@ pub fn main() {
 fn main_0() -> i32 {
     printf!(
         b"%s %d %s\n",
-        Ptr::<i8>::from_string_literal(b"macros.cpp"),
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"macros.cpp").bind_lvalue_const()),
         19,
-        Ptr::<i8>::from_string_literal(b"main")
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"main").bind_lvalue_const())
     );
     ({
         log_1(
-            Ptr::<i8>::from_string_literal(b"macros.cpp"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"macros.cpp").bind_lvalue_const()),
             20,
-            Ptr::<i8>::from_string_literal(b"main"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"main").bind_lvalue_const()),
         )
     });
     assert!((line!() as u32 > 0_u32));
     assert!(
         (((elem!(
-            ({ base_name_0(Ptr::<i8>::from_string_literal(file!().as_bytes()),) }),
+            ({
+                base_name_0(decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(file!().as_bytes()).bind_lvalue_const(),
+                ))
+            }),
             0
         )
         .read()) as i32)

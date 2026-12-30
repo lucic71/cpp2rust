@@ -69,11 +69,11 @@ fn main_0() -> i32 {
     assert!(((basic::f(u.as_pointer()).read()) == 3.14_f32));
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
     {
-        let mut __tmp_0 = { (buf.decay()).to_any() };
+        let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
         (__tmp_0).memset((0) as u8, (::std::mem::size_of::<[u8; 4]>()));
         ((__tmp_0).clone())
     };
-    let mut ru: Ptr<basic> = buf.decay().reinterpret_cast::<basic>();
+    let mut ru: Ptr<basic> = decay_copy(buf.as_pointer().bind_lvalue()).reinterpret_cast::<basic>();
     let mut pi: Ptr<i32> = (basic::i(ru.clone())).clone();
     let mut pf: Ptr<f32> = (basic::f(ru.clone())).clone();
     basic::i(ru.clone()).write(7);

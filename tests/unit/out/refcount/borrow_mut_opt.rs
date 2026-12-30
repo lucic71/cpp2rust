@@ -46,7 +46,7 @@ pub fn convert_with_rhs_1() {
     let mut p: Ptr<i32> = (x.as_pointer());
     (*x.borrow_mut()) += (p.read());
     y += (p.read());
-    p = (arr.decay().offset(0));
+    p = (decay_copy(arr.as_pointer().bind_lvalue()).offset(0));
     (*arr.borrow_mut())[(0) as usize] = (p.read());
     {
         let __rhs = { (*x.borrow()) };

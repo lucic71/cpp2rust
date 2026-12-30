@@ -77,7 +77,10 @@ impl MinHeap {
         ((field_ptr!(this, alloc))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[MinHeapNode]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[MinHeapNode]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((this.with(|__s| __s.next) as usize))
             .bind_lvalue())
         .as_pointer()
@@ -90,7 +93,10 @@ impl MinHeap {
         return (((field_ptr!(this, alloc))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[MinHeapNode]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[MinHeapNode]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((field!(this, next).with_mut(|__v| __v.postfix_inc()) as usize))
             .bind_lvalue())
         .as_pointer());
@@ -104,7 +110,10 @@ impl MinHeap {
             && (((field_ptr!(this, arr))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((left as usize))
                 .bind_lvalue()
                 .read())
@@ -112,7 +121,10 @@ impl MinHeap {
                 < ((field_ptr!(this, arr))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((smallest as usize))
                     .bind_lvalue()
                     .read())
@@ -124,7 +136,10 @@ impl MinHeap {
             && (((field_ptr!(this, arr))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((right as usize))
                 .bind_lvalue()
                 .read())
@@ -132,7 +147,10 @@ impl MinHeap {
                 < ((field_ptr!(this, arr))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((smallest as usize))
                     .bind_lvalue()
                     .read())
@@ -147,7 +165,10 @@ impl MinHeap {
                         ((field_ptr!(this, arr))
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset((smallest as usize))
                             .bind_lvalue()
                             .read()),
@@ -156,7 +177,10 @@ impl MinHeap {
                         ((field_ptr!(this, arr))
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset((idx as usize))
                             .bind_lvalue()
                             .read()),
@@ -171,7 +195,10 @@ impl MinHeap {
         let mut out: Ptr<MinHeapNode> = ((field_ptr!(this, arr))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue()
             .read());
@@ -181,7 +208,10 @@ impl MinHeap {
         ((field_ptr!(this, arr))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue())
         .as_pointer()
@@ -189,7 +219,10 @@ impl MinHeap {
             ((field_ptr!(this, arr))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((this.with(|__s| __s.size) as usize))
                 .bind_lvalue()
                 .read()),
@@ -208,7 +241,10 @@ impl MinHeap {
                 ((field_ptr!(this, arr))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((((i - 1) / 2) as usize))
                     .bind_lvalue()
                     .read())
@@ -218,7 +254,10 @@ impl MinHeap {
             ((field_ptr!(this, arr))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((i as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -226,7 +265,10 @@ impl MinHeap {
                 ((field_ptr!(this, arr))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((((i - 1) / 2) as usize))
                     .bind_lvalue()
                     .read()),
@@ -236,7 +278,10 @@ impl MinHeap {
         ((field_ptr!(this, arr))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((i as usize))
             .bind_lvalue())
         .as_pointer()
@@ -261,14 +306,20 @@ impl MinHeap {
                             (((data).clone())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[i8]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[i8]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((i as usize))
                                 .bind_lvalue()
                                 .read()),
                             (((freq).clone())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((i as usize))
                                 .bind_lvalue()
                                 .read()),
@@ -277,7 +328,10 @@ impl MinHeap {
                     ((field_ptr!(this, arr))
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Ptr<MinHeapNode>]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((field!(this, size).with_mut(|__v| __v.postfix_inc()) as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -301,12 +355,17 @@ impl MinHeap {
         field!(this, size).write({ (*_a0.upgrade().deref()).size });
         field!(this, capacity).write({ (*_a0.upgrade().deref()).capacity });
         (field_ptr!(this, arr)).write(
-            field!(_a0, arr)
-                .with_mut(|__v: &mut Option<Value<Box<[Ptr<MinHeapNode>]>>>| __v.take()),
+            (field_ptr!(_a0, arr))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
         );
         field!(this, next).write({ (*_a0.upgrade().deref()).next });
         (field_ptr!(this, alloc)).write(
-            field!(_a0, alloc).with_mut(|__v: &mut Option<Value<Box<[MinHeapNode]>>>| __v.take()),
+            (field_ptr!(_a0, alloc))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -338,7 +397,12 @@ pub fn AllocMinHeap_1(__return: Ptr<Option<Value<MinHeap>>>, mut capacity: i32) 
             })),
         ))))
     });
-    (__return.clone()).write((*minHeap.borrow_mut()).take());
+    (__return.clone()).write(
+        (minHeap.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn Huffman_2(
@@ -354,31 +418,57 @@ pub fn Huffman_2(
     }));
     ({
         MinHeap::Build(
-            LvalueRef::bind((({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer())),
+            LvalueRef::bind(
+                (((minHeap.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()),
+            ),
             LvalueRef::bind((data).clone()),
             LvalueRef::bind((freq).clone()),
             size,
         )
     });
-    'loop_: while (({ (*minHeap.borrow()).as_pointer().bind_lvalue() })
+    'loop_: while (((minHeap.as_pointer())
+        .bind_lvalue_const()
         .as_pointer()
-        .with(|__s| (__s).size)
+        .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer()
+    .with(|__s| (__s).size)
         != 1)
     {
         let mut left: Ptr<MinHeapNode> = ({
             MinHeap::ExtractMin(LvalueRef::bind(
-                (({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+                (((minHeap.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()),
             ))
         });
         let mut right: Ptr<MinHeapNode> = ({
             MinHeap::ExtractMin(LvalueRef::bind(
-                (({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+                (((minHeap.as_pointer())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()),
             ))
         });
         let mut top: Ptr<MinHeapNode> = ({
             MinHeap::Alloc(
                 LvalueRef::bind(
-                    (({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+                    (((minHeap.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                        .bind_lvalue())
+                    .as_pointer()),
                 ),
                 ('$' as i8),
                 ({ left.with(|__s| __s.freq) } + { right.with(|__s| __s.freq) }),
@@ -389,13 +479,23 @@ pub fn Huffman_2(
         ({
             MinHeap::Insert(
                 LvalueRef::bind(
-                    (({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+                    (((minHeap.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                        .bind_lvalue())
+                    .as_pointer()),
                 ),
                 (top).clone(),
             )
         });
     }
-    (__return.clone()).write((*minHeap.borrow_mut()).take());
+    (__return.clone()).write(
+        (minHeap.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn CollectCode_3(
@@ -410,7 +510,10 @@ pub fn CollectCode_3(
     (((out).clone())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset(((next.read()) as usize))
         .bind_lvalue())
     .as_pointer()
@@ -422,7 +525,10 @@ pub fn CollectCode_3(
                 (((out).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset(((next.read()) as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -430,7 +536,10 @@ pub fn CollectCode_3(
                     ((((out).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset(((next.read()) as usize))
                         .bind_lvalue()
                         .read())
@@ -439,7 +548,10 @@ pub fn CollectCode_3(
                 (((out).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset(((next.read()) as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -448,7 +560,10 @@ pub fn CollectCode_3(
                         (((out).clone())
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset(((next.read()) as usize))
                             .bind_lvalue()
                             .read())
@@ -456,7 +571,10 @@ pub fn CollectCode_3(
                         (((arr).clone())
                             .bind_lvalue_const()
                             .as_pointer()
-                            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                                None => Ptr::null(),
+                                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                            })
                             .offset((i as usize))
                             .bind_lvalue()
                             .read())
@@ -484,7 +602,10 @@ pub fn CollectCodes_4(
         (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((top as usize))
             .bind_lvalue())
         .as_pointer()
@@ -503,7 +624,10 @@ pub fn CollectCodes_4(
         (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((top as usize))
             .bind_lvalue())
         .as_pointer()
@@ -547,7 +671,12 @@ pub fn HuffmanCodes_5(
     }));
     let mut root: Ptr<MinHeapNode> = ({
         MinHeap::ExtractMin(LvalueRef::bind(
-            (({ (*minHeap.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+            (((minHeap.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<MinHeap>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         ))
     });
     object!(arr, (Option<Value<Box<[i32]>>>), |arr| (arr.clone()).write(
@@ -571,7 +700,12 @@ pub fn HuffmanCodes_5(
             LvalueRef::bind(next.as_pointer()),
         )
     });
-    (__return.clone()).write((*out.borrow_mut()).take());
+    (__return.clone()).write(
+        (out.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn main() {
@@ -604,7 +738,10 @@ fn main_0() -> i32 {
                 ((data.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i8]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i8]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -612,7 +749,10 @@ fn main_0() -> i32 {
                 ((freq.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -633,7 +773,10 @@ fn main_0() -> i32 {
         ((((((((out.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue()
             .read())
@@ -641,7 +784,10 @@ fn main_0() -> i32 {
             && (((out.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((1_usize))
                 .bind_lvalue()
                 .read())
@@ -649,7 +795,10 @@ fn main_0() -> i32 {
             && (((out.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((2_usize))
                 .bind_lvalue()
                 .read())
@@ -657,7 +806,10 @@ fn main_0() -> i32 {
             && (((out.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((3_usize))
                 .bind_lvalue()
                 .read())
@@ -665,7 +817,10 @@ fn main_0() -> i32 {
             && (((out.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((4_usize))
                 .bind_lvalue()
                 .read())
@@ -673,7 +828,10 @@ fn main_0() -> i32 {
             && (((out.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((5_usize))
                 .bind_lvalue()
                 .read())

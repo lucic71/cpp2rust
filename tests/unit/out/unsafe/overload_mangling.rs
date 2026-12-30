@@ -75,15 +75,15 @@ impl S {
         let p = (p.as_ptr() as *mut (i32, i32));
         let this = (this.as_ptr() as *const S);
         return (((*this).base)
-            + (*(((&raw const (*(p as *const (i32, i32))).0).bind_lvalue_const()).as_ptr()
-                as *mut i32)));
+            + (*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).0).bind_lvalue_const())
+                .as_ptr() as *mut i32)));
     }
     pub unsafe fn pick_9(this: LvalueRef<Const<Self>>, p: ParameterObject<(i32, i64)>) -> i32 {
         let p = (p.as_ptr() as *mut (i32, i64));
         let this = (this.as_ptr() as *const S);
         return (((*this).base)
-            + ((*(((&raw const (*(p as *const (i32, i64))).1).bind_lvalue_const()).as_ptr()
-                as *mut i64)) as i32));
+            + ((*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
+                .as_ptr() as *mut i64)) as i32));
     }
     pub unsafe fn apply_10(
         this: LvalueRef<Const<Self>>,
@@ -121,8 +121,8 @@ impl S {
         let this = (this.as_ptr() as *const S);
         let p = (p.as_ptr() as *const (i32, i64));
         return (((((*this).base)
-            + ((*(((&raw const (*(p as *const (i32, i64))).1).bind_lvalue_const()).as_ptr()
-                as *const i64)) as i32))
+            + ((*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
+                .as_ptr() as *const i64)) as i32))
             + ((f).unwrap()((*q))))
             + (n as i32));
     }
@@ -137,8 +137,8 @@ impl S {
         let p = (p.as_ptr() as *const (i32, i32));
         (f).unwrap()(q, (n as i32));
         return ((((*this).base)
-            + (*(((&raw const (*(p as *const (i32, i32))).0).bind_lvalue_const()).as_ptr()
-                as *const i32)))
+            + (*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).0).bind_lvalue_const())
+                .as_ptr() as *const i32)))
             + (*q));
     }
     pub unsafe fn width_1_char(this: LvalueRef<Const<Self>>, mut x: i32) -> i32 {
@@ -202,10 +202,21 @@ unsafe fn main_0() -> i32 {
         )
     };
     {
+        temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: (i32, i32) = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_1, (&raw mut __tmp_1).write(((1), (2))));
+                temporary!(__tmp_1, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_1)).0,
+                        (temporary!(__tmp_2 = 1)).bind_rvalue(),
+                    );
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_1)).1,
+                        (temporary!(__tmp_3 = 2)).bind_rvalue(),
+                    )
+                });
                 S::pick_8(
                     LvalueRef::bind(&raw const s),
                     ParameterObject::bind(&mut __tmp_1),
@@ -214,13 +225,24 @@ unsafe fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_2: (i32, i64) = ZeroInitialization::zero_init());
+        temporary!(__tmp_5: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_6: i64 = ZeroInitialization::zero_init());
+        temporary!(__tmp_4: (i32, i64) = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_2, (&raw mut __tmp_2).write(((1), (2_i64))));
+                temporary!(__tmp_4, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_4)).0,
+                        (temporary!(__tmp_5 = 1)).bind_rvalue(),
+                    );
+                    <i64 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_4)).1,
+                        (temporary!(__tmp_6 = 2_i64)).bind_rvalue(),
+                    )
+                });
                 S::pick_9(
                     LvalueRef::bind(&raw const s),
-                    ParameterObject::bind(&mut __tmp_2),
+                    ParameterObject::bind(&mut __tmp_4),
                 )
             }) == (102))
         )
@@ -248,13 +270,24 @@ unsafe fn main_0() -> i32 {
     );
     let c: i32 = 3;
     {
-        temporary!(__tmp_3: (i32, i64) = ZeroInitialization::zero_init());
+        temporary!(__tmp_8: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_9: i64 = ZeroInitialization::zero_init());
+        temporary!(__tmp_7: (i32, i64) = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_3, (&raw mut __tmp_3).write(((1), (2_i64))));
+                temporary!(__tmp_7, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_7)).0,
+                        (temporary!(__tmp_8 = 1)).bind_rvalue(),
+                    );
+                    <i64 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_7)).1,
+                        (temporary!(__tmp_9 = 2_i64)).bind_rvalue(),
+                    )
+                });
                 S::combine_13(
                     LvalueRef::bind(&raw const s),
-                    LvalueRef::bind(&mut __tmp_3),
+                    LvalueRef::bind(&mut __tmp_7),
                     Some(twice_2 as unsafe fn(i32) -> i32),
                     (&c as *const i32),
                     4_u64,
@@ -264,13 +297,24 @@ unsafe fn main_0() -> i32 {
     };
     let mut z: i32 = 1;
     {
-        temporary!(__tmp_4: (i32, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_11: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_12: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_10: (i32, i32) = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_4, (&raw mut __tmp_4).write(((1), (2))));
+                temporary!(__tmp_10, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_10)).0,
+                        (temporary!(__tmp_11 = 1)).bind_rvalue(),
+                    );
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_10)).1,
+                        (temporary!(__tmp_12 = 2)).bind_rvalue(),
+                    )
+                });
                 S::combine_14(
                     LvalueRef::bind(&raw const s),
-                    LvalueRef::bind(&mut __tmp_4),
+                    LvalueRef::bind(&mut __tmp_10),
                     Some(add_1 as unsafe fn(*mut i32, i32)),
                     (&mut z as *mut i32),
                     5_u64,

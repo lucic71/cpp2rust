@@ -22,8 +22,6 @@ bool Contains(clang::ASTContext &ctx, const clang::Expr *expr);
 
 std::string Map(clang::ASTContext &ctx, clang::QualType qual_type);
 std::string Map(Converter &converter, clang::QualType qual_type);
-std::optional<TranslationRule::Elems> Elems(Converter &converter,
-                                            clang::QualType qual_type);
 std::string MapInitializer(Converter &converter, clang::QualType qual_type);
 std::string MapFunctionName(clang::ASTContext &ctx,
                             const clang::FunctionDecl *decl);

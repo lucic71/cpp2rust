@@ -811,7 +811,7 @@ impl<T> Ptr<T> {
         Self::view(alloc, byte_offset, T::byte_size())
     }
 
-    fn view(alloc: OriginalAlloc, byte_offset: usize, elem_byte_size: usize) -> Self {
+    pub(crate) fn view(alloc: OriginalAlloc, byte_offset: usize, elem_byte_size: usize) -> Self {
         Ptr {
             offset: byte_offset,
             kind: PtrKind::Reinterpreted(Rc::new(ReinterpretedView {
@@ -1448,18 +1448,6 @@ impl<T> DecayPointer for Rc<RefCell<Box<[T]>>> {
     }
 }
 
-impl<T> DecayPointer for Option<Rc<RefCell<Box<[T]>>>> {
-    type Pointer = DecayT<Box<[T]>>;
-
-    #[inline]
-    fn decay(&self) -> Self::Pointer {
-        match self {
-            None => Ptr::null(),
-            Some(p) => p.decay(),
-        }
-    }
-}
-
 impl<T> AsPointer<T> for Rc<RefCell<T>> {
     #[inline]
     fn as_pointer(&self) -> Ptr<T> {
@@ -1572,8 +1560,13 @@ impl<T: ByteRepr> Ptr<T> {
         {
             return array;
         }
+        // The elements of a view have the size that the view gives them.
+        let elem_byte_size = match &self.kind {
+            PtrKind::Reinterpreted(data) => data.elem_byte_size,
+            _ => T::byte_size(),
+        };
         let (alloc, byte_offset) = self.original_alloc().unwrap();
-        Ptr::view(alloc, byte_offset, len * T::byte_size())
+        Ptr::view(alloc, byte_offset, len * elem_byte_size)
     }
 }
 

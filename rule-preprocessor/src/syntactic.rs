@@ -11,37 +11,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::ir::{
-    Access, BodyFragment, Bound, BoundArg, DefaultedType, Elems, ElemsKind, FileIr, FnIr,
-    GenericCallInner, MethodCallInner, Model, PlaceholderInner, ReferenceMarker, RuleIr, RulesIR,
-    TypeInfo, TypeIr,
+    BodyFragment, Bound, BoundArg, DefaultedType, FileIr, FnIr, GenericCallInner,
+    MethodCallInner, Model, PlaceholderInner, RuleIr, RulesIR, TypeInfo, TypeIr,
 };
-
-/// Classify a type AST node as refcount pointer (`Ptr<T>`), unsafe pointer
-/// (`*mut T`, `*const T`), or neither. References (`&T`, `&mut T`) are
-/// classified based on their referent.
-fn pointer_flags(ty: &ast::Type) -> (bool, bool) {
-    let flags = match ty {
-        ast::Type::PtrType(_) => (false, true),
-        ast::Type::PathType(path) => {
-            let is_ptr = path
-                .path()
-                .and_then(|p| p.segment())
-                .and_then(|s| s.name_ref())
-                .is_some_and(|name| name.text() == "Ptr");
-            (is_ptr, false)
-        }
-        ast::Type::RefType(r) => r
-            .ty()
-            .map(|inner| pointer_flags(&inner))
-            .unwrap_or_default(),
-        _ => (false, false),
-    };
-    assert!(
-        !(flags.0 && flags.1),
-        "type cannot be both refcount and unsafe pointer"
-    );
-    flags
-}
 
 fn path_segment(ty: &ast::Type) -> Option<(String, ast::PathSegment)> {
     let ast::Type::PathType(path) = ty else {
@@ -49,28 +21,6 @@ fn path_segment(ty: &ast::Type) -> Option<(String, ast::PathSegment)> {
     };
     let segment = path.path()?.segment()?;
     Some((segment.name_ref()?.text().to_string(), segment))
-}
-
-fn reference_marker(ty: &ast::Type) -> Option<ReferenceMarker> {
-    let (name, segment) = path_segment(ty)?;
-    let of_const = || {
-        segment
-            .generic_arg_list()
-            .and_then(|args| args.generic_args().next())
-            .and_then(|arg| match arg {
-                ast::GenericArg::TypeArg(arg) => arg.ty(),
-                _ => None,
-            })
-            .and_then(|object| path_segment(&object))
-            .is_some_and(|(object, _)| object == "Const")
-    };
-    match name.as_str() {
-        "LvalueRef" | "LvalueRefUnsafe" if of_const() => Some(ReferenceMarker::LvalueConst),
-        "LvalueRef" | "LvalueRefUnsafe" => Some(ReferenceMarker::Lvalue),
-        "RvalueRef" | "RvalueRefUnsafe" if of_const() => Some(ReferenceMarker::RvalueConst),
-        "RvalueRef" | "RvalueRefUnsafe" => Some(ReferenceMarker::Rvalue),
-        _ => None,
-    }
 }
 
 fn is_parameter_object(ty: &ast::Type) -> bool {
@@ -248,35 +198,6 @@ fn type_text(ty: &ast::Type) -> String {
     text
 }
 
-fn elems(ty: &ast::Type) -> Option<Elems> {
-    match ty {
-        ast::Type::ArrayType(array) => Some(Elems {
-            kind: ElemsKind::Array,
-            ty: array.ty()?.syntax().text().to_string(),
-        }),
-        ast::Type::PathType(path) => {
-            let segment = path.path()?.segment()?;
-            let ast::GenericArg::TypeArg(arg) =
-                segment.generic_arg_list()?.generic_args().next()?
-            else {
-                return None;
-            };
-            match (segment.name_ref()?.text().as_str(), arg.ty()?) {
-                ("Vec", elem) => Some(Elems {
-                    kind: ElemsKind::Vec,
-                    ty: elem.syntax().text().to_string(),
-                }),
-                ("Box", ast::Type::SliceType(slice)) => Some(Elems {
-                    kind: ElemsKind::Array,
-                    ty: slice.ty()?.syntax().text().to_string(),
-                }),
-                _ => None,
-            }
-        }
-        _ => None,
-    }
-}
-
 fn is_va_args_type(ty: &ast::Type) -> bool {
     if let ast::Type::PathType(boxed) = ty
         && let Some(segment) = boxed.path().and_then(|p| p.segment())
@@ -384,7 +305,6 @@ struct FragmentCtx<'a> {
     generic_names: &'a [String],
     fragments: Vec<BodyFragment>,
     text_buf: String,
-    pending_close_parens: usize,
 }
 
 impl<'a> FragmentCtx<'a> {
@@ -399,7 +319,6 @@ impl<'a> FragmentCtx<'a> {
             generic_names,
             fragments: Vec::new(),
             text_buf: String::new(),
-            pending_close_parens: 0,
         }
     }
 
@@ -448,10 +367,6 @@ impl<'a> FragmentCtx<'a> {
     }
 
     fn visit_token(&mut self, token: &ra_ap_syntax::SyntaxToken) {
-        if self.pending_close_parens > 0 && token.text() == ")" {
-            self.pending_close_parens -= 1;
-            return;
-        }
         match token.kind() {
             SyntaxKind::COMMENT => return,
             SyntaxKind::WHITESPACE if token.text().contains('\n') => {
@@ -476,27 +391,10 @@ impl<'a> FragmentCtx<'a> {
                     });
                     return;
                 }
-                let mut access = self.builder.classify_access(token);
-                if param.is_mut_ref && self.text_buf.ends_with('*') {
-                    self.text_buf.pop();
-                }
-                let take = if param.is_refcount_pointer {
-                    "move_constructed(&"
-                } else {
-                    "move_constructed(&mut "
-                };
-                if (param.is_refcount_pointer || param.is_mut_ref) && self.text_buf.ends_with(take)
-                {
-                    self.text_buf.truncate(self.text_buf.len() - take.len());
-                    self.pending_close_parens += 1;
-                    access = Access::Unknown;
-                }
                 self.flush_text();
                 self.fragments.push(BodyFragment::Placeholder {
                     placeholder: PlaceholderInner {
                         arg: token.text()[1..].parse().unwrap_or(0),
-                        access,
-                        is_index_base: false,
                         conditional: Self::is_conditional(token),
                     },
                 });
@@ -639,10 +537,6 @@ impl<'a> FragmentCtx<'a> {
 struct ParamInfo {
     name: String,
     ty: String,
-    is_refcount_pointer: bool,
-    is_unsafe_pointer: bool,
-    is_mut_ref: bool,
-    reference_marker: Option<ReferenceMarker>,
     is_parameter_object: bool,
     is_va_args: bool,
     is_ret: bool,
@@ -670,7 +564,6 @@ impl<'a> FnIrBuilder<'a> {
                 panic!("param is not an IdentPat");
             };
 
-            let (is_refcount_pointer, is_unsafe_pointer) = pointer_flags(&ty);
             let name = ident
                 .name()
                 .map(|n| n.text().to_string())
@@ -681,17 +574,9 @@ impl<'a> FnIrBuilder<'a> {
                 "variadic argument parameter must be named `va`, found `{name}`"
             );
             let is_ret = name == "ret";
-            assert!(
-                !is_ret || is_refcount_pointer || is_unsafe_pointer,
-                "`ret` must be a pointer to the result"
-            );
             params.push(ParamInfo {
                 name,
                 ty: type_text(&ty),
-                is_refcount_pointer,
-                is_unsafe_pointer,
-                is_mut_ref: matches!(&ty, ast::Type::RefType(r) if r.mut_token().is_some()),
-                reference_marker: reference_marker(&ty),
                 is_parameter_object: is_parameter_object(&ty),
                 is_va_args,
                 is_ret,
@@ -710,15 +595,10 @@ impl<'a> FnIrBuilder<'a> {
         if ty_str == "()" {
             None
         } else {
-            let (is_refcount_pointer, is_unsafe_pointer) = pointer_flags(&ty);
             Some(TypeInfo {
                 ty: ty_str,
-                is_refcount_pointer,
-                is_unsafe_pointer,
                 derives: Vec::new(),
-                elems: None,
                 generic: None,
-                reference_marker: None,
                 is_parameter_object: false,
             })
         }
@@ -759,81 +639,11 @@ impl<'a> FnIrBuilder<'a> {
         (names, bounds)
     }
 
-    fn classify_rw_from_name_ref(&self, name_ref: &ast::NameRef) -> Access {
-        name_ref
-            .syntax()
-            .ancestors()
-            .find_map(|node| {
-                match_ast! {
-                    match node {
-                        ast::BinExpr(expr) => {
-                            if matches!(expr.op_kind(), Some(ast::BinaryOp::Assignment { .. }))
-                                && let Some(lhs) = expr.lhs()
-                                && lhs.syntax().text_range().end()
-                                    == name_ref.syntax().text_range().end()
-                            {
-                                return Some(Access::BorrowMut);
-                            }
-                            Some(Access::Unknown)
-                        },
-                        ast::RefExpr(ref_expr) => {
-                            if ref_expr.mut_token().is_some() {
-                                Some(Access::BorrowMut)
-                            } else {
-                                Some(Access::Borrow)
-                            }
-                        },
-                        ast::MethodCallExpr(call) => {
-                            if let Some(receiver) = call.receiver() &&
-                                !receiver
-                                    .syntax()
-                                    .text_range()
-                                    .contains_range(name_ref.syntax().text_range())
-                                {
-                                    return None;
-                                }
-                            Some(Access::Unknown)
-                        },
-                        ast::ReturnExpr(_) => {
-                            panic!("return statements are not supported in rule bodies");
-                        },
-                        ast::StmtList(sl) => {
-                            if self.returns_mut_ref()
-                                && sl.tail_expr().is_some_and(|tail|
-                                    tail.syntax().text_range() == name_ref.syntax().text_range())
-                            {
-                                Some(Access::BorrowMut)
-                            } else {
-                                Some(Access::Unknown)
-                            }
-                        },
-                        _ => None,
-                    }
-                }
-            })
-            .unwrap_or(Access::Unknown)
-    }
-
     fn is_extern(&self) -> bool {
         self.fn_item
             .syntax()
             .ancestors()
             .any(|a| a.kind() == SyntaxKind::EXTERN_BLOCK)
-    }
-
-    fn returns_mut_ref(&self) -> bool {
-        self.fn_item
-            .ret_type()
-            .and_then(|rt| rt.ty())
-            .is_some_and(|ty| matches!(ty, ast::Type::RefType(r) if r.mut_token().is_some()))
-    }
-
-    fn classify_access(&self, token: &ra_ap_syntax::SyntaxToken) -> Access {
-        let Some(name_ref) = token.parent().and_then(ast::NameRef::cast) else {
-            // Inside a macro invocation. Phase 2 will resolve this.
-            return Access::Unknown;
-        };
-        self.classify_rw_from_name_ref(&name_ref)
     }
 
     fn trim_whitespaces(fragments: &mut Vec<BodyFragment>) {
@@ -886,14 +696,10 @@ impl<'a> FnIrBuilder<'a> {
                     p.name.clone(),
                     TypeInfo {
                         ty: p.ty.clone(),
-                        is_refcount_pointer: p.is_refcount_pointer,
-                        is_unsafe_pointer: p.is_unsafe_pointer,
                         derives: Vec::new(),
-                        elems: None,
                         generic: generic_names
                             .contains(&p.ty)
                             .then(|| p.ty[1..].parse().unwrap_or(0)),
-                        reference_marker: p.reference_marker,
                         is_parameter_object: p.is_parameter_object,
                     },
                 )
@@ -946,8 +752,6 @@ impl<'a> TypeIrBuilder<'a> {
             .ret_type()
             .and_then(|rt| rt.ty())
             .expect("Type rules must declare a return type");
-        let (is_refcount_pointer, is_unsafe_pointer) = pointer_flags(&ty);
-
         let stmts = self
             .fn_item
             .body()
@@ -1000,12 +804,8 @@ impl<'a> TypeIrBuilder<'a> {
             defaulted: defaulted_types(&ty, &generic_names),
             type_info: TypeInfo {
                 ty: ty.syntax().text().to_string(),
-                is_refcount_pointer,
-                is_unsafe_pointer,
                 derives: Vec::new(),
-                elems: elems(&ty),
                 generic: None,
-                reference_marker: None,
                 is_parameter_object: false,
             },
         }

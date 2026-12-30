@@ -43,14 +43,16 @@ unsafe fn main_0() -> i32 {
                 match (
                     (temporary!(
                         __tmp_1,
-                        (&raw mut __tmp_1).write(RandomAccessIterator::Vec((str).as_mut_ptr()))
-                    ) as *mut RandomAccessIterator<libc::c_char>),
-                    (temporary!(
-                        __tmp_3,
-                        (&raw mut __tmp_3).write(RandomAccessIterator::Vec(
-                            (str).as_mut_ptr().add((str).len() - 1)
+                        (&raw mut __tmp_1).write(RandomAccessIterator::Vec(
+                            (&mut *(&mut str).bind_lvalue().as_ptr()).as_mut_ptr()
                         ))
                     ) as *mut RandomAccessIterator<libc::c_char>),
+                    (temporary!(__tmp_3, {
+                        let __s = &mut *(&mut str).bind_lvalue().as_ptr();
+                        (&raw mut __tmp_3).write(RandomAccessIterator::Vec(
+                            __s.as_mut_ptr().add(__s.len() - 1),
+                        ))
+                    }) as *mut RandomAccessIterator<libc::c_char>),
                     {
                         {
                             let mut __v: *mut ::std::fs::File = ZeroInitialization::zero_init();

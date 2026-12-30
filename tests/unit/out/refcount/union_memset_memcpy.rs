@@ -83,7 +83,10 @@ fn main_0() -> i32 {
     assert!((len <= ::std::mem::size_of::<[i8; 256]>()));
     {
         let mut __tmp_1 = { (anon_0::raw_(field_ptr!(c.as_pointer(), view))).to_any() };
-        (__tmp_1).memcpy(&((src.decay()).to_any()), (len));
+        (__tmp_1).memcpy(
+            &((decay_copy(src.as_pointer().bind_lvalue())).to_any()),
+            (len),
+        );
         ((__tmp_1).clone())
     };
     assert!(((anon_0::b(field_ptr!(c.as_pointer(), view)).with(|__s| __s.code) as i32) == 2));

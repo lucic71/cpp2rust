@@ -90,10 +90,7 @@ bool ParamIsParameterObject(clang::ASTContext &ctx, const clang::Expr *expr,
 
 std::optional<TranslationRule::ReferenceMarker>
 GetParamReferenceMarker(clang::ASTContext &ctx, const clang::Expr *expr,
-                        unsigned index);
-
-bool ParamIsPointer(clang::ASTContext &ctx, const clang::Expr *expr,
-                    unsigned index);
+                        unsigned index, const clang::Expr *arg);
 
 bool ParamTakesPointerValue(const clang::Expr *expr, unsigned index);
 
@@ -101,7 +98,5 @@ clang::Expr *BuildParamConversion(clang::ASTContext &ctx,
                                   const clang::Expr *expr, unsigned index,
                                   clang::Expr *arg);
 
-bool MapsToPointer(clang::ASTContext &ctx, clang::QualType qual_type);
-bool MapsToRefcountPointer(clang::ASTContext &ctx, clang::QualType qual_type);
 
 } // namespace cpp2rust::RuleRegistry

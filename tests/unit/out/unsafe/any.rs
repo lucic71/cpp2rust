@@ -36,7 +36,7 @@ unsafe fn main_0() -> i32 {
             __v
         })
     )));
-    assert!(((a).is_some()));
+    assert!(((*(&mut a).bind_lvalue_const().as_const_ptr()).is_some()));
     let mut p: *mut Point = match (&mut a as *mut Option<Box<dyn std::any::Any>>)
         .as_mut()
         .and_then(|__a| __a.as_mut())
@@ -60,12 +60,14 @@ unsafe fn main_0() -> i32 {
         .is_null())
     );
     let q: *mut Point = (({
-        (a) = Some(new_object::<DecayT<Point>, _, _>({
+        let __any = (&mut a).bind_lvalue().as_ptr();
+        *__any = Some(new_object::<DecayT<Point>, _, _>({
             let mut __v: Point = ZeroInitialization::zero_init();
             Point::constructor_1(&raw mut __v, 5, 6);
             __v
         }));
-        (a).as_mut()
+        (*__any)
+            .as_mut()
             .unwrap()
             .downcast_mut::<DecayT<Point>>()
             .unwrap()
@@ -96,8 +98,8 @@ unsafe fn main_0() -> i32 {
             None => std::ptr::null_mut(),
         }) == (7))
     );
-    (b) = None;
-    assert!((!((b).is_some())));
+    *(&mut b).bind_lvalue().as_ptr() = None;
+    assert!((!((*(&mut b).bind_lvalue_const().as_const_ptr()).is_some())));
     assert!(
         ((match (&mut b as *mut Option<Box<dyn std::any::Any>>)
             .as_mut()

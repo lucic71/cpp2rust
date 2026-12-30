@@ -41,17 +41,22 @@ unsafe fn main_0() -> i32 {
             .to_vec(),
         )
     });
-    libc::printf(c"%zu\n".as_ptr() as *const libc::c_char, ((s).len() - 1));
+    libc::printf(
+        c"%zu\n".as_ptr() as *const libc::c_char,
+        ((&*(&mut s).bind_lvalue_const().as_const_ptr()).len() - 1),
+    );
     libc::printf(
         c"%zu %zu\n".as_ptr() as *const libc::c_char,
         (libc::strlen(((buf.as_mut_ptr()).cast_const()))),
         ({
             let mut __tmp_1 = { (buf.as_mut_ptr()).cast_const() };
-            match (s).iter().rposition(|&c| {
-                ::std::ffi::CStr::from_ptr((__tmp_1))
-                    .to_bytes()
-                    .contains(&(c as u8))
-            }) {
+            match (&*(&mut s).bind_lvalue_const().as_const_ptr())
+                .iter()
+                .rposition(|&c| {
+                    ::std::ffi::CStr::from_ptr((__tmp_1))
+                        .to_bytes()
+                        .contains(&(c as u8))
+                }) {
                 Some(idx) => idx,
                 None => usize::MAX,
             }
@@ -70,7 +75,10 @@ unsafe fn main_0() -> i32 {
         std::slice::from_raw_parts((lit), (0..).take_while(|&i| *(lit).add(i) != 0).count() + 1)
             .to_vec(),
     ));
-    libc::printf(c"%zu\n".as_ptr() as *const libc::c_char, ((t).len() - 1));
+    libc::printf(
+        c"%zu\n".as_ptr() as *const libc::c_char,
+        ((&*(&mut t).bind_lvalue_const().as_const_ptr()).len() - 1),
+    );
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -121,10 +121,14 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 3, 0, 2, 8, 7,]) as *const i32), 6)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 3, 0, 2, 8, 7,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            6
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_4: RandomAccessIterator<i32> = ZeroInitialization::zero_init());

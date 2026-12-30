@@ -48,7 +48,10 @@ unsafe fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_1 = CxxInitializerList::new(
-                        (temporary!(__tmp_2 = [1, 2, 3,]) as *const i32),
+                        (temporary!(__tmp_2 = [1, 2, 3,]))
+                            .bind_lvalue_const()
+                            .as_const_ptr()
+                            .cast::<i32>(),
                         3
                     )
                 );
@@ -58,10 +61,14 @@ unsafe fn main_0() -> i32 {
     };
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([4, 5, 6,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([4, 5, 6,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     assert!(((CxxVector::size((&mut v).bind_lvalue_const())) == (3_usize)));
     assert!(
@@ -71,8 +78,13 @@ unsafe fn main_0() -> i32 {
             == (15))
     );
     temporary!(__tmp_3: [ i32 ; 2] = ZeroInitialization::zero_init());
-    let mut l: CxxInitializerList<i32> =
-        CxxInitializerList::new((temporary!(__tmp_3 = [7, 8,]) as *const i32), 2);
+    let mut l: CxxInitializerList<i32> = CxxInitializerList::new(
+        (temporary!(__tmp_3 = [7, 8,]))
+            .bind_lvalue_const()
+            .as_const_ptr()
+            .cast::<i32>(),
+        2,
+    );
     assert!(((CxxInitializerList::size((&mut l).bind_lvalue_const())) == (2_usize)));
     return 0;
 }

@@ -298,7 +298,7 @@ impl<S: Record> Ptr<S> {
             }
             PtrKind::Reinterpreted(_) => {
                 let (alloc, byte_offset) = self.original_alloc().unwrap();
-                return Ptr::from_original_alloc(alloc, byte_offset.wrapping_add(offset));
+                return T::reinterpreted_at(alloc, byte_offset.wrapping_add(offset));
             }
             PtrKind::Address(_) => return Ptr::from_int(self.offset.wrapping_add(offset)),
         };

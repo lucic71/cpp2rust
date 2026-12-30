@@ -69,7 +69,9 @@ thread_local!(
         let __static: Value<Vec<i8>> = Rc::new(RefCell::new({
             let __v: Value<Vec<i8>> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             {
-                let mut __bytes = (Ptr::<i8>::from_string_literal(b"abc")).to_c_bytes();
+                let mut __bytes =
+                    (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const()))
+                        .to_c_bytes();
                 __bytes.push(0);
                 (__v.as_pointer()).write(__bytes)
             };
@@ -162,13 +164,13 @@ fn main_0() -> i32 {
     assert!(({ default_ctor_7.with(|rc| *rc.borrow()).v } == 2));
     assert!(({ arg_ctor_8.with(|rc| *rc.borrow()).v } == 7));
     assert!(
-        ({
-            (Ptr::<i8>::from_string_literal(b"abc")).with_c_str(|__s| {
-                (*str_9.with(Value::clone).borrow())
-                    [..(*str_9.with(Value::clone).borrow()).len().saturating_sub(1)]
-                    == *__s
-            })
-        })
+        ((str_9.with(|v| v.as_pointer()))
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
     );
     assert!((member_10.with(|rc| *rc.borrow()) == 3));
     assert!(({ inline_member_11.with(|rc| *rc.borrow()).v } == 5));

@@ -59,7 +59,10 @@ pub fn fill_1(mut out: AnyPtr, mut cap: usize) {
         (cap as u64)
     } as usize);
     {
-        (out).memcpy(&((src.decay()).to_any()), (n));
+        (out).memcpy(
+            &((decay_copy(src.as_pointer().bind_lvalue())).to_any()),
+            (n),
+        );
         ((out).clone())
     };
 }

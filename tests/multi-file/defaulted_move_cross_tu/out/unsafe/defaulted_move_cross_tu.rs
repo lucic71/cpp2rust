@@ -70,10 +70,14 @@ unsafe fn main_0() -> i32 {
     object!(t, (T), |t| {
         Constructor::construct(
             (&raw mut (*t).v),
-            (
-                (&mut (CxxInitializerList::new((&mut ([1, 2]) as *const i32), 2)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([1, 2]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                2,
+            )))
+                .bind_parameter_object(),),
         );
     });
     assert!(((T::size(LvalueRef::bind(&raw const t),)) == (2)));
@@ -89,10 +93,14 @@ pub unsafe fn shuffle_1(mut x: i32) -> i32 {
     object!(t, (T), |t| {
         Constructor::construct(
             (&raw mut (*t).v),
-            (
-                (&mut (CxxInitializerList::new((&mut ([1]) as *const i32), 1)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([1]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                1,
+            )))
+                .bind_parameter_object(),),
         );
     });
     object!(u, T::constructor_3(RvalueRef::bind(&mut t)));

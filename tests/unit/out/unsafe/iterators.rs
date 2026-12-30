@@ -26,11 +26,14 @@ unsafe fn main_0() -> i32 {
     ));
     {
         object!(__begin1, (RandomAccessIterator<libc::c_char>), |__begin1| {
-            (__begin1).write(RandomAccessIterator::Vec((x).as_mut_ptr()))
+            (__begin1).write(RandomAccessIterator::Vec(
+                (&mut *(&mut x).bind_lvalue().as_ptr()).as_mut_ptr(),
+            ))
         });
         object!(__end1, (RandomAccessIterator<libc::c_char>), |__end1| {
+            let __s = &mut *(&mut x).bind_lvalue().as_ptr();
             (__end1).write(RandomAccessIterator::Vec(
-                (x).as_mut_ptr().add((x).len() - 1),
+                __s.as_mut_ptr().add(__s.len() - 1),
             ))
         });
         'loop_: for _ in Iterator::new(
@@ -45,11 +48,14 @@ unsafe fn main_0() -> i32 {
     }
     {
         object!(__begin1, (RandomAccessIterator<libc::c_char>), |__begin1| {
-            (__begin1).write(RandomAccessIterator::Vec((x).as_mut_ptr()))
+            (__begin1).write(RandomAccessIterator::Vec(
+                (&mut *(&mut x).bind_lvalue().as_ptr()).as_mut_ptr(),
+            ))
         });
         object!(__end1, (RandomAccessIterator<libc::c_char>), |__end1| {
+            let __s = &mut *(&mut x).bind_lvalue().as_ptr();
             (__end1).write(RandomAccessIterator::Vec(
-                (x).as_mut_ptr().add((x).len() - 1),
+                __s.as_mut_ptr().add(__s.len() - 1),
             ))
         });
         'loop_: for _ in Iterator::new(
@@ -64,11 +70,14 @@ unsafe fn main_0() -> i32 {
     }
     {
         object!(__begin1, (RandomAccessIterator<libc::c_char>), |__begin1| {
-            (__begin1).write(RandomAccessIterator::Vec((x).as_mut_ptr()))
+            (__begin1).write(RandomAccessIterator::Vec(
+                (&mut *(&mut x).bind_lvalue().as_ptr()).as_mut_ptr(),
+            ))
         });
         object!(__end1, (RandomAccessIterator<libc::c_char>), |__end1| {
+            let __s = &mut *(&mut x).bind_lvalue().as_ptr();
             (__end1).write(RandomAccessIterator::Vec(
-                (x).as_mut_ptr().add((x).len() - 1),
+                __s.as_mut_ptr().add(__s.len() - 1),
             ))
         });
         'loop_: for _ in Iterator::new(

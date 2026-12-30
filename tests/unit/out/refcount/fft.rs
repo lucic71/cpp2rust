@@ -55,7 +55,10 @@ pub fn fft_3(
         ((y.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue())
         .as_pointer()
@@ -63,7 +66,10 @@ pub fn fft_3(
             re: (((a).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((0_usize))
                 .bind_lvalue())
             .as_pointer()
@@ -71,13 +77,21 @@ pub fn fft_3(
             img: (((a).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((0_usize))
                 .bind_lvalue())
             .as_pointer()
             .with(|__s| __s.img),
         });
-        (__return.clone()).write((*y.borrow_mut()).take());
+        (__return.clone()).write(
+            (y.as_pointer())
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
         return;
     }
     object!(w, (Option<Value<Box<[Complex]>>>), |w| (w.clone()).write(
@@ -100,7 +114,10 @@ pub fn fft_3(
                 ((w.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -128,7 +145,10 @@ pub fn fft_3(
                 ((A0.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -136,7 +156,10 @@ pub fn fft_3(
                     re: (((a).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset(((i * 2) as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -144,7 +167,10 @@ pub fn fft_3(
                     img: (((a).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset(((i * 2) as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -153,7 +179,10 @@ pub fn fft_3(
                 ((A1.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -161,7 +190,10 @@ pub fn fft_3(
                     re: (((a).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((((i * 2) + 1) as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -169,7 +201,10 @@ pub fn fft_3(
                     img: (((a).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((((i * 2) + 1) as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -195,7 +230,10 @@ pub fn fft_3(
                             (*((y0.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((k as usize))
                                 .bind_lvalue())
                             .as_pointer()
@@ -208,7 +246,12 @@ pub fn fft_3(
                                     (*((w.as_pointer())
                                         .bind_lvalue_const()
                                         .as_pointer()
-                                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                                            None => Ptr::null(),
+                                            Some(__array) => {
+                                                decay_copy(__array.as_pointer().bind_lvalue())
+                                            }
+                                        })
                                         .offset((k as usize))
                                         .bind_lvalue())
                                     .as_pointer()
@@ -219,7 +262,12 @@ pub fn fft_3(
                                     (*((y1.as_pointer())
                                         .bind_lvalue_const()
                                         .as_pointer()
-                                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                                            None => Ptr::null(),
+                                            Some(__array) => {
+                                                decay_copy(__array.as_pointer().bind_lvalue())
+                                            }
+                                        })
                                         .offset((k as usize))
                                         .bind_lvalue())
                                     .as_pointer()
@@ -233,7 +281,10 @@ pub fn fft_3(
                 ((y.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((k as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -247,7 +298,10 @@ pub fn fft_3(
                             (*((y0.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
-                                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                                .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                                    None => Ptr::null(),
+                                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                                })
                                 .offset((k as usize))
                                 .bind_lvalue())
                             .as_pointer()
@@ -263,7 +317,12 @@ pub fn fft_3(
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .with(|__p: &Option<Value<Box<[Complex]>>>| {
-                                                    __p.decay()
+                                                    match __p {
+                                                        None => Ptr::null(),
+                                                        Some(__array) => decay_copy(
+                                                            __array.as_pointer().bind_lvalue(),
+                                                        ),
+                                                    }
                                                 })
                                                 .offset((k as usize))
                                                 .bind_lvalue())
@@ -276,7 +335,12 @@ pub fn fft_3(
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .with(|__p: &Option<Value<Box<[Complex]>>>| {
-                                                    __p.decay()
+                                                    match __p {
+                                                        None => Ptr::null(),
+                                                        Some(__array) => decay_copy(
+                                                            __array.as_pointer().bind_lvalue(),
+                                                        ),
+                                                    }
                                                 })
                                                 .offset((k as usize))
                                                 .bind_lvalue())
@@ -293,7 +357,10 @@ pub fn fft_3(
                 ((y.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset(((k + (N / 2)) as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -305,7 +372,12 @@ pub fn fft_3(
             k.postfix_inc();
         }
     }
-    (__return.clone()).write((*y.borrow_mut()).take());
+    (__return.clone()).write(
+        (y.as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(Option::take),
+    );
     return;
 }
 pub fn magnitude_4() -> i64 {
@@ -331,7 +403,10 @@ fn main_0() -> i32 {
                 ((a.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -361,7 +436,10 @@ fn main_0() -> i32 {
                 ((reals.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -369,7 +447,10 @@ fn main_0() -> i32 {
                     (((((b.as_pointer())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((i as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -379,7 +460,10 @@ fn main_0() -> i32 {
                 ((imgs.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -387,7 +471,10 @@ fn main_0() -> i32 {
                     (((((b.as_pointer())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((i as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -402,7 +489,10 @@ fn main_0() -> i32 {
         ((((((((((reals.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((0_usize))
             .bind_lvalue()
             .read())
@@ -410,7 +500,10 @@ fn main_0() -> i32 {
             && (((imgs.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((0_usize))
                 .bind_lvalue()
                 .read())
@@ -418,7 +511,10 @@ fn main_0() -> i32 {
             && (((reals.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((1_usize))
                 .bind_lvalue()
                 .read())
@@ -426,7 +522,10 @@ fn main_0() -> i32 {
             && (((imgs.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((1_usize))
                 .bind_lvalue()
                 .read())
@@ -434,7 +533,10 @@ fn main_0() -> i32 {
             && (((reals.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((2_usize))
                 .bind_lvalue()
                 .read())
@@ -442,7 +544,10 @@ fn main_0() -> i32 {
             && (((imgs.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((2_usize))
                 .bind_lvalue()
                 .read())
@@ -450,7 +555,10 @@ fn main_0() -> i32 {
             && (((reals.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((3_usize))
                 .bind_lvalue()
                 .read())
@@ -458,7 +566,10 @@ fn main_0() -> i32 {
             && (((imgs.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((3_usize))
                 .bind_lvalue()
                 .read())

@@ -378,37 +378,10 @@ public:
 
   bool IsReferenceType(const clang::Expr *expr) const override;
 
-  std::string ConvertTake(clang::Expr *arg) override;
 
   std::string ConvertCopyThroughPointer(const std::string &ptr) override;
 
   std::string ConvertCloneThroughPointer(const std::string &ptr) override;
-
-  std::string ConvertBorrowMut(clang::Expr *arg) override;
-
-  // Whether the receiver of a method call translated by a rule is being
-  // converted.
-  bool in_receiver_ = false;
-
-  std::string ConvertMappedMethodCall(
-      clang::Expr *expr, const TranslationRule::MethodCallFragment &mc,
-      llvm::ArrayRef<clang::TemplateArgument> bindings,
-      llvm::ArrayRef<clang::Expr *> args, TempMaterializationCtx *ctx) override;
-
-  std::vector<bool> ArgsToEvaluateFirst(clang::Expr *expr,
-                                        const TranslationRule::ExprRule &rule,
-                                        llvm::ArrayRef<clang::Expr *> args,
-                                        const std::vector<bool> &bind) override;
-
-  void BorrowArgsForCall(clang::Expr *expr,
-                         const TranslationRule::ExprRule &rule,
-                         llvm::ArrayRef<clang::Expr *> args) override;
-
-  // Whether evaluating arg borrows no value that another expression may
-  // borrow mutably: constants, and the values of local scalars and pointers,
-  // other than those of vars.
-  bool BorrowsNothing(const clang::Expr *arg,
-                      llvm::ArrayRef<const clang::VarDecl *> vars) const;
 
 private:
   void SetUFCSReceiver(clang::Expr *base, bool is_arrow,
@@ -428,9 +401,6 @@ private:
 
   std::string TemporaryValue(clang::Expr *init,
                              clang::QualType bound_type) override;
-
-  std::string TemporaryReferencePointer(std::string pointer,
-                                        clang::QualType type) override;
 
   std::string TemporaryPointer(std::string_view name, clang::QualType type,
                                bool is_static) override;
@@ -526,8 +496,6 @@ private:
   // named instead of reached from its pointer.
   const clang::Expr *object_operand_ = nullptr;
 
-  bool IsBoxedType(clang::QualType type);
-  bool IsVecType(clang::QualType type);
 
   bool NeedsMutAccess(const clang::CXXMethodDecl *method,
                       clang::QualType base_type);
@@ -545,12 +513,8 @@ private:
       clang::Expr *arg, std::string_view param_type,
       std::optional<clang::QualType> implicit_convert_to) override;
 
-  bool ParamIsElementPtr(clang::Expr *expr, clang::Expr *arg,
-                         unsigned index) override;
-  std::string ConvertElementPtr(clang::Expr *arg) override;
   // The method that makes a pointer to an object of the given type, which is
   // one to its elements if they are what ConvertObject wants.
-  std::string AsPointerMethod(clang::QualType type);
 
   std::string
   ConvertFresh(clang::Expr *expr,
@@ -580,7 +544,6 @@ private:
 
   // The place of element `idx` of the container `container`, e.g., a
   // std::vector.
-  std::string ConvertElemPlace(clang::Expr *container, clang::Expr *idx);
 
   // Reads the element at place, a record, for a read of one of its fields in
   // a closure that borrows it, or as a whole.
@@ -603,12 +566,7 @@ private:
   // Whether expr is an unboxed variable or a field of one, which is accessed
   // in place.
   bool IsUnboxedPlace(const clang::Expr *expr) const;
-  // Whether expr is a local variable or parameter stored in a Value.
-  bool IsValueLocal(const clang::Expr *expr) const;
 
-  bool IsFieldOfVectorElem(const clang::MemberExpr *expr) const;
-
-  bool IsElemOfBorrowedValue(const clang::CXXOperatorCallExpr *expr) const;
   // Whether expr is a field of an unboxed variable, or of a field of one,
   // which is stored in place, even if it is a reference.
   bool IsFieldOfUnboxedPlace(const clang::MemberExpr *expr) const;

@@ -74,23 +74,38 @@ unsafe fn main_0() -> i32 {
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
     let mut carr2: [i32; 3] = [1, 0_i32, 0_i32];
-    let mut arr: [i32; 3] = ([1, 2, 3]);
+    let mut arr: [i32; 3] = {
+        temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
+        (temporary!(__tmp_0 = [1, 2, 3,]))
+            .bind_rvalue()
+            .as_ptr()
+            .read()
+    };
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     {
-        temporary!(__tmp_1: [ i32 ; 4] = ZeroInitialization::zero_init());
-        temporary!(__tmp_0: CxxInitializerList<i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_2: [ i32 ; 4] = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: CxxInitializerList<i32> = ZeroInitialization::zero_init());
         ({
             temporary!(
-                __tmp_0 =
-                    CxxInitializerList::new((temporary!(__tmp_1 = [1, 2, 3, 4,]) as *const i32), 4)
+                __tmp_1 = CxxInitializerList::new(
+                    (temporary!(__tmp_2 = [1, 2, 3, 4,]))
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        .cast::<i32>(),
+                    4
+                )
             );
-            f_0(ParameterObject::bind(&mut __tmp_0))
+            f_0(ParameterObject::bind(&mut __tmp_1))
         })
     };
     let mut p: Pair = Pair { a: 1, b: 2 };

@@ -103,7 +103,7 @@ unsafe fn main_0() -> i32 {
     object!(j, (Option<Box<i32>>), |j| (j).write(Some(Box::from_raw(
         (Box::leak(Box::new(11)) as *mut i32)
     ))));
-    let mut k: *mut i32 = (j)
+    let mut k: *mut i32 = (*(&mut j).bind_lvalue_const().as_const_ptr().cast_mut())
         .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |v| v as *mut i32);
     write!(
@@ -116,7 +116,7 @@ unsafe fn main_0() -> i32 {
         _,
         _,
     >(11))));
-    let mut m: *mut i32 = (l)
+    let mut m: *mut i32 = (*(&mut l).bind_lvalue_const().as_const_ptr().cast_mut())
         .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |v| v as *mut i32);
     write!(

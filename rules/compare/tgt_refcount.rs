@@ -46,3 +46,15 @@ fn f16() -> LvalueRef<Const<PartialOrdering>> {
 fn f17() -> LvalueRef<Const<PartialOrdering>> {
     libcc2rs::partial_ordering_unordered()
 }
+
+fn f30(a0: LvalueRef<Const<StrongOrdering>>) -> WeakOrdering {
+    WeakOrdering::from(a0.read())
+}
+
+fn f31(a0: LvalueRef<Const<StrongOrdering>>) -> PartialOrdering {
+    PartialOrdering::from(a0.read())
+}
+
+fn f32(a0: LvalueRef<Const<WeakOrdering>>) -> PartialOrdering {
+    PartialOrdering::from(a0.read())
+}

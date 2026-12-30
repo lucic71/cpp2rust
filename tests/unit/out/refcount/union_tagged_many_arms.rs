@@ -61,8 +61,9 @@ fn main_0() -> i32 {
     assert!(((anon_0::unsigned_n(field_ptr!(b.as_pointer(), payload)).read()) == 3735928559_u64));
     let c: Value<Slot> = <Value<Slot>>::default();
     (*c.borrow_mut()).tag = Tag_enum_T_TEXT;
-    anon_0::text(field_ptr!(c.as_pointer(), payload))
-        .write(Ptr::<i8>::from_string_literal(b"hello"));
+    anon_0::text(field_ptr!(c.as_pointer(), payload)).write(decay_copy(
+        Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue(),
+    ));
     assert!(
         (((elem!(
             (anon_0::text(field_ptr!(c.as_pointer(), payload)).read()),

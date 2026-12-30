@@ -20,7 +20,10 @@ pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element:
                 ((all.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -29,17 +32,10 @@ pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element:
             i.prefix_inc();
         }
     }
-    match ((arr).clone(),) {
-        (__tmp_0,) => {
-            ({
-                {
-                    let __value = (*all.borrow_mut()).take();
-                    (__tmp_0).write(__value);
-                    ((__tmp_0).clone()).bind_lvalue()
-                }
-            })
-        }
-    };
+    <Option<Value<Box<[i32]>>> as MoveAssignable>::move_assign(
+        ((arr).clone()).bind_lvalue(),
+        (all.as_pointer()).bind_rvalue(),
+    );
 }
 pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) -> i32 {
     let arr = arr.as_pointer();
@@ -49,7 +45,10 @@ pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) ->
         sum += (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((i as usize))
             .bind_lvalue()
             .read());
@@ -69,14 +68,19 @@ fn main_0() -> i32 {
     ));
     ({ All_0(LvalueRef::bind(arr.as_pointer()), N, 1) });
     {
-        temporary!(__tmp_1: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_0: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_1,
-                    (__tmp_1.as_pointer()).write((*arr.borrow_mut()).take())
+                    __tmp_0,
+                    (__tmp_0.as_pointer()).write(
+                        (arr.as_pointer())
+                            .bind_rvalue()
+                            .as_pointer()
+                            .with_mut(Option::take)
+                    )
                 );
-                Consume_1(ParameterObject::bind(__tmp_1.as_pointer()), N)
+                Consume_1(ParameterObject::bind(__tmp_0.as_pointer()), N)
             }) == 10)
         )
     };

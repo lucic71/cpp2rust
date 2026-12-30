@@ -56,9 +56,13 @@ unsafe fn main_0() -> i32 {
             .bind_rvalue(),
         )
     };
-    (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
-        as *mut Vec<CxxVector<Vec<libc::c_char>>>))
-        .push(((row).clone()));
+    (&mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
+        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+        .bind_lvalue()
+        .as_ptr())
+        .push(copy_constructed(
+            (&mut row).bind_lvalue_const().as_const_ptr(),
+        ));
     {
         temporary!(__tmp_2: Vec<libc::c_char> = ZeroInitialization::zero_init());
         CxxVector::push_back_rvalue(
@@ -79,85 +83,109 @@ unsafe fn main_0() -> i32 {
             .bind_rvalue(),
         )
     };
-    (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-        as *mut Vec<CxxVector<Vec<libc::c_char>>>))
-        .push(((row).clone()));
+    (&mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+        .bind_lvalue()
+        .as_ptr())
+        .push(copy_constructed(
+            (&mut row).bind_lvalue_const().as_const_ptr(),
+        ));
     deque_emplace_back::<
         CxxVector<Vec<libc::c_char>>,
         CxxAllocator<CxxVector<Vec<libc::c_char>>>,
         _,
         _,
     >(
-        (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-            as *mut Vec<CxxVector<Vec<libc::c_char>>>))
-            .as_mut(),
+        &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+            as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+            .bind_lvalue()
+            .as_ptr(),
         (),
     )
     .bind_lvalue();
     {
-        temporary!(__tmp_4: Vec<libc::c_char> = ZeroInitialization::zero_init());
+        temporary!(__tmp_3: Vec<libc::c_char> = ZeroInitialization::zero_init());
         CxxVector::push_back_rvalue(
-            ((match (
-                (((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
                     as *mut Vec<CxxVector<Vec<libc::c_char>>>)
-                    as *mut Vec<CxxVector<Vec<libc::c_char>>>),
-            ) {
-                (__tmp_3,) => {
-                    let __n = (*__tmp_3).len() - 1;
-                    (&mut (&mut (*__tmp_3))[__n]).bind_lvalue()
-                }
+                    .bind_lvalue()
+                    .as_ptr();
+                let __n = __v.len() - 1;
+                (&mut __v[__n]).bind_lvalue()
             })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue(),
-            (temporary!(__tmp_4, {
-                let mut __tmp2 = ((*((CxxVector::element(
-                    (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize)))
-                        .as_ptr()
-                        as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                        .bind_lvalue())
+            (temporary!(__tmp_3, {
+                let mut __tmp2 = (*((CxxVector::element(
+                    (({
+                        let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize)))
+                            .as_ptr()
+                            as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                            .bind_lvalue()
+                            .as_ptr();
+                        (&mut __v[0]).bind_lvalue()
+                    })
                     .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                         .bind_lvalue(),
                     (1_usize),
                 ))
-                .as_ptr() as *mut Vec<libc::c_char>))
-                    .clone());
+                .as_ptr() as *mut Vec<libc::c_char>)
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .clone();
                 __tmp2.pop();
                 __tmp2.extend_from_slice(::std::slice::from_raw_parts(
                     (c"x".as_ptr()),
                     (0..).position(|i| *(c"x".as_ptr()).add(i) == 0).unwrap(),
                 ));
                 __tmp2.push(0);
-                (&raw mut __tmp_4).write(__tmp2)
+                (&raw mut __tmp_3).write(__tmp2)
             }))
             .bind_rvalue(),
         )
     };
     assert!(
         ((CxxVector::size(
-            (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
-                as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                .bind_lvalue())
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue_const()
         )) == (2_usize))
     );
     assert!(
         (((CxxVector::size(
-            (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-                as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                .bind_lvalue())
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue_const()
         )) == (3_usize))
-            && ((*((CxxVector::element(
-                (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                    .bind_lvalue())
+            && (*((CxxVector::element(
+                (({
+                    let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize)))
+                        .as_ptr()
+                        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                        .bind_lvalue()
+                        .as_ptr();
+                    (&mut __v[0]).bind_lvalue()
+                })
                 .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                     .bind_lvalue(),
                 (2_usize)
             ))
-            .as_ptr() as *mut Vec<libc::c_char>))
+            .as_ptr() as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr()
                 == {
                     std::slice::from_raw_parts(
                         (c"def".as_ptr()),
@@ -170,24 +198,22 @@ unsafe fn main_0() -> i32 {
                 }))
     );
     assert!(
-        ((*((CxxVector::element(
-            ((match (
-                (((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+        (*((CxxVector::element(
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
                     as *mut Vec<CxxVector<Vec<libc::c_char>>>)
-                    as *mut Vec<CxxVector<Vec<libc::c_char>>>),
-            ) {
-                (__tmp_5,) => {
-                    {
-                        let __n = (*__tmp_5).len() - 1;
-                        (&mut (&mut (*__tmp_5))[__n]).bind_lvalue()
-                    }
-                }
+                    .bind_lvalue()
+                    .as_ptr();
+                let __n = __v.len() - 1;
+                (&mut __v[__n]).bind_lvalue()
             })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue(),
             (0_usize)
         ))
-        .as_ptr() as *mut Vec<libc::c_char>))
+        .as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
             == {
                 std::slice::from_raw_parts(
                     (c"bcx".as_ptr()),
@@ -205,42 +231,179 @@ unsafe fn main_0() -> i32 {
         |copy| Constructor::construct((copy), ((&mut v).bind_lvalue_const(),))
     );
     {
-        temporary!(__tmp_8: Vec<libc::c_char> = ZeroInitialization::zero_init());
-        match ((((CxxVector::element(((((&mut (( &mut ( * ((CxxVector::element((& mut copy ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<CxxVector<Vec<libc::c_char>>> ) ) ) )[0]).bind_lvalue() ).as_ptr() as *mut CxxVector<Vec<libc::c_char>> ) ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<libc::c_char> )  as *mut Vec<libc::c_char> ), (temporary!(__tmp_8, (&raw mut __tmp_8).write( std::slice::from_raw_parts((c"z" .as_ptr() ), (0..).take_while(|&i| *(c"z" .as_ptr() ).add(i) != 0).count() + 1).to_vec(), ) ) as *mut Vec<libc::c_char> ),) { (__tmp_6, __tmp_7,) => { {(( * __tmp_6 ) ) = std::mem::replace(&mut (( * __tmp_7 ) ), vec![0]); (&raw mut (( * __tmp_6 ) )).bind_lvalue()} } }
-    };
-    (*((match ((((CxxVector::element(
-        (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
-            as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-            .bind_lvalue())
-        .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
-            .bind_lvalue(),
-        (1_usize),
-    ))
-    .as_ptr() as *mut Vec<libc::c_char>) as *mut Vec<libc::c_char>),)
-    {
-        (__tmp_9,) => {
-            if (0_usize) >= (*__tmp_9).len() - 1 {
-                panic!("out of bounds access")
+        temporary!(__tmp_5: Vec<libc::c_char> = ZeroInitialization::zero_init());
+        match ((temporary!(
+            __tmp_5,
+            (&raw mut __tmp_5).write(
+                std::slice::from_raw_parts(
+                    (c"z".as_ptr()),
+                    (0..).take_while(|&i| *(c"z".as_ptr()).add(i) != 0).count() + 1
+                )
+                .to_vec(),
+            )
+        ) as *mut Vec<libc::c_char>),)
+        {
+            (__tmp_4,) => {
+                let __value: Vec<libc::c_char> =
+                    std::mem::replace(&mut *(__tmp_4).bind_rvalue().as_ptr(), vec![0]);
+                let __this = ((CxxVector::element(
+                    (({
+                        let __v = &mut *((CxxVector::element((&mut copy).bind_lvalue(), (0_usize)))
+                            .as_ptr()
+                            as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                            .bind_lvalue()
+                            .as_ptr();
+                        (&mut __v[0]).bind_lvalue()
+                    })
+                    .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                        .bind_lvalue(),
+                    (0_usize),
+                ))
+                .as_ptr() as *mut Vec<libc::c_char>)
+                    .bind_lvalue()
+                    .as_ptr();
+                *__this = __value;
+                __this.bind_lvalue()
             }
-            (&mut (&mut (*__tmp_9))[(0_usize)]).bind_lvalue()
         }
+    };
+    (*(({
+        let __s = &mut *((CxxVector::element(
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
+            .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                .bind_lvalue(),
+            (1_usize),
+        ))
+        .as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue()
+            .as_ptr();
+        if (0_usize) >= __s.len() - 1 {
+            panic!("out of bounds access")
+        }
+        (&mut __s[(0_usize)]).bind_lvalue()
     })
     .as_ptr() as *mut libc::c_char)) = ('B' as libc::c_char);
-    assert!((( (( * ((CxxVector::element(((((&mut (( &mut ( * ((CxxVector::element((& mut v ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<CxxVector<Vec<libc::c_char>>> ) ) ) )[0]).bind_lvalue() ).as_ptr() as *mut CxxVector<Vec<libc::c_char>> ) ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<libc::c_char> ) ) ) == { std::slice::from_raw_parts((c"a" .as_ptr() ), (0..).take_while(|&i| *(c"a" .as_ptr() ).add(i) != 0).count() + 1).to_vec() } ) && ( (( * ((CxxVector::element(((((&mut (( &mut ( * ((CxxVector::element((& mut copy ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<CxxVector<Vec<libc::c_char>>> ) ) ) )[0]).bind_lvalue() ).as_ptr() as *mut CxxVector<Vec<libc::c_char>> ) ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<libc::c_char> ) ) ) == { std::slice::from_raw_parts((c"z" .as_ptr() ), (0..).take_while(|&i| *(c"z" .as_ptr() ).add(i) != 0).count() + 1).to_vec() } ) ));
-    assert!((( (( * ((CxxVector::element(((((&mut (( &mut ( * ((CxxVector::element((& mut v ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<CxxVector<Vec<libc::c_char>>> ) ) ) )[0]).bind_lvalue() ).as_ptr() as *mut CxxVector<Vec<libc::c_char>> ) ).bind_lvalue(), (1_usize )) ).as_ptr() as *mut Vec<libc::c_char> ) ) ) == { std::slice::from_raw_parts((c"Bc" .as_ptr() ), (0..).take_while(|&i| *(c"Bc" .as_ptr() ).add(i) != 0).count() + 1).to_vec() } ) && ( (( * ((CxxVector::element(((((&mut (( &mut ( * ((CxxVector::element((& mut copy ).bind_lvalue(), (0_usize )) ).as_ptr() as *mut Vec<CxxVector<Vec<libc::c_char>>> ) ) ) )[0]).bind_lvalue() ).as_ptr() as *mut CxxVector<Vec<libc::c_char>> ) ).bind_lvalue(), (1_usize )) ).as_ptr() as *mut Vec<libc::c_char> ) ) ) == { std::slice::from_raw_parts((c"bc" .as_ptr() ), (0..).take_while(|&i| *(c"bc" .as_ptr() ).add(i) != 0).count() + 1).to_vec() } ) ));
-    (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-        as *mut Vec<CxxVector<Vec<libc::c_char>>>))
-        .remove(0);
     assert!(
         ((*((CxxVector::element(
-            (((&mut (&mut (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
-                as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                .bind_lvalue())
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue(),
             (0_usize)
         ))
-        .as_ptr() as *mut Vec<libc::c_char>))
+        .as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
+            == {
+                std::slice::from_raw_parts(
+                    (c"a".as_ptr()),
+                    (0..).take_while(|&i| *(c"a".as_ptr()).add(i) != 0).count() + 1,
+                )
+                .to_vec()
+            })
+            && (*((CxxVector::element(
+                (({
+                    let __v = &mut *((CxxVector::element((&mut copy).bind_lvalue(), (0_usize)))
+                        .as_ptr()
+                        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                        .bind_lvalue()
+                        .as_ptr();
+                    (&mut __v[0]).bind_lvalue()
+                })
+                .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                    .bind_lvalue(),
+                (0_usize)
+            ))
+            .as_ptr() as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr()
+                == {
+                    std::slice::from_raw_parts(
+                        (c"z".as_ptr()),
+                        (0..).take_while(|&i| *(c"z".as_ptr()).add(i) != 0).count() + 1,
+                    )
+                    .to_vec()
+                }))
+    );
+    assert!(
+        ((*((CxxVector::element(
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
+            .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                .bind_lvalue(),
+            (1_usize)
+        ))
+        .as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
+            == {
+                std::slice::from_raw_parts(
+                    (c"Bc".as_ptr()),
+                    (0..).take_while(|&i| *(c"Bc".as_ptr()).add(i) != 0).count() + 1,
+                )
+                .to_vec()
+            })
+            && (*((CxxVector::element(
+                (({
+                    let __v = &mut *((CxxVector::element((&mut copy).bind_lvalue(), (0_usize)))
+                        .as_ptr()
+                        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                        .bind_lvalue()
+                        .as_ptr();
+                    (&mut __v[0]).bind_lvalue()
+                })
+                .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                    .bind_lvalue(),
+                (1_usize)
+            ))
+            .as_ptr() as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr()
+                == {
+                    std::slice::from_raw_parts(
+                        (c"bc".as_ptr()),
+                        (0..).take_while(|&i| *(c"bc".as_ptr()).add(i) != 0).count() + 1,
+                    )
+                    .to_vec()
+                }))
+    );
+    (&mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+        .bind_lvalue()
+        .as_ptr())
+        .remove(0);
+    assert!(
+        (*((CxxVector::element(
+            (({
+                let __v = &mut *((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr()
+                    as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                    .bind_lvalue()
+                    .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
+            .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
+                .bind_lvalue(),
+            (0_usize)
+        ))
+        .as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
             == {
                 std::slice::from_raw_parts(
                     (c"bcx".as_ptr()),
@@ -254,9 +417,14 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         ((CxxVector::size(
-            (((&mut (&mut (*((CxxVector::element((&mut copy).bind_lvalue(), (1_usize))).as_ptr()
-                as *mut Vec<CxxVector<Vec<libc::c_char>>>)))[0])
-                .bind_lvalue())
+            (({
+                let __v =
+                    &mut *((CxxVector::element((&mut copy).bind_lvalue(), (1_usize))).as_ptr()
+                        as *mut Vec<CxxVector<Vec<libc::c_char>>>)
+                        .bind_lvalue()
+                        .as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            })
             .as_ptr() as *mut CxxVector<Vec<libc::c_char>>)
                 .bind_lvalue_const()
         )) == (3_usize))
@@ -265,16 +433,33 @@ unsafe fn main_0() -> i32 {
     object!(d, (Vec<i32>), |d| (d).write(Vec::new()));
     let mut first: i32 = 1;
     let mut last: i32 = 2;
-    (d).push((first));
-    (d).push((last));
-    let r: *mut i32 = (((&mut (d)[0]).bind_lvalue()).as_ptr() as *mut i32);
-    (*r) = 5;
-    let c: *const i32 = (({
-        let __n = (d).len() - 1;
-        (&mut (d)[__n]).bind_lvalue()
+    (&mut *(&mut d).bind_lvalue().as_ptr()).push(copy_constructed(
+        (&mut first).bind_lvalue_const().as_const_ptr(),
+    ));
+    (&mut *(&mut d).bind_lvalue().as_ptr()).push(copy_constructed(
+        (&mut last).bind_lvalue_const().as_const_ptr(),
+    ));
+    let r: *mut i32 = (({
+        let __v = &mut *(&mut d).bind_lvalue().as_ptr();
+        (&mut __v[0]).bind_lvalue()
     })
     .as_ptr() as *mut i32);
-    assert!(((((&mut (d)[0]).bind_lvalue().read()) == (5)) && ((*c) == (2))));
+    (*r) = 5;
+    let c: *const i32 = (({
+        let __v = &mut *(&mut d).bind_lvalue().as_ptr();
+        let __n = __v.len() - 1;
+        (&mut __v[__n]).bind_lvalue()
+    })
+    .as_ptr() as *mut i32);
+    assert!(
+        ((({
+            let __v = &mut *(&mut d).bind_lvalue().as_ptr();
+            (&mut __v[0]).bind_lvalue()
+        }
+        .read())
+            == (5))
+            && ((*c) == (2)))
+    );
     return 0;
 }
 pub struct OrphanRuleMarker;

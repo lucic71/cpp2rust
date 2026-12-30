@@ -394,11 +394,13 @@ pub fn test_11() {
                     )
                 ))
                 .bind_parameter_object(),
-                ((Rc::new(RefCell::new(p6_construct_member_Input { p: src.decay() })))
-                    .as_pointer())
+                ((Rc::new(RefCell::new(p6_construct_member_Input {
+                    p: decay_copy(src.as_pointer().bind_lvalue()),
+                })))
+                .as_pointer())
                 .bind_parameter_object(),
                 ((Rc::new(RefCell::new(p6_construct_member_Input {
-                    p: src.decay().offset((3) as isize),
+                    p: decay_copy(src.as_pointer().bind_lvalue()).offset((3) as isize),
                 })))
                 .as_pointer())
                 .bind_parameter_object(),

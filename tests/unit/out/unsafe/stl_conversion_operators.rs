@@ -16,7 +16,7 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     let mut n: u32 = 17_u32;
     let mut d: u32 = (n);
-    assert!(((d) == (17_u32)));
+    assert!(((*(&mut d).bind_lvalue_const().as_const_ptr()) == (17_u32)));
     let mut name: *const libc::c_char = c"dir/file.txt".as_ptr();
     object!(p, (Vec<libc::c_char>), |p| {
         let mut __v = ::std::ffi::CStr::from_ptr((name))
@@ -31,9 +31,9 @@ unsafe fn main_0() -> i32 {
         (s),
         ((&mut p).bind_lvalue_const(),)
     ));
-    assert!((((s).len() - 1) == (12_usize)));
+    assert!((((&*(&mut s).bind_lvalue_const().as_const_ptr()).len() - 1) == (12_usize)));
     assert!(
-        ((s) == {
+        (*(&mut s).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
                 (c"dir/file.txt".as_ptr()),
                 (0..)

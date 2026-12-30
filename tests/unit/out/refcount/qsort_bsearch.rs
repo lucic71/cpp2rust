@@ -18,7 +18,8 @@ pub fn main() {
 fn main_0() -> i32 {
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([5, 2, 9, 1, 7, 3, 8, 4])));
     {
-        let __base = ((arr.decay()).to_any()).reinterpret_cast::<u8>();
+        let __base =
+            ((decay_copy(arr.as_pointer().bind_lvalue())).to_any()).reinterpret_cast::<u8>();
         for __i in 0..(8_usize) {
             let mut __min = __i;
             for __j in (__i + 1)..(8_usize) {
@@ -58,7 +59,8 @@ fn main_0() -> i32 {
     let key: Value<i32> = Rc::new(RefCell::new(7));
     let mut hit: Ptr<i32> = {
         let mut __tmp_0 = { (key.as_pointer()).to_any() };
-        let __base = ((arr.decay()).to_any()).reinterpret_cast::<u8>();
+        let __base =
+            ((decay_copy(arr.as_pointer().bind_lvalue())).to_any()).reinterpret_cast::<u8>();
         let mut __lo: isize = 0;
         let mut __hi: isize = (8_usize) as isize - 1;
         let mut __found = AnyPtr::default();
@@ -83,7 +85,8 @@ fn main_0() -> i32 {
     let miss_key: Value<i32> = Rc::new(RefCell::new(42));
     let mut miss: Ptr<i32> = {
         let mut __tmp_1 = { (miss_key.as_pointer()).to_any() };
-        let __base = ((arr.decay()).to_any()).reinterpret_cast::<u8>();
+        let __base =
+            ((decay_copy(arr.as_pointer().bind_lvalue())).to_any()).reinterpret_cast::<u8>();
         let mut __lo: isize = 0;
         let mut __hi: isize = (8_usize) as isize - 1;
         let mut __found = AnyPtr::default();

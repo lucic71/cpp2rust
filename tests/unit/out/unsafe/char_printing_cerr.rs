@@ -16,10 +16,14 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(vec_, (CxxVector<u8>), |vec_| Constructor::construct(
         (vec_),
-        (
-            (&mut (CxxInitializerList::new((&mut ([195_u8, 167_u8,]) as *const u8), 2)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([195_u8, 167_u8,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<u8>(),
+            2
+        )))
+            .bind_parameter_object(),)
     ));
     let mut i: i32 = 27;
     object!(str, (Vec<libc::c_char>), |str| (str).write(

@@ -22,7 +22,7 @@ fn main_0() -> i32 {
     let src: Value<point> = Rc::new(RefCell::new(point { x: 3, y: 7 }));
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..8).map(|_| 0_u8).collect::<Box<[u8]>>()));
     {
-        let mut __tmp_0 = { (buf.decay()).to_any() };
+        let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
         (__tmp_0).memcpy(
             &((src.as_pointer()).to_any()),
             (::std::mem::size_of::<[u8; 8]>()),
@@ -32,7 +32,10 @@ fn main_0() -> i32 {
     let dst: Value<point> = <Value<point>>::default();
     {
         let mut __tmp_1 = { (dst.as_pointer()).to_any() };
-        (__tmp_1).memcpy(&((buf.decay()).to_any()), (8usize));
+        (__tmp_1).memcpy(
+            &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
+            (8usize),
+        );
         ((__tmp_1).clone())
     };
     assert!(({ (*dst.borrow()).x } == 3));

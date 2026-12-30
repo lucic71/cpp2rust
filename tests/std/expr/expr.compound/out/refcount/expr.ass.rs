@@ -63,7 +63,10 @@ pub fn test_1() {
     assert!(({ ((*c.borrow()) == 12) }));
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
     let mut i: i32 = 0;
-    (match ({ 9 }, arr.decay().offset(i.postfix_inc())) {
+    (match (
+        { 9 },
+        decay_copy(arr.as_pointer().bind_lvalue()).offset(i.postfix_inc()),
+    ) {
         (__tmp_11, __tmp_10) => {
             __tmp_10.write(__tmp_11);
             __tmp_10
@@ -73,7 +76,7 @@ pub fn test_1() {
     assert!((i == 1));
     assert!(({ ((*arr.borrow())[(0) as usize] == 7) }));
     assert!(({ ((*arr.borrow())[(1) as usize] == 2) }));
-    let p: Value<Ptr<i32>> = Rc::new(RefCell::new(arr.decay()));
+    let p: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
     {
         match ({ 1 }, {
             (match ({ 1 }, p.as_pointer()) {
@@ -88,8 +91,14 @@ pub fn test_1() {
             }),
         }
     };
-    assert!(({ ({ (*p.borrow()).clone() } == { arr.decay().offset((2) as isize) }) }));
-    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(arr.decay()));
+    assert!(
+        ({
+            ({ (*p.borrow()).clone() } == {
+                decay_copy(arr.as_pointer().bind_lvalue()).offset((2) as isize)
+            })
+        })
+    );
+    let q: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(arr.as_pointer().bind_lvalue())));
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     {
         match ({ 1 }, {
@@ -101,7 +110,13 @@ pub fn test_1() {
         }
     };
     assert!(({ ((*calls.borrow()) == 1) }));
-    assert!(({ ({ (*q.borrow()).clone() } == { arr.decay().offset((1) as isize) }) }));
+    assert!(
+        ({
+            ({ (*q.borrow()).clone() } == {
+                decay_copy(arr.as_pointer().bind_lvalue()).offset((1) as isize)
+            })
+        })
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();

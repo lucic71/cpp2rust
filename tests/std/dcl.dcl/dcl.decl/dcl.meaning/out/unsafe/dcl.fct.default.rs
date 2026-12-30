@@ -233,10 +233,14 @@ pub unsafe fn test_20() {
     assert!(((p9_not_part_of_the_type_Scale::times(2, 3,)) == (6)));
     object!(values, (CxxVector<i32>), |values| Constructor::construct(
         (values),
-        (
-            (&mut (CxxInitializerList::new((&mut ([3, -1_i32, 4, 1, 5,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([3, -1_i32, 4, 1, 5,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());

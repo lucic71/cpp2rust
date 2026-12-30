@@ -19,17 +19,17 @@ unsafe fn main_0() -> i32 {
         _,
         _,
     >(10))));
-    (*(((p)
+    (*(((*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
     .as_ptr() as *mut i32)) += 5;
-    (*(((p)
+    (*(((*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
     .as_ptr() as *mut i32)) -= 3;
-    (*(((p)
+    (*(((*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
@@ -39,12 +39,12 @@ unsafe fn main_0() -> i32 {
         _,
         _,
     >(1))));
-    let mut sum: i32 = (((p)
+    let mut sum: i32 = (((*(&mut p).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue()
         .read())
-        + ((q)
+        + ((*(&mut q).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
             .bind_lvalue()

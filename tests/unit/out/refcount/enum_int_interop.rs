@@ -45,17 +45,17 @@ thread_local!(
 thread_local!(
     pub static entries_3: Value<Box<[Entry]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"first"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"first").bind_lvalue_const()),
             color: Color_RED,
             opt: Option_OPT_NONE,
         },
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"second"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"second").bind_lvalue_const()),
             color: Color_GREEN,
             opt: Option_OPT_A,
         },
         Entry {
-            name: Ptr::<i8>::from_string_literal(b"third"),
+            name: decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"third").bind_lvalue_const()),
             color: Color_BLUE,
             opt: Option_OPT_C,
         },

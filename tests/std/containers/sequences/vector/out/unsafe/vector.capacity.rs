@@ -101,8 +101,10 @@ pub unsafe fn test_1() {
         Constructor::construct(
             (v),
             ((&mut (CxxInitializerList::new(
-                (&mut ([p18_copy_insertable_only_Fixed { v: 1 }])
-                    as *const p18_copy_insertable_only_Fixed),
+                (&mut ([p18_copy_insertable_only_Fixed { v: 1 }]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<p18_copy_insertable_only_Fixed>(),
                 1,
             )))
                 .bind_parameter_object(),),

@@ -16,19 +16,30 @@ pub unsafe fn second_row_0() -> *mut i32 {
                 (temporary!(__tmp_0, {
                     Constructor::construct(
                         (&raw mut (*&raw mut __tmp_0)[0]),
-                        (
-                            (&mut (CxxInitializerList::new((&mut ([1, 2, 3]) as *const i32), 3)))
-                                .bind_parameter_object(),
-                        ),
+                        ((&mut (CxxInitializerList::new(
+                            (&mut ([1, 2, 3]))
+                                .bind_lvalue_const()
+                                .as_const_ptr()
+                                .cast::<i32>(),
+                            3,
+                        )))
+                            .bind_parameter_object(),),
                     );
                     Constructor::construct(
                         (&raw mut (*&raw mut __tmp_0)[1]),
-                        (
-                            (&mut (CxxInitializerList::new((&mut ([4, 5, 6]) as *const i32), 3)))
-                                .bind_parameter_object(),
-                        ),
+                        ((&mut (CxxInitializerList::new(
+                            (&mut ([4, 5, 6]))
+                                .bind_lvalue_const()
+                                .as_const_ptr()
+                                .cast::<i32>(),
+                            3,
+                        )))
+                            .bind_parameter_object(),),
                     );
-                }) as *const CxxVector<i32>),
+                }))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<CxxVector<i32>>(),
                 2,
             )))
                 .bind_parameter_object(),),

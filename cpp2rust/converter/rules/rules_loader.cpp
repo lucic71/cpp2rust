@@ -432,7 +432,7 @@ BuildRulesEpilogue(const std::unordered_set<std::string> &keys,
   std::string out;
   if (loaded_rules.insert("common").second) {
     if (is_cxx) {
-      includes += "#include <type_traits>\n#include <utility>\n";
+      includes += "#include <new>\n#include <type_traits>\n#include <utility>\n";
       if (standard >= 20) {
         includes += "#include <compare>\n";
       }

@@ -47,7 +47,7 @@ unsafe fn main_0() -> i32 {
         )
     )));
     (*((CxxVector::element(
-        (((v)
+        (((*(&mut v).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| {
                 v as *const CxxVector<u8> as *mut CxxVector<u8>
@@ -68,7 +68,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         (((CxxVector::element(
-            (((v)
+            (((*(&mut v).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |v| v as *const CxxVector<u8>
                     as *mut CxxVector<u8>)

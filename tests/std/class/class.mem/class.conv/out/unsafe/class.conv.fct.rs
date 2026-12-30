@@ -59,27 +59,45 @@ pub unsafe fn test_1() {
             p2_implicit_conversion_function_Ratio,
             p2_implicit_conversion_function_Ratio
         )),
-        |source| (source).write((
-            (p2_implicit_conversion_function_Ratio {
-                numerator: 8,
-                denominator: 2,
-            }),
-            (p2_implicit_conversion_function_Ratio {
-                numerator: 6,
-                denominator: 3,
-            })
-        ))
+        |source| {
+            temporary!(__tmp_0: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
+            temporary!(__tmp_1: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
+            {
+                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(source)).0,
+                    (temporary!(
+                        __tmp_0 = p2_implicit_conversion_function_Ratio {
+                            numerator: 8,
+                            denominator: 2,
+                        }
+                    ))
+                    .bind_rvalue(),
+                );
+                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(source)).1,
+                    (temporary!(
+                        __tmp_1 = p2_implicit_conversion_function_Ratio {
+                            numerator: 6,
+                            denominator: 3,
+                        }
+                    ))
+                    .bind_rvalue(),
+                )
+            }
+        }
     );
     object!(converted, ((i32, i64)), |converted| Constructor::construct(
         (converted),
         ((&mut source).bind_lvalue(),)
     ));
     assert!(
-        (((*(((&raw const (*(&mut converted as *const (i32, i64))).0).bind_lvalue_const()).as_ptr()
-            as *mut i32))
+        (((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).0)
+            .bind_lvalue_const())
+        .as_ptr() as *mut i32))
             == (4))
-            && ((*(((&raw const (*(&mut converted as *const (i32, i64))).1).bind_lvalue_const())
-                .as_ptr() as *mut i64))
+            && ((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).1)
+                .bind_lvalue_const())
+            .as_ptr() as *mut i64))
                 == (2_i64)))
     );
 }
@@ -200,6 +218,17 @@ unsafe fn main_0() -> i32 {
     test_3();
     test_4();
     return 0;
+}
+impl ConstructibleFrom<(Self,)> for p2_implicit_conversion_function_Ratio {
+    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
+        let (args,) = __args;
+        let args = (args.as_ptr() as *mut Self);
+        &({
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
+            (__p).write((*args));
+            __p
+        });
+    }
 }
 impl ConversionFunction<i32> for p2_implicit_conversion_function_Ratio {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {

@@ -63,8 +63,12 @@ pub struct NonCopyable {
 impl NonCopyable {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonCopyable>) {
         let _a0 = _a0.as_pointer();
-        (field_ptr!(this, value))
-            .write(field!(_a0, value).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
+        (field_ptr!(this, value)).write(
+            (field_ptr!(_a0, value))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         (field_ptr!(this, value)).write(None);
@@ -128,7 +132,15 @@ fn main_0() -> i32 {
     });
     ();
     ({ unused_noncopyable_param_5(LvalueRef::bind(g.as_pointer())) });
-    assert!(((({ ((*g.borrow()).value).as_pointer().bind_lvalue() }).read()) == 9));
+    assert!(
+        (((field_ptr!(g.as_pointer(), value))
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read())
+            == 9)
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {

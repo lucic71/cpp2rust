@@ -12,8 +12,8 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4, 5])));
-    let mut p0: Ptr<i32> = (a.decay().offset(0));
-    let mut p1: Ptr<i32> = (a.decay().offset(4));
+    let mut p0: Ptr<i32> = (decay_copy(a.as_pointer().bind_lvalue()).offset(0));
+    let mut p1: Ptr<i32> = (decay_copy(a.as_pointer().bind_lvalue()).offset(4));
     assert!((((p1).clone() - (p0).clone()) as i64 == 4_i64));
     assert!((((p0).clone() - (p1).clone()) as i64 == (-4_i32 as i64)));
     assert!((((p0).clone() - (p0).clone()) as i64 == 0_i64));
@@ -22,8 +22,18 @@ fn main_0() -> i32 {
         Box::<[_]>::from([0; 3]),
     ])));
     assert!(
-        (((m.decay().offset(1).decay().offset(0)) - (m.decay().offset(1).decay().offset(2)))
-            as i64
+        (((decay_copy(
+            decay_copy(m.as_pointer().bind_lvalue())
+                .offset(1)
+                .bind_lvalue()
+        )
+        .offset(0))
+            - (decay_copy(
+                decay_copy(m.as_pointer().bind_lvalue())
+                    .offset(1)
+                    .bind_lvalue()
+            )
+            .offset(2))) as i64
             == (-2_i32 as i64))
     );
     return 0;

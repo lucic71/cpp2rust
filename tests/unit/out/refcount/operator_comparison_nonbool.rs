@@ -206,11 +206,16 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<Ptr< X > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<Ptr< X > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __first =
-                (temporary!(__tmp_0 = Rc::new(RefCell::new(xs.decay())))).bind_parameter_object();
-            let __last =
-                (temporary!(__tmp_1 = Rc::new(RefCell::new(xs.decay().offset((3) as isize)))))
-                    .bind_parameter_object();
+            let __first = (temporary!(
+                __tmp_0 = Rc::new(RefCell::new(decay_copy(xs.as_pointer().bind_lvalue())))
+            ))
+            .bind_parameter_object();
+            let __last = (temporary!(
+                __tmp_1 = Rc::new(RefCell::new(
+                    decay_copy(xs.as_pointer().bind_lvalue()).offset((3) as isize)
+                ))
+            ))
+            .bind_parameter_object();
             let __distance: Value<isize> = Rc::new(RefCell::new(0));
             Subtraction::subtraction(
                 __distance.as_pointer(),
@@ -274,11 +279,16 @@ fn main_0() -> i32 {
         temporary!(__tmp_2: Value<Ptr< Mixed > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<Ptr< Mixed > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __first =
-                (temporary!(__tmp_2 = Rc::new(RefCell::new(ms.decay())))).bind_parameter_object();
-            let __last =
-                (temporary!(__tmp_3 = Rc::new(RefCell::new(ms.decay().offset((3) as isize)))))
-                    .bind_parameter_object();
+            let __first = (temporary!(
+                __tmp_2 = Rc::new(RefCell::new(decay_copy(ms.as_pointer().bind_lvalue())))
+            ))
+            .bind_parameter_object();
+            let __last = (temporary!(
+                __tmp_3 = Rc::new(RefCell::new(
+                    decay_copy(ms.as_pointer().bind_lvalue()).offset((3) as isize)
+                ))
+            ))
+            .bind_parameter_object();
             let __distance: Value<isize> = Rc::new(RefCell::new(0));
             Subtraction::subtraction(
                 __distance.as_pointer(),
@@ -306,8 +316,8 @@ fn main_0() -> i32 {
     assert!(
         (({
             Mixed::operator_lt(
-                LvalueRef::bind(ms.decay().offset(0)),
-                LvalueRef::bind(ms.decay().offset(1)),
+                LvalueRef::bind(decay_copy(ms.as_pointer().bind_lvalue()).offset(0)),
+                LvalueRef::bind(decay_copy(ms.as_pointer().bind_lvalue()).offset(1)),
             )
         }) == 8)
     );
@@ -344,11 +354,16 @@ fn main_0() -> i32 {
         temporary!(__tmp_6: Value<Ptr< Boolish > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_7: Value<Ptr< Boolish > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __first =
-                (temporary!(__tmp_6 = Rc::new(RefCell::new(bs.decay())))).bind_parameter_object();
-            let __last =
-                (temporary!(__tmp_7 = Rc::new(RefCell::new(bs.decay().offset((3) as isize)))))
-                    .bind_parameter_object();
+            let __first = (temporary!(
+                __tmp_6 = Rc::new(RefCell::new(decay_copy(bs.as_pointer().bind_lvalue())))
+            ))
+            .bind_parameter_object();
+            let __last = (temporary!(
+                __tmp_7 = Rc::new(RefCell::new(
+                    decay_copy(bs.as_pointer().bind_lvalue()).offset((3) as isize)
+                ))
+            ))
+            .bind_parameter_object();
             let __distance: Value<isize> = Rc::new(RefCell::new(0));
             Subtraction::subtraction(
                 __distance.as_pointer(),
@@ -398,10 +413,14 @@ fn main_0() -> i32 {
         temporary!(__tmp_8: Value<Ptr< RefInt > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ((temporary!(__tmp_8, {
-                let __it = (temporary!(__tmp_9 = Rc::new(RefCell::new(ris.decay()))))
-                    .bind_parameter_object();
+                let __it = (temporary!(
+                    __tmp_9 = Rc::new(RefCell::new(decay_copy(ris.as_pointer().bind_lvalue())))
+                ))
+                .bind_parameter_object();
                 let __last = (temporary!(
-                    __tmp_10 = Rc::new(RefCell::new(ris.decay().offset((2) as isize)))
+                    __tmp_10 = Rc::new(RefCell::new(
+                        decay_copy(ris.as_pointer().bind_lvalue()).offset((2) as isize)
+                    ))
                 ))
                 .bind_parameter_object();
                 while NotEqualComparable::is_not_equal(
@@ -409,14 +428,17 @@ fn main_0() -> i32 {
                     __last.as_pointer().bind_lvalue_const(),
                 ) && !Cpp17EqualityComparable::is_equal(
                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                    (ri2.as_pointer()).clone().bind_lvalue_const(),
+                    (ri2.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .bind_lvalue_const(),
                 ) {
                     PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                 }
                 Constructor::construct((__tmp_8.as_pointer()), (__it.as_pointer().bind_rvalue(),));
             })
             .read())
-                == ris.decay())
+                == decay_copy(ris.as_pointer().bind_lvalue()))
         )
     };
     return 0;

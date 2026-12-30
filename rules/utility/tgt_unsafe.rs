@@ -3,6 +3,6 @@
 
 use libcc2rs::unsafe_model::*;
 
-fn f7<T1>(a0: LvalueRef<Const<T1>>) -> LvalueRef<Const<T1>> {
-    a0
+fn f7<T1>(a0: LvalueRef<T1>) -> LvalueRef<Const<T1>> {
+    a0.as_ptr().bind_lvalue_const()
 }

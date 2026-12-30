@@ -117,8 +117,8 @@ impl Destructible for p13_array_elements_in_reverse_order_Tracked {
             this.with(|__s| __s.id);
     }
 }
-pub fn id_of_5(elems: Ptr<p13_array_elements_in_reverse_order_Tracked>, mut i: i32) -> i32 {
-    return elem!(elems, i).with(|__s| __s.id);
+pub fn id_of_5(elems: Ptr<Box<[p13_array_elements_in_reverse_order_Tracked]>>, mut i: i32) -> i32 {
+    return elem!(decay_copy((elems).clone().bind_lvalue_const()), i).with(|__s| __s.id);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -136,11 +136,11 @@ impl p13_array_elements_in_reverse_order_Holder {
     pub fn constructor_1(this: Ptr<Self>) {
         {
             p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                field_ptr!(this, elems).decay().offset(0),
+                decay_copy(field_ptr!(this, elems).bind_lvalue()).offset(0),
                 1,
             );
             p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                field_ptr!(this, elems).decay().offset(1),
+                decay_copy(field_ptr!(this, elems).bind_lvalue()).offset(1),
                 2,
             );
         };
@@ -157,15 +157,15 @@ pub fn local_array_7() {
         );
         {
             p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                elems.as_pointer().decay().offset(0),
+                decay_copy(elems.as_pointer().bind_lvalue()).offset(0),
                 1,
             );
             p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                elems.as_pointer().decay().offset(1),
+                decay_copy(elems.as_pointer().bind_lvalue()).offset(1),
                 2,
             );
             p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                elems.as_pointer().decay().offset(2),
+                decay_copy(elems.as_pointer().bind_lvalue()).offset(2),
                 3,
             );
         };
@@ -200,21 +200,41 @@ pub fn nested_local_array_8() {
         {
             {
                 p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                    elems.as_pointer().decay().offset(0).decay().offset(0),
+                    decay_copy(
+                        decay_copy(elems.as_pointer().bind_lvalue())
+                            .offset(0)
+                            .bind_lvalue(),
+                    )
+                    .offset(0),
                     1,
                 );
                 p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                    elems.as_pointer().decay().offset(0).decay().offset(1),
+                    decay_copy(
+                        decay_copy(elems.as_pointer().bind_lvalue())
+                            .offset(0)
+                            .bind_lvalue(),
+                    )
+                    .offset(1),
                     2,
                 );
             };
             {
                 p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                    elems.as_pointer().decay().offset(1).decay().offset(0),
+                    decay_copy(
+                        decay_copy(elems.as_pointer().bind_lvalue())
+                            .offset(1)
+                            .bind_lvalue(),
+                    )
+                    .offset(0),
                     3,
                 );
                 p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                    elems.as_pointer().decay().offset(1).decay().offset(1),
+                    decay_copy(
+                        decay_copy(elems.as_pointer().bind_lvalue())
+                            .offset(1)
+                            .bind_lvalue(),
+                    )
+                    .offset(1),
                     4,
                 );
             };
@@ -271,15 +291,15 @@ pub fn array_temporary_10() {
             ((({
                 temporary!(__tmp_0, {
                     p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                        __tmp_0.as_pointer().decay().offset(0),
+                        decay_copy(__tmp_0.as_pointer().bind_lvalue()).offset(0),
                         1,
                     );
                     p13_array_elements_in_reverse_order_Tracked::constructor_1(
-                        __tmp_0.as_pointer().decay().offset(1),
+                        decay_copy(__tmp_0.as_pointer().bind_lvalue()).offset(1),
                         2,
                     );
                 });
-                id_of_5(__tmp_0.decay(), 1)
+                id_of_5(__tmp_0.as_pointer(), 1)
             }) == 2)
                 && (next_4.with(|rc| *rc.borrow()) == 0))
         )
@@ -378,9 +398,18 @@ thread_local!(
                 (0..3).map(|_| ZeroInitialization::zero_init()).collect(),
             ));
             {
-                p14_1_static_array_Tracked::constructor_1(__v.as_pointer().decay().offset(0), 1);
-                p14_1_static_array_Tracked::constructor_1(__v.as_pointer().decay().offset(1), 2);
-                p14_1_static_array_Tracked::constructor_1(__v.as_pointer().decay().offset(2), 3);
+                p14_1_static_array_Tracked::constructor_1(
+                    decay_copy(__v.as_pointer().bind_lvalue()).offset(0),
+                    1,
+                );
+                p14_1_static_array_Tracked::constructor_1(
+                    decay_copy(__v.as_pointer().bind_lvalue()).offset(1),
+                    2,
+                );
+                p14_1_static_array_Tracked::constructor_1(
+                    decay_copy(__v.as_pointer().bind_lvalue()).offset(2),
+                    3,
+                );
             };
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
         }));

@@ -24,7 +24,16 @@ fn main_0() -> i32 {
         let mut i: i32 = 0;
         'loop_: while (i < 3) {
             'for_body: {
-                ({ fill_row_0(grid.decay().offset(i).decay(), ((('a' as i32) + i) as i8)) });
+                ({
+                    fill_row_0(
+                        decay_copy(
+                            decay_copy(grid.as_pointer().bind_lvalue())
+                                .offset(i)
+                                .bind_lvalue(),
+                        ),
+                        ((('a' as i32) + i) as i8),
+                    )
+                });
             }
             i.postfix_inc();
         }

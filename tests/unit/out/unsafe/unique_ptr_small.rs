@@ -14,10 +14,7 @@ pub unsafe fn change_0(n: LvalueRef<Option<Box<i32>>>) {
         _,
         _,
     >(20))));
-    {
-        (*n) = (m).take();
-        (&raw mut (*n)).bind_lvalue()
-    };
+    <Option<Box<i32>> as MoveAssignable>::move_assign((n).bind_lvalue(), (&mut m).bind_rvalue());
 }
 pub fn main() {
     unsafe {
@@ -33,7 +30,7 @@ unsafe fn main_0() -> i32 {
     >(10))));
     change_0(LvalueRef::bind(&mut n));
     assert!(
-        (((n)
+        (((*(&mut n).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
             .bind_lvalue()
@@ -41,8 +38,8 @@ unsafe fn main_0() -> i32 {
             == (20))
     );
     object!(empty, (Option<Box<i32>>), |empty| (empty).write(None));
-    assert!(((empty).is_none()));
-    assert!(((n).is_some()));
+    assert!(((*(&mut empty).bind_lvalue_const().as_const_ptr()).is_none()));
+    assert!(((*(&mut n).bind_lvalue_const().as_const_ptr()).is_some()));
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

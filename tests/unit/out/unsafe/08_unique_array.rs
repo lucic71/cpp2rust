@@ -17,31 +17,31 @@ unsafe fn main_0() -> i32 {
     object!(g, (Option<Box<[i32]>>), |g| (g).write(Some(
         (0..(2_usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
     )));
-    (*(((g)
+    (*(((*(&mut g).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
         .add((0_usize))
         .bind_lvalue())
     .as_ptr() as *mut i32)) = 11;
-    (*(((g)
+    (*(((*(&mut g).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
         .add((1_usize))
         .bind_lvalue())
     .as_ptr() as *mut i32)) = 12;
-    let mut g_ptr: *mut i32 = (g)
+    let mut g_ptr: *mut i32 = (*(&mut g).bind_lvalue_const().as_const_ptr().cast_mut())
         .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |s| s.as_mut_ptr());
     (*g_ptr.offset((0) as isize)) = 13;
     (*g_ptr.offset((1) as isize)) = 14;
     assert!(
-        ((((g)
+        ((((*(&mut g).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((0_usize))
             .bind_lvalue()
             .read())
-            + ((g)
+            + ((*(&mut g).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                 .add((1_usize))

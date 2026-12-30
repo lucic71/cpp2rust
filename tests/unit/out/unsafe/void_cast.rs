@@ -55,7 +55,7 @@ pub struct NonCopyable {
 impl NonCopyable {
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<NonCopyable>) {
         let _a0 = (_a0.as_ptr() as *mut NonCopyable);
-        (&raw mut (*this).value).write(((*_a0).value).take());
+        (&raw mut (*this).value).write((*(&mut (*_a0).value).bind_rvalue().as_ptr()).take());
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).value).write(None);
@@ -122,7 +122,7 @@ unsafe fn main_0() -> i32 {
     ();
     unused_noncopyable_param_5(LvalueRef::bind(&g));
     assert!(
-        (((g.value)
+        (((*(&mut g.value).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
             .bind_lvalue()

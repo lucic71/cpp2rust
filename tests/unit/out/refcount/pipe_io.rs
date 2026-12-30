@@ -15,7 +15,7 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((0..2).map(|_| 0_i32).collect::<Box<[i32]>>()));
     assert!(
         ({
-            let mut __tmp_0 = { fds.decay() };
+            let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
                     (__tmp_0).write(FdRegistry::register(__r));
@@ -31,7 +31,7 @@ fn main_0() -> i32 {
     );
     assert!(
         (match FdRegistry::with_fd(({ (*fds.borrow())[(1) as usize] }), |__fd| {
-            ((Ptr::<i8>::from_string_literal(b"ab")).to_any())
+            ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue())).to_any())
                 .reinterpret_cast::<u8>()
                 .with_slice((2_usize), |__buf| nix::unistd::write(__fd, __buf))
         }) {
@@ -44,13 +44,13 @@ fn main_0() -> i32 {
     );
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_i8).collect::<Box<[i8]>>()));
     {
-        let mut __tmp_1 = { (buf.decay()).to_any() };
+        let mut __tmp_1 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
         (__tmp_1).memset((0) as u8, (::std::mem::size_of::<[i8; 4]>()));
         ((__tmp_1).clone())
     };
     assert!(
         ({
-            let mut __tmp_2 = { (buf.decay()).to_any() };
+            let mut __tmp_2 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
                 (__tmp_2)
                     .reinterpret_cast::<u8>()
@@ -68,8 +68,10 @@ fn main_0() -> i32 {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"ab")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -85,7 +87,7 @@ fn main_0() -> i32 {
     assert!((FdRegistry::close(({ (*fds.borrow())[(1) as usize] })) == 0));
     assert!(
         ({
-            let mut __tmp_3 = { (buf.decay()).to_any() };
+            let mut __tmp_3 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
                 (__tmp_3)
                     .reinterpret_cast::<u8>()

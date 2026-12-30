@@ -46,12 +46,6 @@ pub struct In6Addr {
     pub s6_addr: Box<[u8]>,
 }
 
-impl In6Addr {
-    pub fn s6_addr(this: Ptr<Self>) -> Ptr<u8> {
-        this.reinterpret_cast()
-    }
-}
-
 impl ByteRepr for ::libc::in_addr {}
 impl ByteRepr for ::libc::in6_addr {}
 

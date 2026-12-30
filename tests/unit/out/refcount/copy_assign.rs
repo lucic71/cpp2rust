@@ -138,8 +138,10 @@ impl Holder {
         Partial::constructor_2(field_ptr!(this, p), LvalueRef::bind(field_ptr!(_a0, p)));
         for __tmp_0 in 0..2 {
             Partial::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_0),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_0)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_0),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, arr).bind_lvalue_const()).offset(__tmp_0),
+                ),
             );
         }
     }
@@ -148,8 +150,8 @@ impl Holder {
         Partial::constructor_2(field_ptr!(this, p), LvalueRef::bind(field_ptr!(_a0, p)));
         for __tmp_1 in 0..2 {
             Partial::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_1),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_1)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_1),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, arr).bind_lvalue()).offset(__tmp_1)),
             );
         }
     }
@@ -196,8 +198,10 @@ impl HasCopyCounted {
         CopyCounted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
         for __tmp_2 in 0..2 {
             CopyCounted::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_2),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_2)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_2),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, arr).bind_lvalue_const()).offset(__tmp_2),
+                ),
             );
         }
     }
@@ -206,8 +210,8 @@ impl HasCopyCounted {
         CopyCounted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
         for __tmp_3 in 0..2 {
             CopyCounted::constructor_2(
-                field_ptr!(this, arr).decay().offset(__tmp_3),
-                LvalueRef::bind(array_field_ptr!(_a0, arr).offset(__tmp_3)),
+                decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_3),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, arr).bind_lvalue()).offset(__tmp_3)),
             );
         }
     }
@@ -416,12 +420,20 @@ fn main_0() -> i32 {
     object!(h, (Holder), |h| {
         Partial::constructor_1(field_ptr!(h.clone(), p), 4, 40);
         {
-            Partial::constructor_1(field_ptr!(h.clone(), arr).decay().offset(0), 5, 50);
-            Partial::constructor_1(field_ptr!(h.clone(), arr).decay().offset(1), 6, 60);
+            Partial::constructor_1(
+                decay_copy(field_ptr!(h.clone(), arr).bind_lvalue()).offset(0),
+                5,
+                50,
+            );
+            Partial::constructor_1(
+                decay_copy(field_ptr!(h.clone(), arr).bind_lvalue()).offset(1),
+                6,
+                60,
+            );
         };
     });
     assign!(*field_ptr!(h.as_pointer(), p) = b);
-    assign!(*array_field_ptr!(h.as_pointer(), arr).offset((1) as isize) = c);
+    assign!(*decay_copy(field_ptr!(h.as_pointer(), arr).bind_lvalue()).offset((1) as isize) = c);
     assert!((({ (*h.borrow()).p.v } == 2) && ({ (*h.borrow()).p.keep } == 40)));
     assert!(
         ((array_elem!(h.as_pointer(), arr, 1).with(|__s| __s.v) == 2)
@@ -449,8 +461,16 @@ fn main_0() -> i32 {
     object!(h2, (Holder), |h2| {
         Partial::constructor_1(field_ptr!(h2.clone(), p), 7, 70);
         {
-            Partial::constructor_1(field_ptr!(h2.clone(), arr).decay().offset(0), 8, 80);
-            Partial::constructor_1(field_ptr!(h2.clone(), arr).decay().offset(1), 9, 90);
+            Partial::constructor_1(
+                decay_copy(field_ptr!(h2.clone(), arr).bind_lvalue()).offset(0),
+                8,
+                80,
+            );
+            Partial::constructor_1(
+                decay_copy(field_ptr!(h2.clone(), arr).bind_lvalue()).offset(1),
+                9,
+                90,
+            );
         };
     });
     assign!(h2 = h);
@@ -467,15 +487,27 @@ fn main_0() -> i32 {
     object!(hc1, (HasCopyCounted), |hc1| {
         CopyCounted::constructor_1(field_ptr!(hc1.clone(), c), 1);
         {
-            CopyCounted::constructor_1(field_ptr!(hc1.clone(), arr).decay().offset(0), 2);
-            CopyCounted::constructor_1(field_ptr!(hc1.clone(), arr).decay().offset(1), 3);
+            CopyCounted::constructor_1(
+                decay_copy(field_ptr!(hc1.clone(), arr).bind_lvalue()).offset(0),
+                2,
+            );
+            CopyCounted::constructor_1(
+                decay_copy(field_ptr!(hc1.clone(), arr).bind_lvalue()).offset(1),
+                3,
+            );
         };
     });
     object!(hc2, (HasCopyCounted), |hc2| {
         CopyCounted::constructor_1(field_ptr!(hc2.clone(), c), 4);
         {
-            CopyCounted::constructor_1(field_ptr!(hc2.clone(), arr).decay().offset(0), 5);
-            CopyCounted::constructor_1(field_ptr!(hc2.clone(), arr).decay().offset(1), 6);
+            CopyCounted::constructor_1(
+                decay_copy(field_ptr!(hc2.clone(), arr).bind_lvalue()).offset(0),
+                5,
+            );
+            CopyCounted::constructor_1(
+                decay_copy(field_ptr!(hc2.clone(), arr).bind_lvalue()).offset(1),
+                6,
+            );
         };
     });
     assign!(hc1 = hc2);

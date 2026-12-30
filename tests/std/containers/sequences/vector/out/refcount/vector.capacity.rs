@@ -115,10 +115,13 @@ pub fn test_1() {
         Constructor::construct(
             (v.clone()),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([
-                    p18_copy_insertable_only_Fixed { v: 1 },
-                ]))))
-                .decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([
+                        p18_copy_insertable_only_Fixed { v: 1 },
+                    ]))))
+                    .as_pointer())
+                    .bind_lvalue_const(),
+                ),
                 1,
             ))))
             .as_pointer())

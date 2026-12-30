@@ -127,7 +127,7 @@ fn main_0() -> i32 {
     ({ set_0((pa).clone(), 3) });
     assert!(({ (*o.borrow()).inner.a } == 3));
     let mut pi: Ptr<i32> = (field_ptr!(
-        array_field_ptr!(o.as_pointer(), items).offset((1) as isize),
+        decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((1) as isize),
         a
     ));
     pi.write(4);
@@ -135,12 +135,13 @@ fn main_0() -> i32 {
     assert!(
         ({
             (field_ptr!(
-                array_field_ptr!(o.as_pointer(), items).offset((0) as isize),
+                decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((0) as isize),
                 a
             ))
         } != { (pi).clone() })
     );
-    let mut name: Ptr<i8> = array_field_ptr!(field_ptr!(o.as_pointer(), inner), name);
+    let mut name: Ptr<i8> =
+        decay_copy(field_ptr!(field_ptr!(o.as_pointer(), inner), name).bind_lvalue());
     {
         let mut i: i32 = 0;
         'loop_: while (i < 3) {
@@ -151,17 +152,19 @@ fn main_0() -> i32 {
         }
     }
     assert!(
-        ((array_field_ptr!(field_ptr!(o.as_pointer(), inner), name))
+        ((decay_copy(field_ptr!(field_ptr!(o.as_pointer(), inner), name).bind_lvalue()))
             .to_c_string_iterator()
             .count()
             == 3_usize)
     );
     assert!(
         ({ name.offset((3) as isize) } == {
-            (array_field_ptr!(field_ptr!(o.as_pointer(), inner), name).offset((3) as isize))
+            (decay_copy(field_ptr!(field_ptr!(o.as_pointer(), inner), name).bind_lvalue())
+                .offset((3) as isize))
         })
     );
-    (*o.borrow_mut()).cursor = (array_field_ptr!(o.as_pointer(), buf).offset((1) as isize));
+    (*o.borrow_mut()).cursor =
+        (decay_copy(field_ptr!(o.as_pointer(), buf).bind_lvalue()).offset((1) as isize));
     { (*o.borrow()).cursor.clone() }.write(5);
     {
         { (*o.borrow_mut()).cursor.postfix_inc() }.with_mut(|__v| *__v = *__v + 1)
@@ -169,7 +172,7 @@ fn main_0() -> i32 {
     assert!(
         (((array_elem!(o.as_pointer(), buf, 1).read()) == 6)
             && ({ { (*o.borrow()).cursor.clone() } } == {
-                (array_field_ptr!(o.as_pointer(), buf).offset((2) as isize))
+                (decay_copy(field_ptr!(o.as_pointer(), buf).bind_lvalue()).offset((2) as isize))
             }))
     );
     (*o.borrow_mut()).x = 0;
@@ -190,14 +193,14 @@ fn main_0() -> i32 {
     {
         let mut __tmp_0 = {
             (field_ptr!(
-                array_field_ptr!(o.as_pointer(), items).offset((2) as isize),
+                decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((2) as isize),
                 a
             ))
             .to_any()
         };
         (__tmp_0).memcpy(
             &((field_ptr!(
-                array_field_ptr!(o.as_pointer(), items).offset((1) as isize),
+                decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((1) as isize),
                 a
             ))
             .to_any()),
@@ -209,7 +212,7 @@ fn main_0() -> i32 {
         let mut __tmp_1 = { (y.as_pointer()).to_any() };
         (__tmp_1).memcpy(
             &((field_ptr!(
-                array_field_ptr!(o.as_pointer(), items).offset((2) as isize),
+                decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((2) as isize),
                 a
             ))
             .to_any()),
@@ -219,7 +222,8 @@ fn main_0() -> i32 {
     };
     assert!(({ ((*y.borrow()) == 4) }));
     let bytes: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_u8; 8])));
-    let mut view: Ptr<Header> = bytes.decay().reinterpret_cast::<Header>();
+    let mut view: Ptr<Header> =
+        decay_copy(bytes.as_pointer().bind_lvalue()).reinterpret_cast::<Header>();
     field!(view, tag).write(16909060);
     assert!(
         ({

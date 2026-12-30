@@ -10,17 +10,10 @@ pub fn change_0(n: LvalueRef<Option<Value<i32>>>) {
     let n = n.as_pointer();
     object!(m, (Option<Value<i32>>), |m| (m.clone())
         .write(Some(new_object::<i32, _, _>(20))));
-    match ((n).clone(),) {
-        (__tmp_0,) => {
-            ({
-                {
-                    let __value = (*m.borrow_mut()).take();
-                    (__tmp_0).write(__value);
-                    ((__tmp_0).clone()).bind_lvalue()
-                }
-            })
-        }
-    };
+    <Option<Value<i32>> as MoveAssignable>::move_assign(
+        ((n).clone()).bind_lvalue(),
+        (m.as_pointer()).bind_rvalue(),
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -30,11 +23,29 @@ fn main_0() -> i32 {
     object!(n, (Option<Value<i32>>), |n| (n.clone())
         .write(Some(new_object::<i32, _, _>(10))));
     ({ change_0(LvalueRef::bind(n.as_pointer())) });
-    assert!(((({ (*n.borrow()).as_pointer().bind_lvalue() }).read()) == 20));
+    assert!(
+        (((n.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.as_pointer())
+            .bind_lvalue()
+            .read())
+            == 20)
+    );
     object!(empty, (Option<Value<i32>>), |empty| (empty.clone())
         .write(None));
-    assert!(({ (*empty.borrow()).is_none() }));
-    assert!(((*n.borrow()).is_some()));
+    assert!(
+        ((empty.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.is_none()))
+    );
+    assert!(
+        ((n.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<i32>>| __p.is_some()))
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

@@ -9,9 +9,13 @@ use std::rc::{Rc, Weak};
 pub fn fn_0(__return: Ptr<Vec<i8>>, v: ParameterObject<Vec<i8>>) {
     let v = v.as_pointer();
     {
-        let mut r = ({ (*v.upgrade().deref()).clone() });
+        let mut r = ((v).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.clone());
         r.pop();
-        (Ptr::<i8>::from_string_literal(b" str")).with_c_str(|__s| r.extend_from_slice(__s));
+        (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b" str").bind_lvalue_const()))
+            .with_c_str(|__s| r.extend_from_slice(__s));
         r.push(0);
         (__return.clone()).write(r)
     };
@@ -66,7 +70,7 @@ fn main_0() -> i32 {
         .as_pointer()
         .read()),
         b"%s\n",
-        Ptr::<i8>::from_string_literal(b"fprintf stdout")
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"fprintf stdout").bind_lvalue_const())
     );
     fprintf!(
         ((libcc2rs::C_STDOUT
@@ -91,14 +95,19 @@ fn main_0() -> i32 {
         .as_pointer()
         .read());
     assert!((!((in_).is_null())));
-    printf!(b"%s\n", Ptr::<i8>::from_string_literal(b"printf"));
+    printf!(
+        b"%s\n",
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"printf").bind_lvalue_const())
+    );
     printf!(b"hello world");
     object!(s, (Vec<i8>), |s| {
-        let mut __bytes = (Ptr::<i8>::from_string_literal(b"a string")).to_c_bytes();
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"a string").bind_lvalue_const()))
+                .to_c_bytes();
         __bytes.push(0);
         (s.clone()).write(__bytes)
     });
-    printf!(b"%s\n", (s.decay()));
+    printf!(b"%s\n", (s.as_pointer()).bind_lvalue().as_pointer().decay());
     {
         temporary!(__tmp_2: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -108,7 +117,10 @@ fn main_0() -> i32 {
                 __tmp_1,
                 ({
                     temporary!(__tmp_2, {
-                        let mut __bytes = (Ptr::<i8>::from_string_literal(b"foo")).to_c_bytes();
+                        let mut __bytes = (decay_copy(
+                            Ptr::<Box<[i8]>>::from_string_literal(b"foo").bind_lvalue_const(),
+                        ))
+                        .to_c_bytes();
                         __bytes.push(0);
                         (__tmp_2.as_pointer()).write(__bytes)
                     });
@@ -117,15 +129,18 @@ fn main_0() -> i32 {
                         ParameterObject::bind(__tmp_2.as_pointer()),
                     )
                 })
-            )
-            .decay())
+            ))
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
         )
     };
     printf!(
         b"%s\n",
-        (({ fn2_1(LvalueRef::bind(s.as_pointer()),) })
+        (({ fn2_1(LvalueRef::bind(s.as_pointer()),) }).as_pointer())
+            .bind_lvalue_const()
             .as_pointer()
-            .decay())
+            .decay()
     );
     ({
         log_to_2(
@@ -134,8 +149,8 @@ fn main_0() -> i32 {
                 .bind_lvalue())
             .as_pointer()
             .read()),
-            Ptr::<i8>::from_string_literal(b"%s %d\n"),
-            Ptr::<i8>::from_string_literal(b"runtime"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%s %d\n").bind_lvalue_const()),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"runtime").bind_lvalue_const()),
             4,
         )
     });
@@ -146,11 +161,16 @@ fn main_0() -> i32 {
                 .bind_lvalue())
             .as_pointer()
             .read()),
-            Ptr::<i8>::from_string_literal(b"%d\n"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%d\n").bind_lvalue_const()),
             5,
         )
     });
-    ({ log_fmt_4(Ptr::<i8>::from_string_literal(b"%d\n"), 6) });
+    ({
+        log_fmt_4(
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%d\n").bind_lvalue_const()),
+            6,
+        )
+    });
     printf!(b"{} %ju %jd\n", 5_u64, (-6_i32 as i64));
     let mut fp: Ptr<CFile> = ((libcc2rs::C_STDOUT
         .with(|__f| __f.as_pointer())
@@ -160,10 +180,11 @@ fn main_0() -> i32 {
     ({
         put_5(
             LvalueRef::bind((fp).clone()),
-            Ptr::<i8>::from_string_literal(b"value\n"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"value\n").bind_lvalue_const()),
         )
     });
-    let mut bytes: Ptr<i8> = Ptr::<i8>::from_string_literal(b"\xe9\xc3\xa9");
+    let mut bytes: Ptr<i8> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"\xe9\xc3\xa9").bind_lvalue_const());
     printf!(
         b"\xff%s|%c|%.1s|%5s\n",
         (bytes).clone(),
@@ -184,7 +205,7 @@ fn main_0() -> i32 {
     ({
         put_5(
             LvalueRef::bind((fp).clone()),
-            Ptr::<i8>::from_string_literal(b"then fputs\n"),
+            decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"then fputs\n").bind_lvalue_const()),
         )
     });
     return 0;

@@ -120,15 +120,19 @@ fn main_0() -> i32 {
     arr[(1) as usize].postfix_inc();
     assert!(((arr[(0) as usize] + arr[(1) as usize]) == 11));
     let elem: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0, 0])));
-    ({ set_0((elem.decay().offset(1)), 6) });
+    ({ set_0((decay_copy(elem.as_pointer().bind_lvalue()).offset(1)), 6) });
     assert!(({ ((*elem.borrow())[(1) as usize] == 6) }));
     let decayed: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    assert!((({ sum_3(decayed.decay(), 3,) }) == 6));
+    assert!((({ sum_3(decay_copy(decayed.as_pointer().bind_lvalue()), 3,) }) == 6));
     let elem_ref: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 1])));
-    ({ inc_1(LvalueRef::bind(elem_ref.decay().offset(0))) });
+    ({
+        inc_1(LvalueRef::bind(
+            decay_copy(elem_ref.as_pointer().bind_lvalue()).offset(0),
+        ))
+    });
     assert!(({ ((*elem_ref.borrow())[(0) as usize] == 2) }));
     let mut p: Ptr<i32> = (addr.as_pointer());
-    p = (elem.decay().offset(0));
+    p = (decay_copy(elem.as_pointer().bind_lvalue()).offset(0));
     p.write(9);
     assert!(({ ((*elem.borrow())[(0) as usize] == 9) }));
     let mut str: [i8; 8] = b"abc\0\0\0\0\0".map(i8::from_byte);
@@ -179,20 +183,24 @@ fn main_0() -> i32 {
     );
     let high: Value<i32> = Rc::new(RefCell::new(3));
     let mut low: i32 = {
-        temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(__tmp_1 = Rc::new(RefCell::new(2))),) {
-            (__tmp_0,) => {
+        temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        {
+            temporary!(__tmp_0 = Rc::new(RefCell::new(2)));
+            (({
+                let __a = (high.as_pointer()).bind_lvalue_const().as_pointer();
+                let __b = (__tmp_0.as_pointer()).bind_lvalue_const().as_pointer();
                 if LessThanComparable::is_less(
-                    ((__tmp_0).clone()).clone().bind_lvalue_const(),
-                    (high.as_pointer()).clone().bind_lvalue_const(),
+                    __b.clone().bind_lvalue_const(),
+                    __a.clone().bind_lvalue_const(),
                 ) {
-                    ((__tmp_0).clone()).bind_lvalue_const()
+                    __b.bind_lvalue_const()
                 } else {
-                    (high.as_pointer()).bind_lvalue_const()
+                    __a.bind_lvalue_const()
                 }
-            }
+            })
+            .as_pointer()
+            .read())
         }
-        .read())
     };
     assert!((low == 2));
     object!(by_ref, (CxxVector<i32>), |by_ref| Constructor::construct(

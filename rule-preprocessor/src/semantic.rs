@@ -1,7 +1,7 @@
 // Copyright (c) 2022-present INESC-ID.
 // Distributed under the MIT license that can be found in the LICENSE file.
 
-use crate::ir::{Access, FnIr, Model, RuleIr, RulesIR};
+use crate::ir::{Model, RuleIr, RulesIR};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -21,7 +21,6 @@ impl SemanticAnalysis {
             eprintln!("warning: rustc compilation had errors during semantic analysis");
         }
 
-        resolver.assert_no_unknowns();
         resolver.ir
     }
 }
@@ -158,45 +157,6 @@ struct FnDecl<'tcx> {
 }
 
 impl<'tcx> FnDecl<'tcx> {
-    fn param_names(&self) -> Vec<String> {
-        self.body
-            .params
-            .iter()
-            .map(|p| {
-                if let rustc_hir::PatKind::Binding(_, _, ident, _) = p.pat.kind {
-                    ident.name.as_str().to_string()
-                } else {
-                    panic!("Argument is not a simple binding");
-                }
-            })
-            .filter(|name| name != "ret")
-            .collect()
-    }
-
-    fn resolve_unknowns(&self, tcx: rustc_middle::ty::TyCtxt<'tcx>, fn_ir: &mut FnIr) {
-        let mut visitor = AstVisitor {
-            tcx,
-            param_names: self.param_names(),
-            fn_ir,
-            visited: HashMap::new(),
-        };
-        if let rustc_hir::ExprKind::Block(block, _) = &self.body.value.kind
-            && block.stmts.is_empty()
-            && let Some(e) = block.expr
-            && let Some(param) = visitor.expr_as_decl_ref(e)
-        {
-            visitor
-                .fn_ir
-                .resolve_next_param(&param, &mut visitor.visited, |p| {
-                    if p.access == Access::Unknown {
-                        p.access = Access::Borrow;
-                    }
-                });
-            return;
-        }
-        visitor.visit_expr(self.body.value, Access::Borrow);
-    }
-
     fn unsafe_uses(&self, tcx: rustc_middle::ty::TyCtxt<'tcx>) -> UnsafeUses {
         use rustc_hir::intravisit::Visitor;
         let mut finder = UnsafeFinder {
@@ -304,7 +264,7 @@ impl MethodResolver {
             return;
         };
         match file_ir.get_mut(&f.name) {
-            Some(RuleIr::Fn(fn_ir)) => f.resolve_unknowns(tcx, fn_ir),
+            Some(RuleIr::Fn(_)) => {}
             Some(RuleIr::Type(type_ir)) => {
                 let ret_ty = tcx.fn_sig(f.def_id).skip_binder().output().skip_binder();
                 let model = if f.source_file.ends_with(Model::Unsafe.src_filename()) {
@@ -342,20 +302,6 @@ impl MethodResolver {
                 "{} ({}): the rule does an unsafe operation, so it must be unsafe",
                 f.name, f.source_file
             );
-        }
-    }
-
-    fn assert_no_unknowns(&self) {
-        for (model, file_ir) in &self.ir {
-            for (rule_name, rule) in file_ir {
-                let RuleIr::Fn(fn_ir) = rule else { continue };
-                assert!(
-                    !fn_ir.has_unknowns(),
-                    "unresolved access=\"unknown\" in {} ({})",
-                    rule_name,
-                    self.ir.dir.join(model.src_filename()).display()
-                );
-            }
         }
     }
 }
@@ -417,25 +363,6 @@ fn decl_source_file(
             .to_string_lossy()
             .to_string(),
     )
-}
-
-fn is_copy<'tcx>(
-    tcx: rustc_middle::ty::TyCtxt<'tcx>,
-    param_env: rustc_middle::ty::ParamEnv<'tcx>,
-    ty: rustc_middle::ty::Ty<'tcx>,
-) -> bool {
-    use rustc_infer::infer::TyCtxtInferExt;
-    use rustc_trait_selection::infer::InferCtxtExt;
-
-    let Some(copy_trait) = tcx.lang_items().copy_trait() else {
-        return false;
-    };
-    let infcx = tcx
-        .infer_ctxt()
-        .build(rustc_middle::ty::TypingMode::non_body_analysis());
-    infcx
-        .type_implements_trait(copy_trait, [ty], param_env)
-        .must_apply_modulo_regions()
 }
 
 fn type_derives<'tcx>(
@@ -509,294 +436,4 @@ fn type_derives<'tcx>(
         })
         .map(|(_, name)| name)
         .collect()
-}
-
-struct AstVisitor<'a, 'tcx> {
-    tcx: rustc_middle::ty::TyCtxt<'tcx>,
-    param_names: Vec<String>,
-    fn_ir: &'a mut FnIr,
-    visited: HashMap<String, usize>,
-}
-
-impl<'a, 'tcx> AstVisitor<'a, 'tcx> {
-    fn visit_expr_as_index_base(&mut self, expr: &'tcx rustc_hir::Expr<'tcx>, context: Access) {
-        if let Some(param) = self.expr_as_decl_ref(expr) {
-            self.fn_ir
-                .resolve_next_param(&param, &mut self.visited, |p| {
-                    if p.access == Access::Unknown {
-                        p.access = context;
-                    }
-                    p.is_index_base = true;
-                });
-            return;
-        }
-        self.visit_expr(expr, context);
-    }
-
-    fn visit_expr(&mut self, expr: &'tcx rustc_hir::Expr<'tcx>, context: Access) {
-        // Reached an argument used inside the rule body
-        if let Some(param) = self.expr_as_decl_ref(expr) {
-            let access = if context == Access::Borrow && self.is_moved(expr) {
-                Access::Move
-            } else {
-                context
-            };
-            self.fn_ir
-                .resolve_next_param(&param, &mut self.visited, |p| {
-                    if p.access == Access::Unknown {
-                        p.access = access;
-                    }
-                });
-            return;
-        }
-
-        match &expr.kind {
-            rustc_hir::ExprKind::MethodCall(_seg, receiver, args, _span) => {
-                let param_access = self.resolve_callee_param_access(expr);
-                self.visit_expr(
-                    receiver,
-                    param_access.first().copied().unwrap_or(Access::Unknown),
-                );
-                for (i, arg) in args.iter().enumerate() {
-                    let access = param_access.get(i + 1).copied().unwrap_or(Access::Borrow);
-                    self.visit_expr(arg, access);
-                }
-            }
-            rustc_hir::ExprKind::Call(callee, args) => {
-                if self.is_take(expr) && args.len() == 1 {
-                    self.visit_expr(&args[0], Access::Take);
-                } else {
-                    self.visit_expr(callee, context);
-                    let param_access = self.resolve_callee_param_access(expr);
-                    for (i, arg) in args.iter().enumerate() {
-                        let access = param_access.get(i).copied().unwrap_or(Access::Borrow);
-                        self.visit_expr(arg, access);
-                    }
-                }
-            }
-
-            rustc_hir::ExprKind::Assign(lhs, rhs, _)
-            | rustc_hir::ExprKind::AssignOp(_, lhs, rhs) => {
-                self.visit_expr(lhs, Access::BorrowMut);
-                self.visit_expr(rhs, Access::Borrow);
-            }
-
-            rustc_hir::ExprKind::AddrOf(_, rustc_hir::Mutability::Mut, inner) => {
-                self.visit_expr(
-                    inner,
-                    if context == Access::Take {
-                        Access::Take
-                    } else {
-                        Access::BorrowMut
-                    },
-                );
-            }
-            rustc_hir::ExprKind::AddrOf(_, rustc_hir::Mutability::Not, inner) => {
-                if let Some(param) = self.expr_as_decl_ref(inner) {
-                    self.fn_ir
-                        .resolve_next_param(&param, &mut self.visited, |p| {
-                            if p.access == Access::Unknown {
-                                p.access = if context == Access::Take {
-                                    Access::Take
-                                } else {
-                                    Access::Borrow
-                                };
-                            }
-                        });
-                    if context == Access::Take
-                        && let Some(info) = self
-                            .fn_ir
-                            .params
-                            .as_mut()
-                            .and_then(|params| params.get_mut(&param))
-                    {
-                        info.is_refcount_pointer = false;
-                    }
-                    return;
-                }
-                self.visit_expr(inner, Access::Borrow);
-            }
-
-            rustc_hir::ExprKind::Block(block, _) | rustc_hir::ExprKind::Loop(block, _, _, _) => {
-                for stmt in block.stmts {
-                    match &stmt.kind {
-                        rustc_hir::StmtKind::Let(local) => {
-                            if let Some(init) = local.init {
-                                self.visit_expr(init, Access::Borrow);
-                            }
-                        }
-                        rustc_hir::StmtKind::Expr(e) | rustc_hir::StmtKind::Semi(e) => {
-                            self.visit_expr(e, Access::Borrow);
-                        }
-                        _ => {}
-                    }
-                }
-                if let Some(e) = block.expr {
-                    self.visit_expr(e, context);
-                }
-            }
-
-            rustc_hir::ExprKind::If(cond, then_branch, else_branch) => {
-                self.visit_expr(cond, Access::Borrow);
-                self.visit_expr(then_branch, context);
-                if let Some(e) = else_branch {
-                    self.visit_expr(e, context);
-                }
-            }
-            rustc_hir::ExprKind::Match(scrutinee, arms, _) => {
-                self.visit_expr(scrutinee, Access::Borrow);
-                for arm in arms.iter() {
-                    if let Some(guard) = arm.guard {
-                        self.visit_expr(guard, Access::Borrow);
-                    }
-                    self.visit_expr(arm.body, context);
-                }
-            }
-
-            rustc_hir::ExprKind::Field(base, _) => {
-                if let Some(param) = self.expr_as_decl_ref(base) {
-                    self.fn_ir
-                        .resolve_next_param(&param, &mut self.visited, |p| {
-                            if p.access == Access::Unknown {
-                                p.access = context;
-                            }
-                        });
-                    return;
-                }
-                self.visit_expr(base, context);
-            }
-            rustc_hir::ExprKind::Unary(_, e)
-            | rustc_hir::ExprKind::Cast(e, _)
-            | rustc_hir::ExprKind::DropTemps(e)
-            | rustc_hir::ExprKind::Repeat(e, _) => {
-                self.visit_expr(e, context);
-            }
-            rustc_hir::ExprKind::Index(base, idx, _) => {
-                self.visit_expr_as_index_base(base, context);
-                self.visit_expr(idx, context);
-            }
-            rustc_hir::ExprKind::Binary(_, a, b) => {
-                self.visit_expr(a, context);
-                self.visit_expr(b, context);
-            }
-            rustc_hir::ExprKind::Tup(exprs) | rustc_hir::ExprKind::Array(exprs) => {
-                for e in exprs.iter() {
-                    self.visit_expr(e, context);
-                }
-            }
-            rustc_hir::ExprKind::Closure(closure) => {
-                self.visit_expr(self.tcx.hir_body(closure.body).value, context);
-            }
-
-            rustc_hir::ExprKind::Struct(_, fields, tail) => {
-                for f in fields.iter() {
-                    self.visit_expr(f.expr, context);
-                }
-                if let rustc_hir::StructTailExpr::Base(b) = tail {
-                    self.visit_expr(b, context);
-                }
-            }
-
-            rustc_hir::ExprKind::Lit(_)
-            | rustc_hir::ExprKind::Path(_)
-            | rustc_hir::ExprKind::Ret(None)
-            | rustc_hir::ExprKind::Break(_, None)
-            | rustc_hir::ExprKind::Continue(_) => {}
-
-            rustc_hir::ExprKind::Ret(Some(e)) | rustc_hir::ExprKind::Break(_, Some(e)) => {
-                self.visit_expr(e, Access::Borrow);
-            }
-
-            other => {
-                let span_str = self
-                    .tcx
-                    .sess
-                    .source_map()
-                    .span_to_diagnostic_string(expr.span);
-                panic!("visit_expr: unhandled {other:?} at {span_str}");
-            }
-        }
-    }
-
-    fn is_moved(&self, expr: &rustc_hir::Expr<'tcx>) -> bool {
-        let results = self.tcx.typeck(expr.hir_id.owner);
-        let borrowed = results
-            .expr_adjustments(expr)
-            .iter()
-            .any(|adj| matches!(adj.kind, rustc_middle::ty::adjustment::Adjust::Borrow(_)));
-        let param_env = self.tcx.param_env(expr.hir_id.owner.to_def_id());
-        !borrowed && !is_copy(self.tcx, param_env, results.expr_ty(expr))
-    }
-
-    fn expr_as_decl_ref(&self, expr: &rustc_hir::Expr<'_>) -> Option<String> {
-        if let rustc_hir::ExprKind::Path(rustc_hir::QPath::Resolved(_, path)) = &expr.kind
-            && let Some(seg) = path.segments.last()
-        {
-            let name = seg.ident.name.as_str().to_string();
-            if self.param_names.contains(&name) {
-                return Some(name);
-            }
-        }
-        None
-    }
-
-    fn resolve_callee_param_access(&self, call_expr: &rustc_hir::Expr<'tcx>) -> Vec<Access> {
-        let type_check_results = self.tcx.typeck(call_expr.hir_id.owner);
-
-        let param_types: Option<Vec<rustc_middle::ty::Ty<'tcx>>> =
-            if let Some(def_id) = type_check_results.type_dependent_def_id(call_expr.hir_id) {
-                let sig = self.tcx.fn_sig(def_id).skip_binder();
-                Some(sig.inputs().skip_binder().to_vec())
-            } else if let rustc_hir::ExprKind::Call(callee, _) = &call_expr.kind {
-                let callee_ty = type_check_results.expr_ty(callee);
-                match callee_ty.kind() {
-                    rustc_middle::ty::TyKind::FnDef(def_id, _) => {
-                        let sig = self.tcx.fn_sig(*def_id).skip_binder();
-                        Some(sig.inputs().skip_binder().to_vec())
-                    }
-                    rustc_middle::ty::TyKind::FnPtr(sig_tys, _) => {
-                        let sig = sig_tys.skip_binder();
-                        Some(sig.inputs().to_vec())
-                    }
-                    _ => panic!("Unhandled callee type"),
-                }
-            } else {
-                panic!("Unhandled call expression");
-            };
-
-        match param_types {
-            Some(types) => types.iter().map(|ty| Self::access_for_type(ty)).collect(),
-            None => Vec::new(),
-        }
-    }
-
-    fn is_take(&self, expr: &rustc_hir::Expr<'tcx>) -> bool {
-        if let rustc_hir::ExprKind::Call(callee, _) = &expr.kind
-            && let rustc_middle::ty::TyKind::FnDef(def_id, _) =
-                self.tcx.typeck(expr.hir_id.owner).expr_ty(callee).kind()
-        {
-            let name = self.tcx.item_name(*def_id);
-            return ["move_constructed", "move_constructed_unsafe"].contains(&name.as_str())
-                && self.tcx.crate_name(def_id.krate).as_str() == "libcc2rs";
-        }
-        false
-    }
-
-    fn access_for_type(ty: &rustc_middle::ty::Ty<'_>) -> Access {
-        match ty.kind() {
-            rustc_middle::ty::TyKind::Ref(_, _, rustc_middle::ty::Mutability::Mut) => {
-                Access::BorrowMut
-            }
-            rustc_middle::ty::TyKind::Ref(_, _, rustc_middle::ty::Mutability::Not) => {
-                Access::Borrow
-            }
-            rustc_middle::ty::TyKind::RawPtr(_, rustc_middle::ty::Mutability::Mut) => {
-                Access::BorrowMut
-            }
-            rustc_middle::ty::TyKind::RawPtr(_, rustc_middle::ty::Mutability::Not) => {
-                Access::Borrow
-            }
-            _ => Access::Borrow,
-        }
-    }
 }

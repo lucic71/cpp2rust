@@ -15,14 +15,14 @@ unsafe fn f1<T1>(ret: *mut *mut T1, a0: LvalueRef<T1>) {
     ret.write(a0.as_ptr())
 }
 
-fn f2<T1>(a0: *mut T1) -> LvalueRef<T1> {
-    ReferenceBinding::bind_lvalue(a0)
+unsafe fn f2<T1>(a0: LvalueRef<Const<*mut T1>>) -> LvalueRef<T1> {
+    ReferenceBinding::bind_lvalue(*a0.as_const_ptr())
 }
 
-fn f3<T1>(a0: *mut T1) -> LvalueRef<T1> {
-    ReferenceBinding::bind_lvalue(a0)
+unsafe fn f3<T1>(a0: LvalueRef<Const<*mut T1>>) -> LvalueRef<T1> {
+    ReferenceBinding::bind_lvalue(*a0.as_const_ptr())
 }
 
-unsafe fn f4<T1>(ret: *mut *mut T1, a0: *mut T1) {
-    ret.write(a0)
+unsafe fn f4<T1>(ret: *mut *mut T1, a0: LvalueRef<Const<*mut T1>>) {
+    ret.write(*a0.as_const_ptr())
 }

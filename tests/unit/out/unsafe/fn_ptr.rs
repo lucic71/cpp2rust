@@ -56,14 +56,14 @@ pub unsafe fn add_to_total_8(mut x: i32) {
 }
 pub unsafe fn pair_sum_9(p: ParameterObject<(i32, i32)>) -> i32 {
     let p = (p.as_ptr() as *mut (i32, i32));
-    return ((*(((&raw const (*(p as *const (i32, i32))).0).bind_lvalue_const()).as_ptr()
-        as *mut i32))
-        + (*(((&raw const (*(p as *const (i32, i32))).1).bind_lvalue_const()).as_ptr()
+    return ((*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).0).bind_lvalue_const())
+        .as_ptr() as *mut i32))
+        + (*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const()).as_ptr()
             as *mut i32)));
 }
 pub unsafe fn string_size_10(s: ParameterObject<Vec<libc::c_char>>) -> usize {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
-    return ((*s).len() - 1);
+    return ((&*(s).bind_lvalue_const().as_const_ptr()).len() - 1);
 }
 pub unsafe fn vector_sum_11(v: ParameterObject<CxxVector<i32>>) -> i32 {
     let v = (v.as_ptr() as *mut CxxVector<i32>);
@@ -120,10 +120,21 @@ unsafe fn main_0() -> i32 {
     let mut pf: Option<unsafe fn(ParameterObject<(i32, i32)>) -> i32> =
         Some(pair_sum_9 as unsafe fn(ParameterObject<(i32, i32)>) -> i32);
     {
+        temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: (i32, i32) = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_1, (&raw mut __tmp_1).write(((1), (2))));
+                temporary!(__tmp_1, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_1)).0,
+                        (temporary!(__tmp_2 = 1)).bind_rvalue(),
+                    );
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        &raw mut (*(&raw mut __tmp_1)).1,
+                        (temporary!(__tmp_3 = 2)).bind_rvalue(),
+                    )
+                });
                 (pf).unwrap()(ParameterObject::bind(&mut __tmp_1))
             }) == (3))
         )
@@ -131,12 +142,12 @@ unsafe fn main_0() -> i32 {
     let mut sf: Option<unsafe fn(ParameterObject<Vec<libc::c_char>>) -> usize> =
         Some(string_size_10 as unsafe fn(ParameterObject<Vec<libc::c_char>>) -> usize);
     {
-        temporary!(__tmp_2: Vec<libc::c_char> = ZeroInitialization::zero_init());
+        temporary!(__tmp_4: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
             (({
                 temporary!(
-                    __tmp_2,
-                    (&raw mut __tmp_2).write(
+                    __tmp_4,
+                    (&raw mut __tmp_4).write(
                         std::slice::from_raw_parts(
                             (c"abc".as_ptr()),
                             (0..)
@@ -147,27 +158,31 @@ unsafe fn main_0() -> i32 {
                         .to_vec(),
                     )
                 );
-                (sf).unwrap()(ParameterObject::bind(&mut __tmp_2))
+                (sf).unwrap()(ParameterObject::bind(&mut __tmp_4))
             }) == (3_usize))
         )
     };
     let mut vf: Option<unsafe fn(ParameterObject<CxxVector<i32>>) -> i32> =
         Some(vector_sum_11 as unsafe fn(ParameterObject<CxxVector<i32>>) -> i32);
     {
-        temporary!(__tmp_3: CxxVector<i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_5: CxxVector<i32> = ZeroInitialization::zero_init());
         assert!(
             (({
                 temporary!(
-                    __tmp_3,
+                    __tmp_5,
                     Constructor::construct(
-                        (&raw mut __tmp_3),
-                        (
-                            (&mut (CxxInitializerList::new((&mut ([1, 2,]) as *const i32), 2)))
-                                .bind_parameter_object(),
-                        )
+                        (&raw mut __tmp_5),
+                        ((&mut (CxxInitializerList::new(
+                            (&mut ([1, 2,]))
+                                .bind_lvalue_const()
+                                .as_const_ptr()
+                                .cast::<i32>(),
+                            2
+                        )))
+                            .bind_parameter_object(),)
                     )
                 );
-                (vf).unwrap()(ParameterObject::bind(&mut __tmp_3))
+                (vf).unwrap()(ParameterObject::bind(&mut __tmp_5))
             }) == (3))
         )
     };

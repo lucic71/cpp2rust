@@ -77,7 +77,7 @@ pub unsafe fn lehmer_3(mut sigma: *const u32, mut len: u32, mut code: *mut u32) 
                             __last.bind_lvalue_const(),
                         ) && !Cpp17EqualityComparable::is_equal(
                             Indirection::indirection(__it.bind_lvalue_const()),
-                            (&(*sigma.offset((i) as isize))).bind_lvalue_const(),
+                            (sigma.offset((i) as isize)).bind_lvalue_const(),
                         ) {
                             PrefixIncrement::prefix_increment(__it.bind_lvalue());
                         }
@@ -184,10 +184,14 @@ unsafe fn main_0() -> i32 {
     );
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     assert!(((sum_4(LvalueRef::bind(&mut v),)) == (6)));
     return 0;

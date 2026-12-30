@@ -33,65 +33,23 @@ TypeInfo ParseTypeInfoJSON(const llvm::json::Object &obj) {
   TypeInfo info;
   if (auto ty = obj.getString("type"))
     info.type = ty->str();
-  if (auto v = obj.getBoolean("is_refcount_pointer"))
-    info.is_refcount_pointer = *v;
-  if (auto v = obj.getBoolean("is_unsafe_pointer"))
-    info.is_unsafe_pointer = *v;
   if (auto v = obj.getInteger("generic"))
     info.generic = *v;
   if (auto v = obj.getBoolean("is_parameter_object"))
     info.is_parameter_object = *v;
-  if (auto marker = obj.getString("reference_marker")) {
-    info.reference_marker =
-        llvm::StringSwitch<std::optional<ReferenceMarker>>(*marker)
-            .Case("lvalue", ReferenceMarker::kLvalue)
-            .Case("lvalue_const", ReferenceMarker::kLvalueConst)
-            .Case("rvalue", ReferenceMarker::kRvalue)
-            .Case("rvalue_const", ReferenceMarker::kRvalueConst)
-            .Default(std::nullopt);
-    assert(info.reference_marker);
-  }
-  assert(!(info.is_refcount_pointer && info.is_unsafe_pointer));
   if (auto *arr = obj.getArray("derives")) {
     for (const auto &elem : *arr) {
       if (auto s = elem.getAsString())
         info.derives.emplace_back(s->str());
     }
   }
-  if (auto *elems = obj.getObject("elems")) {
-    auto kind = elems->getString("kind");
-    auto type = elems->getString("type");
-    assert(kind && type);
-    assert(*kind == "vec" || *kind == "array");
-    info.elems = Elems{*kind == "vec" ? ElemsKind::kVec : ElemsKind::kArray,
-                       type->str()};
-  }
   return info;
-}
-
-Access ParseAccessJSON(llvm::StringRef value) {
-  if (value == "borrow") {
-    return Access::kBorrow;
-  } else if (value == "borrow_mut") {
-    return Access::kBorrowMut;
-  } else if (value == "move") {
-    return Access::kMove;
-  } else if (value == "take") {
-    return Access::kTake;
-  } else {
-    llvm::errs() << "Invalid access value: " << value << '\n';
-    assert(0);
-    return Access::kBorrow;
-  }
 }
 
 PlaceholderFragment
 ParsePlaceholderFragmentJSON(const llvm::json::Object &obj) {
-  auto access = obj.getString("access");
   return {
       (unsigned)*obj.getInteger("arg"),
-      ParseAccessJSON(*access),
-      obj.getBoolean("is_index_base").value_or(false),
       obj.getBoolean("conditional").value_or(false),
   };
 }
@@ -244,21 +202,7 @@ void VaArgsFragment::dump() const { log() << "  va_args\n"; }
 void RetFragment::dump() const { log() << "  ret\n"; }
 
 void PlaceholderFragment::dump() const {
-  log() << "  placeholder: " << n;
-  switch (access) {
-  case Access::kBorrow:
-    log() << " (borrow)\n";
-    break;
-  case Access::kBorrowMut:
-    log() << " (borrow_mut)\n";
-    break;
-  case Access::kMove:
-    log() << " (move)\n";
-    break;
-  case Access::kTake:
-    log() << " (take)\n";
-    break;
-  }
+  log() << "  placeholder: " << n << '\n';
 }
 
 const PlaceholderFragment *MethodCallFragment::getReceiverPlaceholder() const {
@@ -412,15 +356,11 @@ bool ExprRule::takesAddress(clang::ASTContext &ctx, const clang::Expr *expr,
   if (i >= params.size()) {
     return false;
   }
-  if (!RuleRegistry::ParamIsPointer(ctx, expr, i)) {
+  if (!RuleRegistry::ParamBindsReference(ctx, expr, i)) {
     return false;
   }
-  if (arg->getType()->isPointerType()) {
-    return !RuleRegistry::ParamTakesPointerValue(expr, i);
-  }
-  return RuleRegistry::ParamIsPointer(ctx, expr, i) &&
-         !arg->getType()->isPointerType() &&
-         !RuleRegistry::MapsToPointer(ctx, arg->getType());
+  return !arg->getType()->isPointerType() ||
+         !RuleRegistry::ParamTakesPointerValue(expr, i);
 }
 
 bool ExprRule::takesTemporaryAddress(clang::ASTContext &ctx,
@@ -445,14 +385,6 @@ void GenericFragment::dump() const { log() << "  generic: " << n << '\n'; }
 
 void TypeInfo::dump() const {
   log() << type;
-  if (is_refcount_pointer)
-    log() << " [rc_ptr]";
-  if (is_unsafe_pointer)
-    log() << " [unsafe_ptr]";
-  if (elems)
-    log() << " [elems " << elems->type << ']';
-  if (reference_marker)
-    log() << " [" << GetBindMethod(*reference_marker) << ']';
   if (is_parameter_object)
     log() << " [parameter_object]";
   for (const auto &d : derives)

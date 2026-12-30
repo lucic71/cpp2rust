@@ -185,19 +185,34 @@ unsafe fn main_0() -> i32 {
     assert!(((m1.mark) == (1)));
     assert!(((m2.mark) == (10)));
     object!(t, ThrowingMove::constructor_1(1));
-    object!(t1, ThrowingMove::constructor_2(LvalueRef::bind(&t)));
+    object!(
+        t1,
+        ThrowingMove::constructor_2(LvalueRef::bind(
+            (((&mut t).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const ThrowingMove)
+        ))
+    );
     assert!(((t1.v) == (1)));
     assert!(((t1.copies) == (1)));
     assert!(((t1.moves) == (0)));
     assert!(((t.v) == (1)));
     object!(n, NoexceptMove::constructor_1(2));
-    object!(n1, NoexceptMove::constructor_3(RvalueRef::bind(&mut n)));
+    object!(
+        n1,
+        NoexceptMove::constructor_3(RvalueRef::bind(
+            (((&mut n).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *mut NoexceptMove)
+        ))
+    );
     assert!(((n1.v) == (2)));
     assert!(((n1.copies) == (0)));
     assert!(((n1.moves) == (1)));
     assert!(((n.v) == (0)));
     object!(g, MoveOnly::constructor_1(3));
-    object!(g1, MoveOnly::constructor_3(RvalueRef::bind(&mut g)));
+    object!(
+        g1,
+        MoveOnly::constructor_3(RvalueRef::bind(
+            (((&mut g).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *mut MoveOnly)
+        ))
+    );
     assert!(((g1.v) == (3)));
     assert!(((g.v) == (0)));
     object!(nv, (CxxVector<NoexceptMove>), |nv| Constructor::construct(

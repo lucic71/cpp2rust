@@ -34,7 +34,9 @@ pub fn test_1() {
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
-            ((Rc::new(RefCell::new(Box::<[_]>::from([1,])))).decay()),
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1,])))).as_pointer()).bind_lvalue_const()
+            ),
             1
         ))))
         .as_pointer())

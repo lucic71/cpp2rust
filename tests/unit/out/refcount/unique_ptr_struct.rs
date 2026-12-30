@@ -28,18 +28,44 @@ fn main_0() -> i32 {
     object!(p, (Option<Value<Point>>), |p| (p.clone())
         .write(Some(new_object::<Point, _, _>(Point { x: 3, y: 4 }))));
     {
-        field!(({ (*p.borrow()).as_pointer() }), x).with_mut(|__v| *__v = *__v + 10)
+        field!(
+            (p.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer()),
+            x
+        )
+        .with_mut(|__v| *__v = *__v + 10)
     };
-    field!(({ (*p.borrow()).as_pointer() }), y).write(
-        (({ (*p.borrow()).as_pointer() }).with(|__s| __s.x)
-            + ({ (*p.borrow()).as_pointer() }).with(|__s| __s.y)),
+    field!(
+        (p.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer()),
+        y
+    )
+    .write(
+        ((p.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+            .with(|__s| __s.x)
+            + (p.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .with(|__s| __s.y)),
     );
     let mut s: i32 = ({
         sum_0({
-            (*({ (*p.borrow()).as_pointer().bind_lvalue() })
+            (*((p.as_pointer())
+                .bind_lvalue_const()
                 .as_pointer()
-                .upgrade()
-                .deref())
+                .with(|__p: &Option<Value<Point>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
         })
     });
     assert!((s == 30));

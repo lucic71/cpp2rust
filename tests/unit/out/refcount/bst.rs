@@ -88,29 +88,54 @@ fn main_0() -> i32 {
             value: 4,
         })
     )));
-    let mut ptr1: Ptr<node_t> = (({ (*tree.borrow()).as_pointer().bind_lvalue() }).as_pointer());
+    let mut ptr1: Ptr<node_t> = (((tree.as_pointer())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__p: &Option<Value<node_t>>| __p.as_pointer())
+        .bind_lvalue())
+    .as_pointer());
     ptr1 = ({
         insert_1(
             (ptr1).clone(),
-            (({ (*n1.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+            (((n1.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<node_t>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         )
     });
     ptr1 = ({
         insert_1(
             (ptr1).clone(),
-            (({ (*n2.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+            (((n2.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<node_t>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         )
     });
     ptr1 = ({
         insert_1(
             (ptr1).clone(),
-            (({ (*n3.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+            (((n3.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<node_t>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         )
     });
     ptr1 = ({
         insert_1(
             (ptr1).clone(),
-            (({ (*n4.borrow()).as_pointer().bind_lvalue() }).as_pointer()),
+            (((n4.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<node_t>>| __p.as_pointer())
+                .bind_lvalue())
+            .as_pointer()),
         )
     });
     assert!(

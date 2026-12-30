@@ -17,7 +17,9 @@ pub fn test_errno_0() {
 }
 pub fn test_errno_preserved_across_strdup_1() {
     libcc2rs::cpp2rust_errno().write(99);
-    let mut d: Ptr<i8> = libcc2rs::c_strdup((Ptr::<i8>::from_string_literal(b"hello")));
+    let mut d: Ptr<i8> = libcc2rs::c_strdup(
+        (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue())),
+    );
     assert!((!((d).is_null())));
     assert!(((libcc2rs::cpp2rust_errno().read()) == 99));
     libcc2rs::c_free(((d).to_any()));
@@ -25,13 +27,17 @@ pub fn test_errno_preserved_across_strdup_1() {
 }
 pub fn test_errno_from_fseek_2() {
     libcc2rs::cpp2rust_errno().write(0);
-    let mut r: i32 = match ((libcc2rs::C_STDIN.with(|__f| __f.as_pointer()).bind_lvalue())
-        .as_pointer()
-        .read())
-    .with_mut(|__v: &mut CFile| __v.seek((0_i64), (::libc::SEEK_SET)))
-    {
-        -1 => -1,
-        _ => 0,
+    let mut r: i32 = {
+        let __offset = (0_i64);
+        let __whence = (::libc::SEEK_SET);
+        match ((libcc2rs::C_STDIN.with(|__f| __f.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .read())
+        .with_mut(|__f| __f.seek(__offset, __whence))
+        {
+            -1 => -1,
+            _ => 0,
+        }
     };
     assert!((r == -1_i32));
     assert!(((libcc2rs::cpp2rust_errno().read()) == libc::ESPIPE));

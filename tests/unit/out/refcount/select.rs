@@ -15,7 +15,7 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((0..2).map(|_| 0_i32).collect::<Box<[i32]>>()));
     assert!(
         ({
-            let mut __tmp_0 = { fds.decay() };
+            let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
                     (__tmp_0).write(FdRegistry::register(__r));
@@ -168,7 +168,7 @@ fn main_0() -> i32 {
     );
     assert!(
         (match FdRegistry::with_fd(({ (*fds.borrow())[(1) as usize] }), |__fd| {
-            ((Ptr::<i8>::from_string_literal(b"x")).to_any())
+            ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue())).to_any())
                 .reinterpret_cast::<u8>()
                 .with_slice((1_usize), |__buf| nix::unistd::write(__fd, __buf))
         }) {

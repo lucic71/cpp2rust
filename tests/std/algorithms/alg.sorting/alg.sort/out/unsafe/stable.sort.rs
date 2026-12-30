@@ -35,7 +35,10 @@ pub unsafe fn test_1() {
                     p4_function_pointer_Item { key: 3, payload: 2 },
                     p4_function_pointer_Item { key: 2, payload: 3 },
                     p4_function_pointer_Item { key: 1, payload: 4 },
-                ]) as *const p4_function_pointer_Item),
+                ]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<p4_function_pointer_Item>(),
                 5,
             )))
                 .bind_parameter_object(),),
@@ -139,10 +142,14 @@ impl p4_function_object_Descending {
 pub unsafe fn test_2() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([2, 5, 1, 4, 3,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([2, 5, 1, 4, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_2: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
@@ -192,10 +199,14 @@ impl p4_int_result_ByRemainder {
 pub unsafe fn test_3() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([5, 3, 4, 6, 7,]) as *const i32), 5)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([5, 3, 4, 6, 7,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            5
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_4: RandomAccessIterator<i32> = ZeroInitialization::zero_init());

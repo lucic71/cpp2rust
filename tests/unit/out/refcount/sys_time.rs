@@ -160,97 +160,13 @@ pub fn test_strftime_5() {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..64).map(|_| 0_i8).collect::<Box<[i8]>>()));
     assert!(
         ({
-            let mut __tmp_4 = { buf.decay() };
+            let mut __tmp_4 = { decay_copy(buf.as_pointer().bind_lvalue()) };
             let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
             let __text = match __dt {
-                Ok(__d) => {
-                    (Ptr::<i8>::from_string_literal(b"%Y-%m-%d %H:%M:%S")).with_c_bytes(|__fmt| {
-                        __fmt
-                            .utf8_chunks()
-                            .map(|__c| {
-                                jiff::fmt::strtime::format(__c.valid(), __d)
-                                    .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                            .map_or(Vec::new(), |__v| __v.concat())
-                    })
-                }
-                Err(_) => Vec::new(),
-            };
-            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
-                0
-            } else {
-                (__tmp_4).write_c_bytes(&__text);
-                elem!((__tmp_4), __text.len()).write(0);
-                __text.len()
-            }
-        } > 0_usize)
-    );
-    printf!(b"%s\n", buf.decay());
-    assert!(
-        ({
-            let mut __tmp_5 = { buf.decay() };
-            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
-            let __text = match __dt {
-                Ok(__d) => {
-                    (Ptr::<i8>::from_string_literal(b"%a, %d %b %Y %T")).with_c_bytes(|__fmt| {
-                        __fmt
-                            .utf8_chunks()
-                            .map(|__c| {
-                                jiff::fmt::strtime::format(__c.valid(), __d)
-                                    .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                            .map_or(Vec::new(), |__v| __v.concat())
-                    })
-                }
-                Err(_) => Vec::new(),
-            };
-            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
-                0
-            } else {
-                (__tmp_5).write_c_bytes(&__text);
-                elem!((__tmp_5), __text.len()).write(0);
-                __text.len()
-            }
-        } > 0_usize)
-    );
-    printf!(b"%s\n", buf.decay());
-    assert!(
-        ({
-            let mut __tmp_6 = { buf.decay() };
-            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
-            let __text = match __dt {
-                Ok(__d) => {
-                    (Ptr::<i8>::from_string_literal(b"day %j 100%%")).with_c_bytes(|__fmt| {
-                        __fmt
-                            .utf8_chunks()
-                            .map(|__c| {
-                                jiff::fmt::strtime::format(__c.valid(), __d)
-                                    .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                            .map_or(Vec::new(), |__v| __v.concat())
-                    })
-                }
-                Err(_) => Vec::new(),
-            };
-            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
-                0
-            } else {
-                (__tmp_6).write_c_bytes(&__text);
-                elem!((__tmp_6), __text.len()).write(0);
-                __text.len()
-            }
-        } > 0_usize)
-    );
-    printf!(b"%s\n", buf.decay());
-    assert!(
-        ({
-            let mut __tmp_7 = { buf.decay() };
-            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
-            let __text = match __dt {
-                Ok(__d) => (Ptr::<i8>::from_string_literal(b"%e")).with_c_bytes(|__fmt| {
+                Ok(__d) => (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"%Y-%m-%d %H:%M:%S").bind_lvalue(),
+                ))
+                .with_c_bytes(|__fmt| {
                     __fmt
                         .utf8_chunks()
                         .map(|__c| {
@@ -265,20 +181,80 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_7).write_c_bytes(&__text);
-                elem!((__tmp_7), __text.len()).write(0);
+                (__tmp_4).write_c_bytes(&__text);
+                elem!((__tmp_4), __text.len()).write(0);
                 __text.len()
             }
         } > 0_usize)
     );
-    printf!(b"%s\n", buf.decay());
+    printf!(b"%s\n", decay_copy(buf.as_pointer().bind_lvalue()));
     assert!(
         ({
-            let mut __tmp_8 = { buf.decay() };
+            let mut __tmp_5 = { decay_copy(buf.as_pointer().bind_lvalue()) };
             let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
             let __text = match __dt {
-                Ok(__d) => {
-                    (Ptr::<i8>::from_string_literal(b"\xff%Y\xc3\xa9")).with_c_bytes(|__fmt| {
+                Ok(__d) => (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"%a, %d %b %Y %T").bind_lvalue(),
+                ))
+                .with_c_bytes(|__fmt| {
+                    __fmt
+                        .utf8_chunks()
+                        .map(|__c| {
+                            jiff::fmt::strtime::format(__c.valid(), __d)
+                                .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
+                        })
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_or(Vec::new(), |__v| __v.concat())
+                }),
+                Err(_) => Vec::new(),
+            };
+            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
+                0
+            } else {
+                (__tmp_5).write_c_bytes(&__text);
+                elem!((__tmp_5), __text.len()).write(0);
+                __text.len()
+            }
+        } > 0_usize)
+    );
+    printf!(b"%s\n", decay_copy(buf.as_pointer().bind_lvalue()));
+    assert!(
+        ({
+            let mut __tmp_6 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
+            let __text = match __dt {
+                Ok(__d) => (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"day %j 100%%").bind_lvalue(),
+                ))
+                .with_c_bytes(|__fmt| {
+                    __fmt
+                        .utf8_chunks()
+                        .map(|__c| {
+                            jiff::fmt::strtime::format(__c.valid(), __d)
+                                .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
+                        })
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_or(Vec::new(), |__v| __v.concat())
+                }),
+                Err(_) => Vec::new(),
+            };
+            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
+                0
+            } else {
+                (__tmp_6).write_c_bytes(&__text);
+                elem!((__tmp_6), __text.len()).write(0);
+                __text.len()
+            }
+        } > 0_usize)
+    );
+    printf!(b"%s\n", decay_copy(buf.as_pointer().bind_lvalue()));
+    assert!(
+        ({
+            let mut __tmp_7 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
+            let __text = match __dt {
+                Ok(__d) => (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%e").bind_lvalue()))
+                    .with_c_bytes(|__fmt| {
                         __fmt
                             .utf8_chunks()
                             .map(|__c| {
@@ -287,8 +263,37 @@ pub fn test_strftime_5() {
                             })
                             .collect::<Result<Vec<_>, _>>()
                             .map_or(Vec::new(), |__v| __v.concat())
-                    })
-                }
+                    }),
+                Err(_) => Vec::new(),
+            };
+            if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
+                0
+            } else {
+                (__tmp_7).write_c_bytes(&__text);
+                elem!((__tmp_7), __text.len()).write(0);
+                __text.len()
+            }
+        } > 0_usize)
+    );
+    printf!(b"%s\n", decay_copy(buf.as_pointer().bind_lvalue()));
+    assert!(
+        ({
+            let mut __tmp_8 = { decay_copy(buf.as_pointer().bind_lvalue()) };
+            let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
+            let __text = match __dt {
+                Ok(__d) => (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"\xff%Y\xc3\xa9").bind_lvalue(),
+                ))
+                .with_c_bytes(|__fmt| {
+                    __fmt
+                        .utf8_chunks()
+                        .map(|__c| {
+                            jiff::fmt::strtime::format(__c.valid(), __d)
+                                .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
+                        })
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_or(Vec::new(), |__v| __v.concat())
+                }),
                 Err(_) => Vec::new(),
             };
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
@@ -302,9 +307,11 @@ pub fn test_strftime_5() {
     );
     assert!(
         ({
-            let mut __it1 = (buf.decay()).to_c_string_iterator();
-            let mut __it2 =
-                (Ptr::<i8>::from_string_literal(b"\xff2024\xc3\xa9")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
+            let mut __it2 = (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"\xff2024\xc3\xa9").bind_lvalue(),
+            ))
+            .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -321,19 +328,22 @@ pub fn test_strftime_5() {
         Rc::new(RefCell::new((0..4).map(|_| 0_i8).collect::<Box<[i8]>>()));
     assert!(
         ({
-            let mut __tmp_9 = { small.decay() };
+            let mut __tmp_9 = { decay_copy(small.as_pointer().bind_lvalue()) };
             let __dt = (tm.as_pointer()).with(|__tm| __tm.to_civil());
             let __text = match __dt {
-                Ok(__d) => (Ptr::<i8>::from_string_literal(b"%Y-%m-%d")).with_c_bytes(|__fmt| {
-                    __fmt
-                        .utf8_chunks()
-                        .map(|__c| {
-                            jiff::fmt::strtime::format(__c.valid(), __d)
-                                .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
+                Ok(__d) => {
+                    (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"%Y-%m-%d").bind_lvalue()))
+                        .with_c_bytes(|__fmt| {
+                            __fmt
+                                .utf8_chunks()
+                                .map(|__c| {
+                                    jiff::fmt::strtime::format(__c.valid(), __d)
+                                        .map(|__s| [__s.as_bytes(), __c.invalid()].concat())
+                                })
+                                .collect::<Result<Vec<_>, _>>()
+                                .map_or(Vec::new(), |__v| __v.concat())
                         })
-                        .collect::<Result<Vec<_>, _>>()
-                        .map_or(Vec::new(), |__v| __v.concat())
-                }),
+                }
                 Err(_) => Vec::new(),
             };
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 4]>()) {

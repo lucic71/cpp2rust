@@ -63,18 +63,26 @@ pub unsafe fn make_0(__return: *mut Outer, calls: LvalueRef<i32>) {
     {
         Constructor::construct(
             (&raw mut (*__return).values),
-            (
-                (&mut (CxxInitializerList::new((&mut ([1, 2, 3]) as *const i32), 3)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([1, 2, 3]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                3,
+            )))
+                .bind_parameter_object(),),
         );
         {
             Constructor::construct(
                 (&raw mut (*&raw mut (*__return).inner).values),
-                (
-                    (&mut (CxxInitializerList::new((&mut ([4, 5, 6]) as *const i32), 3)))
-                        .bind_parameter_object(),
-                ),
+                ((&mut (CxxInitializerList::new(
+                    (&mut ([4, 5, 6]))
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        .cast::<i32>(),
+                    3,
+                )))
+                    .bind_parameter_object(),),
             );
         };
         (&raw mut (*__return).name).write(std::mem::transmute(*b"abc\0\0\0\0\0"));
@@ -160,18 +168,26 @@ unsafe fn main_0() -> i32 {
             &(*(temporary!(__tmp_4, {
                 Constructor::construct(
                     (&raw mut (*&raw mut __tmp_4).values),
-                    (
-                        (&mut (CxxInitializerList::new((&mut ([7]) as *const i32), 1)))
-                            .bind_parameter_object(),
-                    ),
+                    ((&mut (CxxInitializerList::new(
+                        (&mut ([7]))
+                            .bind_lvalue_const()
+                            .as_const_ptr()
+                            .cast::<i32>(),
+                        1,
+                    )))
+                        .bind_parameter_object(),),
                 );
                 {
                     Constructor::construct(
                         (&raw mut (*&raw mut (*&raw mut __tmp_4).inner).values),
-                        (
-                            (&mut (CxxInitializerList::new((&mut ([8, 9]) as *const i32), 2)))
-                                .bind_parameter_object(),
-                        ),
+                        ((&mut (CxxInitializerList::new(
+                            (&mut ([8, 9]))
+                                .bind_lvalue_const()
+                                .as_const_ptr()
+                                .cast::<i32>(),
+                            2,
+                        )))
+                            .bind_parameter_object(),),
                     );
                 };
                 (&raw mut (*&raw mut __tmp_4).name).write(std::mem::transmute(*b"x\0\0\0\0\0\0\0"));

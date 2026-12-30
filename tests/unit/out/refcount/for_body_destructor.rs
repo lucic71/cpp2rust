@@ -119,9 +119,11 @@ fn main_0() -> i32 {
                 }
                 let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2])));
                 {
-                    let __begin2: Value<Ptr<i32>> = Rc::new(RefCell::new(values.decay()));
-                    let __end2: Value<Ptr<i32>> =
-                        Rc::new(RefCell::new(values.decay().offset((2_i64) as isize)));
+                    let __begin2: Value<Ptr<i32>> =
+                        Rc::new(RefCell::new(decay_copy(values.as_pointer().bind_lvalue())));
+                    let __end2: Value<Ptr<i32>> = Rc::new(RefCell::new(
+                        decay_copy(values.as_pointer().bind_lvalue()).offset((2_i64) as isize),
+                    ));
                     'loop_: for _ in Iterator::new(
                         (__begin2.as_pointer()).bind_lvalue(),
                         (__end2.as_pointer()).bind_lvalue_const(),

@@ -16,10 +16,14 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(v, (CxxVector<bool>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([true,]) as *const bool), 1)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([true,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<bool>(),
+            1
+        )))
+            .bind_parameter_object(),)
     ));
     {
         temporary!(__tmp_0: VectorBoolReference = ZeroInitialization::zero_init());

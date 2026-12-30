@@ -53,16 +53,27 @@ pub fn add_to_total_8(mut x: i32) {
 }
 pub fn pair_sum_9(p: ParameterObject<(Value<i32>, Value<i32>)>) -> i32 {
     let p = p.as_pointer();
-    return ((({ (*p.upgrade().deref()).0.as_pointer().bind_lvalue_const() })
+    return (((((p).clone())
+        .bind_lvalue_const()
         .as_pointer()
-        .read())
-        + (({ (*p.upgrade().deref()).1.as_pointer().bind_lvalue_const() })
+        .with(|__p| __p.0.as_pointer())
+        .bind_lvalue_const())
+    .as_pointer()
+    .read())
+        + ((((p).clone())
+            .bind_lvalue_const()
             .as_pointer()
-            .read()));
+            .with(|__p| __p.1.as_pointer())
+            .bind_lvalue_const())
+        .as_pointer()
+        .read()));
 }
 pub fn string_size_10(s: ParameterObject<Vec<i8>>) -> usize {
     let s = s.as_pointer();
-    return ((*s.upgrade().deref()).len() - 1);
+    return ((s).clone())
+        .bind_lvalue_const()
+        .as_pointer()
+        .with(|__v| __v.len() - 1);
 }
 pub fn vector_sum_11(v: ParameterObject<CxxVector<i32>>) -> i32 {
     let v = v.as_pointer();
@@ -123,8 +134,14 @@ fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_1,
-                    (__tmp_1.as_pointer())
-                        .write((Rc::new(RefCell::new((1))), Rc::new(RefCell::new((2)))))
+                    (__tmp_1.as_pointer()).write((
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
+                        ),
+                        new_object::<i32, _, _>(
+                            ((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()
+                        ),
+                    ))
                 );
                 pf.call(ParameterObject::bind(__tmp_1.as_pointer()))
             }) == 3)
@@ -137,7 +154,10 @@ fn main_0() -> i32 {
         assert!(
             (({
                 temporary!(__tmp_2, {
-                    let mut __bytes = (Ptr::<i8>::from_string_literal(b"abc")).to_c_bytes();
+                    let mut __bytes = (decay_copy(
+                        Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const(),
+                    ))
+                    .to_c_bytes();
                     __bytes.push(0);
                     (__tmp_2.as_pointer()).write(__bytes)
                 });
@@ -156,7 +176,10 @@ fn main_0() -> i32 {
                     Constructor::construct(
                         (__tmp_3.as_pointer()),
                         (((Rc::new(RefCell::new(CxxInitializerList::new(
-                            ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).decay()),
+                            decay_copy(
+                                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).as_pointer())
+                                    .bind_lvalue_const()
+                            ),
                             2
                         ))))
                         .as_pointer())

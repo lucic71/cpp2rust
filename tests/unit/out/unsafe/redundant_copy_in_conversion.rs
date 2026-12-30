@@ -25,12 +25,14 @@ pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<(i32, i32)>>) -> 
                 .bind_lvalue_const(),
             )
         } {
-            (*(((&raw const (*((*temporary!(
+            (*(((&raw const (*(*temporary!(
                 __tmp_1,
                 (&raw mut __tmp_1)
                     .write(Indirection::indirection((it).bind_lvalue_const()).as_ptr())
-            )) as *const (i32, i32)))
-                .1)
+            ))
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut i32))
         } else {
@@ -46,11 +48,14 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(m, (Map<i32, (i32, i32)>), |m| (m).write(Map::new()));
-    (*(((m).subscript_move((&mut (0)), || 0_i32)).as_ptr() as *mut i32)) = 1;
+    (*(((*(&mut m).bind_lvalue().as_ptr())
+        .subscript_move((&mut (0)).bind_rvalue().as_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 1;
     object!(end, (BidirectionalIterator<(i32, i32)>), |end| (end)
-        .write((m).end()));
-    object!(it0, (BidirectionalIterator<(i32, i32)>), |it0| (it0)
-        .write((m).find(&(0))));
+        .write((*(&mut m).bind_lvalue().as_ptr()).end()));
+    object!(it0, (BidirectionalIterator<(i32, i32)>), |it0| (it0).write(
+        (*(&mut m).bind_lvalue().as_ptr()).find(&*(&mut (0)).bind_lvalue_const().as_const_ptr())
+    ));
     object!(const_it, (BidirectionalIterator<(i32, i32)>), |const_it| {
         Constructor::construct((const_it), ((&mut it0).bind_lvalue_const(),))
     });
@@ -90,10 +95,14 @@ unsafe fn main_0() -> i32 {
     assert!(((r) == (2)));
     object!(values, (CxxVector<u32>), |values| Constructor::construct(
         (values),
-        (
-            (&mut (CxxInitializerList::new((&mut ([7_u32, 8_u32, 9_u32,]) as *const u32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([7_u32, 8_u32, 9_u32,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<u32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     object!(middle, (RandomAccessIterator<u32>), |middle| {
         temporary!(__tmp_4: RandomAccessIterator<u32> = ZeroInitialization::zero_init());

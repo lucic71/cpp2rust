@@ -9,12 +9,12 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn fn_0(__return: *mut Option<Box<i32>>, u: ParameterObject<Option<Box<i32>>>) {
     let u = (u.as_ptr() as *mut Option<Box<i32>>);
-    (*(((*u)
+    (*(((*(u).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
     .as_ptr() as *mut i32)) = 10;
-    (__return).write((*u).take());
+    (__return).write((*(u).bind_rvalue().as_ptr()).take());
     return;
 }
 pub fn main() {
@@ -29,16 +29,16 @@ unsafe fn main_0() -> i32 {
         _,
         _,
     >(8))));
-    (*(((f)
+    (*(((*(&mut f).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
     .as_ptr() as *mut i32)) = 9;
-    let mut f_ptr1: *mut i32 = (f)
+    let mut f_ptr1: *mut i32 = (*(&mut f).bind_lvalue_const().as_const_ptr().cast_mut())
         .as_deref_mut()
         .map_or(::std::ptr::null_mut(), |v| v as *mut i32);
     (*f_ptr1) = 10;
-    let mut f_ptr2: *mut i32 = (&mut (*(((f)
+    let mut f_ptr2: *mut i32 = (&mut (*(((*(&mut f).bind_lvalue_const().as_const_ptr())
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
         .bind_lvalue())
@@ -46,32 +46,35 @@ unsafe fn main_0() -> i32 {
     (*f_ptr2) = 11;
     {
         temporary!(__tmp_0: Option<Box<i32>> = ZeroInitialization::zero_init());
-        {
-            (f) = (*(temporary!(
+        <Option<Box<i32>> as MoveAssignable>::move_assign(
+            (&mut f).bind_lvalue(),
+            (temporary!(
                 __tmp_0,
                 (&raw mut __tmp_0).write(Some(new_object::<i32, _, _>(9)))
-            )))
-            .take();
-            (&raw mut (f)).bind_lvalue()
-        }
+            ))
+            .bind_rvalue(),
+        )
     };
     {
         temporary!(__tmp_2: Option<Box<i32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_1: Option<Box<i32>> = ZeroInitialization::zero_init());
-        {
-            (f) = (*(temporary!(
+        <Option<Box<i32>> as MoveAssignable>::move_assign(
+            (&mut f).bind_lvalue(),
+            (temporary!(
                 __tmp_1,
                 ({
-                    temporary!(__tmp_2, (&raw mut __tmp_2).write((f).take()));
+                    temporary!(
+                        __tmp_2,
+                        (&raw mut __tmp_2).write((*(&mut f).bind_rvalue().as_ptr()).take())
+                    );
                     fn_0(&raw mut __tmp_1, ParameterObject::bind(&mut __tmp_2))
                 })
-            )))
-            .take();
-            (&raw mut (f)).bind_lvalue()
-        }
+            ))
+            .bind_rvalue(),
+        )
     };
     assert!(
-        (((f)
+        (((*(&mut f).bind_lvalue_const().as_const_ptr())
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
             .bind_lvalue()

@@ -56,18 +56,26 @@ pub unsafe fn make_0(__return: *mut Outer) {
     {
         Constructor::construct(
             (&raw mut (*__return).values),
-            (
-                (&mut (CxxInitializerList::new((&mut ([1, 2, 3]) as *const i32), 3)))
-                    .bind_parameter_object(),
-            ),
+            ((&mut (CxxInitializerList::new(
+                (&mut ([1, 2, 3]))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<i32>(),
+                3,
+            )))
+                .bind_parameter_object(),),
         );
         {
             Constructor::construct(
                 (&raw mut (*&raw mut (*__return).inner).values),
-                (
-                    (&mut (CxxInitializerList::new((&mut ([4, 5, 6]) as *const i32), 3)))
-                        .bind_parameter_object(),
-                ),
+                ((&mut (CxxInitializerList::new(
+                    (&mut ([4, 5, 6]))
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        .cast::<i32>(),
+                    3,
+                )))
+                    .bind_parameter_object(),),
             );
         };
     };

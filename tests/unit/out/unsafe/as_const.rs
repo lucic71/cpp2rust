@@ -53,13 +53,31 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     let mut s: S = S { v: 7 };
     assert!(((S::f_1(LvalueRef::bind(&raw mut s),) as i32) == (Overload_kMutableOverload as i32)));
-    assert!(((S::f_2(LvalueRef::bind(&raw const s),) as i32) == (Overload_kConstOverload as i32)));
+    assert!(
+        ((S::f_2(LvalueRef::bind(
+            &raw const (*(((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr()
+                as *const S))
+        ),) as i32)
+            == (Overload_kConstOverload as i32))
+    );
     assert!(((g_0(LvalueRef::bind(&mut s),) as i32) == (Overload_kMutableOverload as i32)));
-    assert!(((g_1(LvalueRef::bind(&s),) as i32) == (Overload_kConstOverload as i32)));
+    assert!(
+        ((g_1(LvalueRef::bind(
+            (((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const S)
+        ),) as i32)
+            == (Overload_kConstOverload as i32))
+    );
     (*((S::value_ref_3(LvalueRef::bind(&raw mut s))).as_ptr() as *mut i32)) = 9;
     assert!(((s.v) == (9)));
-    assert!(((S::value_ref_4(LvalueRef::bind(&raw const s),).read()) == (9)));
-    let cs: *const S = &s;
+    assert!(
+        ((S::value_ref_4(LvalueRef::bind(
+            &raw const (*(((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr()
+                as *const S))
+        ),)
+        .read())
+            == (9))
+    );
+    let cs: *const S = (((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const S);
     assert!(
         ((S::f_2(LvalueRef::bind(&raw const (*cs)),) as i32) == (Overload_kConstOverload as i32))
     );

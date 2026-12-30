@@ -105,7 +105,7 @@ impl Owner {
     pub unsafe fn value(this: LvalueRef<Self>) -> LvalueRef<Const<i32>> {
         let this = (this.as_ptr() as *mut Owner);
         return LvalueRef::bind(
-            &(*((*this).ptr)
+            &(*(*(&mut (*this).ptr).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |v| {
                     v as *const Temporary as *mut Temporary
@@ -115,7 +115,7 @@ impl Owner {
     }
     pub unsafe fn constructor_4(this: *mut Self, _a0: RvalueRef<Owner>) {
         let _a0 = (_a0.as_ptr() as *mut Owner);
-        (&raw mut (*this).ptr).write(((*_a0).ptr).take());
+        (&raw mut (*this).ptr).write((*(&mut (*_a0).ptr).bind_rvalue().as_ptr()).take());
     }
 }
 #[repr(C)]
@@ -194,8 +194,15 @@ pub static mut global_temporary_14: std::cell::LazyCell<(BidirectionalIterator<(
             {
                 let __args = make_temporary_5().n;
                 (&raw mut __v).write(
-                    (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7)).try_emplace(
-                        (*std::cell::LazyCell::force_mut(&mut *&raw mut global_key_8)),
+                    (*(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7)))
+                        .bind_lvalue()
+                        .as_ptr())
+                    .try_emplace(
+                        copy_constructed(
+                            (&(*std::cell::LazyCell::force_mut(&mut *&raw mut global_key_8)))
+                                .bind_lvalue_const()
+                                .as_const_ptr(),
+                        ),
                         || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
                     ),
                 )
@@ -216,8 +223,15 @@ pub static mut global_conditional_15: std::cell::LazyCell<(
                 (*(*std::cell::LazyCell::force_mut(&mut *&raw mut global_b_12)).prefix_inc())
             };
             (&raw mut __v).write(
-                (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7)).try_emplace(
-                    (*std::cell::LazyCell::force_mut(&mut *&raw mut conditional_key_9)),
+                (*(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7)))
+                    .bind_lvalue()
+                    .as_ptr())
+                .try_emplace(
+                    copy_constructed(
+                        (&(*std::cell::LazyCell::force_mut(&mut *&raw mut conditional_key_9)))
+                            .bind_lvalue_const()
+                            .as_const_ptr(),
+                    ),
                     || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
                 ),
             )
@@ -233,25 +247,33 @@ pub static mut global_owned_16: std::cell::LazyCell<(BidirectionalIterator<(i32,
                 let mut __v: (BidirectionalIterator<(i32, i32)>, bool) =
                     ZeroInitialization::zero_init();
                 {
-                    let __args = (*(*temporary!(
+                    let __args = (*(*(temporary!(
                         __tmp_0,
                         (&raw mut __tmp_0).write(Some(new_object::<Temporary, _, _>(())))
                     ))
+                    .bind_lvalue_const()
+                    .as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |v| {
                         v as *const Temporary as *mut Temporary
                     }))
                     .n;
                     (&raw mut __v).write(
-                        (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7))
-                            .try_emplace(
-                                (*std::cell::LazyCell::force_mut(&mut *&raw mut owned_key_10)),
-                                || {
-                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                        __args,
-                                    )
-                                },
+                        (*(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_values_7)))
+                            .bind_lvalue()
+                            .as_ptr())
+                        .try_emplace(
+                            copy_constructed(
+                                (&(*std::cell::LazyCell::force_mut(&mut *&raw mut owned_key_10)))
+                                    .bind_lvalue_const()
+                                    .as_const_ptr(),
                             ),
+                            || {
+                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                    __args,
+                                )
+                            },
+                        ),
                     )
                 };
                 __v
@@ -270,20 +292,22 @@ unsafe fn main_0() -> i32 {
         assert!(
             ((*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                 &mut *&raw mut global_temporary_14
-            ))
-                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                .1)
+            )))
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_1,
                     (&raw mut __tmp_1).write(
                         Indirection::indirection(
                             (&mut (*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                                 &mut *&raw mut global_temporary_14
-                            ))
-                                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                .0)
+                            )))
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, i32)>)))
@@ -291,8 +315,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (5)))
@@ -303,20 +329,22 @@ unsafe fn main_0() -> i32 {
         assert!(
             ((*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                 &mut *&raw mut global_owned_16
-            ))
-                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                .1)
+            )))
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_2,
                     (&raw mut __tmp_2).write(
                         Indirection::indirection(
                             (&mut (*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                                 &mut *&raw mut global_owned_16
-                            ))
-                                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                .0)
+                            )))
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, i32)>)))
@@ -324,8 +352,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (5)))
@@ -336,20 +366,22 @@ unsafe fn main_0() -> i32 {
         assert!(
             ((((*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                 &mut *&raw mut global_conditional_15
-            ))
-                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                .1)
+            )))
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_3,
                     (&raw mut __tmp_3).write(
                         Indirection::indirection(
                             (&mut (*(((&raw const (*(&mut (*std::cell::LazyCell::force_mut(
                                 &mut *&raw mut global_conditional_15
-                            ))
-                                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                .0)
+                            )))
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, i32)>)))
@@ -357,8 +389,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (1)))
@@ -379,9 +413,10 @@ unsafe fn main_0() -> i32 {
                     <LvalueRef<i32>>::bind(&mut counter),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_4 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -397,10 +432,13 @@ unsafe fn main_0() -> i32 {
                 <RvalueRef<i32>>::bind(temporary!(__tmp_5 = 2)),
             );
             (hit).write(
-                (*((receiver_2(LvalueRef::bind(&mut m))).as_ptr() as *mut Map<i32, (i32, Item)>))
-                    .try_emplace((key), || {
-                        map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                    }),
+                (*((receiver_2(LvalueRef::bind(&mut m))).as_ptr() as *mut Map<i32, (i32, Item)>)
+                    .bind_lvalue()
+                    .as_ptr())
+                .try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ),
             )
         }
     });
@@ -408,9 +446,7 @@ unsafe fn main_0() -> i32 {
         (((((counter) == (4))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut made_0)) == (0)))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut visits_1)) == (2)))
-            && (!(*(((&raw const (*(&mut hit
-                as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                .1)
+            && (!(*(((&raw const (*(&mut hit).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))))
     );
@@ -425,17 +461,16 @@ unsafe fn main_0() -> i32 {
                     <LvalueRef<i32>>::bind(&mut (*counter.prefix_inc())),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_6 = 2)),
                 );
-                (inserted).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (inserted).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             }
         }
     );
     assert!(
         ((((counter) == (7)) && ((*std::cell::LazyCell::force_mut(&mut *&raw mut made_0)) == (1)))
-            && (*(((&raw const (*(&mut inserted
-                as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                .1)
+            && (*(((&raw const (*(&mut inserted).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool)))
     );
@@ -454,17 +489,16 @@ unsafe fn main_0() -> i32 {
                     }),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_9 = 2)),
                 );
-                (assigned).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (assigned).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             }
         }
     );
     assert!(
         ((((counter) == (9)) && ((*std::cell::LazyCell::force_mut(&mut *&raw mut made_0)) == (1)))
-            && (!(*(((&raw const (*(&mut assigned
-                as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                .1)
+            && (!(*(((&raw const (*(&mut assigned).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))))
     );
@@ -484,18 +518,17 @@ unsafe fn main_0() -> i32 {
                     }),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_12 = 2)),
                 );
-                (compound).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (compound).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             }
         }
     );
     assert!(
         ((((counter) == (15))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut made_0)) == (2)))
-            && (*(((&raw const (*(&mut compound
-                as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                .1)
+            && (*(((&raw const (*(&mut compound).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool)))
     );
@@ -503,13 +536,14 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_13: *mut (i32, Item) = ZeroInitialization::zero_init());
         temporary!(__tmp_14: *mut (i32, Item) = ZeroInitialization::zero_init());
         assert!(
-            ((((*(((&raw const (*((*temporary!(
+            ((((*(((&raw const (*(*temporary!(
                 __tmp_13,
                 (&raw mut __tmp_13).write(
                     Indirection::indirection(
-                        (&mut (*(((&raw const (*(&mut inserted
-                            as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                            .0)
+                        (&mut (*(((&raw const (*(&mut inserted)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                        .0)
                             .bind_lvalue_const())
                         .as_ptr()
                             as *mut BidirectionalIterator<(i32, Item)>)))
@@ -517,19 +551,22 @@ unsafe fn main_0() -> i32 {
                     )
                     .as_ptr()
                 )
-            )) as *const (i32, Item)))
-                .1)
+            ))
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut Item))
                 .value)
                 == (7))
-                && (((*(((&raw const (*((*temporary!(
+                && (((*(((&raw const (*(*temporary!(
                     __tmp_14,
                     (&raw mut __tmp_14).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut compound
-                                as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut compound)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, Item)>)))
@@ -537,8 +574,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, Item)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut Item))
                     .value)
@@ -560,9 +599,10 @@ unsafe fn main_0() -> i32 {
                     ),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_15 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -591,9 +631,10 @@ unsafe fn main_0() -> i32 {
                     ),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_18 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -618,9 +659,10 @@ unsafe fn main_0() -> i32 {
                     ),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_21 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -644,9 +686,10 @@ unsafe fn main_0() -> i32 {
                     }),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_22 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -669,9 +712,10 @@ unsafe fn main_0() -> i32 {
                     }),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_23 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -694,9 +738,10 @@ unsafe fn main_0() -> i32 {
                     ),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_24 = 3)),
                 );
-                (&raw mut __v).write((m).try_emplace((key), || {
-                    map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args)
-                }))
+                (&raw mut __v).write((*(&mut m).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || map_emplace_constructed::<Item, CxxAllocator<(i32, Item)>, _, _>(__args),
+                ))
             };
         }
     };
@@ -715,22 +760,24 @@ unsafe fn main_0() -> i32 {
                 n = (n).wrapping_add(1_u32);
                 n
             };
-            (wrapped).write((unsigned_map).try_emplace((key), || {
-                map_emplace_constructed::<u32, CxxAllocator<(i32, u32)>, _, _>(__args)
-            }))
+            (wrapped).write((*(&mut unsigned_map).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || map_emplace_constructed::<u32, CxxAllocator<(i32, u32)>, _, _>(__args),
+            ))
         }
     );
     {
         temporary!(__tmp_25: *mut (i32, u32) = ZeroInitialization::zero_init());
         assert!(
             (((n) == (0_u32))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_25,
                     (&raw mut __tmp_25).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut wrapped
-                                as *const (BidirectionalIterator<(i32, u32)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut wrapped)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, u32)>)))
@@ -738,8 +785,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, u32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut u32))
                     == (0_u32)))
@@ -758,22 +807,24 @@ unsafe fn main_0() -> i32 {
                     (*__tmp_27)
                 }
             } as u32);
-            (narrowed).write((unsigned_map).try_emplace((key), || {
-                map_emplace_constructed::<u32, CxxAllocator<(i32, u32)>, _, _>(__args)
-            }))
+            (narrowed).write((*(&mut unsigned_map).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || map_emplace_constructed::<u32, CxxAllocator<(i32, u32)>, _, _>(__args),
+            ))
         }
     );
     {
         temporary!(__tmp_28: *mut (i32, u32) = ZeroInitialization::zero_init());
         assert!(
             ((((index) == (1)) && ((bytes[(0) as usize] as i32) == (1)))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_28,
                     (&raw mut __tmp_28).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut narrowed
-                                as *const (BidirectionalIterator<(i32, u32)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut narrowed)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, u32)>)))
@@ -781,8 +832,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, u32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut u32))
                     == (1_u32)))
@@ -790,37 +843,40 @@ unsafe fn main_0() -> i32 {
     };
     object!(changed, (Map<i32, (i32, i32)>), |changed| (changed)
         .write(Map::new()));
-    (*(((changed).subscript(&(key), || 0_i32)).as_ptr() as *mut i32)) = 10;
+    (*(((*(&mut changed).bind_lvalue().as_ptr())
+        .subscript(&*(&mut key).bind_lvalue_const().as_const_ptr(), || 0_i32))
+    .as_ptr() as *mut i32)) = 10;
     let mut effects: i32 = 0;
     object!(
         erased,
         ((BidirectionalIterator<(i32, i32)>, bool)),
         |erased| {
             let __args = {
-                (changed).erase_key(&(key));
+                (*(&mut changed).bind_lvalue().as_ptr())
+                    .erase_key(&*(&mut key).bind_lvalue_const().as_const_ptr());
                 (*effects.prefix_inc())
             };
-            (erased).write((changed).try_emplace((key), || {
-                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-            }))
+            (erased).write((*(&mut changed).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+            ))
         }
     );
     {
         temporary!(__tmp_29: *mut (i32, i32) = ZeroInitialization::zero_init());
         assert!(
             ((((effects) == (1))
-                && (*(((&raw const (*(&mut erased
-                    as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                    .1)
+                && (*(((&raw const (*(&mut erased).bind_lvalue_const().as_const_ptr()).1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut bool)))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_29,
                     (&raw mut __tmp_29).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut erased
-                                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut erased)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, i32)>)))
@@ -828,8 +884,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (1)))
@@ -840,30 +898,33 @@ unsafe fn main_0() -> i32 {
         ((BidirectionalIterator<(i32, i32)>, bool)),
         |updated| {
             let __args = {
-                (*(((changed).subscript(&(key), || 0_i32)).as_ptr() as *mut i32)).prefix_inc();
+                (*(((*(&mut changed).bind_lvalue().as_ptr())
+                    .subscript(&*(&mut key).bind_lvalue_const().as_const_ptr(), || 0_i32))
+                .as_ptr() as *mut i32))
+                    .prefix_inc();
                 (*effects.prefix_inc())
             };
-            (updated).write((changed).try_emplace((key), || {
-                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-            }))
+            (updated).write((*(&mut changed).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+            ))
         }
     );
     {
         temporary!(__tmp_30: *mut (i32, i32) = ZeroInitialization::zero_init());
         assert!(
             ((((effects) == (2))
-                && (!(*(((&raw const (*(&mut updated
-                    as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                    .1)
+                && (!(*(((&raw const (*(&mut updated).bind_lvalue_const().as_const_ptr()).1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut bool))))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_30,
                     (&raw mut __tmp_30).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut updated
-                                as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut updated)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, i32)>)))
@@ -871,8 +932,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (2)))
@@ -889,22 +952,24 @@ unsafe fn main_0() -> i32 {
                 p = (p).wrapping_add((1 as i32) as usize);
                 p
             };
-            (pointer).write((pointers).try_emplace((key), || {
-                map_emplace_constructed::<*mut i32, CxxAllocator<(i32, *mut i32)>, _, _>(__args)
-            }))
+            (pointer).write((*(&mut pointers).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || map_emplace_constructed::<*mut i32, CxxAllocator<(i32, *mut i32)>, _, _>(__args),
+            ))
         }
     );
     {
         temporary!(__tmp_31: *mut (i32, *mut i32) = ZeroInitialization::zero_init());
         assert!(
             (((p) == (array.as_mut_ptr().offset((1) as isize)))
-                && ((*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(*temporary!(
                     __tmp_31,
                     (&raw mut __tmp_31).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut pointer
-                                as *const (BidirectionalIterator<(i32, *mut i32)>, bool)))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut pointer)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, *mut i32)>)))
@@ -912,8 +977,10 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, *mut i32)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut *mut i32))
                     == (p)))
@@ -935,7 +1002,9 @@ unsafe fn main_0() -> i32 {
                             (&mut __end3).bind_lvalue_const(),
                         ) {
                             let mut k: i32 = (*__begin3);
-                            (*(((values).subscript(&(k), || 0_i32)).as_ptr() as *mut i32)) = 42;
+                            (*(((*(&mut values).bind_lvalue().as_ptr())
+                                .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32))
+                            .as_ptr() as *mut i32)) = 42;
                         }
                     }
                 }
@@ -947,45 +1016,51 @@ unsafe fn main_0() -> i32 {
                 let mut nested: i32 = 0;
                 object!(r0, ((BidirectionalIterator<(i32, i32)>, bool)), |r0| {
                     let __args = (*moved.prefix_inc());
-                    (r0).write((values).try_emplace((keys[(0) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r0).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(0) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 object!(r1, ((BidirectionalIterator<(i32, i32)>, bool)), |r1| {
                     let __args = (*forwarded.prefix_inc());
-                    (r1).write((values).try_emplace((keys[(1) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r1).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(1) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 object!(r2, ((BidirectionalIterator<(i32, i32)>, bool)), |r2| {
                     let __args = (*xvalue.prefix_inc());
-                    (r2).write((values).try_emplace((keys[(2) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r2).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(2) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 object!(r3, ((BidirectionalIterator<(i32, i32)>, bool)), |r3| {
                     let __args = (*lvalue.prefix_inc());
-                    (r3).write((values).try_emplace((keys[(3) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r3).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(3) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 object!(r4, ((BidirectionalIterator<(i32, i32)>, bool)), |r4| {
                     let __args = {
                         assigned = 5;
                         assigned
                     };
-                    (r4).write((values).try_emplace((keys[(4) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r4).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(4) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 object!(r5, ((BidirectionalIterator<(i32, i32)>, bool)), |r5| {
                     let __args = {
                         nested += 1;
                         nested
                     };
-                    (r5).write((values).try_emplace((keys[(5) as usize]), || {
-                        map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                    }))
+                    (r5).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                        copy_constructed((&keys[(5) as usize]).bind_lvalue_const().as_const_ptr()),
+                        || map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args),
+                    ))
                 });
                 assert!(
                     (((((((moved) == (1)) && ((forwarded) == (1))) && ((xvalue) == (1)))
@@ -994,39 +1069,27 @@ unsafe fn main_0() -> i32 {
                         && ((nested) == (1)))
                 );
                 assert!(
-                    ((((((((*(((&raw const (*(&mut r0
-                        as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                        .1)
+                    ((((((((*(((&raw const (*(&mut r0).bind_lvalue_const().as_const_ptr()).1)
                         .bind_lvalue_const())
                     .as_ptr() as *mut bool)) as i32)
                         == (!(hit != 0) as i32))
-                        && (((*(((&raw const (*(&mut r1
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut r1).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut r2
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut r2).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut r3
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut r3).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut r4
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut r4).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut r5
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut r5).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
@@ -1040,7 +1103,9 @@ unsafe fn main_0() -> i32 {
                     ) {
                         let mut k: i32 = (*__begin2);
                         assert!(
-                            (((values).subscript(&(k), || 0_i32).read())
+                            (((*(&mut values).bind_lvalue().as_ptr())
+                                .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32)
+                                .read())
                                 == (if (hit != 0) {
                                     42
                                 } else {
@@ -1074,8 +1139,10 @@ unsafe fn main_0() -> i32 {
                                         (&mut __end4).bind_lvalue_const(),
                                     ) {
                                         let mut k: i32 = (*__begin4);
-                                        (*(((selected)
-                                            .subscript(&(k), || <Item>::default_constructed()))
+                                        (*(((*(&mut selected).bind_lvalue().as_ptr()).subscript(
+                                            &*(&mut k).bind_lvalue_const().as_const_ptr(),
+                                            || <Item>::default_constructed(),
+                                        ))
                                         .as_ptr()
                                             as *mut Item))
                                             .value = 42;
@@ -1102,19 +1169,25 @@ unsafe fn main_0() -> i32 {
                                             }),
                                             <RvalueRef<i32>>::bind(temporary!(__tmp_32 = 2)),
                                         );
-                                        (prefix).write((selected).try_emplace(
-                                            (keys[(0) as usize]),
-                                            || {
-                                                map_emplace_constructed::<
-                                                    Item,
-                                                    CxxAllocator<(i32, Item)>,
-                                                    _,
-                                                    _,
-                                                >(
-                                                    __args
-                                                )
-                                            },
-                                        ))
+                                        (prefix).write(
+                                            (*(&mut selected).bind_lvalue().as_ptr()).try_emplace(
+                                                copy_constructed(
+                                                    (&keys[(0) as usize])
+                                                        .bind_lvalue_const()
+                                                        .as_const_ptr(),
+                                                ),
+                                                || {
+                                                    map_emplace_constructed::<
+                                                        Item,
+                                                        CxxAllocator<(i32, Item)>,
+                                                        _,
+                                                        _,
+                                                    >(
+                                                        __args
+                                                    )
+                                                },
+                                            ),
+                                        )
                                     }
                                 }
                             );
@@ -1144,19 +1217,25 @@ unsafe fn main_0() -> i32 {
                                             }),
                                             <RvalueRef<i32>>::bind(temporary!(__tmp_37 = 2)),
                                         );
-                                        (assignment).write((selected).try_emplace(
-                                            (keys[(1) as usize]),
-                                            || {
-                                                map_emplace_constructed::<
-                                                    Item,
-                                                    CxxAllocator<(i32, Item)>,
-                                                    _,
-                                                    _,
-                                                >(
-                                                    __args
-                                                )
-                                            },
-                                        ))
+                                        (assignment).write(
+                                            (*(&mut selected).bind_lvalue().as_ptr()).try_emplace(
+                                                copy_constructed(
+                                                    (&keys[(1) as usize])
+                                                        .bind_lvalue_const()
+                                                        .as_const_ptr(),
+                                                ),
+                                                || {
+                                                    map_emplace_constructed::<
+                                                        Item,
+                                                        CxxAllocator<(i32, Item)>,
+                                                        _,
+                                                        _,
+                                                    >(
+                                                        __args
+                                                    )
+                                                },
+                                            ),
+                                        )
                                     }
                                 }
                             );
@@ -1186,19 +1265,25 @@ unsafe fn main_0() -> i32 {
                                             }),
                                             <RvalueRef<i32>>::bind(temporary!(__tmp_42 = 2)),
                                         );
-                                        (compound).write((selected).try_emplace(
-                                            (keys[(2) as usize]),
-                                            || {
-                                                map_emplace_constructed::<
-                                                    Item,
-                                                    CxxAllocator<(i32, Item)>,
-                                                    _,
-                                                    _,
-                                                >(
-                                                    __args
-                                                )
-                                            },
-                                        ))
+                                        (compound).write(
+                                            (*(&mut selected).bind_lvalue().as_ptr()).try_emplace(
+                                                copy_constructed(
+                                                    (&keys[(2) as usize])
+                                                        .bind_lvalue_const()
+                                                        .as_const_ptr(),
+                                                ),
+                                                || {
+                                                    map_emplace_constructed::<
+                                                        Item,
+                                                        CxxAllocator<(i32, Item)>,
+                                                        _,
+                                                        _,
+                                                    >(
+                                                        __args
+                                                    )
+                                                },
+                                            ),
+                                        )
                                     }
                                 }
                             );
@@ -1245,24 +1330,27 @@ unsafe fn main_0() -> i32 {
                                         })))
                             );
                             assert!(
-                                (((((*(((&raw const (*(&mut prefix
-                                    as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                                    .1)
+                                (((((*(((&raw const (*(&mut prefix)
+                                    .bind_lvalue_const()
+                                    .as_const_ptr())
+                                .1)
                                     .bind_lvalue_const())
                                 .as_ptr() as *mut bool))
                                     as i32)
                                     == (!(hit != 0) as i32))
-                                    && (((*(((&raw const (*(&mut assignment
-                                        as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                                        .1)
+                                    && (((*(((&raw const (*(&mut assignment)
+                                        .bind_lvalue_const()
+                                        .as_const_ptr())
+                                    .1)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut bool))
                                         as i32)
                                         == (!(hit != 0) as i32)))
-                                    && (((*(((&raw const (*(&mut compound
-                                        as *const (BidirectionalIterator<(i32, Item)>, bool)))
-                                        .1)
+                                    && (((*(((&raw const (*(&mut compound)
+                                        .bind_lvalue_const()
+                                        .as_const_ptr())
+                                    .1)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut bool))
@@ -1272,16 +1360,14 @@ unsafe fn main_0() -> i32 {
                             {
                                 temporary!(__tmp_43: *mut (i32, Item) = ZeroInitialization::zero_init());
                                 assert!(
-                                    (((*(((&raw const (*((*temporary!(
+                                    (((*(((&raw const (*(*temporary!(
                                         __tmp_43,
                                         (&raw mut __tmp_43).write(
                                             Indirection::indirection(
-                                                (&mut (*(((&raw const (*(&mut prefix
-                                                    as *const (
-                                                        BidirectionalIterator<(i32, Item)>,
-                                                        bool
-                                                    )))
-                                                    .0)
+                                                (&mut (*(((&raw const (*(&mut prefix)
+                                                    .bind_lvalue_const()
+                                                    .as_const_ptr())
+                                                .0)
                                                     .bind_lvalue_const())
                                                 .as_ptr()
                                                     as *mut BidirectionalIterator<(i32, Item)>)))
@@ -1290,8 +1376,9 @@ unsafe fn main_0() -> i32 {
                                             .as_ptr()
                                         )
                                     ))
-                                        as *const (i32, Item)))
-                                        .1)
+                                    .bind_lvalue_const()
+                                    .as_const_ptr())
+                                    .1)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut Item))
@@ -1302,16 +1389,14 @@ unsafe fn main_0() -> i32 {
                             {
                                 temporary!(__tmp_44: *mut (i32, Item) = ZeroInitialization::zero_init());
                                 assert!(
-                                    (((*(((&raw const (*((*temporary!(
+                                    (((*(((&raw const (*(*temporary!(
                                         __tmp_44,
                                         (&raw mut __tmp_44).write(
                                             Indirection::indirection(
-                                                (&mut (*(((&raw const (*(&mut assignment
-                                                    as *const (
-                                                        BidirectionalIterator<(i32, Item)>,
-                                                        bool
-                                                    )))
-                                                    .0)
+                                                (&mut (*(((&raw const (*(&mut assignment)
+                                                    .bind_lvalue_const()
+                                                    .as_const_ptr())
+                                                .0)
                                                     .bind_lvalue_const())
                                                 .as_ptr()
                                                     as *mut BidirectionalIterator<(i32, Item)>)))
@@ -1320,8 +1405,9 @@ unsafe fn main_0() -> i32 {
                                             .as_ptr()
                                         )
                                     ))
-                                        as *const (i32, Item)))
-                                        .1)
+                                    .bind_lvalue_const()
+                                    .as_const_ptr())
+                                    .1)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut Item))
@@ -1336,16 +1422,14 @@ unsafe fn main_0() -> i32 {
                             {
                                 temporary!(__tmp_45: *mut (i32, Item) = ZeroInitialization::zero_init());
                                 assert!(
-                                    (((*(((&raw const (*((*temporary!(
+                                    (((*(((&raw const (*(*temporary!(
                                         __tmp_45,
                                         (&raw mut __tmp_45).write(
                                             Indirection::indirection(
-                                                (&mut (*(((&raw const (*(&mut compound
-                                                    as *const (
-                                                        BidirectionalIterator<(i32, Item)>,
-                                                        bool
-                                                    )))
-                                                    .0)
+                                                (&mut (*(((&raw const (*(&mut compound)
+                                                    .bind_lvalue_const()
+                                                    .as_const_ptr())
+                                                .0)
                                                     .bind_lvalue_const())
                                                 .as_ptr()
                                                     as *mut BidirectionalIterator<(i32, Item)>)))
@@ -1354,8 +1438,9 @@ unsafe fn main_0() -> i32 {
                                             .as_ptr()
                                         )
                                     ))
-                                        as *const (i32, Item)))
-                                        .1)
+                                    .bind_lvalue_const()
+                                    .as_const_ptr())
+                                    .1)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut Item))
@@ -1383,7 +1468,9 @@ unsafe fn main_0() -> i32 {
                             (&mut __end3).bind_lvalue_const(),
                         ) {
                             let mut k: i32 = (*__begin3);
-                            (*(((values).subscript(&(k), || 0_i32)).as_ptr() as *mut i32)) = 42;
+                            (*(((*(&mut values).bind_lvalue().as_ptr())
+                                .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32))
+                            .as_ptr() as *mut i32)) = 42;
                         }
                     }
                 }
@@ -1395,9 +1482,16 @@ unsafe fn main_0() -> i32 {
                     ((BidirectionalIterator<(i32, i32)>, bool)),
                     |member| {
                         let __args = make_temporary_5().n;
-                        (member).write((values).try_emplace((keys[(0) as usize]), || {
-                            map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                        }))
+                        (member).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                            copy_constructed(
+                                (&keys[(0) as usize]).bind_lvalue_const().as_const_ptr(),
+                            ),
+                            || {
+                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                    __args,
+                                )
+                            },
+                        ))
                     }
                 );
                 object!(
@@ -1405,9 +1499,16 @@ unsafe fn main_0() -> i32 {
                     ((BidirectionalIterator<(i32, i32)>, bool)),
                     |nested| {
                         let __args = make_nested_6().inner.n;
-                        (nested).write((values).try_emplace((keys[(1) as usize]), || {
-                            map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                        }))
+                        (nested).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                            copy_constructed(
+                                (&keys[(1) as usize]).bind_lvalue_const().as_const_ptr(),
+                            ),
+                            || {
+                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                    __args,
+                                )
+                            },
+                        ))
                     }
                 );
                 object!(
@@ -1415,9 +1516,16 @@ unsafe fn main_0() -> i32 {
                     ((BidirectionalIterator<(i32, i32)>, bool)),
                     |element| {
                         let __args = make_temporary_5().data[(index.postfix_inc()) as usize];
-                        (element).write((values).try_emplace((keys[(2) as usize]), || {
-                            map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                        }))
+                        (element).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                            copy_constructed(
+                                (&keys[(2) as usize]).bind_lvalue_const().as_const_ptr(),
+                            ),
+                            || {
+                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                    __args,
+                                )
+                            },
+                        ))
                     }
                 );
                 assert!(
@@ -1426,20 +1534,15 @@ unsafe fn main_0() -> i32 {
                         && ((index) == (1)))
                 );
                 assert!(
-                    (((((*(((&raw const (*(&mut member
-                        as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                        .1)
+                    (((((*(((&raw const (*(&mut member).bind_lvalue_const().as_const_ptr()).1)
                         .bind_lvalue_const())
                     .as_ptr() as *mut bool)) as i32)
                         == (!(hit != 0) as i32))
-                        && (((*(((&raw const (*(&mut nested
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut nested).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut element
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
+                        && (((*(((&raw const (*(&mut element).bind_lvalue_const().as_const_ptr())
                             .1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
@@ -1450,13 +1553,14 @@ unsafe fn main_0() -> i32 {
                     temporary!(__tmp_47: *mut (i32, i32) = ZeroInitialization::zero_init());
                     temporary!(__tmp_48: *mut (i32, i32) = ZeroInitialization::zero_init());
                     assert!(
-                        ((((*(((&raw const (*((*temporary!(
+                        ((((*(((&raw const (*(*temporary!(
                             __tmp_46,
                             (&raw mut __tmp_46).write(
                                 Indirection::indirection(
-                                    (&mut (*(((&raw const (*(&mut member
-                                        as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                        .0)
+                                    (&mut (*(((&raw const (*(&mut member)
+                                        .bind_lvalue_const()
+                                        .as_const_ptr())
+                                    .0)
                                         .bind_lvalue_const())
                                     .as_ptr()
                                         as *mut BidirectionalIterator<(i32, i32)>)))
@@ -1464,18 +1568,21 @@ unsafe fn main_0() -> i32 {
                                 )
                                 .as_ptr()
                             )
-                        )) as *const (i32, i32)))
-                            .1)
+                        ))
+                        .bind_lvalue_const()
+                        .as_const_ptr())
+                        .1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut i32))
                             == (if (hit != 0) { 42 } else { 5 }))
-                            && ((*(((&raw const (*((*temporary!(
+                            && ((*(((&raw const (*(*temporary!(
                                 __tmp_47,
                                 (&raw mut __tmp_47).write(
                                     Indirection::indirection(
-                                        (&mut (*(((&raw const (*(&mut nested
-                                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                            .0)
+                                        (&mut (*(((&raw const (*(&mut nested)
+                                            .bind_lvalue_const()
+                                            .as_const_ptr())
+                                        .0)
                                             .bind_lvalue_const())
                                         .as_ptr()
                                             as *mut BidirectionalIterator<(i32, i32)>)))
@@ -1484,18 +1591,20 @@ unsafe fn main_0() -> i32 {
                                     .as_ptr()
                                 )
                             ))
-                                as *const (i32, i32)))
-                                .1)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                            .1)
                                 .bind_lvalue_const())
                             .as_ptr() as *mut i32))
                                 == (if (hit != 0) { 42 } else { 5 })))
-                            && ((*(((&raw const (*((*temporary!(
+                            && ((*(((&raw const (*(*temporary!(
                                 __tmp_48,
                                 (&raw mut __tmp_48).write(
                                     Indirection::indirection(
-                                        (&mut (*(((&raw const (*(&mut element
-                                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                                            .0)
+                                        (&mut (*(((&raw const (*(&mut element)
+                                            .bind_lvalue_const()
+                                            .as_const_ptr())
+                                        .0)
                                             .bind_lvalue_const())
                                         .as_ptr()
                                             as *mut BidirectionalIterator<(i32, i32)>)))
@@ -1504,8 +1613,9 @@ unsafe fn main_0() -> i32 {
                                     .as_ptr()
                                 )
                             ))
-                                as *const (i32, i32)))
-                                .1)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                            .1)
                                 .bind_lvalue_const())
                             .as_ptr() as *mut i32))
                                 == (if (hit != 0) { 42 } else { 6 })))
@@ -1525,19 +1635,26 @@ unsafe fn main_0() -> i32 {
                                         ZeroInitialization::zero_init();
                                     {
                                         let __args = (<LvalueRef<i32>>::bind(&mut ordinary),);
-                                        (&raw mut __v).write((references).try_emplace(
-                                            (key),
-                                            || {
-                                                map_emplace_constructed::<
-                                                    Held,
-                                                    CxxAllocator<(i32, Held)>,
-                                                    _,
-                                                    _,
-                                                >(
-                                                    __args
-                                                )
-                                            },
-                                        ))
+                                        (&raw mut __v).write(
+                                            (*(&mut references).bind_lvalue().as_ptr())
+                                                .try_emplace(
+                                                    copy_constructed(
+                                                        (&mut key)
+                                                            .bind_lvalue_const()
+                                                            .as_const_ptr(),
+                                                    ),
+                                                    || {
+                                                        map_emplace_constructed::<
+                                                            Held,
+                                                            CxxAllocator<(i32, Held)>,
+                                                            _,
+                                                            _,
+                                                        >(
+                                                            __args
+                                                        )
+                                                    },
+                                                ),
+                                        )
                                     };
                                 };
                             }
@@ -1564,23 +1681,33 @@ unsafe fn main_0() -> i32 {
                                                         as *mut i32)
                                                 }),
                                             ),);
-                                            (&raw mut __v).write((references).try_emplace(
-                                                (key),
-                                                || {
-                                                    map_emplace_constructed::<
-                                                        Held,
-                                                        CxxAllocator<(i32, Held)>,
-                                                        _,
-                                                        _,
-                                                    >(
-                                                        __args
-                                                    )
-                                                },
-                                            ))
+                                            (&raw mut __v).write(
+                                                (*(&mut references).bind_lvalue().as_ptr())
+                                                    .try_emplace(
+                                                        copy_constructed(
+                                                            (&mut key)
+                                                                .bind_lvalue_const()
+                                                                .as_const_ptr(),
+                                                        ),
+                                                        || {
+                                                            map_emplace_constructed::<
+                                                                Held,
+                                                                CxxAllocator<(i32, Held)>,
+                                                                _,
+                                                                _,
+                                                            >(
+                                                                __args
+                                                            )
+                                                        },
+                                                    ),
+                                            )
                                         };
                                     };
-                                    value = (*(*(((references)
-                                        .subscript(&(key), || <Held>::default_constructed()))
+                                    value = (*(*(((*(&mut references).bind_lvalue().as_ptr())
+                                        .subscript(
+                                            &*(&mut key).bind_lvalue_const().as_const_ptr(),
+                                            || <Held>::default_constructed(),
+                                        ))
                                     .as_ptr()
                                         as *mut Held))
                                         .ptr)
@@ -1613,14 +1740,23 @@ unsafe fn main_0() -> i32 {
                                             Held::constructor_3(&raw mut __v, &ordinary_array, 0);
                                             __v
                                         };
-                                        (&raw mut __v).write((arrays).try_emplace((key), || {
-                                            map_emplace_constructed::<
-                                                Held,
-                                                CxxAllocator<(i32, Held)>,
-                                                _,
-                                                _,
-                                            >(__args)
-                                        }))
+                                        (&raw mut __v).write(
+                                            (*(&mut arrays).bind_lvalue().as_ptr()).try_emplace(
+                                                copy_constructed(
+                                                    (&mut key).bind_lvalue_const().as_const_ptr(),
+                                                ),
+                                                || {
+                                                    map_emplace_constructed::<
+                                                        Held,
+                                                        CxxAllocator<(i32, Held)>,
+                                                        _,
+                                                        _,
+                                                    >(
+                                                        __args
+                                                    )
+                                                },
+                                            ),
+                                        )
                                     };
                                 };
                             }
@@ -1648,23 +1784,33 @@ unsafe fn main_0() -> i32 {
                                                     as *mut [i32; 2]),
                                                 <RvalueRef<i32>>::bind(temporary!(__tmp_51 = 0)),
                                             );
-                                            (&raw mut __v).write((arrays).try_emplace(
-                                                (key),
-                                                || {
-                                                    map_emplace_constructed::<
-                                                        Held,
-                                                        CxxAllocator<(i32, Held)>,
-                                                        _,
-                                                        _,
-                                                    >(
-                                                        __args
-                                                    )
-                                                },
-                                            ))
+                                            (&raw mut __v).write(
+                                                (*(&mut arrays).bind_lvalue().as_ptr())
+                                                    .try_emplace(
+                                                        copy_constructed(
+                                                            (&mut key)
+                                                                .bind_lvalue_const()
+                                                                .as_const_ptr(),
+                                                        ),
+                                                        || {
+                                                            map_emplace_constructed::<
+                                                                Held,
+                                                                CxxAllocator<(i32, Held)>,
+                                                                _,
+                                                                _,
+                                                            >(
+                                                                __args
+                                                            )
+                                                        },
+                                                    ),
+                                            )
                                         };
                                     };
-                                    value = (*(*(((arrays)
-                                        .subscript(&(key), || <Held>::default_constructed()))
+                                    value = (*(*(((*(&mut arrays).bind_lvalue().as_ptr())
+                                        .subscript(
+                                            &*(&mut key).bind_lvalue_const().as_const_ptr(),
+                                            || <Held>::default_constructed(),
+                                        ))
                                     .as_ptr()
                                         as *mut Held))
                                         .ptr
@@ -1701,7 +1847,9 @@ unsafe fn main_0() -> i32 {
                             (&mut __end3).bind_lvalue_const(),
                         ) {
                             let mut k: i32 = (*__begin3);
-                            (*(((values).subscript(&(k), || 0_i32)).as_ptr() as *mut i32)) = 42;
+                            (*(((*(&mut values).bind_lvalue().as_ptr())
+                                .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32))
+                            .as_ptr() as *mut i32)) = 42;
                         }
                     }
                 }
@@ -1714,20 +1862,27 @@ unsafe fn main_0() -> i32 {
                     |arrow| {
                         temporary!(__tmp_52: Option<Box<Temporary>> = ZeroInitialization::zero_init());
                         {
-                            let __args = (*(*temporary!(
+                            let __args = (*(*(temporary!(
                                 __tmp_52,
                                 (&raw mut __tmp_52).write(Some(new_object::<Temporary, _, _>(())))
                             ))
+                            .bind_lvalue_const()
+                            .as_const_ptr())
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |v| {
                                 v as *const Temporary as *mut Temporary
                             }))
                             .n;
-                            (arrow).write((values).try_emplace((keys[(0) as usize]), || {
-                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                    __args,
-                                )
-                            }))
+                            (arrow).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                                copy_constructed(
+                                    (&keys[(0) as usize]).bind_lvalue_const().as_const_ptr(),
+                                ),
+                                || {
+                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                        __args,
+                                    )
+                                },
+                            ))
                         }
                     }
                 );
@@ -1737,21 +1892,28 @@ unsafe fn main_0() -> i32 {
                     |nested| {
                         temporary!(__tmp_53: Option<Box<Nested>> = ZeroInitialization::zero_init());
                         {
-                            let __args = (*(*temporary!(
+                            let __args = (*(*(temporary!(
                                 __tmp_53,
                                 (&raw mut __tmp_53).write(Some(new_object::<Nested, _, _>(())))
                             ))
+                            .bind_lvalue_const()
+                            .as_const_ptr())
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |v| {
                                 v as *const Nested as *mut Nested
                             }))
                             .inner
                             .n;
-                            (nested).write((values).try_emplace((keys[(1) as usize]), || {
-                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                    __args,
-                                )
-                            }))
+                            (nested).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                                copy_constructed(
+                                    (&keys[(1) as usize]).bind_lvalue_const().as_const_ptr(),
+                                ),
+                                || {
+                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                        __args,
+                                    )
+                                },
+                            ))
                         }
                     }
                 );
@@ -1761,20 +1923,27 @@ unsafe fn main_0() -> i32 {
                     |element| {
                         temporary!(__tmp_54: Option<Box<Temporary>> = ZeroInitialization::zero_init());
                         {
-                            let __args = (*(*temporary!(
+                            let __args = (*(*(temporary!(
                                 __tmp_54,
                                 (&raw mut __tmp_54).write(Some(new_object::<Temporary, _, _>(())))
                             ))
+                            .bind_lvalue_const()
+                            .as_const_ptr())
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |v| {
                                 v as *const Temporary as *mut Temporary
                             }))
                             .data[(index.postfix_inc()) as usize];
-                            (element).write((values).try_emplace((keys[(2) as usize]), || {
-                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                    __args,
-                                )
-                            }))
+                            (element).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                                copy_constructed(
+                                    (&keys[(2) as usize]).bind_lvalue_const().as_const_ptr(),
+                                ),
+                                || {
+                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                        __args,
+                                    )
+                                },
+                            ))
                         }
                     }
                 );
@@ -1784,13 +1953,23 @@ unsafe fn main_0() -> i32 {
                         let __args = (*(*(temporary!(
                             __tmp_55,
                             (&raw mut __tmp_55).write(Some(new_object::<Temporary, _, _>(())))
-                        )))
+                        ))
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        .cast_mut())
                         .as_deref_mut()
                         .map_or(::std::ptr::null_mut(), |v| v as *mut Temporary))
                         .n;
-                        (get).write((values).try_emplace((keys[(3) as usize]), || {
-                            map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(__args)
-                        }))
+                        (get).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                            copy_constructed(
+                                (&keys[(3) as usize]).bind_lvalue_const().as_const_ptr(),
+                            ),
+                            || {
+                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                    __args,
+                                )
+                            },
+                        ))
                     }
                 });
                 object!(
@@ -1799,10 +1978,12 @@ unsafe fn main_0() -> i32 {
                     |deref| {
                         temporary!(__tmp_56: Option<Box<Temporary>> = ZeroInitialization::zero_init());
                         {
-                            let __args = (*(((*temporary!(
+                            let __args = (*(((*(temporary!(
                                 __tmp_56,
                                 (&raw mut __tmp_56).write(Some(new_object::<Temporary, _, _>(())))
                             ))
+                            .bind_lvalue_const()
+                            .as_const_ptr())
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |v| {
                                 v as *const Temporary as *mut Temporary
@@ -1811,11 +1992,16 @@ unsafe fn main_0() -> i32 {
                             .as_ptr()
                                 as *mut Temporary))
                                 .n;
-                            (deref).write((values).try_emplace((keys[(4) as usize]), || {
-                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                    __args,
-                                )
-                            }))
+                            (deref).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                                copy_constructed(
+                                    (&keys[(4) as usize]).bind_lvalue_const().as_const_ptr(),
+                                ),
+                                || {
+                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                        __args,
+                                    )
+                                },
+                            ))
                         }
                     }
                 );
@@ -1826,7 +2012,7 @@ unsafe fn main_0() -> i32 {
                         temporary!(__tmp_58: Option<Box<Temporary>> = ZeroInitialization::zero_init());
                         temporary!(__tmp_57: Option<Box<Option<Box<Temporary>>>> = ZeroInitialization::zero_init());
                         {
-                            let __args = (*(((*(((*temporary!(
+                            let __args = (*(((*(((*(temporary!(
                                 __tmp_57,
                                 (&raw mut __tmp_57).write(Some(new_object::<
                                     Option<Box<Temporary>>,
@@ -1847,26 +2033,35 @@ unsafe fn main_0() -> i32 {
                                 )
                                 )))
                             ))
+                            .bind_lvalue_const()
+                            .as_const_ptr())
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |v| {
                                 v as *const Option<Box<Temporary>> as *mut Option<Box<Temporary>>
                             })
                             .bind_lvalue())
                             .as_ptr()
-                                as *mut Option<Box<Temporary>>))
-                                .as_deref()
-                                .map_or(::std::ptr::null_mut(), |v| {
-                                    v as *const Temporary as *mut Temporary
-                                })
-                                .bind_lvalue())
+                                as *mut Option<Box<Temporary>>)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .as_deref()
+                            .map_or(::std::ptr::null_mut(), |v| {
+                                v as *const Temporary as *mut Temporary
+                            })
+                            .bind_lvalue())
                             .as_ptr()
                                 as *mut Temporary))
                                 .n;
-                            (indirect).write((values).try_emplace((keys[(5) as usize]), || {
-                                map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
-                                    __args,
-                                )
-                            }))
+                            (indirect).write((*(&mut values).bind_lvalue().as_ptr()).try_emplace(
+                                copy_constructed(
+                                    (&keys[(5) as usize]).bind_lvalue_const().as_const_ptr(),
+                                ),
+                                || {
+                                    map_emplace_constructed::<i32, CxxAllocator<(i32, i32)>, _, _>(
+                                        __args,
+                                    )
+                                },
+                            ))
                         }
                     }
                 );
@@ -1876,38 +2071,28 @@ unsafe fn main_0() -> i32 {
                         && ((index) == (1)))
                 );
                 assert!(
-                    ((((((((*(((&raw const (*(&mut arrow
-                        as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                        .1)
+                    ((((((((*(((&raw const (*(&mut arrow).bind_lvalue_const().as_const_ptr()).1)
                         .bind_lvalue_const())
                     .as_ptr() as *mut bool)) as i32)
                         == (!(hit != 0) as i32))
-                        && (((*(((&raw const (*(&mut nested
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
+                        && (((*(((&raw const (*(&mut nested).bind_lvalue_const().as_const_ptr()).1)
+                            .bind_lvalue_const())
+                        .as_ptr() as *mut bool)) as i32)
+                            == (!(hit != 0) as i32)))
+                        && (((*(((&raw const (*(&mut element).bind_lvalue_const().as_const_ptr())
                             .1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut element
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut get).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut get
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
+                        && (((*(((&raw const (*(&mut deref).bind_lvalue_const().as_const_ptr()).1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
                             == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut deref
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
-                            .1)
-                            .bind_lvalue_const())
-                        .as_ptr() as *mut bool)) as i32)
-                            == (!(hit != 0) as i32)))
-                        && (((*(((&raw const (*(&mut indirect
-                            as *const (BidirectionalIterator<(i32, i32)>, bool)))
+                        && (((*(((&raw const (*(&mut indirect).bind_lvalue_const().as_const_ptr())
                             .1)
                             .bind_lvalue_const())
                         .as_ptr() as *mut bool)) as i32)
@@ -1922,7 +2107,9 @@ unsafe fn main_0() -> i32 {
                     ) {
                         let mut k: i32 = (*__begin2);
                         assert!(
-                            (((values).subscript(&(k), || 0_i32).read())
+                            (((*(&mut values).bind_lvalue().as_ptr())
+                                .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_i32)
+                                .read())
                                 == (if (hit != 0) {
                                     42
                                 } else {
@@ -1945,19 +2132,26 @@ unsafe fn main_0() -> i32 {
                                         ZeroInitialization::zero_init();
                                     {
                                         let __args = (<LvalueRef<i32>>::bind(&mut ordinary),);
-                                        (&raw mut __v).write((references).try_emplace(
-                                            (key),
-                                            || {
-                                                map_emplace_constructed::<
-                                                    Held,
-                                                    CxxAllocator<(i32, Held)>,
-                                                    _,
-                                                    _,
-                                                >(
-                                                    __args
-                                                )
-                                            },
-                                        ))
+                                        (&raw mut __v).write(
+                                            (*(&mut references).bind_lvalue().as_ptr())
+                                                .try_emplace(
+                                                    copy_constructed(
+                                                        (&mut key)
+                                                            .bind_lvalue_const()
+                                                            .as_const_ptr(),
+                                                    ),
+                                                    || {
+                                                        map_emplace_constructed::<
+                                                            Held,
+                                                            CxxAllocator<(i32, Held)>,
+                                                            _,
+                                                            _,
+                                                        >(
+                                                            __args
+                                                        )
+                                                    },
+                                                ),
+                                        )
                                     };
                                 };
                             }
@@ -1975,12 +2169,14 @@ unsafe fn main_0() -> i32 {
                                         {
                                             let __args =
                                                 (<LvalueRef<i32>>::bind(if (choose != 0) {
-                                                    (&mut (*(*temporary!(
+                                                    (&mut (*(*(temporary!(
                                                         __tmp_59,
                                                         (&raw mut __tmp_59).write(Some(
                                                             new_object::<Temporary, _, _>(())
                                                         ))
                                                     ))
+                                                    .bind_lvalue_const()
+                                                    .as_const_ptr())
                                                     .as_deref()
                                                     .map_or(::std::ptr::null_mut(), |v| {
                                                         v as *const Temporary as *mut Temporary
@@ -1988,12 +2184,14 @@ unsafe fn main_0() -> i32 {
                                                     .n
                                                         as *mut i32)
                                                 } else {
-                                                    (&mut (*(*temporary!(
+                                                    (&mut (*(*(temporary!(
                                                         __tmp_60,
                                                         (&raw mut __tmp_60).write(Some(
                                                             new_object::<Temporary, _, _>(())
                                                         ))
                                                     ))
+                                                    .bind_lvalue_const()
+                                                    .as_const_ptr())
                                                     .as_deref()
                                                     .map_or(::std::ptr::null_mut(), |v| {
                                                         v as *const Temporary as *mut Temporary
@@ -2002,23 +2200,33 @@ unsafe fn main_0() -> i32 {
                                                         [(index.postfix_inc()) as usize]
                                                         as *mut i32)
                                                 }),);
-                                            (&raw mut __v).write((references).try_emplace(
-                                                (key),
-                                                || {
-                                                    map_emplace_constructed::<
-                                                        Held,
-                                                        CxxAllocator<(i32, Held)>,
-                                                        _,
-                                                        _,
-                                                    >(
-                                                        __args
-                                                    )
-                                                },
-                                            ))
+                                            (&raw mut __v).write(
+                                                (*(&mut references).bind_lvalue().as_ptr())
+                                                    .try_emplace(
+                                                        copy_constructed(
+                                                            (&mut key)
+                                                                .bind_lvalue_const()
+                                                                .as_const_ptr(),
+                                                        ),
+                                                        || {
+                                                            map_emplace_constructed::<
+                                                                Held,
+                                                                CxxAllocator<(i32, Held)>,
+                                                                _,
+                                                                _,
+                                                            >(
+                                                                __args
+                                                            )
+                                                        },
+                                                    ),
+                                            )
                                         };
                                     };
-                                    value = (*(*(((references)
-                                        .subscript(&(key), || <Held>::default_constructed()))
+                                    value = (*(*(((*(&mut references).bind_lvalue().as_ptr())
+                                        .subscript(
+                                            &*(&mut key).bind_lvalue_const().as_const_ptr(),
+                                            || <Held>::default_constructed(),
+                                        ))
                                     .as_ptr()
                                         as *mut Held))
                                         .ptr)
@@ -2057,23 +2265,33 @@ unsafe fn main_0() -> i32 {
                                                 .as_ptr()
                                                     as *const i32),
                                             ),);
-                                            (&raw mut __v).write((owners).try_emplace(
-                                                (key),
-                                                || {
-                                                    map_emplace_constructed::<
-                                                        Held,
-                                                        CxxAllocator<(i32, Held)>,
-                                                        _,
-                                                        _,
-                                                    >(
-                                                        __args
-                                                    )
-                                                },
-                                            ))
+                                            (&raw mut __v).write(
+                                                (*(&mut owners).bind_lvalue().as_ptr())
+                                                    .try_emplace(
+                                                        copy_constructed(
+                                                            (&mut key)
+                                                                .bind_lvalue_const()
+                                                                .as_const_ptr(),
+                                                        ),
+                                                        || {
+                                                            map_emplace_constructed::<
+                                                                Held,
+                                                                CxxAllocator<(i32, Held)>,
+                                                                _,
+                                                                _,
+                                                            >(
+                                                                __args
+                                                            )
+                                                        },
+                                                    ),
+                                            )
                                         };
                                     };
-                                    value = (*(*(((owners)
-                                        .subscript(&(key), || <Held>::default_constructed()))
+                                    value = (*(*(((*(&mut owners).bind_lvalue().as_ptr())
+                                        .subscript(
+                                            &*(&mut key).bind_lvalue_const().as_const_ptr(),
+                                            || <Held>::default_constructed(),
+                                        ))
                                     .as_ptr()
                                         as *mut Held))
                                         .ptr)
@@ -2112,14 +2330,17 @@ unsafe fn main_0() -> i32 {
                     )),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_63 = 7)),
                 );
-                (move_new).write((move_only).try_emplace((key), || {
-                    map_emplace_constructed::<
-                        (Option<Box<Noncopy>>, i32),
-                        CxxAllocator<(i32, (Option<Box<Noncopy>>, i32))>,
-                        _,
-                        _,
-                    >(__args)
-                }))
+                (move_new).write((*(&mut move_only).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || {
+                        map_emplace_constructed::<
+                            (Option<Box<Noncopy>>, i32),
+                            CxxAllocator<(i32, (Option<Box<Noncopy>>, i32))>,
+                            _,
+                            _,
+                        >(__args)
+                    },
+                ))
             }
         }
     );
@@ -2142,32 +2363,25 @@ unsafe fn main_0() -> i32 {
                     )),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_65 = 9)),
                 );
-                (move_hit).write((move_only).try_emplace((key), || {
-                    map_emplace_constructed::<
-                        (Option<Box<Noncopy>>, i32),
-                        CxxAllocator<(i32, (Option<Box<Noncopy>>, i32))>,
-                        _,
-                        _,
-                    >(__args)
-                }))
+                (move_hit).write((*(&mut move_only).bind_lvalue().as_ptr()).try_emplace(
+                    copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                    || {
+                        map_emplace_constructed::<
+                            (Option<Box<Noncopy>>, i32),
+                            CxxAllocator<(i32, (Option<Box<Noncopy>>, i32))>,
+                            _,
+                            _,
+                        >(__args)
+                    },
+                ))
             }
         }
     );
     assert!(
-        ((*(((&raw const (*(&mut move_new
-            as *const (
-                BidirectionalIterator<(i32, (Option<Box<Noncopy>>, i32))>,
-                bool
-            )))
-            .1)
+        ((*(((&raw const (*(&mut move_new).bind_lvalue_const().as_const_ptr()).1)
             .bind_lvalue_const())
         .as_ptr() as *mut bool))
-            && (!(*(((&raw const (*(&mut move_hit
-                as *const (
-                    BidirectionalIterator<(i32, (Option<Box<Noncopy>>, i32))>,
-                    bool
-                )))
-                .1)
+            && (!(*(((&raw const (*(&mut move_hit).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))))
     );
@@ -2175,16 +2389,14 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_66: *mut (i32, (Option<Box<Noncopy>>, i32)) = ZeroInitialization::zero_init());
         temporary!(__tmp_67: *mut (i32, (Option<Box<Noncopy>>, i32)) = ZeroInitialization::zero_init());
         assert!(
-            ((((*(*(((&raw const (*(&mut (*(((&raw const (*((*temporary!(
+            ((((*(*(&mut (*(((&raw const (*(&mut (*(((&raw const (*(*temporary!(
                 __tmp_66,
                 (&raw mut __tmp_66).write(
                     Indirection::indirection(
-                        (&mut (*(((&raw const (*(&mut move_new
-                            as *const (
-                                BidirectionalIterator<(i32, (Option<Box<Noncopy>>, i32))>,
-                                bool
-                            )))
-                            .0)
+                        (&mut (*(((&raw const (*(&mut move_new)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                        .0)
                             .bind_lvalue_const())
                         .as_ptr()
                             as *mut BidirectionalIterator<(i32, (Option<Box<Noncopy>>, i32))>)))
@@ -2193,29 +2405,31 @@ unsafe fn main_0() -> i32 {
                     .as_ptr()
                 )
             ))
-                as *const (i32, (Option<Box<Noncopy>>, i32))))
-                .1)
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr()
-                as *mut (Option<Box<Noncopy>>, i32)))
-                as *const (Option<Box<Noncopy>>, i32)))
-                .0)
+                as *mut (Option<Box<Noncopy>>, i32))))
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .0)
                 .bind_lvalue_const())
-            .as_ptr() as *mut Option<Box<Noncopy>>))
-                .as_deref()
-                .map_or(::std::ptr::null_mut(), |v| v as *const Noncopy
-                    as *mut Noncopy))
+            .as_ptr() as *mut Option<Box<Noncopy>>)))
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .as_deref()
+            .map_or(::std::ptr::null_mut(), |v| v as *const Noncopy
+                as *mut Noncopy))
             .n) == (5))
-                && ((*(((&raw const (*(&mut (*(((&raw const (*((*temporary!(
+                && ((*(((&raw const (*(&mut (*(((&raw const (*(*temporary!(
                     __tmp_67,
                     (&raw mut __tmp_67).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut move_hit
-                                as *const (
-                                    BidirectionalIterator<(i32, (Option<Box<Noncopy>>, i32))>,
-                                    bool
-                                )))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut move_hit)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(
@@ -2227,13 +2441,15 @@ unsafe fn main_0() -> i32 {
                         .as_ptr()
                     )
                 ))
-                    as *const (i32, (Option<Box<Noncopy>>, i32))))
-                    .1)
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr()
-                    as *mut (Option<Box<Noncopy>>, i32)))
-                    as *const (Option<Box<Noncopy>>, i32)))
-                    .1)
+                    as *mut (Option<Box<Noncopy>>, i32))))
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut i32))
                     == (7)))
@@ -2258,14 +2474,17 @@ unsafe fn main_0() -> i32 {
         {
             let __args =
                 ((c"original".as_ptr().cast::<[libc::c_char; 9]>() as *const [libc::c_char; 9]),);
-            (&raw mut __v).write((strings).try_emplace((key), || {
-                map_emplace_constructed::<
-                    Vec<libc::c_char>,
-                    CxxAllocator<(i32, Vec<libc::c_char>)>,
-                    _,
-                    _,
-                >(__args)
-            }))
+            (&raw mut __v).write((*(&mut strings).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || {
+                    map_emplace_constructed::<
+                        Vec<libc::c_char>,
+                        CxxAllocator<(i32, Vec<libc::c_char>)>,
+                        _,
+                        _,
+                    >(__args)
+                },
+            ))
         };
     };
     object!(
@@ -2278,24 +2497,25 @@ unsafe fn main_0() -> i32 {
                     &mut text
                 })),
             ),);
-            (string_hit).write((strings).try_emplace((key), || {
-                map_emplace_constructed::<
-                    Vec<libc::c_char>,
-                    CxxAllocator<(i32, Vec<libc::c_char>)>,
-                    _,
-                    _,
-                >(__args)
-            }))
+            (string_hit).write((*(&mut strings).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || {
+                    map_emplace_constructed::<
+                        Vec<libc::c_char>,
+                        CxxAllocator<(i32, Vec<libc::c_char>)>,
+                        _,
+                        _,
+                    >(__args)
+                },
+            ))
         }
     );
     assert!(
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut visits_1)) == (3))
-            && (!(*(((&raw const (*(&mut string_hit
-                as *const (BidirectionalIterator<(i32, Vec<libc::c_char>)>, bool)))
-                .1)
+            && (!(*(((&raw const (*(&mut string_hit).bind_lvalue_const().as_const_ptr()).1)
                 .bind_lvalue_const())
             .as_ptr() as *mut bool))))
-            && ((text) == {
+            && (*(&mut text).bind_lvalue_const().as_const_ptr() == {
                 std::slice::from_raw_parts(
                     (c"value".as_ptr()),
                     (0..)
@@ -2317,35 +2537,34 @@ unsafe fn main_0() -> i32 {
                     &mut text
                 })),
             ),);
-            (string_new).write((strings).try_emplace((key), || {
-                map_emplace_constructed::<
-                    Vec<libc::c_char>,
-                    CxxAllocator<(i32, Vec<libc::c_char>)>,
-                    _,
-                    _,
-                >(__args)
-            }))
+            (string_new).write((*(&mut strings).bind_lvalue().as_ptr()).try_emplace(
+                copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
+                || {
+                    map_emplace_constructed::<
+                        Vec<libc::c_char>,
+                        CxxAllocator<(i32, Vec<libc::c_char>)>,
+                        _,
+                        _,
+                    >(__args)
+                },
+            ))
         }
     );
     {
         temporary!(__tmp_68: *mut (i32, Vec<libc::c_char>) = ZeroInitialization::zero_init());
         assert!(
             ((((*std::cell::LazyCell::force_mut(&mut *&raw mut visits_1)) == (4))
-                && (*(((&raw const (*(&mut string_new
-                    as *const (BidirectionalIterator<(i32, Vec<libc::c_char>)>, bool)))
-                    .1)
+                && (*(((&raw const (*(&mut string_new).bind_lvalue_const().as_const_ptr()).1)
                     .bind_lvalue_const())
                 .as_ptr() as *mut bool)))
-                && ((*(((&raw const (*((*temporary!(
+                && (*(&mut (*(((&raw const (*(*temporary!(
                     __tmp_68,
                     (&raw mut __tmp_68).write(
                         Indirection::indirection(
-                            (&mut (*(((&raw const (*(&mut string_new
-                                as *const (
-                                    BidirectionalIterator<(i32, Vec<libc::c_char>)>,
-                                    bool
-                                )))
-                                .0)
+                            (&mut (*(((&raw const (*(&mut string_new)
+                                .bind_lvalue_const()
+                                .as_const_ptr())
+                            .0)
                                 .bind_lvalue_const())
                             .as_ptr()
                                 as *mut BidirectionalIterator<(i32, Vec<libc::c_char>)>)))
@@ -2353,10 +2572,14 @@ unsafe fn main_0() -> i32 {
                         )
                         .as_ptr()
                     )
-                )) as *const (i32, Vec<libc::c_char>)))
-                    .1)
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .1)
                     .bind_lvalue_const())
-                .as_ptr() as *mut Vec<libc::c_char>))
+                .as_ptr() as *mut Vec<libc::c_char>)))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
                     == {
                         std::slice::from_raw_parts(
                             (c"value".as_ptr()),
@@ -2376,7 +2599,7 @@ impl ConstructibleFrom<(), OrphanRuleMarker> for Temporary {
     unsafe fn construct_from(p: *mut Self, __args: ()) {
         let () = __args;
         &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
             Temporary::constructor_1(__p);
             __p
         });
@@ -2467,7 +2690,7 @@ impl ConstructibleFrom<(), OrphanRuleMarker> for Nested {
     unsafe fn construct_from(p: *mut Self, __args: ()) {
         let () = __args;
         &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
             Nested::constructor_1(__p);
             __p
         });
@@ -2483,8 +2706,8 @@ impl ConstructibleFrom<(RvalueRef<Option<Box<Temporary>>>,), OrphanRuleMarker>
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Option<Box<Temporary>>);
         &({
-            let __p: *mut Option<Box<Temporary>> = (p as *mut ::libc::c_void).cast();
-            (__p).write((*args).take());
+            let __p: *mut Option<Box<Temporary>> = ((p as *const ::libc::c_void).cast_mut()).cast();
+            (__p).write((*(args).bind_rvalue().as_ptr()).take());
             __p
         });
     }
@@ -2526,14 +2749,16 @@ impl
         let args_3 = (args_3.as_ptr() as *mut i32);
         &({
             let __p: *mut (Option<Box<Noncopy>>, i32) = (p as *mut ::libc::c_void).cast();
-            (__p).write((
-                ({
-                    let mut __v: Option<Box<Noncopy>> = ZeroInitialization::zero_init();
-                    (&raw mut __v).write((*args_2).take());
-                    __v
-                }),
-                (*args_3),
-            ));
+            {
+                <Option<Box<Noncopy>> as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(__p)).0,
+                    (args_2).bind_rvalue(),
+                );
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(__p)).1,
+                    (args_3).bind_rvalue(),
+                )
+            };
             __p
         });
     }
@@ -2542,7 +2767,7 @@ impl ConstructibleFrom<(), OrphanRuleMarker> for Noncopy {
     unsafe fn construct_from(p: *mut Self, __args: ()) {
         let () = __args;
         &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
+            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
             (__p).write(<Self>::default());
             __p
         });
@@ -2595,7 +2820,10 @@ impl
         let args = (args.as_ptr() as *mut Vec<libc::c_char>);
         &({
             let __p: *mut Vec<libc::c_char> = (p as *mut ::libc::c_void).cast();
-            (__p).write(std::mem::replace(&mut (*args), vec![0]));
+            (__p).write(std::mem::replace(
+                &mut *(args).bind_rvalue().as_ptr(),
+                vec![0],
+            ));
             __p
         });
     }

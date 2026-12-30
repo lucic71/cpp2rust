@@ -101,7 +101,8 @@ fn main_0() -> i32 {
     if (n != 0) || ((bits & 256_i64) != 0) {
         assert!((true));
     }
-    let mut cp: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hi");
+    let mut cp: Ptr<i8> =
+        decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hi").bind_lvalue_const());
     let mut cnp: Ptr<i8> = Ptr::<i8>::null();
     if (x > y) && (!(cp).is_null()) {
         assert!((true));

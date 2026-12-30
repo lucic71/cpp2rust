@@ -77,10 +77,14 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr() as *mut i32)) = 10;
     assert!(((CxxVector::element((&mut v).bind_lvalue(), (0_usize)).read()) == (10)));
@@ -268,9 +272,26 @@ unsafe fn main_0() -> i32 {
             .read())
                 == (8)))
     );
-    let mut a: [i32; 3] = ([4, 5, 6]);
-    a[(1_usize)] = ((a[(0_usize)]) + (a[(2_usize)]));
-    assert!(((a[(1_usize)]) == (10)));
+    let mut a: [i32; 3] = {
+        temporary!(__tmp_2: [ i32 ; 3] = ZeroInitialization::zero_init());
+        (temporary!(__tmp_2 = [4, 5, 6,]))
+            .bind_rvalue()
+            .as_ptr()
+            .read()
+    };
+    (*(((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(1_usize)]).bind_lvalue()).as_ptr()
+        as *mut i32)) = (((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(0_usize)])
+        .bind_lvalue()
+        .read())
+        + ((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(2_usize)])
+            .bind_lvalue()
+            .read()));
+    assert!(
+        (((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(1_usize)])
+            .bind_lvalue()
+            .read())
+            == (10))
+    );
     return 0;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Point {

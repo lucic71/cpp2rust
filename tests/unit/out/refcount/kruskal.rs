@@ -28,7 +28,10 @@ pub fn partition_0(
     let pivot: Ptr<Edge> = (((arr).clone())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((start as usize))
         .bind_lvalue())
     .as_pointer();
@@ -41,7 +44,10 @@ pub fn partition_0(
                     (((arr).clone())
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((i as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -59,7 +65,10 @@ pub fn partition_0(
         u: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((pidx as usize))
             .bind_lvalue())
         .as_pointer()
@@ -67,7 +76,10 @@ pub fn partition_0(
         v: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((pidx as usize))
             .bind_lvalue())
         .as_pointer()
@@ -75,7 +87,10 @@ pub fn partition_0(
         weight: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((pidx as usize))
             .bind_lvalue())
         .as_pointer()
@@ -84,7 +99,10 @@ pub fn partition_0(
     (((arr).clone())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((pidx as usize))
         .bind_lvalue())
     .as_pointer()
@@ -92,7 +110,10 @@ pub fn partition_0(
         u: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((start as usize))
             .bind_lvalue())
         .as_pointer()
@@ -100,7 +121,10 @@ pub fn partition_0(
         v: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((start as usize))
             .bind_lvalue())
         .as_pointer()
@@ -108,7 +132,10 @@ pub fn partition_0(
         weight: (((arr).clone())
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((start as usize))
             .bind_lvalue())
         .as_pointer()
@@ -117,7 +144,10 @@ pub fn partition_0(
     (((arr).clone())
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((start as usize))
         .bind_lvalue())
     .as_pointer()
@@ -133,7 +163,10 @@ pub fn partition_0(
             (((arr).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((i as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -146,7 +179,10 @@ pub fn partition_0(
             (((arr).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((j as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -160,7 +196,10 @@ pub fn partition_0(
                 u: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -168,7 +207,10 @@ pub fn partition_0(
                 v: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -176,7 +218,10 @@ pub fn partition_0(
                 weight: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -185,7 +230,10 @@ pub fn partition_0(
             (((arr).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((i as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -193,7 +241,10 @@ pub fn partition_0(
                 u: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((j as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -201,7 +252,10 @@ pub fn partition_0(
                 v: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((j as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -209,7 +263,10 @@ pub fn partition_0(
                 weight: (((arr).clone())
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((j as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -218,7 +275,10 @@ pub fn partition_0(
             (((arr).clone())
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((j as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -267,7 +327,10 @@ impl DisjointSet {
                     ((field_ptr!(this, parent))
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((i as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -275,7 +338,10 @@ impl DisjointSet {
                     ((field_ptr!(this, rank))
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((i as usize))
                         .bind_lvalue())
                     .as_pointer()
@@ -290,7 +356,10 @@ impl DisjointSet {
         if (((field_ptr!(this, parent))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((x as usize))
             .bind_lvalue()
             .read())
@@ -302,7 +371,10 @@ impl DisjointSet {
                     ((field_ptr!(this, parent))
                         .bind_lvalue_const()
                         .as_pointer()
-                        .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                        .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                            None => Ptr::null(),
+                            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                        })
                         .offset((x as usize))
                         .bind_lvalue()
                         .read()),
@@ -311,7 +383,10 @@ impl DisjointSet {
             ((field_ptr!(this, parent))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((x as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -320,7 +395,10 @@ impl DisjointSet {
         return ((field_ptr!(this, parent))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((x as usize))
             .bind_lvalue()
             .read());
@@ -335,14 +413,20 @@ impl DisjointSet {
         if (((field_ptr!(this, rank))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((xset as usize))
             .bind_lvalue()
             .read())
             < ((field_ptr!(this, rank))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((yset as usize))
                 .bind_lvalue()
                 .read()))
@@ -350,7 +434,10 @@ impl DisjointSet {
             ((field_ptr!(this, parent))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((xset as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -358,14 +445,20 @@ impl DisjointSet {
         } else if (((field_ptr!(this, rank))
             .bind_lvalue_const()
             .as_pointer()
-            .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+            .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                None => Ptr::null(),
+                Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+            })
             .offset((xset as usize))
             .bind_lvalue()
             .read())
             > ((field_ptr!(this, rank))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((yset as usize))
                 .bind_lvalue()
                 .read()))
@@ -373,7 +466,10 @@ impl DisjointSet {
             ((field_ptr!(this, parent))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((yset as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -382,7 +478,10 @@ impl DisjointSet {
             ((field_ptr!(this, parent))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((yset as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -390,7 +489,10 @@ impl DisjointSet {
             ((field_ptr!(this, rank))
                 .bind_lvalue_const()
                 .as_pointer()
-                .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                    None => Ptr::null(),
+                    Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                })
                 .offset((xset as usize))
                 .bind_lvalue())
             .as_pointer()
@@ -398,7 +500,10 @@ impl DisjointSet {
                 (((field_ptr!(this, rank))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((xset as usize))
                     .bind_lvalue()
                     .read())
@@ -408,10 +513,18 @@ impl DisjointSet {
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<DisjointSet>) {
         let _a0 = _a0.as_pointer();
-        (field_ptr!(this, rank))
-            .write(field!(_a0, rank).with_mut(|__v: &mut Option<Value<Box<[i32]>>>| __v.take()));
-        (field_ptr!(this, parent))
-            .write(field!(_a0, parent).with_mut(|__v: &mut Option<Value<Box<[i32]>>>| __v.take()));
+        (field_ptr!(this, rank)).write(
+            (field_ptr!(_a0, rank))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
+        (field_ptr!(this, parent)).write(
+            (field_ptr!(_a0, parent))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
         field!(this, n).write({ (*_a0.upgrade().deref()).n });
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -437,8 +550,12 @@ pub struct Graph {
 impl Graph {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Graph>) {
         let _a0 = _a0.as_pointer();
-        (field_ptr!(this, edges))
-            .write(field!(_a0, edges).with_mut(|__v: &mut Option<Value<Box<[Edge]>>>| __v.take()));
+        (field_ptr!(this, edges)).write(
+            (field_ptr!(_a0, edges))
+                .bind_rvalue()
+                .as_pointer()
+                .with_mut(Option::take),
+        );
         field!(this, V).write({ (*_a0.upgrade().deref()).V });
         field!(this, E).write({ (*_a0.upgrade().deref()).E });
     }
@@ -479,7 +596,10 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                 let mut x: i32 = ((field_ptr!(graph, edges))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -487,7 +607,10 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                 let mut y: i32 = ((field_ptr!(graph, edges))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -495,7 +618,10 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                 let mut w: f64 = ((field_ptr!(graph, edges))
                     .bind_lvalue_const()
                     .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+                    .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+                        None => Ptr::null(),
+                        Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+                    })
                     .offset((i as usize))
                     .bind_lvalue())
                 .as_pointer()
@@ -531,7 +657,10 @@ fn main_0() -> i32 {
     ((field_ptr!(graph.as_pointer(), edges))
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((0_usize))
         .bind_lvalue())
     .as_pointer()
@@ -543,7 +672,10 @@ fn main_0() -> i32 {
     ((field_ptr!(graph.as_pointer(), edges))
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((1_usize))
         .bind_lvalue())
     .as_pointer()
@@ -555,7 +687,10 @@ fn main_0() -> i32 {
     ((field_ptr!(graph.as_pointer(), edges))
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((2_usize))
         .bind_lvalue())
     .as_pointer()
@@ -567,7 +702,10 @@ fn main_0() -> i32 {
     ((field_ptr!(graph.as_pointer(), edges))
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((3_usize))
         .bind_lvalue())
     .as_pointer()
@@ -579,7 +717,10 @@ fn main_0() -> i32 {
     ((field_ptr!(graph.as_pointer(), edges))
         .bind_lvalue_const()
         .as_pointer()
-        .with(|__p: &Option<Value<Box<[Edge]>>>| __p.decay())
+        .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
+            None => Ptr::null(),
+            Some(__array) => decay_copy(__array.as_pointer().bind_lvalue()),
+        })
         .offset((4_usize))
         .bind_lvalue())
     .as_pointer()

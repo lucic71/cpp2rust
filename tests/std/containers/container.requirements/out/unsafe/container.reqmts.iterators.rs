@@ -10,10 +10,14 @@ use std::rc::Rc;
 pub unsafe fn test_0() {
     object!(src, (CxxVector<i32>), |src| Constructor::construct(
         (src),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     object!(it, (RandomAccessIterator<i32>), |it| (it)
         .write(CxxVector::begin((&mut src).bind_lvalue())));
@@ -32,10 +36,14 @@ pub unsafe fn test_0() {
 pub unsafe fn test_1() {
     object!(src, (CxxVector<i32>), |src| Constructor::construct(
         (src),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2, 3,]) as *const i32), 3)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2, 3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            3
+        )))
+            .bind_parameter_object(),)
     ));
     object!(dst, (CxxVector<i32>), |dst| Constructor::construct(
         (dst),
@@ -56,17 +64,25 @@ pub unsafe fn test_1() {
 pub unsafe fn test_2() {
     object!(a, (CxxVector<i32>), |a| Constructor::construct(
         (a),
-        (
-            (&mut (CxxInitializerList::new((&mut ([1, 2,]) as *const i32), 2)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([1, 2,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            2
+        )))
+            .bind_parameter_object(),)
     ));
     object!(b, (CxxVector<i32>), |b| Constructor::construct(
         (b),
-        (
-            (&mut (CxxInitializerList::new((&mut ([3,]) as *const i32), 1)))
-                .bind_parameter_object(),
-        )
+        ((&mut (CxxInitializerList::new(
+            (&mut ([3,]))
+                .bind_lvalue_const()
+                .as_const_ptr()
+                .cast::<i32>(),
+            1
+        )))
+            .bind_parameter_object(),)
     ));
     object!(it_a, (RandomAccessIterator<i32>), |it_a| (it_a)
         .write(CxxVector::begin((&mut a).bind_lvalue())));

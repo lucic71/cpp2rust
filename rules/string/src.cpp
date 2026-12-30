@@ -101,3 +101,7 @@ std::string f36(unsigned v) { return std::to_string(v); }
 std::string f37(unsigned long v) { return std::to_string(v); }
 
 std::string f38(unsigned long long v) { return std::to_string(v); }
+
+char &f42(std::string &a0, std::size_t a1) { return a0[a1]; }
+
+const char &f43(const std::string &a0, std::size_t a1) { return a0[a1]; }

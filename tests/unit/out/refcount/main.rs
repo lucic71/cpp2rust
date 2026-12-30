@@ -33,8 +33,22 @@ fn main_0(argc: i32, argv: Ptr<Ptr<i8>>) -> i32 {
         (s.clone()).write(__bytes)
     });
     assert!((argc == 1));
-    assert!(({ (((*s.borrow()).len() - 1) > 0_usize) }));
-    assert!(({ ((argc + ((((*s.borrow()).len() - 1) > 0_usize) as i32)) == 2) }));
+    assert!(
+        ((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1)
+            > 0_usize)
+    );
+    assert!(
+        ((argc
+            + (((s.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1)
+                > 0_usize) as i32))
+            == 2)
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

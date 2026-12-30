@@ -14,21 +14,25 @@ fn f1(ret: Ptr<Option<Rc<dyn std::any::Any>>>) {
     ret.write(None)
 }
 
-fn f6(a0: &mut Option<Rc<dyn std::any::Any>>) {
-    *a0 = None
+fn f6(a0: LvalueRef<Option<Rc<dyn std::any::Any>>>) {
+    a0.as_pointer().write(None)
 }
 
-fn f8(a0: Option<Rc<dyn std::any::Any>>) -> bool {
-    a0.is_some()
+fn f8(a0: LvalueRef<Const<Option<Rc<dyn std::any::Any>>>>) -> bool {
+    a0.as_pointer()
+        .with(|__a: &Option<Rc<dyn std::any::Any>>| __a.is_some())
 }
 
-fn f14<T1: Decay, T2>(a0: &mut Option<Rc<dyn std::any::Any>>, a1: T2) -> LvalueRef<DecayT<T1>>
+fn f14<T1: Decay, T2>(
+    a0: LvalueRef<Option<Rc<dyn std::any::Any>>>,
+    a1: T2,
+) -> LvalueRef<DecayT<T1>>
 where
     <T1 as Decay>::Type: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization + ByteRepr,
 {
     let __value = new_object::<DecayT<T1>, _, _>(a1);
     let __ptr = __value.as_pointer();
-    *a0 = Some(__value);
+    a0.as_pointer().write(Some(__value));
     __ptr.bind_lvalue()
 }
 

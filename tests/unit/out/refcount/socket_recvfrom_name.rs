@@ -167,15 +167,18 @@ fn main_0() -> i32 {
     let mut un: Ptr<libcc2rs::SockaddrUn> =
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
     {
-        let mut __tmp_5 = { (array_field_ptr!(un, sun_path)).to_any() };
+        let mut __tmp_5 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
         (__tmp_5).memcpy(
-            &((Ptr::<i8>::from_string_literal(b"recvfrom-receiver")).to_any()),
+            &((decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-receiver").bind_lvalue(),
+            ))
+            .to_any()),
             (::std::mem::size_of::<[i8; 18]>()),
         );
         ((__tmp_5).clone())
     };
     (*len.borrow_mut()) = ((((2_usize as usize).wrapping_add(
-        (array_field_ptr!(un, sun_path))
+        (decay_copy(field_ptr!(un, sun_path).bind_lvalue()))
             .to_c_string_iterator()
             .count(),
     ))
@@ -219,7 +222,9 @@ fn main_0() -> i32 {
     let received: Value<i8> = Rc::new(RefCell::new(0_i8));
     assert!(
         ({
-            let __buf = ((Ptr::<i8>::from_string_literal(b"x")).to_any()).reinterpret_cast::<u8>();
+            let __buf = ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue()))
+                .to_any())
+            .reinterpret_cast::<u8>();
             match __buf.with_slice((1_usize), |__s| {
                 nix::sys::socket::send(
                     (sender),
@@ -266,7 +271,9 @@ fn main_0() -> i32 {
     assert!(({ (((*received.borrow()) as i32) == ('x' as i32)) }));
     assert!(
         ({
-            let __buf = ((Ptr::<i8>::from_string_literal(b"x")).to_any()).reinterpret_cast::<u8>();
+            let __buf = ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue()))
+                .to_any())
+            .reinterpret_cast::<u8>();
             match __buf.with_slice((1_usize), |__s| {
                 nix::sys::socket::send(
                     (sender),
@@ -315,7 +322,9 @@ fn main_0() -> i32 {
     (*len.borrow_mut()) = (77 as libc::socklen_t);
     assert!(
         ({
-            let __buf = ((Ptr::<i8>::from_string_literal(b"x")).to_any()).reinterpret_cast::<u8>();
+            let __buf = ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue()))
+                .to_any())
+            .reinterpret_cast::<u8>();
             match __buf.with_slice((1_usize), |__s| {
                 nix::sys::socket::send(
                     (sender),
@@ -363,15 +372,18 @@ fn main_0() -> i32 {
     assert!(({ ((*len.borrow()) == (77 as libc::socklen_t)) }));
     assert!(({ (((*received.borrow()) as i32) == ('x' as i32)) }));
     {
-        let mut __tmp_9 = { (array_field_ptr!(un, sun_path)).to_any() };
+        let mut __tmp_9 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
         (__tmp_9).memcpy(
-            &((Ptr::<i8>::from_string_literal(b"recvfrom-sender")).to_any()),
+            &((decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-sender").bind_lvalue(),
+            ))
+            .to_any()),
             (::std::mem::size_of::<[i8; 16]>()),
         );
         ((__tmp_9).clone())
     };
     (*len.borrow_mut()) = ((((2_usize as usize).wrapping_add(
-        (array_field_ptr!(un, sun_path))
+        (decay_copy(field_ptr!(un, sun_path).bind_lvalue()))
             .to_c_string_iterator()
             .count(),
     ))
@@ -415,7 +427,9 @@ fn main_0() -> i32 {
     (*received.borrow_mut()) = 0_i8;
     assert!(
         ({
-            let __buf = ((Ptr::<i8>::from_string_literal(b"x")).to_any()).reinterpret_cast::<u8>();
+            let __buf = ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue()))
+                .to_any())
+            .reinterpret_cast::<u8>();
             match __buf.with_slice((1_usize), |__s| {
                 nix::sys::socket::send(
                     (sender),
@@ -464,7 +478,9 @@ fn main_0() -> i32 {
     (*len.borrow_mut()) = (77 as libc::socklen_t);
     assert!(
         ({
-            let __buf = ((Ptr::<i8>::from_string_literal(b"x")).to_any()).reinterpret_cast::<u8>();
+            let __buf = ((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"x").bind_lvalue()))
+                .to_any())
+            .reinterpret_cast::<u8>();
             match __buf.with_slice((1_usize), |__s| {
                 nix::sys::socket::send(
                     (sender),
@@ -514,7 +530,7 @@ fn main_0() -> i32 {
     assert!((FdRegistry::close((sender)) == 0));
     assert!((FdRegistry::close((receiver)) == 0));
     assert!(
-        (match (Ptr::<i8>::from_string_literal(b"recvfrom-sender"))
+        (match (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-sender").bind_lvalue()))
             .with_c_bytes(|__path| nix::unistd::unlink(__path))
         {
             Ok(()) => 0,
@@ -525,8 +541,10 @@ fn main_0() -> i32 {
         } == 0)
     );
     assert!(
-        (match (Ptr::<i8>::from_string_literal(b"recvfrom-receiver"))
-            .with_c_bytes(|__path| nix::unistd::unlink(__path))
+        (match (decay_copy(
+            Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-receiver").bind_lvalue()
+        ))
+        .with_c_bytes(|__path| nix::unistd::unlink(__path))
         {
             Ok(()) => 0,
             Err(__e) => {

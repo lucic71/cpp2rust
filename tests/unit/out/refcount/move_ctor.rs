@@ -201,7 +201,13 @@ fn main_0() -> i32 {
     object!(t, ThrowingMove::constructor_1(1));
     object!(
         t1,
-        ThrowingMove::constructor_2(LvalueRef::bind(t.as_pointer()))
+        ThrowingMove::constructor_2(LvalueRef::bind(
+            ((t.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .as_pointer()
+        ))
     );
     assert!(({ (*t1.borrow()).v } == 1));
     assert!(({ (*t1.borrow()).copies } == 1));
@@ -210,14 +216,29 @@ fn main_0() -> i32 {
     object!(n, NoexceptMove::constructor_1(2));
     object!(
         n1,
-        NoexceptMove::constructor_3(RvalueRef::bind(n.as_pointer()))
+        NoexceptMove::constructor_3(RvalueRef::bind(
+            ((n.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .as_pointer()
+        ))
     );
     assert!(({ (*n1.borrow()).v } == 2));
     assert!(({ (*n1.borrow()).copies } == 0));
     assert!(({ (*n1.borrow()).moves } == 1));
     assert!(({ (*n.borrow()).v } == 0));
     object!(g, MoveOnly::constructor_1(3));
-    object!(g1, MoveOnly::constructor_3(RvalueRef::bind(g.as_pointer())));
+    object!(
+        g1,
+        MoveOnly::constructor_3(RvalueRef::bind(
+            ((g.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .as_pointer()
+        ))
+    );
     assert!(({ (*g1.borrow()).v } == 3));
     assert!(({ (*g.borrow()).v } == 0));
     object!(nv, (CxxVector<NoexceptMove>), |nv| Constructor::construct(

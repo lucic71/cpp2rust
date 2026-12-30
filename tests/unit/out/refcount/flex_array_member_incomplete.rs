@@ -27,9 +27,9 @@ fn main_0() -> i32 {
     assert!((!((f).is_null())));
     field!(f, n).write(4);
     {
-        let mut __tmp_0 = { (array_field_ptr!(f, tail)).to_any() };
+        let mut __tmp_0 = { (decay_copy(field_ptr!(f, tail).bind_lvalue())).to_any() };
         (__tmp_0).memcpy(
-            &((Ptr::<i8>::from_string_literal(b"xyz")).to_any()),
+            &((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"xyz").bind_lvalue())).to_any()),
             (4_usize),
         );
         ((__tmp_0).clone())
@@ -37,8 +37,10 @@ fn main_0() -> i32 {
     assert!((f.with(|__s| __s.n) == 4));
     assert!(
         ({
-            let mut __it1 = (array_field_ptr!(f, tail)).to_c_string_iterator();
-            let mut __it2 = (Ptr::<i8>::from_string_literal(b"xyz")).to_c_string_iterator();
+            let mut __it1 = (decay_copy(field_ptr!(f, tail).bind_lvalue())).to_c_string_iterator();
+            let mut __it2 =
+                (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"xyz").bind_lvalue()))
+                    .to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -58,9 +60,10 @@ fn main_0() -> i32 {
     assert!((!((g).is_null())));
     field!(g, n).write(8);
     {
-        let mut __tmp_1 = { (array_field_ptr!(g, tail)).to_any() };
+        let mut __tmp_1 = { (decay_copy(field_ptr!(g, tail).bind_lvalue())).to_any() };
         (__tmp_1).memcpy(
-            &((Ptr::<i8>::from_string_literal(b"abcdefg")).to_any()),
+            &((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abcdefg").bind_lvalue()))
+                .to_any()),
             (8_usize),
         );
         ((__tmp_1).clone())

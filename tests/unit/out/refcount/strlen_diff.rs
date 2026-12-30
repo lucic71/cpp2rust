@@ -27,7 +27,9 @@ fn main_0() -> i32 {
         ('g' as i8),
         ('\0' as i8),
     ])));
-    assert!((({ strlen_0((s.decay().offset(0)),) }) == 6_usize));
+    assert!(
+        (({ strlen_0((decay_copy(s.as_pointer().bind_lvalue_const()).offset(0)),) }) == 6_usize)
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

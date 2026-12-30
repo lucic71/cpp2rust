@@ -53,14 +53,6 @@ const llvm::json::Object *findRule(Model model, const std::string &dir,
   return it->second.getObject(name);
 }
 
-bool pointsToUserType(clang::QualType type) {
-  if (!type->isPointerType()) {
-    return false;
-  }
-  auto tag = type->getPointeeType()->getAsTagDecl();
-  return tag && IsUserDefinedDecl(tag);
-}
-
 bool isRuleName(llvm::StringRef name) {
   return name.size() > 1 && (name[0] == 'f' || name[0] == 't') &&
          llvm::all_of(name.drop_front(), llvm::isDigit);
@@ -615,22 +607,6 @@ const TranslationRule::ExprRule *GetExprRule(clang::ASTContext &ctx,
   return Search(ctx, expr).first;
 }
 
-bool MapsToPointer(clang::ASTContext &ctx, clang::QualType qual_type) {
-  auto rule = Search(ctx, qual_type).first;
-  if (!rule) {
-    return pointsToUserType(qual_type);
-  }
-  return rule->type_info.is_pointer();
-}
-
-bool MapsToRefcountPointer(clang::ASTContext &ctx, clang::QualType qual_type) {
-  auto rule = Search(ctx, qual_type).first;
-  if (!rule) {
-    return model_ == Model::kRefCount && pointsToUserType(qual_type);
-  }
-  return rule->type_info.is_refcount_pointer;
-}
-
 std::vector<clang::Expr *> GetRuleArgs(clang::ASTContext &ctx,
                                        clang::Expr *expr, clang::Expr **args,
                                        unsigned num_args) {
@@ -639,7 +615,8 @@ std::vector<clang::Expr *> GetRuleArgs(clang::ASTContext &ctx,
     auto *copy =
         clang::dyn_cast<clang::CXXConstructExpr>(all_args[i]->IgnoreImplicit());
     if (copy && copy->getConstructor()->isCopyOrMoveConstructor() &&
-        GetParamReferenceMarker(ctx, expr, i)) {
+        ParamBindsReference(ctx, expr, i) &&
+        !ParamIsParameterObject(ctx, expr, i)) {
       all_args[i] = copy->getArg(0);
     }
   }
@@ -661,17 +638,40 @@ const clang::FunctionDecl *GetRuleFunction(const clang::Expr *expr) {
   return rule_decl ? rule_decl->decl->getAsFunction() : nullptr;
 }
 
-static bool BindsGenericToReference(const TranslationRule::TypeInfo &param,
-                                    const Matcher::Bindings &bindings) {
-  auto n = param.generic;
-  return n && n <= bindings.size() &&
-         bindings[n - 1].getKind() == clang::TemplateArgument::Type &&
-         bindings[n - 1].getAsType()->isReferenceType();
+// The type that the rule of expr declares for parameter index, if it has one.
+static clang::QualType GetDeclaredParamType(const clang::Expr *expr,
+                                            unsigned index) {
+  auto match = findExpr(expr);
+  assert(match.rule_decl && "expression must have a translation rule");
+  auto decl = match.rule_decl->decl;
+  auto function = decl->getAsFunction();
+  auto type =
+      function ? function->getType()
+               : llvm::cast<clang::VarDecl>(decl)->getType()->getPointeeType();
+  auto proto = type->getAs<clang::FunctionProtoType>();
+  assert(proto && "expression rule is neither a function nor a function "
+                  "pointer");
+  return index < proto->getNumParams() ? proto->getParamType(index)
+                                       : clang::QualType();
+}
+
+// The reference that the rule of expr declares parameter index as, if it is
+// one.
+static clang::QualType GetParamReference(const clang::Expr *expr,
+                                         unsigned index) {
+  auto type = GetDeclaredParamType(expr, index);
+  if (type.isNull() || !type->isReferenceType()) {
+    return {};
+  }
+  auto pointee = type->getPointeeType();
+  return pointee->isArrayType() || IsReferredObjectType(pointee)
+             ? type
+             : clang::QualType();
 }
 
 bool ParamBindsReference(clang::ASTContext &ctx, const clang::Expr *expr,
                          unsigned index) {
-  return GetParamReferenceMarker(ctx, expr, index).has_value() ||
+  return !GetParamReference(expr, index).isNull() ||
          ParamIsParameterObject(ctx, expr, index);
 }
 
@@ -684,38 +684,25 @@ bool ParamIsParameterObject(clang::ASTContext &ctx, const clang::Expr *expr,
 
 std::optional<TranslationRule::ReferenceMarker>
 GetParamReferenceMarker(clang::ASTContext &ctx, const clang::Expr *expr,
-                        unsigned index) {
+                        unsigned index, const clang::Expr *arg) {
   using TranslationRule::ReferenceMarker;
-  auto [rule, bindings] = Search(ctx, expr);
-  assert(rule && "expression must have a translation rule");
-  if (index >= rule->params.size()) {
+  auto type = GetParamReference(expr, index);
+  if (type.isNull()) {
     return std::nullopt;
   }
-  auto &param = rule->params[index];
-  if (param.reference_marker) {
-    return param.reference_marker;
+  auto pointee = type->getPointeeType();
+  bool is_lvalue = type->isLValueReferenceType();
+  bool is_const = pointee.isConstQualified();
+  // A forwarding reference is the reference that its argument deduces.
+  if (type->isRValueReferenceType() && !pointee.hasQualifiers() &&
+      pointee->getAs<clang::TemplateTypeParmType>()) {
+    is_lvalue = arg->isLValue();
+    is_const = arg->getType().isConstQualified();
   }
-  if (!BindsGenericToReference(param, bindings)) {
-    return std::nullopt;
-  }
-  auto type = bindings[param.generic - 1].getAsType();
-  if (!IsReferenceToObject(type)) {
-    return std::nullopt;
-  }
-  bool is_const = type->getPointeeType().isConstQualified();
-  if (type->isLValueReferenceType()) {
+  if (is_lvalue) {
     return is_const ? ReferenceMarker::kLvalueConst : ReferenceMarker::kLvalue;
   }
   return is_const ? ReferenceMarker::kRvalueConst : ReferenceMarker::kRvalue;
-}
-
-bool ParamIsPointer(clang::ASTContext &ctx, const clang::Expr *expr,
-                    unsigned index) {
-  auto [rule, bindings] = Search(ctx, expr);
-  assert(rule && "expression must have a translation rule");
-  auto &param = rule->params.at(index);
-  return param.is_pointer() || param.reference_marker.has_value() ||
-         param.is_parameter_object || BindsGenericToReference(param, bindings);
 }
 
 bool ParamTakesPointerValue(const clang::Expr *expr, unsigned index) {
@@ -728,16 +715,8 @@ bool ParamTakesPointerValue(const clang::Expr *expr, unsigned index) {
       index < params.size() && params[index].is_parameter_object) {
     return false;
   }
-  auto decl = match.rule_decl->decl;
-  auto function = decl->getAsFunction();
-  auto type =
-      function ? function->getType()
-               : llvm::cast<clang::VarDecl>(decl)->getType()->getPointeeType();
-  auto proto = type->getAs<clang::FunctionProtoType>();
-  assert(proto && "expression rule is neither a function nor a function "
-                  "pointer");
-  return index >= proto->getNumParams() ||
-         !proto->getParamType(index)->isReferenceType();
+  auto type = GetDeclaredParamType(expr, index);
+  return type.isNull() || !type->isReferenceType();
 }
 
 clang::Expr *BuildParamConversion(clang::ASTContext &ctx,

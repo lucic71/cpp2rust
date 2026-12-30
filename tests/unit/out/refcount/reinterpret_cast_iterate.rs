@@ -15,7 +15,7 @@ fn main_0() -> i32 {
         1125912791875585_u64,
         2251829878849541_u64,
     ])));
-    let mut words: Ptr<u16> = arr.decay().reinterpret_cast::<u16>();
+    let mut words: Ptr<u16> = decay_copy(arr.as_pointer().bind_lvalue()).reinterpret_cast::<u16>();
     {
         let mut i: i32 = 0;
         'loop_: while (i < 8) {

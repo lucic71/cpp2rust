@@ -107,7 +107,10 @@ fn main_0() -> i32 {
         Constructor::construct(
             (field_ptr!(h.clone(), xs)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 3,
             ))))
             .as_pointer())
@@ -116,7 +119,10 @@ fn main_0() -> i32 {
         Constructor::construct(
             (field_ptr!(h.clone(), ys)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
-                ((Rc::new(RefCell::new(Box::<[_]>::from([4, 5])))).decay()),
+                decay_copy(
+                    ((Rc::new(RefCell::new(Box::<[_]>::from([4, 5])))).as_pointer())
+                        .bind_lvalue_const(),
+                ),
                 2,
             ))))
             .as_pointer())

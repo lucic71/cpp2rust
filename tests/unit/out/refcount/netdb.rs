@@ -37,23 +37,30 @@ pub fn test_ipv4_literal_0() {
             } else {
                 (__tmp_0).with(|__h| __h.ai_protocol)
             };
-            let __port: u16 = if (Ptr::<i8>::from_string_literal(b"8080")).is_null() {
-                0
-            } else {
-                (Ptr::<i8>::from_string_literal(b"8080"))
-                    .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
-                    .unwrap_or(0)
-            };
+            let __port: u16 =
+                if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"8080").bind_lvalue()))
+                    .is_null()
+                {
+                    0
+                } else {
+                    (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"8080").bind_lvalue()))
+                        .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
+                        .unwrap_or(0)
+                };
             let mut __addrs: Vec<::std::net::IpAddr> = Vec::new();
-            if (Ptr::<i8>::from_string_literal(b"127.0.0.1")).is_null() {
+            if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"127.0.0.1").bind_lvalue()))
+                .is_null()
+            {
                 if __family == ::libc::AF_INET6 {
                     __addrs.push(::std::net::IpAddr::V6(::std::net::Ipv6Addr::UNSPECIFIED));
                 } else {
                     __addrs.push(::std::net::IpAddr::V4(::std::net::Ipv4Addr::UNSPECIFIED));
                 }
             } else {
-                match (Ptr::<i8>::from_string_literal(b"127.0.0.1"))
-                    .with_c_bytes(|__s| str::from_utf8(__s).map(str::to_owned))
+                match (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"127.0.0.1").bind_lvalue(),
+                ))
+                .with_c_bytes(|__s| str::from_utf8(__s).map(str::to_owned))
                 {
                     Ok(__host) => match __host.parse::<::std::net::IpAddr>() {
                         Ok(__ip) => __addrs.push(__ip),
@@ -125,14 +132,18 @@ pub fn test_ipv4_literal_0() {
         ((8080 % 256) as u8),
     ])));
     assert!(
-        (((field_ptr!(sin, sin_port)).to_any()).memcmp(&((port_be.decay()).to_any()), (2_usize))
-            == 0)
+        (((field_ptr!(sin, sin_port)).to_any()).memcmp(
+            &((decay_copy(port_be.as_pointer().bind_lvalue())).to_any()),
+            (2_usize)
+        ) == 0)
     );
     let addr_be: Value<Box<[u8]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([127_u8, 0_u8, 0_u8, 1_u8])));
     assert!(
-        (((field_ptr!(sin, sin_addr)).to_any()).memcmp(&((addr_be.decay()).to_any()), (4_usize))
-            == 0)
+        (((field_ptr!(sin, sin_addr)).to_any()).memcmp(
+            &((decay_copy(addr_be.as_pointer().bind_lvalue())).to_any()),
+            (4_usize)
+        ) == 0)
     );
     {
         let mut __cur = ({ (*res.borrow()).clone() });
@@ -179,22 +190,25 @@ pub fn test_ipv6_literal_1() {
             } else {
                 (__tmp_2).with(|__h| __h.ai_protocol)
             };
-            let __port: u16 = if (Ptr::<i8>::from_string_literal(b"443")).is_null() {
-                0
-            } else {
-                (Ptr::<i8>::from_string_literal(b"443"))
-                    .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
-                    .unwrap_or(0)
-            };
+            let __port: u16 =
+                if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"443").bind_lvalue()))
+                    .is_null()
+                {
+                    0
+                } else {
+                    (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"443").bind_lvalue()))
+                        .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
+                        .unwrap_or(0)
+                };
             let mut __addrs: Vec<::std::net::IpAddr> = Vec::new();
-            if (Ptr::<i8>::from_string_literal(b"::1")).is_null() {
+            if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"::1").bind_lvalue())).is_null() {
                 if __family == ::libc::AF_INET6 {
                     __addrs.push(::std::net::IpAddr::V6(::std::net::Ipv6Addr::UNSPECIFIED));
                 } else {
                     __addrs.push(::std::net::IpAddr::V4(::std::net::Ipv4Addr::UNSPECIFIED));
                 }
             } else {
-                match (Ptr::<i8>::from_string_literal(b"::1"))
+                match (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"::1").bind_lvalue()))
                     .with_c_bytes(|__s| str::from_utf8(__s).map(str::to_owned))
                 {
                     Ok(__host) => match __host.parse::<::std::net::IpAddr>() {
@@ -266,17 +280,20 @@ pub fn test_ipv6_literal_1() {
         ((443 % 256) as u8),
     ])));
     assert!(
-        (((field_ptr!(sin6, sin6_port)).to_any()).memcmp(&((port_be.decay()).to_any()), (2_usize))
-            == 0)
+        (((field_ptr!(sin6, sin6_port)).to_any()).memcmp(
+            &((decay_copy(port_be.as_pointer().bind_lvalue())).to_any()),
+            (2_usize)
+        ) == 0)
     );
     let addr_be: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8,
         1_u8,
     ])));
     assert!(
-        (((field_ptr!(sin6, sin6_addr)).to_any())
-            .memcmp(&((addr_be.decay()).to_any()), (16_usize))
-            == 0)
+        (((field_ptr!(sin6, sin6_addr)).to_any()).memcmp(
+            &((decay_copy(addr_be.as_pointer().bind_lvalue())).to_any()),
+            (16_usize)
+        ) == 0)
     );
     {
         let mut __cur = ({ (*res.borrow()).clone() });
@@ -313,23 +330,30 @@ pub fn test_null_hints_2() {
             } else {
                 (Ptr::<libcc2rs::Addrinfo>::null()).with(|__h| __h.ai_protocol)
             };
-            let __port: u16 = if (Ptr::<i8>::from_string_literal(b"80")).is_null() {
-                0
-            } else {
-                (Ptr::<i8>::from_string_literal(b"80"))
-                    .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
-                    .unwrap_or(0)
-            };
+            let __port: u16 =
+                if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"80").bind_lvalue()))
+                    .is_null()
+                {
+                    0
+                } else {
+                    (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"80").bind_lvalue()))
+                        .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse().ok())
+                        .unwrap_or(0)
+                };
             let mut __addrs: Vec<::std::net::IpAddr> = Vec::new();
-            if (Ptr::<i8>::from_string_literal(b"127.0.0.1")).is_null() {
+            if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"127.0.0.1").bind_lvalue()))
+                .is_null()
+            {
                 if __family == ::libc::AF_INET6 {
                     __addrs.push(::std::net::IpAddr::V6(::std::net::Ipv6Addr::UNSPECIFIED));
                 } else {
                     __addrs.push(::std::net::IpAddr::V4(::std::net::Ipv4Addr::UNSPECIFIED));
                 }
             } else {
-                match (Ptr::<i8>::from_string_literal(b"127.0.0.1"))
-                    .with_c_bytes(|__s| str::from_utf8(__s).map(str::to_owned))
+                match (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"127.0.0.1").bind_lvalue(),
+                ))
+                .with_c_bytes(|__s| str::from_utf8(__s).map(str::to_owned))
                 {
                     Ok(__host) => match __host.parse::<::std::net::IpAddr>() {
                         Ok(__ip) => __addrs.push(__ip),
@@ -395,8 +419,10 @@ pub fn test_null_hints_2() {
     let addr_be: Value<Box<[u8]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([127_u8, 0_u8, 0_u8, 1_u8])));
     assert!(
-        (((field_ptr!(sin, sin_addr)).to_any()).memcmp(&((addr_be.decay()).to_any()), (4_usize))
-            == 0)
+        (((field_ptr!(sin, sin_addr)).to_any()).memcmp(
+            &((decay_copy(addr_be.as_pointer().bind_lvalue())).to_any()),
+            (4_usize)
+        ) == 0)
     );
     {
         let mut __cur = ({ (*res.borrow()).clone() });

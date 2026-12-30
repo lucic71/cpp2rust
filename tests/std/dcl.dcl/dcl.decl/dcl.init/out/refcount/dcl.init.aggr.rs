@@ -523,8 +523,10 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_2 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_2),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_2)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_2),
+                LvalueRef::bind(
+                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_2),
+                ),
             );
         }
     }
@@ -535,22 +537,22 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         let _a0 = _a0.as_pointer();
         for __tmp_3 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
-                field_ptr!(this, items).decay().offset(__tmp_3),
-                LvalueRef::bind(array_field_ptr!(_a0, items).offset(__tmp_3)),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_3),
+                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_3)),
             );
         }
     }
     pub fn constructor_1(this: Ptr<Self>) {
         for __tmp_4 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                field_ptr!(this, items).decay().offset(__tmp_4),
+                decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_4),
                 0,
             );
         }
     }
 }
-pub fn second_of_6(items: Ptr<p4_2_array_elements_from_initializer_clauses_S>) -> i32 {
-    return elem!(items, 1).with(|__s| __s.value);
+pub fn second_of_6(items: Ptr<Box<[p4_2_array_elements_from_initializer_clauses_S]>>) -> i32 {
+    return elem!(decay_copy((items).clone().bind_lvalue_const()), 1).with(|__s| __s.value);
 }
 pub fn test_7() {
     let items: Value<Box<[p4_2_array_elements_from_initializer_clauses_S]>> = Rc::new(
@@ -558,11 +560,11 @@ pub fn test_7() {
     );
     {
         p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-            items.as_pointer().decay().offset(0),
+            decay_copy(items.as_pointer().bind_lvalue()).offset(0),
             1,
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-            items.as_pointer().decay().offset(1),
+            decay_copy(items.as_pointer().bind_lvalue()).offset(1),
             2,
         );
     };
@@ -573,11 +575,11 @@ pub fn test_7() {
     );
     {
         p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-            converted.as_pointer().decay().offset(0),
+            decay_copy(converted.as_pointer().bind_lvalue()).offset(0),
             3,
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-            converted.as_pointer().decay().offset(1),
+            decay_copy(converted.as_pointer().bind_lvalue()).offset(1),
             4,
         );
     };
@@ -589,21 +591,33 @@ pub fn test_7() {
     {
         {
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(0), first),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(0),
+                    first
+                ),
                 5,
             );
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(0), second),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(0),
+                    second
+                ),
                 6,
             );
         };
         {
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(1), first),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(1),
+                    first
+                ),
                 7,
             );
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(1), second),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(1),
+                    second
+                ),
                 8,
             );
         };
@@ -619,21 +633,41 @@ pub fn test_7() {
     {
         {
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                grid.as_pointer().decay().offset(0).decay().offset(0),
+                decay_copy(
+                    decay_copy(grid.as_pointer().bind_lvalue())
+                        .offset(0)
+                        .bind_lvalue(),
+                )
+                .offset(0),
                 9,
             );
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                grid.as_pointer().decay().offset(0).decay().offset(1),
+                decay_copy(
+                    decay_copy(grid.as_pointer().bind_lvalue())
+                        .offset(0)
+                        .bind_lvalue(),
+                )
+                .offset(1),
                 10,
             );
         };
         {
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                grid.as_pointer().decay().offset(1).decay().offset(0),
+                decay_copy(
+                    decay_copy(grid.as_pointer().bind_lvalue())
+                        .offset(1)
+                        .bind_lvalue(),
+                )
+                .offset(0),
                 11,
             );
             p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                grid.as_pointer().decay().offset(1).decay().offset(1),
+                decay_copy(
+                    decay_copy(grid.as_pointer().bind_lvalue())
+                        .offset(1)
+                        .bind_lvalue(),
+                )
+                .offset(1),
                 12,
             );
         };
@@ -646,11 +680,11 @@ pub fn test_7() {
         |holder| {
             {
                 p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                    field_ptr!(holder.clone(), items).decay().offset(0),
+                    decay_copy(field_ptr!(holder.clone(), items).bind_lvalue()).offset(0),
                     13,
                 );
                 p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                    field_ptr!(holder.clone(), items).decay().offset(1),
+                    decay_copy(field_ptr!(holder.clone(), items).bind_lvalue()).offset(1),
                     14,
                 );
             };
@@ -664,15 +698,15 @@ pub fn test_7() {
             (({
                 temporary!(__tmp_5, {
                     p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                        __tmp_5.as_pointer().decay().offset(0),
+                        decay_copy(__tmp_5.as_pointer().bind_lvalue()).offset(0),
                         15,
                     );
                     p4_2_array_elements_from_initializer_clauses_S::constructor_1(
-                        __tmp_5.as_pointer().decay().offset(1),
+                        decay_copy(__tmp_5.as_pointer().bind_lvalue()).offset(1),
                         16,
                     );
                 });
-                second_of_6(__tmp_5.decay())
+                second_of_6(__tmp_5.as_pointer())
             }) == 16)
         )
     };
@@ -756,12 +790,12 @@ pub fn test_9() {
     ));
     {
         p5_2_remaining_elements_from_empty_list_S::constructor_1(
-            filled.as_pointer().decay().offset(0),
+            decay_copy(filled.as_pointer().bind_lvalue()).offset(0),
             1,
         );
         for __tmp_6 in 1..4 {
             p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                filled.as_pointer().decay().offset(__tmp_6),
+                decay_copy(filled.as_pointer().bind_lvalue()).offset(__tmp_6),
                 7,
             );
         }
@@ -775,7 +809,7 @@ pub fn test_9() {
     {
         for __tmp_7 in 0..3 {
             p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                empty.as_pointer().decay().offset(__tmp_7),
+                decay_copy(empty.as_pointer().bind_lvalue()).offset(__tmp_7),
                 7,
             );
         }
@@ -804,22 +838,34 @@ pub fn test_9() {
     {
         {
             p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(0), first),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(0),
+                    first
+                ),
                 3,
             );
             p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                field_ptr!(pairs.as_pointer().decay().offset(0), second),
+                field_ptr!(
+                    decay_copy(pairs.as_pointer().bind_lvalue()).offset(0),
+                    second
+                ),
                 4,
             );
         };
         for __tmp_8 in 1..3 {
             {
                 p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                    field_ptr!(pairs.as_pointer().decay().offset(__tmp_8), first),
+                    field_ptr!(
+                        decay_copy(pairs.as_pointer().bind_lvalue()).offset(__tmp_8),
+                        first
+                    ),
                     7,
                 );
                 p5_2_remaining_elements_from_empty_list_S::constructor_1(
-                    field_ptr!(pairs.as_pointer().decay().offset(__tmp_8), second),
+                    field_ptr!(
+                        decay_copy(pairs.as_pointer().bind_lvalue()).offset(__tmp_8),
+                        second
+                    ),
                     7,
                 );
             };

@@ -23,6 +23,6 @@ fn main_0() -> i32 {
         ('t' as i8),
         ('r' as i8),
     ])));
-    return (({ strlen_0(s.decay()) }) as i32);
+    return (({ strlen_0(decay_copy(s.as_pointer().bind_lvalue_const())) }) as i32);
 }
 pub fn __cpp2rust_init_globals() {}

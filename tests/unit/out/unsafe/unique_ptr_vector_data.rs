@@ -10,9 +10,11 @@ use std::rc::Rc;
 pub unsafe fn first_0(u: LvalueRef<Const<Option<Box<CxxVector<u8>>>>>) -> *mut u8 {
     let u = (u.as_ptr() as *const Option<Box<CxxVector<u8>>>);
     return CxxVector::data(
-        ((*u).as_deref().map_or(::std::ptr::null_mut(), |v| {
-            v as *const CxxVector<u8> as *mut CxxVector<u8>
-        }))
+        ((*(u).bind_lvalue_const().as_const_ptr())
+            .as_deref()
+            .map_or(::std::ptr::null_mut(), |v| {
+                v as *const CxxVector<u8> as *mut CxxVector<u8>
+            }))
         .bind_lvalue(),
     );
 }
@@ -33,9 +35,11 @@ unsafe fn main_0() -> i32 {
         )
     )));
     let mut p: *mut u8 = CxxVector::data(
-        ((v).as_deref().map_or(::std::ptr::null_mut(), |v| {
-            v as *const CxxVector<u8> as *mut CxxVector<u8>
-        }))
+        ((*(&mut v).bind_lvalue_const().as_const_ptr())
+            .as_deref()
+            .map_or(::std::ptr::null_mut(), |v| {
+                v as *const CxxVector<u8> as *mut CxxVector<u8>
+            }))
         .bind_lvalue(),
     );
     (*p.offset((2) as isize)) = 1_u8;

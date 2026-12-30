@@ -594,7 +594,7 @@ unsafe fn main_0() -> i32 {
                         __last.bind_lvalue_const(),
                     ) && !Cpp17EqualityComparable::is_equal(
                         Indirection::indirection(__it.bind_lvalue_const()),
-                        (&(bags[(1) as usize])).bind_lvalue_const(),
+                        (&mut bags[(1) as usize]).bind_lvalue_const(),
                     ) {
                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                     }
@@ -682,8 +682,8 @@ unsafe fn main_0() -> i32 {
     };
     assert!(
         ((({
-            let __a: *const _ = (&mut bags[(0) as usize]);
-            let __b: *const _ = (&mut bags[(2) as usize]);
+            let __a = (&mut bags[(0) as usize]).bind_lvalue_const().as_const_ptr();
+            let __b = (&mut bags[(2) as usize]).bind_lvalue_const().as_const_ptr();
             if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
                 __b.bind_lvalue_const()
             } else {
@@ -695,8 +695,8 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         ((({
-            let __a: *const _ = (&mut bags[(0) as usize]);
-            let __b: *const _ = (&mut bags[(2) as usize]);
+            let __a = (&mut bags[(0) as usize]).bind_lvalue_const().as_const_ptr();
+            let __b = (&mut bags[(2) as usize]).bind_lvalue_const().as_const_ptr();
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
                 __b.bind_lvalue_const()
             } else {
@@ -709,13 +709,17 @@ unsafe fn main_0() -> i32 {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
     object!(bag_map, (Map<Bag, (Bag, i32)>), |bag_map| (bag_map)
         .write(Map::new()));
-    (*(((bag_map).subscript_move(
-        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (2_usize))).as_ptr() as *mut Bag),
+    (*(((*(&mut bag_map).bind_lvalue().as_ptr()).subscript_move(
+        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (2_usize))).as_ptr() as *mut Bag)
+            .bind_rvalue()
+            .as_ptr(),
         || 0_i32,
     ))
     .as_ptr() as *mut i32)) = 2;
-    (*(((bag_map).subscript_move(
-        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (0_usize))).as_ptr() as *mut Bag),
+    (*(((*(&mut bag_map).bind_lvalue().as_ptr()).subscript_move(
+        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (0_usize))).as_ptr() as *mut Bag)
+            .bind_rvalue()
+            .as_ptr(),
         || 0_i32,
     ))
     .as_ptr() as *mut i32)) = 0;
@@ -723,20 +727,26 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_27: BidirectionalIterator<(Bag, i32)> = ZeroInitialization::zero_init());
         temporary!(__tmp_26: *mut (Bag, i32) = ZeroInitialization::zero_init());
         assert!(
-            ((*(((&raw const (*((*temporary!(
+            ((*(((&raw const (*(*temporary!(
                 __tmp_26,
                 (&raw mut __tmp_26).write(
                     Indirection::indirection(
                         (temporary!(
                             __tmp_27,
-                            (&raw mut __tmp_27).write((bag_map).find(&(bags[(2) as usize])))
+                            (&raw mut __tmp_27).write(
+                                (*(&mut bag_map).bind_lvalue().as_ptr()).find(
+                                    &*(&mut bags[(2) as usize]).bind_lvalue_const().as_const_ptr()
+                                )
+                            )
                         ))
                         .bind_lvalue_const()
                     )
                     .as_ptr()
                 )
-            )) as *const (Bag, i32)))
-                .1)
+            ))
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .1)
                 .bind_lvalue_const())
             .as_ptr() as *mut i32))
                 == (2))
@@ -749,11 +759,17 @@ unsafe fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_28,
-                    (&raw mut __tmp_28).write((bag_map).find(&(bags[(1) as usize])))
+                    (&raw mut __tmp_28).write(
+                        (*(&mut bag_map).bind_lvalue().as_ptr())
+                            .find(&*(&mut bags[(1) as usize]).bind_lvalue_const().as_const_ptr())
+                    )
                 ))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_29, (&raw mut __tmp_29).write((bag_map).end())))
-                    .bind_lvalue_const()
+                (temporary!(
+                    __tmp_29,
+                    (&raw mut __tmp_29).write((*(&mut bag_map).bind_lvalue().as_ptr()).end())
+                ))
+                .bind_lvalue_const()
             ))
         )
     };

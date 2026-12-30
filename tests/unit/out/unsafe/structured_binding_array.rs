@@ -26,17 +26,39 @@ unsafe fn main_0() -> i32 {
     (*__decomp_1)[(2) as usize] += (*__decomp_1)[(1) as usize];
     assert!(((arr[(0) as usize]) == (7)));
     assert!(((arr[(2) as usize]) == (5)));
-    let mut std_arr: [i32; 3] = ([4, 5, 6]);
-    let mut last: i32 = ((&mut (std_arr)[2]).bind_lvalue().read());
-    (*(((&mut (std_arr)[0]).bind_lvalue()).as_ptr() as *mut i32)) = 8;
+    let mut std_arr: [i32; 3] = {
+        temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
+        (temporary!(__tmp_0 = [4, 5, 6,]))
+            .bind_rvalue()
+            .as_ptr()
+            .read()
+    };
+    let mut last: i32 = ((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[2])
+        .bind_lvalue()
+        .read());
+    (*(((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[0]).bind_lvalue()).as_ptr()
+        as *mut i32)) = 8;
     let __decomp_2: *mut [i32; 3] = &mut std_arr;
-    let p: *mut i32 = (((&mut (&mut (*__decomp_2))[0]).bind_lvalue()).as_ptr() as *mut i32);
-    let q: *mut i32 = (((&mut (&mut (*__decomp_2))[1]).bind_lvalue()).as_ptr() as *mut i32);
-    let r: *mut i32 = (((&mut (&mut (*__decomp_2))[2]).bind_lvalue()).as_ptr() as *mut i32);
+    let p: *mut i32 =
+        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[0]).bind_lvalue()).as_ptr() as *mut i32);
+    let q: *mut i32 =
+        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[1]).bind_lvalue()).as_ptr() as *mut i32);
+    let r: *mut i32 =
+        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[2]).bind_lvalue()).as_ptr() as *mut i32);
     (*q) += 10;
     assert!(((last) == (6)));
-    assert!(((std_arr[(0_usize)]) == (8)));
-    assert!(((std_arr[(1_usize)]) == (15)));
+    assert!(
+        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[(0_usize)])
+            .bind_lvalue()
+            .read())
+            == (8))
+    );
+    assert!(
+        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[(1_usize)])
+            .bind_lvalue()
+            .read())
+            == (15))
+    );
     assert!(((*r) == (6)));
     return 0;
 }
