@@ -63,6 +63,15 @@ impl<T: ByteRepr> crate::Destructible for Option<Value<T>> {
     fn destroy(_this: LvalueRef<Self>) {}
 }
 
+impl<T> Constructor<()> for Option<Value<T>>
+where
+    Self: ByteRepr,
+{
+    fn construct(this: Ptr<Self>, _: ()) {
+        this.write(None);
+    }
+}
+
 impl<T> Constructor<(RvalueRef<Self>,)> for Option<Value<T>>
 where
     Self: ByteRepr,

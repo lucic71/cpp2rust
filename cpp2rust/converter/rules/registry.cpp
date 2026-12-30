@@ -646,16 +646,19 @@ std::vector<clang::Expr *> GetRuleArgs(clang::ASTContext &ctx,
   return all_args;
 }
 
-bool ReturnsInSlot(clang::ASTContext &ctx, const clang::Expr *expr) {
-  auto rule = Search(ctx, expr).first;
-  return rule && rule->usesRet();
-}
-
 const std::vector<std::string> *
 GetMappedTypeTraits(const clang::CXXRecordDecl *record) {
   auto &ctx = record->getASTContext();
   auto rule = Search(ctx, ctx.getCanonicalTagType(record)).first;
   return rule ? &rule->type_info.derives : nullptr;
+}
+
+const clang::FunctionDecl *GetRuleFunction(const clang::Expr *expr) {
+  if (ExprHasUserDefinedDecl(expr)) {
+    return nullptr;
+  }
+  auto *rule_decl = findExpr(expr).rule_decl;
+  return rule_decl ? rule_decl->decl->getAsFunction() : nullptr;
 }
 
 static bool BindsGenericToReference(const TranslationRule::TypeInfo &param,

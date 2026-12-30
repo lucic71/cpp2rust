@@ -11,7 +11,7 @@ pub fn fn_0(__return: Ptr<Option<Value<i32>>>, u: ParameterObject<Option<Value<i
     ({ (*u.upgrade().deref()).as_pointer().bind_lvalue() })
         .as_pointer()
         .write(10);
-    __return.write(u.with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
+    (__return.clone()).write(u.with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
     return;
 }
 pub fn main() {
@@ -19,8 +19,8 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let f: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(8))));
-    let _dtor_f = DestroyGuard::new(&f);
+    object!(f, (Option<Value<i32>>), |f| (f.clone())
+        .write(Some(new_object::<i32, _, _>(8))));
     ({ (*f.borrow()).as_pointer().bind_lvalue() })
         .as_pointer()
         .write(9);
@@ -32,9 +32,11 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Option<Value<i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (f.as_pointer(),) {
             (__tmp_0,) => {
-                let __value =
-                    (temporary!(__tmp_1 = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(9))))))
-                        .with_mut(|__v: &mut Option<Value<i32>>| __v.take());
+                let __value = (temporary!(
+                    __tmp_1,
+                    (__tmp_1.as_pointer()).write(Some(new_object::<i32, _, _>(9)))
+                ))
+                .with_mut(|__v: &mut Option<Value<i32>>| __v.take());
                 (__tmp_0).write(__value);
                 ((__tmp_0).clone()).bind_lvalue()
             }
@@ -48,7 +50,10 @@ fn main_0() -> i32 {
                 let __value = (temporary!(
                     __tmp_3,
                     ({
-                        temporary!(__tmp_4 = Rc::new(RefCell::new((*f.borrow_mut()).take())));
+                        temporary!(
+                            __tmp_4,
+                            (__tmp_4.as_pointer()).write((*f.borrow_mut()).take())
+                        );
                         fn_0(
                             __tmp_3.as_pointer(),
                             ParameterObject::bind(__tmp_4.as_pointer()),

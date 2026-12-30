@@ -24,6 +24,12 @@ impl<T: ?Sized> crate::DestructibleUnsafe for Option<Box<T>> {
     unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
 }
 
+impl<T: ?Sized> ConstructorUnsafe<()> for Option<Box<T>> {
+    unsafe fn construct(this: *mut Self, _: ()) {
+        unsafe { this.write(None) }
+    }
+}
+
 impl<T: ?Sized> ConstructorUnsafe<(RvalueRefUnsafe<Self>,)> for Option<Box<T>> {
     unsafe fn construct(this: *mut Self, (src,): (RvalueRefUnsafe<Self>,)) {
         let src = src.as_ptr();

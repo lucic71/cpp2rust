@@ -90,3 +90,10 @@ fn f11<const T1: usize, T2: ByteRepr>(a0: Ptr<Box<[T2]>>) -> RvalueRef<T2> {
 fn f12<const T1: usize, T2: ByteRepr>(a0: Ptr<Box<[T2]>>) -> RvalueRef<Const<T2>> {
     a0.decay().offset(T1).bind_rvalue_const()
 }
+
+fn f13<T1: DefaultConstructible + ZeroInitialization + ByteRepr, const T2: usize>(
+    ret: Ptr<Box<[T1]>>,
+) {
+    ret.write((0..T2).map(|_| ZeroInitialization::zero_init()).collect());
+    Constructor::construct(ret, ())
+}

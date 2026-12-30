@@ -310,12 +310,6 @@ void ExprRule::dump() const {
   }
 }
 
-bool ExprRule::usesRet() const {
-  return AnyFragment(body, [](const BodyFragment &frag) {
-    return std::holds_alternative<RetFragment>(frag);
-  });
-}
-
 std::vector<bool> ExprRule::argsToBind(clang::ASTContext &ctx,
                                        const clang::Expr *expr,
                                        llvm::ArrayRef<clang::Expr *> args,

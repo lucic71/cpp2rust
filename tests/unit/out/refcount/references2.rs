@@ -8,8 +8,8 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn change_0(p: LvalueRef<Option<Value<i32>>>) {
     let p = p.as_pointer();
-    let q: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(7))));
-    let _dtor_q = DestroyGuard::new(&q);
+    object!(q, (Option<Value<i32>>), |q| (q.clone())
+        .write(Some(new_object::<i32, _, _>(7))));
     match ((p).clone(),) {
         (__tmp_0,) => {
             ({
@@ -27,8 +27,8 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let a: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(5))));
-    let _dtor_a = DestroyGuard::new(&a);
+    object!(a, (Option<Value<i32>>), |a| (a.clone())
+        .write(Some(new_object::<i32, _, _>(5))));
     ({ change_0(LvalueRef::bind(a.as_pointer())) });
     assert!(((({ (*a.borrow()).as_pointer().bind_lvalue() }).read()) == 7));
     return 0;

@@ -59,7 +59,7 @@ pub unsafe fn test_1() {
         p1_implicit_conversion_by_constructor_Meters::constructor_1(5)
     );
     assert!(((m.value) == (5)));
-    let mut source: (i32, i32) = ((3), (4));
+    object!(source, ((i32, i32)), |source| (source).write(((3), (4))));
     object!(
         copied,
         ((p1_implicit_conversion_by_constructor_Meters, i64)),
@@ -83,7 +83,13 @@ pub unsafe fn test_1() {
     object!(
         moved,
         ((p1_implicit_conversion_by_constructor_Meters, i64)),
-        |moved| Constructor::construct((moved), ((&mut (((6), (7)))).bind_rvalue(),))
+        |moved| {
+            temporary!(__tmp_0: (i32, i32) = ZeroInitialization::zero_init());
+            Constructor::construct(
+                (moved),
+                ((temporary!(__tmp_0, (&raw mut __tmp_0).write(((6), (7))))).bind_rvalue(),),
+            )
+        }
     );
     assert!(
         ((((*(((&raw const (*(&mut moved
@@ -122,7 +128,13 @@ pub unsafe fn test_2() {
     object!(
         converted,
         ((p2_explicit_constructor_Celsius, i32)),
-        |converted| Constructor::construct((converted), ((&mut (((5), (6)))).bind_rvalue(),))
+        |converted| {
+            temporary!(__tmp_1: (i32, i32) = ZeroInitialization::zero_init());
+            Constructor::construct(
+                (converted),
+                ((temporary!(__tmp_1, (&raw mut __tmp_1).write(((5), (6))))).bind_rvalue(),),
+            )
+        }
     );
     assert!(
         ((((*(((&raw const (*(&mut converted as *const (p2_explicit_constructor_Celsius, i32))).0)

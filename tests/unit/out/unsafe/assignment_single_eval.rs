@@ -1759,12 +1759,13 @@ pub unsafe fn test_stable_containers_58() {
             (*__tmp_139) = (*__tmp_139).wrapping_add(__tmp_138);
         }
     };
-    let mut s: Vec<libc::c_char> = std::slice::from_raw_parts(
-        (c"ab".as_ptr()),
-        (0..).take_while(|&i| *(c"ab".as_ptr()).add(i) != 0).count() + 1,
-    )
-    .to_vec();
-    let _dtor_s = DestroyGuard::new(&raw mut s);
+    object!(s, (Vec<libc::c_char>), |s| (s).write(
+        std::slice::from_raw_parts(
+            (c"ab".as_ptr()),
+            (0..).take_while(|&i| *(c"ab".as_ptr()).add(i) != 0).count() + 1
+        )
+        .to_vec(),
+    ));
     match ({ 1 }, &mut (s[(k as usize)])) {
         (__tmp_140, __tmp_141) => {
             (*__tmp_141) = (((*__tmp_141) as i32) + __tmp_140) as libc::c_char;
@@ -1909,7 +1910,8 @@ pub unsafe fn test_stable_containers_58() {
         (nested),
         (indirect),
     );
-    let mut it: RandomAccessIterator<i32> = CxxVector::begin((&mut v).bind_lvalue());
+    object!(it, (RandomAccessIterator<i32>), |it| (it)
+        .write(CxxVector::begin((&mut v).bind_lvalue())));
     let mut iterator_value: u32 = ((match (
         { 1_u32 },
         &mut (*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr() as *mut i32)),
@@ -1919,8 +1921,7 @@ pub unsafe fn test_stable_containers_58() {
             (*__tmp_158)
         }
     }) as u32);
-    let mut m: Map<i32, (i32, u32)> = Map::new();
-    let _dtor_m = DestroyGuard::new(&raw mut m);
+    object!(m, (Map<i32, (i32, u32)>), |m| (m).write(Map::new()));
     (*(((m).subscript(&(k), || 0_u32)).as_ptr() as *mut u32)) = 10_u32;
     let mut mapped_value: u32 = (match (
         { 1_u32 },

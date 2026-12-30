@@ -37,14 +37,15 @@ unsafe fn main_0() -> i32 {
         (1_usize),
     ))
     .as_ptr() as *mut u8)) = 4_u8;
-    let mut v: Option<Box<CxxVector<u8>>> = Some(Box::from_raw(
-        ({
-            let __p: *mut CxxVector<u8> = Box::leak(Box::new(<CxxVector<u8>>::zero_init()));
-            Constructor::construct((__p), ((3_usize),));
-            __p
-        }),
-    ));
-    let _dtor_v = DestroyGuard::new(&raw mut v);
+    object!(v, (Option<Box<CxxVector<u8>>>), |v| (v).write(Some(
+        Box::from_raw(
+            ({
+                let __p: *mut CxxVector<u8> = Box::leak(Box::new(<CxxVector<u8>>::zero_init()));
+                Constructor::construct((__p), ((3_usize),));
+                __p
+            })
+        )
+    )));
     (*((CxxVector::element(
         (((v)
             .as_deref()

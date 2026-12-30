@@ -139,8 +139,6 @@ struct ExprRule {
   bool is_extern = false;
 
   void dump() const;
-  // Whether the body constructs the result in the storage that ret points to.
-  bool usesRet() const;
   // The arguments to bind to variables before the body, so that they are
   // evaluated once and in order: those with side effects that the body may
   // evaluate more than once, or after a later one, and those with side effects

@@ -19,11 +19,11 @@ pub struct Holder {
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         let _a0 = _a0.as_pointer();
-        field!(this, val)
+        (field_ptr!(this, val))
             .write(field!(_a0, val).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
     }
     pub fn constructor_1(this: Ptr<Self>) {
-        field!(this, val).write(None);
+        (field_ptr!(this, val)).write(None);
     }
 }
 pub fn read_val_0(mut h: Ptr<Holder>) -> i32 {
@@ -45,7 +45,8 @@ fn main_0() -> i32 {
         match (field_ptr!(h.as_pointer(), val),) {
             (__tmp_0,) => {
                 let __value = (temporary!(
-                    __tmp_1 = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(10))))
+                    __tmp_1,
+                    (__tmp_1.as_pointer()).write(Some(new_object::<i32, _, _>(10)))
                 ))
                 .with_mut(|__v: &mut Option<Value<i32>>| __v.take());
                 (__tmp_0).write(__value);

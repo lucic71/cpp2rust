@@ -88,3 +88,7 @@ fn f11<const T1: usize, T2, const T3: usize>(a0: &mut [T2; T3]) -> RvalueRef<T2>
 fn f12<const T1: usize, T2, const T3: usize>(a0: &[T2; T3]) -> RvalueRef<Const<T2>> {
     (&a0[T1]).bind_rvalue_const()
 }
+
+unsafe fn f13<T1: DefaultConstructible, const T2: usize>(ret: *mut [T1; T2]) {
+    Constructor::construct(ret, ())
+}
