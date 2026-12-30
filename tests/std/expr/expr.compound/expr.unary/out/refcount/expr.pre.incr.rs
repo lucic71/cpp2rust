@@ -17,21 +17,21 @@ pub struct p1_result_is_updated_operand_Counter {
 }
 pub fn test_0() {
     let x: Value<i32> = Rc::new(RefCell::new(0));
-    let r: Ptr<i32> = {
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind({
         let __tmp_0 = x.as_pointer();
         __tmp_0.with_mut(|__v| {
             __v.prefix_inc();
         });
         __tmp_0
-    };
+    });
     r.write(5);
     assert!(({ ((*x.borrow()) == 5) }));
-    assert!(({ (r).clone() } == { (x.as_pointer()) }));
+    assert!(({ (r.as_pointer()).clone() } == { (x.as_pointer()) }));
     (*(*x.borrow_mut()).prefix_inc()) = 7;
     assert!(({ ((*x.borrow()) == 7) }));
     let mut y: i32 = (*(*x.borrow_mut()).prefix_inc());
     assert!(({ (y == 8) && ((*x.borrow()) == 8) }));
-    let s: Ptr<i32> = (r).clone();
+    let s: LvalueRef<i32> = ((r).clone()).bind_lvalue();
     {
         let __tmp_1 = s.clone();
         __tmp_1.with_mut(|__v| {
@@ -45,14 +45,14 @@ pub fn test_0() {
     assert!(({ (t == 2) && ((*x.borrow()) == 2) }));
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
     let p: Value<Ptr<i32>> = Rc::new(RefCell::new(decay_copy(a.as_pointer().bind_lvalue())));
-    let q: Ptr<Ptr<i32>> = {
+    let q: LvalueRef<Ptr<i32>> = <LvalueRef<Ptr<i32>>>::bind({
         let __tmp_2 = p.as_pointer();
         __tmp_2.with_mut(|__v| {
             __v.prefix_inc();
         });
         __tmp_2
-    };
-    assert!(({ (q).clone() } == { (p.as_pointer()) }));
+    });
+    assert!(({ (q.as_pointer()).clone() } == { (p.as_pointer()) }));
     assert!((((q.read()).read()) == 2));
     assert!(({ (((*(*p.borrow_mut()).prefix_inc()).read()) == 3) }));
     let c: Value<p1_result_is_updated_operand_Counter> =
@@ -76,18 +76,21 @@ pub fn test_0() {
 }
 pub fn test_1() {
     let counter: Value<u32> = Rc::new(RefCell::new(0_u32));
-    let pre: Ptr<u32> = {
+    let pre: LvalueRef<u32> = <LvalueRef<u32>>::bind({
         let __tmp_3 = counter.as_pointer();
         __tmp_3.with_mut(|__v| {
             __v.prefix_dec();
         });
         __tmp_3
-    };
+    });
     assert!(
-        ({ ({ (pre).clone() } == { (counter.as_pointer()) }) && ((*counter.borrow()) == !0_u32) })
+        ({
+            ({ (pre.as_pointer()).clone() } == { (counter.as_pointer()) })
+                && ((*counter.borrow()) == !0_u32)
+        })
     );
     let x: Value<i32> = Rc::new(RefCell::new(5));
-    let r: Ptr<i32> = x.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     r.with_mut(|__v| {
         __v.prefix_dec();
     });

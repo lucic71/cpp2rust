@@ -43,21 +43,19 @@ pub struct Tally {
 impl Tally {
     pub fn operator_assign_1(this: LvalueRef<Self>, c: LvalueRef<Counter>) -> LvalueRef<Tally> {
         let this = this.as_pointer();
-        let c = c.as_pointer();
         let __rhs = field!(c, hits).with_mut(|__v| __v.postfix_inc());
         field!(this, seen).write(__rhs);
         field!(this, mutated).write(true);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Tally>>::bind((this).clone());
     }
     pub fn operator_assign_2(
         this: LvalueRef<Self>,
         c: LvalueRef<Const<Counter>>,
     ) -> LvalueRef<Tally> {
         let this = this.as_pointer();
-        let c = c.as_pointer();
         field!(this, seen).write(c.with(|__s| __s.hits));
         field!(this, mutated).write(false);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Tally>>::bind((this).clone());
     }
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
@@ -387,56 +385,46 @@ fn main_0() -> i32 {
 }
 impl AssignableFrom<LvalueRef<i32>> for Degrees {
     fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<i32>) -> LvalueRef<Self> {
-        let lhs = lhs.as_pointer();
-        let rhs = rhs.as_pointer();
-        LvalueRef::bind(
-            ({
-                let __rhs = {
-                    let __v: Value<Self> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                    Degrees::constructor_1(__v.as_pointer(), (rhs.read()));
-                    Rc::try_unwrap(__v).ok().unwrap().into_inner()
-                };
-                lhs.write(__rhs);
-                lhs
-            })
-            .clone(),
-        )
+        (({
+            let __rhs = {
+                let __v: Value<Self> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
+                Degrees::constructor_1(__v.as_pointer(), (rhs.read()));
+                Rc::try_unwrap(__v).ok().unwrap().into_inner()
+            };
+            lhs.write(__rhs);
+            lhs
+        })
+        .clone())
+        .bind_lvalue()
     }
 }
 impl AssignableFrom<LvalueRef<Counter>> for Tally {
     fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Counter>) -> LvalueRef<Self> {
-        let lhs = lhs.as_pointer();
-        let rhs = rhs.as_pointer();
-        LvalueRef::bind(
-            ({
-                Self::operator_assign_1(
-                    LvalueRef::bind((lhs).clone()),
-                    LvalueRef::bind((rhs).clone()),
-                )
-            })
-            .as_pointer(),
-        )
+        (({
+            Self::operator_assign_1(
+                LvalueRef::bind((lhs.as_pointer()).clone()),
+                ((rhs.as_pointer()).clone()).bind_lvalue(),
+            )
+        })
+        .clone())
+        .bind_lvalue()
     }
 }
 impl AssignableFrom<LvalueRef<Const<Counter>>> for Tally {
     fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Const<Counter>>) -> LvalueRef<Self> {
-        let lhs = lhs.as_pointer();
-        let rhs = rhs.as_pointer();
-        LvalueRef::bind(
-            ({
-                Self::operator_assign_2(
-                    LvalueRef::bind((lhs).clone()),
-                    LvalueRef::bind((rhs).clone()),
-                )
-            })
-            .as_pointer(),
-        )
+        (({
+            Self::operator_assign_2(
+                LvalueRef::bind((lhs.as_pointer()).clone()),
+                ((rhs.as_pointer()).clone()).bind_lvalue_const(),
+            )
+        })
+        .clone())
+        .bind_lvalue()
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
@@ -449,7 +437,6 @@ impl Constructor<()> for Tally {
 impl Constructor<(RvalueRef<Self>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

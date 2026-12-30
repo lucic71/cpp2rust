@@ -36,12 +36,10 @@ impl Access_S_ {
     }
     pub fn ref_3(this: LvalueRef<Self>, r: LvalueRef<S>) -> i32 {
         let this = this.as_pointer();
-        let r = r.as_pointer();
         return (r.with(|__s| __s.base) + 2);
     }
     pub fn ref_4(this: LvalueRef<Self>, r: LvalueRef<Const<S>>) -> i32 {
         let this = this.as_pointer();
-        let r = r.as_pointer();
         return (r.with(|__s| __s.base) + 3);
     }
 }
@@ -65,21 +63,17 @@ impl S {
     }
     pub fn take_6(this: LvalueRef<Const<Self>>, x: LvalueRef<i32>) -> i32 {
         let this = this.as_pointer();
-        let x = x.as_pointer();
         return (({ this.with(|__s| __s.base) } + { (x.read()) }) + 1);
     }
     pub fn take_7(this: LvalueRef<Const<Self>>, x: RvalueRef<i32>) -> i32 {
         let this = this.as_pointer();
-        let x = x.as_pointer();
         return (({ this.with(|__s| __s.base) } + { (x.read()) }) + 2);
     }
     pub fn pick_8(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
-        let p = p.as_pointer();
         let this = this.as_pointer();
         return (this.with(|__s| __s.base) + p.with(|__s| __s.first));
     }
     pub fn pick_9(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i64>>) -> i32 {
-        let p = p.as_pointer();
         let this = this.as_pointer();
         return (this.with(|__s| __s.base) + (p.with(|__s| __s.second) as i32));
     }
@@ -107,7 +101,6 @@ impl S {
         mut n: u64,
     ) -> i32 {
         let this = this.as_pointer();
-        let p = p.as_pointer();
         return ({
             ({ ({ this.with(|__s| __s.base) } + { (p.with(|__s| __s.second) as i32) }) } + {
                 ({ f.call((q.read())) })
@@ -122,7 +115,6 @@ impl S {
         mut n: u64,
     ) -> i32 {
         let this = this.as_pointer();
-        let p = p.as_pointer();
         ({ f.call((q).clone(), (n as i32)) });
         return ({ ({ this.with(|__s| __s.base) } + { p.with(|__s| __s.first) }) } + {
             (q.read())
@@ -181,7 +173,7 @@ fn main_0() -> i32 {
         (({
             S::take_6(
                 LvalueRef::bind(s.as_pointer()),
-                LvalueRef::bind(y.as_pointer()),
+                <LvalueRef<i32>>::bind(y.as_pointer()),
             )
         }) == 102)
     );
@@ -319,14 +311,14 @@ fn main_0() -> i32 {
     assert!(({ ((*z.borrow()) == 6) }));
     let a: Value<Access_S_> = Rc::new(RefCell::new(<Access_S_>::default()));
     let mut cs: Ptr<S> = (s.as_pointer());
-    let cr: Ptr<S> = s.as_pointer();
+    let cr: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(s.as_pointer());
     assert!((({ Access_S_::get_1(LvalueRef::bind(a.as_pointer()), (s.as_pointer()),) }) == 100));
     assert!((({ Access_S_::get_2(LvalueRef::bind(a.as_pointer()), (cs).clone(),) }) == 101));
     assert!(
         (({
             Access_S_::ref_3(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(s.as_pointer()),
+                <LvalueRef<S>>::bind(s.as_pointer()),
             )
         }) == 102)
     );
@@ -334,7 +326,7 @@ fn main_0() -> i32 {
         (({
             Access_S_::ref_4(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind((cr).clone()),
+                ((cr).clone()).bind_lvalue_const(),
             )
         }) == 103)
     );

@@ -21,12 +21,10 @@ impl Counted {
         this.write(<Self as Default>::default());
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Counted>>) {
-        let o = o.as_pointer();
         field!(this, copies).write((o.with(|__s| __s.copies) + 1));
         field!(this, moves).write(o.with(|__s| __s.moves));
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Counted>) {
-        let o = o.as_pointer();
         field!(this, copies).write(o.with(|__s| __s.copies));
         field!(this, moves).write((o.with(|__s| __s.moves) + 1));
     }
@@ -53,12 +51,8 @@ impl Dropped {
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
     }
-    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Dropped>>) {
-        let _a0 = _a0.as_pointer();
-    }
-    pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Dropped>) {
-        let _a0 = _a0.as_pointer();
-    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Dropped>>) {}
+    pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Dropped>) {}
 }
 impl Destructible for Dropped {
     fn destroy(this: LvalueRef<Self>) {
@@ -83,7 +77,10 @@ fn main_0() -> i32 {
             #[move_constructor(Counted::constructor_3)]
             let c: Value<Counted> = Rc::new(RefCell::new({
                 let __v: Value<Counted> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                Counted::constructor_2(__v.as_pointer(), LvalueRef::bind(c.as_pointer()));
+                Counted::constructor_2(
+                    __v.as_pointer(),
+                    <LvalueRef<Const<Counted>>>::bind(c.as_pointer()),
+                );
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
@@ -111,13 +108,16 @@ fn main_0() -> i32 {
                                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                             Counted::constructor_2(
                                 __v.as_pointer(),
-                                LvalueRef::bind(c.as_pointer()),
+                                <LvalueRef<Const<Counted>>>::bind(c.as_pointer()),
                             );
                             Rc::try_unwrap(__v).ok().unwrap().into_inner()
                         }));
                     },
                     |__return: Ptr<Counted>| {
-                        Counted::constructor_2(__return.clone(), LvalueRef::bind(c.as_pointer()));
+                        Counted::constructor_2(
+                            __return.clone(),
+                            <LvalueRef<Const<Counted>>>::bind(c.as_pointer()),
+                        );
                         return;
                     }
                 )
@@ -143,7 +143,9 @@ fn main_0() -> i32 {
                 for __tmp_1 in 0..2 {
                     Counted::constructor_2(
                         decay_copy(__v.as_pointer().bind_lvalue()).offset(__tmp_1),
-                        LvalueRef::bind(decay_copy(arr.as_pointer().bind_lvalue()).offset(__tmp_1)),
+                        <LvalueRef<Const<Counted>>>::bind(
+                            decay_copy(arr.as_pointer().bind_lvalue()).offset(__tmp_1),
+                        ),
                     );
                 }
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()

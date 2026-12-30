@@ -10,9 +10,8 @@ use std::rc::Rc;
 impl p1_template_constructor_from_own_type_Probe {
     pub unsafe fn constructor_2_1(
         this: *mut Self,
-        u: LvalueRef<p1_template_constructor_from_own_type_Probe>,
+        mut u: LvalueRef<p1_template_constructor_from_own_type_Probe>,
     ) {
-        let u = (u.as_ptr() as *mut p1_template_constructor_from_own_type_Probe);
         (&raw mut (*this).value).write((((*u).value) + (1)));
     }
 }
@@ -36,7 +35,9 @@ pub unsafe fn test_0() {
     );
     object!(
         converted,
-        p1_template_constructor_from_own_type_Probe::constructor_2_1(LvalueRef::bind(&mut probe))
+        p1_template_constructor_from_own_type_Probe::constructor_2_1(<LvalueRef<
+            p1_template_constructor_from_own_type_Probe,
+        >>::bind(&mut probe))
     );
     assert!(((converted.value) == (23)));
 }
@@ -154,7 +155,6 @@ impl p2_explicit_constructor_and_conversion_function_Target {
         this: *mut Self,
         _a0: LvalueRef<Const<p2_explicit_constructor_and_conversion_function_Source>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p2_explicit_constructor_and_conversion_function_Source);
         (&raw mut (*this).from).write(1);
     }
     pub unsafe fn constructor_2(this: *mut Self, mut f: i32) {
@@ -179,7 +179,9 @@ pub unsafe fn test_3() {
         p2_explicit_constructor_and_conversion_function_Source { value: 0 };
     object!(
         direct,
-        p2_explicit_constructor_and_conversion_function_Target::constructor_1(LvalueRef::bind(
+        p2_explicit_constructor_and_conversion_function_Target::constructor_1(<LvalueRef<
+            Const<p2_explicit_constructor_and_conversion_function_Source>,
+        >>::bind(
             &source
         ))
     );
@@ -202,22 +204,19 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Meters {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         p1_implicit_conversion_by_constructor_Meters::constructor_1(__return, (*args));
     }
 }
 impl Constructor<(RvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Meters {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<i32>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         p1_implicit_conversion_by_constructor_Meters::constructor_1(__return, (*args));
     }
 }
 impl Constructor<(RvalueRef<i32>,)> for p2_explicit_constructor_Celsius {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<i32>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         p2_explicit_constructor_Celsius::constructor_1(__return, (*args));
     }
 }

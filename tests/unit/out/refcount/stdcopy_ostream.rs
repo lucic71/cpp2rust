@@ -35,13 +35,13 @@ fn main_0() -> i32 {
                 let __v: Value<Ptr<::std::fs::File>> =
                     Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                 match (
-                    temporary!(
+                    <LvalueRef<RandomAccessIterator<i8>>>::bind(temporary!(
                         __tmp_1,
                         (__tmp_1.as_pointer()).write(RandomAccessIterator::Vec(
                             (str.as_pointer()).bind_lvalue().as_pointer().decay()
                         ))
-                    ),
-                    temporary!(
+                    )),
+                    <LvalueRef<RandomAccessIterator<i8>>>::bind(temporary!(
                         __tmp_3,
                         (__tmp_3.as_pointer()).write(RandomAccessIterator::Vec(
                             (str.as_pointer())
@@ -50,7 +50,7 @@ fn main_0() -> i32 {
                                 .decay()
                                 .to_last()
                         ))
-                    ),
+                    )),
                     {
                         {
                             let __v: Value<Ptr<::std::fs::File>> =
@@ -61,8 +61,8 @@ fn main_0() -> i32 {
                     },
                 ) {
                     (__tmp_0, __tmp_2, mut __tmp_4) => {
-                        let __it = ((__tmp_0).clone()).bind_parameter_object();
-                        let __last = ((__tmp_2).clone()).bind_parameter_object();
+                        let __it = ((__tmp_0.as_pointer()).clone()).bind_parameter_object();
+                        let __last = ((__tmp_2.as_pointer()).clone()).bind_parameter_object();
                         let mut __bytes: Vec<u8> = Vec::new();
                         while NotEqualComparable::is_not_equal(
                             __it.as_pointer().bind_lvalue_const(),

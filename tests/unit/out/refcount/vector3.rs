@@ -60,23 +60,24 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let v2: Ptr<CxxVector<i32>> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let v2: LvalueRef<CxxVector<i32>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
-                .write(CxxVector::begin(((v2).clone()).bind_lvalue())));
+                .write(CxxVector::begin(((v2.as_pointer()).clone()).bind_lvalue())));
                 object!(__end2, (RandomAccessIterator<i32>), |__end2| (__end2
                     .clone())
-                .write(CxxVector::end(((v2).clone()).bind_lvalue())));
+                .write(CxxVector::end(((v2.as_pointer()).clone()).bind_lvalue())));
                 'loop_: for _ in Iterator::new(
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let i: Ptr<i32> =
-                        (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                            .as_pointer();
+                    let i: LvalueRef<i32> =
+                        ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                            .clone())
+                        .bind_lvalue();
                     i.with_mut(|__v| {
                         __v.prefix_inc();
                     });
@@ -97,16 +98,16 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let v2: Ptr<CxxVector<i32>> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let v2: LvalueRef<CxxVector<i32>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
-                .write(CxxVector::begin(((v2).clone()).bind_lvalue())));
+                .write(CxxVector::begin(((v2.as_pointer()).clone()).bind_lvalue())));
                 object!(__end2, (RandomAccessIterator<i32>), |__end2| (__end2
                     .clone())
-                .write(CxxVector::end(((v2).clone()).bind_lvalue())));
+                .write(CxxVector::end(((v2.as_pointer()).clone()).bind_lvalue())));
                 'loop_: for _ in Iterator::new(
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),

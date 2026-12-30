@@ -158,7 +158,6 @@ thread_local!(
         Rc::new(RefCell::new(<p6_2_zero_initialized_class_Outer>::default()));
 );
 pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
-    let outer = outer.as_pointer();
     assert!(((outer.with(|__s| __s.letter) as i32) == (('\0' as i8) as i32)));
     assert!((outer.with(|__s| __s.inner.number) == 0));
     assert!((outer.with(|__s| __s.inner.real) == 0_f64));
@@ -167,7 +166,7 @@ pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
         let mut i: i32 = 0;
         'loop_: while (i < 3) {
             'for_body: {
-                assert!(((array_elem!(outer, numbers, i).read()) == 0));
+                assert!(((array_elem!(outer.as_pointer(), numbers, i).read()) == 0));
             }
             i.prefix_inc();
         }
@@ -176,10 +175,11 @@ pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
         let mut i: i32 = 0;
         'loop_: while (i < 2) {
             'for_body: {
-                assert!((array_elem!(outer, inners, i).with(|__s| __s.number) == 0));
-                assert!((array_elem!(outer, inners, i).with(|__s| __s.real) == 0_f64));
+                assert!((array_elem!(outer.as_pointer(), inners, i).with(|__s| __s.number) == 0));
+                assert!((array_elem!(outer.as_pointer(), inners, i).with(|__s| __s.real) == 0_f64));
                 assert!(
-                    ((array_elem!(outer, inners, i).with(|__s| __s.pointer.clone())).is_null())
+                    ((array_elem!(outer.as_pointer(), inners, i).with(|__s| __s.pointer.clone()))
+                        .is_null())
                 );
             }
             i.prefix_inc();
@@ -187,13 +187,25 @@ pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
     }
 }
 pub fn test_15() {
-    ({ check_14(LvalueRef::bind(static_outer_13.with(|v| v.as_pointer()))) });
+    ({
+        check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
+            static_outer_13.with(|v| v.as_pointer()),
+        ))
+    });
     let value_outer: Value<p6_2_zero_initialized_class_Outer> =
         Rc::new(RefCell::new(<p6_2_zero_initialized_class_Outer>::default()));
-    ({ check_14(LvalueRef::bind(value_outer.as_pointer())) });
+    ({
+        check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
+            value_outer.as_pointer(),
+        ))
+    });
     let mut heap_outer: Ptr<p6_2_zero_initialized_class_Outer> =
         Ptr::alloc(<p6_2_zero_initialized_class_Outer>::default());
-    ({ check_14(LvalueRef::bind((heap_outer).clone())) });
+    ({
+        check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
+            (heap_outer).clone(),
+        ))
+    });
     heap_outer.delete();
 }
 #[derive(TypeTraits)]
@@ -357,7 +369,6 @@ impl p7_2_default_initialized_array_S {
         this: Ptr<Self>,
         other: LvalueRef<Const<p7_2_default_initialized_array_S>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 100));
         (*constructed_22.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -378,12 +389,12 @@ impl p7_2_default_initialized_array_WithArray {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p7_2_default_initialized_array_WithArray>>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_0 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_0),
-                LvalueRef::bind(
-                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_0),
+                <LvalueRef<Const<p7_2_default_initialized_array_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue_const())
+                        .offset(__tmp_0),
                 ),
             );
         }
@@ -392,11 +403,12 @@ impl p7_2_default_initialized_array_WithArray {
         this: Ptr<Self>,
         _a0: RvalueRef<p7_2_default_initialized_array_WithArray>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_1 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_1),
-                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_1)),
+                <LvalueRef<Const<p7_2_default_initialized_array_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue()).offset(__tmp_1),
+                ),
             );
         }
     }

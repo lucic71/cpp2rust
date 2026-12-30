@@ -26,7 +26,6 @@ impl p4_2_elements_from_initializer_clauses_S {
         this: Ptr<Self>,
         other: LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 100));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -49,28 +48,38 @@ impl p4_2_elements_from_initializer_clauses_Pair {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Pair>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -95,22 +104,26 @@ impl p4_2_elements_from_initializer_clauses_Mixed {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Mixed>>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, number).write(_a0.with(|__s| __s.number));
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, object),
-            LvalueRef::bind(field_ptr!(_a0, object)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                object
+            )),
         );
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Mixed>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, number).write({ (*_a0.upgrade().deref()).number });
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, object),
-            LvalueRef::bind(field_ptr!(_a0, object)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                object
+            )),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -136,28 +149,38 @@ impl p4_2_elements_from_initializer_clauses_Outer {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Outer>>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_Pair::constructor_2(
             field_ptr!(this, pair),
-            LvalueRef::bind(field_ptr!(_a0, pair)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                pair
+            )),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, last),
-            LvalueRef::bind(field_ptr!(_a0, last)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                last
+            )),
         );
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Outer>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_Pair::constructor_3(
             field_ptr!(this, pair),
-            RvalueRef::bind(field_ptr!(_a0, pair)),
+            <RvalueRef<p4_2_elements_from_initializer_clauses_Pair>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                pair
+            )),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, last),
-            LvalueRef::bind(field_ptr!(_a0, last)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                last
+            )),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -192,20 +215,24 @@ impl p4_2_elements_from_initializer_clauses_Holder {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Holder>>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_Pair::constructor_2(
             field_ptr!(this, pair),
-            LvalueRef::bind(field_ptr!(_a0, pair)),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                pair
+            )),
         );
     }
     pub fn constructor_4(
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Holder>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_elements_from_initializer_clauses_Pair::constructor_3(
             field_ptr!(this, pair),
-            RvalueRef::bind(field_ptr!(_a0, pair)),
+            <RvalueRef<p4_2_elements_from_initializer_clauses_Pair>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                pair
+            )),
         );
     }
 }
@@ -236,7 +263,6 @@ pub fn make_braced_2(__return: Ptr<p4_2_elements_from_initializer_clauses_Pair>,
     return;
 }
 pub fn sum_3(pair: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>) -> i32 {
-    let pair = pair.as_pointer();
     return ({ pair.with(|__s| __s.first.value) } + { pair.with(|__s| __s.second.value) });
 }
 pub fn test_4() {
@@ -452,7 +478,6 @@ impl p4_2_array_elements_from_initializer_clauses_S {
         this: Ptr<Self>,
         other: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 100));
         (*copies_5.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -475,28 +500,38 @@ impl p4_2_array_elements_from_initializer_clauses_Pair {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_Pair>>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_Pair>,
     ) {
-        let _a0 = _a0.as_pointer();
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -520,12 +555,12 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_WithArray>>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_2 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_2),
-                LvalueRef::bind(
-                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_2),
+                <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue_const())
+                        .offset(__tmp_2),
                 ),
             );
         }
@@ -534,11 +569,12 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         this: Ptr<Self>,
         _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_WithArray>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_3 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_3),
-                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_3)),
+                <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue()).offset(__tmp_3),
+                ),
             );
         }
     }
@@ -732,7 +768,6 @@ impl p5_2_remaining_elements_from_empty_list_S {
         this: Ptr<Self>,
         other: LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 100));
         (*copies_8.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -755,28 +790,38 @@ impl p5_2_remaining_elements_from_empty_list_Pair {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p5_2_remaining_elements_from_empty_list_Pair>>,
     ) {
-        let _a0 = _a0.as_pointer();
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         _a0: RvalueRef<p5_2_remaining_elements_from_empty_list_Pair>,
     ) {
-        let _a0 = _a0.as_pointer();
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             field_ptr!(this, first),
-            LvalueRef::bind(field_ptr!(_a0, first)),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                first
+            )),
         );
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             field_ptr!(this, second),
-            LvalueRef::bind(field_ptr!(_a0, second)),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(field_ptr!(
+                _a0.as_pointer(),
+                second
+            )),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {

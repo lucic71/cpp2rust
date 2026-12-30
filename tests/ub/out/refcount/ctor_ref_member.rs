@@ -14,12 +14,11 @@ use std::rc::{Rc, Weak};
 pub struct S {
     #[offset(0)]
     #[byte_size(8)]
-    pub r: Ptr<i32>,
+    pub r: LvalueRef<Const<i32>>,
 }
 impl S {
     pub fn constructor_1(this: Ptr<Self>, x: LvalueRef<Const<i32>>) {
-        let x = x.as_pointer();
-        field!(this, r).write((x).clone());
+        field!(this, r).write(((x).clone()).bind_lvalue_const());
     }
 }
 pub fn main() {
@@ -31,7 +30,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         S::constructor_1(
             s.clone(),
-            LvalueRef::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5)))),
+            <LvalueRef<Const<i32>>>::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5)))),
         )
     });
     assert!((({ (*s.borrow()).r.clone() }.read()) == 5));

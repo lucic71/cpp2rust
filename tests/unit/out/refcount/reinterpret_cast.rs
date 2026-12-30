@@ -37,8 +37,7 @@ pub struct WithArray {
     pub arr: Box<[i32]>,
 }
 pub fn as_u32_0(x: LvalueRef<i32>) -> LvalueRef<u32> {
-    let x = x.as_pointer();
-    return LvalueRef::bind(x.reinterpret_cast::<u32>());
+    return (x.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
 }
 pub fn only_read_1() -> u32 {
     let x: Value<i32> = Rc::new(RefCell::new(-1_i32));
@@ -76,9 +75,8 @@ thread_local!(
     pub static side_count_5: Value<i32> = Rc::new(RefCell::new(0));
 );
 pub fn counted_ref_6(x: LvalueRef<i32>) -> LvalueRef<i32> {
-    let x = x.as_pointer();
     (*side_count_5.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((x).clone());
+    return ((x).clone()).bind_lvalue();
 }
 pub fn counted_arr_7(a: Ptr<Box<[i32]>>) -> Ptr<Box<[i32]>> {
     (*side_count_5.with(Value::clone).borrow_mut()).prefix_inc();
@@ -86,7 +84,7 @@ pub fn counted_arr_7(a: Ptr<Box<[i32]>>) -> Ptr<Box<[i32]>> {
 }
 pub fn test_reference_casts_8() {
     let x: Value<i32> = Rc::new(RefCell::new(-1_i32));
-    let u: Ptr<u32> = x.as_pointer().reinterpret_cast::<u32>();
+    let u: LvalueRef<u32> = (x.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
     assert!(((u.read()) == 4294967295_u32));
     u.write(42_u32);
     assert!(({ ((*x.borrow()) == 42) }));
@@ -103,29 +101,29 @@ pub fn test_reference_casts_8() {
     let mut up: Ptr<u32> = (x.as_pointer().reinterpret_cast::<u32>());
     assert!(((up.read()) == 11_u32));
     assert!((({ only_read_1() }) == 4294967295_u32));
-    ({ as_u32_0(LvalueRef::bind(x.as_pointer())) })
+    ({ as_u32_0(<LvalueRef<i32>>::bind(x.as_pointer())) })
         .as_pointer()
         .write(99_u32);
     assert!(({ ((*x.borrow()) == 99) }));
     let cx: Value<i32> = Rc::new(RefCell::new(-3_i32));
-    let cu: Ptr<u32> = cx.as_pointer().reinterpret_cast::<u32>();
+    let cu: LvalueRef<Const<u32>> = (cx.as_pointer().reinterpret_cast::<u32>()).bind_lvalue_const();
     assert!(((cu.read()) == 4294967293_u32));
     assert!(((cx.as_pointer().reinterpret_cast::<u32>().read()) == 4294967293_u32));
-    let rv: Ptr<u32> = x.as_pointer().reinterpret_cast::<u32>();
+    let rv: RvalueRef<u32> = (x.as_pointer().reinterpret_cast::<u32>()).bind_rvalue();
     assert!(((rv.read()) == 99_u32));
     rv.write(123_u32);
     assert!(({ ((*x.borrow()) == 123) }));
     let packed: Value<u32> = Rc::new(RefCell::new(305419896_u32));
-    let first_byte: Ptr<u8> = packed.as_pointer().reinterpret_cast::<u8>();
+    let first_byte: LvalueRef<u8> = (packed.as_pointer().reinterpret_cast::<u8>()).bind_lvalue();
     assert!((((first_byte.read()) as i32) == 120));
     first_byte.write(153_u8);
     assert!(({ ((*packed.borrow()) == 305419929_u32) }));
-    let pr: Ptr<Pair> = packed.as_pointer().reinterpret_cast::<Pair>();
+    let pr: LvalueRef<Pair> = (packed.as_pointer().reinterpret_cast::<Pair>()).bind_lvalue();
     assert!(
         (((pr.with(|__s| __s.lo) as i32) == 22169) && ((pr.with(|__s| __s.hi) as i32) == 4660))
     );
     assert!(
-        (({ Pair::sum(LvalueRef::bind((pr).clone()),) })
+        (({ Pair::sum(LvalueRef::bind((pr.as_pointer()).clone()),) })
             == (22169_u32 as u32).wrapping_add((4660_u32 as u32)))
     );
     field!(pr, hi).write(171_u16);
@@ -148,11 +146,11 @@ pub fn test_reference_casts_8() {
     let a: Value<i32> = Rc::new(RefCell::new(12));
     let b: Value<i32> = Rc::new(RefCell::new(34));
     let pa: Value<Ptr<i32>> = Rc::new(RefCell::new((a.as_pointer())));
-    let vp: Ptr<AnyPtr> = pa.as_pointer().reinterpret_cast::<AnyPtr>();
+    let vp: LvalueRef<AnyPtr> = (pa.as_pointer().reinterpret_cast::<AnyPtr>()).bind_lvalue();
     assert!((((vp.read()).reinterpret_cast::<i32>().read()) == 12));
     vp.write((b.as_pointer()).to_any());
     assert!(({ (((*pa.borrow()).read()) == 34) }));
-    let pa2: Ptr<Ptr<i32>> = vp.reinterpret_cast::<Ptr<i32>>();
+    let pa2: LvalueRef<Ptr<i32>> = (vp.as_pointer().reinterpret_cast::<Ptr<i32>>()).bind_lvalue();
     assert!((((pa2.read()).read()) == 34));
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10, 20])));
     let uarr: Ptr<Box<[u32]>> = decay_copy(arr.as_pointer().bind_lvalue())
@@ -324,11 +322,12 @@ pub fn test_reference_casts_8() {
     );
     elem!(decay_copy((wa_arr).clone().bind_lvalue()), 0).write(111_u32);
     assert!(((array_elem!(wa.as_pointer(), arr, 0).read()) == 111));
-    let wa0: Ptr<u32> =
-        decay_copy(field_ptr!(wa.as_pointer(), arr).bind_lvalue()).reinterpret_cast::<u32>();
+    let wa0: LvalueRef<u32> = (decay_copy(field_ptr!(wa.as_pointer(), arr).bind_lvalue())
+        .reinterpret_cast::<u32>())
+    .bind_lvalue();
     wa0.write(112_u32);
     assert!(((array_elem!(wa.as_pointer(), arr, 0).read()) == 112));
-    let cstyle: Ptr<u32> = x.as_pointer().reinterpret_cast::<u32>();
+    let cstyle: LvalueRef<u32> = (x.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
     cstyle.write(200_u32);
     assert!(({ ((*x.borrow()) == 200) }));
     x.as_pointer().reinterpret_cast::<u32>().write(201_u32);
@@ -336,30 +335,31 @@ pub fn test_reference_casts_8() {
     let mut cp: Ptr<i32> = (x.as_pointer());
     (cp).reinterpret_cast::<u32>().write(205_u32);
     assert!(({ ((*x.borrow()) == 205) }));
-    let cptr_ref: Ptr<u32> = (cp).reinterpret_cast::<u32>();
+    let cptr_ref: LvalueRef<u32> = ((cp).reinterpret_cast::<u32>()).bind_lvalue();
     cptr_ref.write(206_u32);
     assert!(({ ((*x.borrow()) == 206) }));
-    let cr: Ptr<i32> = x.as_pointer();
-    cr.reinterpret_cast::<u32>().write(207_u32);
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(x.as_pointer());
+    cr.as_pointer().reinterpret_cast::<u32>().write(207_u32);
     assert!(({ ((*x.borrow()) == 207) }));
-    let cref_ref: Ptr<u32> = cr.reinterpret_cast::<u32>();
+    let cref_ref: LvalueRef<u32> = (cr.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
     cref_ref.write(208_u32);
     assert!(({ ((*x.borrow()) == 208) }));
-    let func_cast: Ptr<u32> = x.as_pointer().reinterpret_cast::<u32>();
+    let func_cast: LvalueRef<u32> = (x.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
     func_cast.write(202_u32);
     assert!(({ ((*x.borrow()) == 202) }));
     x.as_pointer().reinterpret_cast::<u32>().write(203_u32);
     assert!(({ ((*x.borrow()) == 203) }));
-    let roundtrip: Ptr<i32> = x
+    let roundtrip: LvalueRef<i32> = (x
         .as_pointer()
         .reinterpret_cast::<u32>()
-        .reinterpret_cast::<i32>();
+        .reinterpret_cast::<i32>())
+    .bind_lvalue();
     roundtrip.write(204);
     assert!(({ ((*x.borrow()) == 204) }));
     side_count_5.with(|rc| *rc.borrow_mut() = 0);
     {
         match ({ 1_u32 }, {
-            ({ counted_ref_6(LvalueRef::bind(a.as_pointer())) })
+            ({ counted_ref_6(<LvalueRef<i32>>::bind(a.as_pointer())) })
                 .as_pointer()
                 .reinterpret_cast::<u32>()
         }) {
@@ -369,7 +369,7 @@ pub fn test_reference_casts_8() {
         }
     };
     assert!(({ (side_count_5.with(|rc| *rc.borrow()) == 1) && ((*a.borrow()) == 13) }));
-    ({ counted_ref_6(LvalueRef::bind(a.as_pointer())) })
+    ({ counted_ref_6(<LvalueRef<i32>>::bind(a.as_pointer())) })
         .as_pointer()
         .reinterpret_cast::<u32>()
         .with_mut(|__v| {
@@ -555,7 +555,7 @@ pub fn test_arrays_of_arrays_12() {
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let e: Ptr<u32> = (*__begin2.borrow()).clone();
+                    let e: LvalueRef<u32> = <LvalueRef<u32>>::bind((*__begin2.borrow()).clone());
                     e.write((e.read()).wrapping_add(1_u32));
                 }
             }

@@ -164,13 +164,10 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxVector<i32>>>,
-        p: Ptr<CxxVector<i32>>,
+        mut p: Ptr<CxxVector<i32>>,
         __args: (RvalueRef<Ptr<i32>>, RvalueRef<Ptr<i32>>),
     ) {
         let (args_2, args_3) = __args;
-        let a = a.as_pointer();
-        let args_2 = args_2.as_pointer();
-        let args_3 = args_3.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<i32>>();
             {

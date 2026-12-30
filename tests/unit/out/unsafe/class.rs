@@ -28,9 +28,8 @@ impl Pair {
         let this = (this.as_ptr() as *const Pair);
         return (*this).second;
     }
-    pub unsafe fn Set(this: LvalueRef<Self>, field: LvalueRef<i32>, mut new_val: i32) -> i32 {
+    pub unsafe fn Set(this: LvalueRef<Self>, mut field: LvalueRef<i32>, mut new_val: i32) -> i32 {
         let this = (this.as_ptr() as *mut Pair);
-        let field = (field.as_ptr() as *mut i32);
         Pair::NOP(LvalueRef::bind(this));
         let mut old_val: i32 = (*field);
         (*field) = new_val;
@@ -40,16 +39,16 @@ impl Pair {
         let this = (this.as_ptr() as *mut Pair);
         return ((Pair::GetFirst(LvalueRef::bind((this).cast_const())))
             + ({
-                let _field: *mut i32 = &mut (*this).first;
-                Pair::Set(LvalueRef::bind(this), LvalueRef::bind(_field), new_first)
+                let mut _field: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut (*this).first);
+                Pair::Set(LvalueRef::bind(this), _field, new_first)
             }));
     }
     pub unsafe fn SetSecond(this: LvalueRef<Self>, mut new_second: i32) -> i32 {
         let this = (this.as_ptr() as *mut Pair);
         return ((Pair::GetSecond(LvalueRef::bind((this).cast_const())))
             + ({
-                let _field: *mut i32 = &mut (*this).second;
-                Pair::Set(LvalueRef::bind(this), LvalueRef::bind(_field), new_second)
+                let mut _field: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut (*this).second);
+                Pair::Set(LvalueRef::bind(this), _field, new_second)
             }));
     }
 }
@@ -87,7 +86,6 @@ impl Counter {
     }
     pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Counter>>) -> bool {
         let this = (this.as_ptr() as *const Counter);
-        let o = (o.as_ptr() as *const Counter);
         (*(&raw const (*this).calls).cast_mut()).prefix_inc();
         return (((*this).v) == ((*o).v));
     }
@@ -112,8 +110,7 @@ impl Tally {
         return 2;
     }
 }
-pub unsafe fn RandomRoute_0(route: LvalueRef<Route>) -> i32 {
-    let route = (route.as_ptr() as *mut Route);
+pub unsafe fn RandomRoute_0(mut route: LvalueRef<Route>) -> i32 {
     if ((((*route).path.first) % (2)) != 0) {
         return ({
             let _new_first: i32 = Pair::SetSecond(LvalueRef::bind(&raw mut (*route).path), 10);
@@ -153,8 +150,8 @@ unsafe fn main_0() -> i32 {
         Route::SetCost(LvalueRef::bind(&raw mut route2), 15_f64),
     );
     assert!(
-        (((((RandomRoute_0(LvalueRef::bind(&mut route1),))
-            + (RandomRoute_0(LvalueRef::bind(&mut route2),))) as f64)
+        (((((RandomRoute_0(<LvalueRef<Route>>::bind(&mut route1),))
+            + (RandomRoute_0(<LvalueRef<Route>>::bind(&mut route2),))) as f64)
             + (old_cost))
             == (9_f64))
     );
@@ -164,13 +161,23 @@ unsafe fn main_0() -> i32 {
     assert!(((Counter::Get(LvalueRef::bind(&raw const c1),)) == (3)));
     assert!(((Counter::Get(LvalueRef::bind(&raw const c2),)) == (3)));
     assert!(((Counter::Get(LvalueRef::bind(&raw const (*pc)),)) == (3)));
-    assert!((Counter::operator_eq(LvalueRef::bind(&raw const c1), LvalueRef::bind(&c2),)));
-    assert!((Counter::operator_eq(LvalueRef::bind(&raw const c2), LvalueRef::bind(&c1),)));
+    assert!(
+        (Counter::operator_eq(
+            LvalueRef::bind(&raw const c1),
+            <LvalueRef<Const<Counter>>>::bind(&c2),
+        ))
+    );
+    assert!(
+        (Counter::operator_eq(
+            LvalueRef::bind(&raw const c2),
+            <LvalueRef<Const<Counter>>>::bind(&c1),
+        ))
+    );
     assert!(((c1.calls) == (3)));
     assert!(((c2.calls) == (2)));
     let mut t: Tally = Tally { calls: 0 };
     let ct: Tally = Tally { calls: 0 };
-    let rt: *const Tally = &t;
+    let rt: LvalueRef<Const<Tally>> = <LvalueRef<Const<Tally>>>::bind(&t);
     assert!(((Tally::SameNameBetweenConstAndNonConst_1(LvalueRef::bind(&raw mut t),)) == (1)));
     assert!(((Tally::SameNameBetweenConstAndNonConst_2(LvalueRef::bind(&raw const ct),)) == (2)));
     assert!(

@@ -22,7 +22,7 @@ pub struct Pair {
     pub a: Box<[i32]>,
     #[offset(32)]
     #[byte_size(8)]
-    pub r: Ptr<i32>,
+    pub r: LvalueRef<i32>,
     #[offset(40)]
     #[byte_size(8)]
     pub p: Ptr<i32>,
@@ -53,7 +53,7 @@ impl Pair {
     }
     pub fn as_ref(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x));
+        return <LvalueRef<i32>>::bind(field_ptr!(this, x));
     }
     pub fn as_ptr(this: LvalueRef<Self>) -> Ptr<i32> {
         let this = this.as_pointer();
@@ -76,8 +76,6 @@ pub fn foo_1(
     p2: LvalueRef<Pair>,
     mut p3: Ptr<Pair>,
 ) {
-    let x2 = x2.as_pointer();
-    let p2 = p2.as_pointer();
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -86,13 +84,13 @@ pub fn main() {
 fn main_0() -> i32 {
     let x1: Value<i32> = Rc::new(RefCell::new(1));
     let c1: Value<i32> = Rc::new(RefCell::new((*x1.borrow())));
-    let rx1: Ptr<i32> = x1.as_pointer();
+    let rx1: LvalueRef<i32> = <LvalueRef<i32>>::bind(x1.as_pointer());
     let px1: Value<Ptr<i32>> = Rc::new(RefCell::new((x1.as_pointer())));
     let x2: Value<i32> = Rc::new(RefCell::new((rx1.read())));
-    let rx2: Ptr<i32> = (rx1).clone();
-    let mut px2: Ptr<i32> = (rx1).clone();
+    let rx2: LvalueRef<i32> = ((rx1).clone()).bind_lvalue();
+    let mut px2: Ptr<i32> = (rx1.as_pointer()).clone();
     let mut x3: i32 = ((*px1.borrow()).read());
-    let rx3: Ptr<i32> = (*px1.borrow()).clone();
+    let rx3: LvalueRef<i32> = <LvalueRef<i32>>::bind((*px1.borrow()).clone());
     let mut px3: Ptr<i32> = (*px1.borrow()).clone();
     let mut res: i32 = ((*x1.borrow()) + (*x2.borrow()));
     res = ((*x1.borrow()) + (*x2.borrow()));
@@ -100,7 +98,7 @@ fn main_0() -> i32 {
         x: 1,
         y: 2,
         a: Box::<[_]>::from([1, 2, 3, 4, 5]),
-        r: x1.as_pointer(),
+        r: <LvalueRef<i32>>::bind(x1.as_pointer()),
         p: Ptr::<i32>::null(),
         pair: Ptr::<Pair>::null(),
         ap: Box::<[_]>::from([Ptr::<i32>::null(), Ptr::<i32>::null()]),
@@ -115,7 +113,7 @@ fn main_0() -> i32 {
             (array_elem!(y1.as_pointer(), a, 3).read()),
             (array_elem!(y1.as_pointer(), a, 4).read()),
         ]),
-        r: ({ (*y1.borrow()).r.clone() }).clone(),
+        r: (({ (*y1.borrow()).r.clone() }).clone()).bind_lvalue(),
         p: { (*y1.borrow()).p.clone() },
         pair: { (*y1.borrow()).pair.clone() },
         ap: Box::<[_]>::from([
@@ -123,28 +121,28 @@ fn main_0() -> i32 {
             (array_elem!(y1.as_pointer(), ap, 1).read()),
         ]),
     };
-    let ry1: Ptr<Pair> = y1.as_pointer();
+    let ry1: LvalueRef<Pair> = <LvalueRef<Pair>>::bind(y1.as_pointer());
     let py1: Value<Ptr<Pair>> = Rc::new(RefCell::new((y1.as_pointer())));
     let y2: Value<Pair> = Rc::new(RefCell::new(Pair {
         x: ry1.with(|__s| __s.x),
         y: ry1.with(|__s| __s.y),
         a: Box::<[_]>::from([
-            (array_elem!(ry1, a, 0).read()),
-            (array_elem!(ry1, a, 1).read()),
-            (array_elem!(ry1, a, 2).read()),
-            (array_elem!(ry1, a, 3).read()),
-            (array_elem!(ry1, a, 4).read()),
+            (array_elem!(ry1.as_pointer(), a, 0).read()),
+            (array_elem!(ry1.as_pointer(), a, 1).read()),
+            (array_elem!(ry1.as_pointer(), a, 2).read()),
+            (array_elem!(ry1.as_pointer(), a, 3).read()),
+            (array_elem!(ry1.as_pointer(), a, 4).read()),
         ]),
-        r: (ry1.with(|__s| __s.r.clone())).clone(),
+        r: ((ry1.with(|__s| __s.r.clone())).clone()).bind_lvalue(),
         p: ry1.with(|__s| __s.p.clone()),
         pair: ry1.with(|__s| __s.pair.clone()),
         ap: Box::<[_]>::from([
-            (array_elem!(ry1, ap, 0).read()),
-            (array_elem!(ry1, ap, 1).read()),
+            (array_elem!(ry1.as_pointer(), ap, 0).read()),
+            (array_elem!(ry1.as_pointer(), ap, 1).read()),
         ]),
     }));
-    let ry2: Ptr<Pair> = (ry1).clone();
-    let mut py2: Ptr<Pair> = (ry1).clone();
+    let ry2: LvalueRef<Pair> = ((ry1).clone()).bind_lvalue();
+    let mut py2: Ptr<Pair> = (ry1.as_pointer()).clone();
     let y3: Value<Pair> = Rc::new(RefCell::new(Pair {
         x: (*py1.borrow()).with(|__s| __s.x),
         y: (*py1.borrow()).with(|__s| __s.y),
@@ -155,7 +153,7 @@ fn main_0() -> i32 {
             (array_elem!((*py1.borrow()), a, 3).read()),
             (array_elem!((*py1.borrow()), a, 4).read()),
         ]),
-        r: ((*py1.borrow()).with(|__s| __s.r.clone())).clone(),
+        r: (((*py1.borrow()).with(|__s| __s.r.clone())).clone()).bind_lvalue(),
         p: (*py1.borrow()).with(|__s| __s.p.clone()),
         pair: (*py1.borrow()).with(|__s| __s.pair.clone()),
         ap: Box::<[_]>::from([
@@ -163,38 +161,38 @@ fn main_0() -> i32 {
             (array_elem!((*py1.borrow()), ap, 1).read()),
         ]),
     }));
-    let ry3: Ptr<Pair> = (*py1.borrow()).clone();
+    let ry3: LvalueRef<Pair> = <LvalueRef<Pair>>::bind((*py1.borrow()).clone());
     let mut py3: Ptr<Pair> = (*py1.borrow()).clone();
     py3 = Ptr::<Pair>::null();
     let mut ptr2pair: Ptr<Pair> = (py3).clone();
     ({
         foo_1(
             { (*x1.borrow()) },
-            LvalueRef::bind(x1.as_pointer()),
+            <LvalueRef<i32>>::bind(x1.as_pointer()),
             (x1.as_pointer()),
-            LvalueRef::bind(y1.as_pointer()),
+            <LvalueRef<Pair>>::bind(y1.as_pointer()),
             (y1.as_pointer()),
         )
     });
     ({
         foo_1(
             (rx1.read()),
-            LvalueRef::bind((rx1).clone()),
-            (rx1).clone(),
-            LvalueRef::bind((ry1).clone()),
-            (ry1).clone(),
+            ((rx1).clone()).bind_lvalue(),
+            (rx1.as_pointer()).clone(),
+            ((ry1).clone()).bind_lvalue(),
+            (ry1.as_pointer()).clone(),
         )
     });
     ({
         foo_1(
             { ((*px1.borrow()).read()) },
-            LvalueRef::bind({ (*px1.borrow()).clone() }),
+            { <LvalueRef<i32>>::bind((*px1.borrow()).clone()) },
             { (*px1.borrow()).clone() },
-            LvalueRef::bind({ (*py1.borrow()).clone() }),
+            { <LvalueRef<Pair>>::bind((*py1.borrow()).clone()) },
             { (*py1.borrow()).clone() },
         )
     });
-    let cr1: Ptr<i32> = c1.as_pointer();
+    let cr1: LvalueRef<i32> = <LvalueRef<i32>>::bind(c1.as_pointer());
     let mut cp1: Ptr<i32> = (c1.as_pointer());
     (*x1.borrow_mut()) = (*c1.borrow());
     (*x1.borrow_mut()) = 1;
@@ -207,7 +205,7 @@ fn main_0() -> i32 {
     px2.write((cr1.read()));
     px3.write((cp1.read()));
     (*px1.borrow_mut()) = (c1.as_pointer());
-    px2 = (cr1).clone();
+    px2 = (cr1.as_pointer()).clone();
     px3 = (cp1).clone();
     (*y1.borrow_mut()).x = 2;
     (*y1.borrow_mut()).y = 3;
@@ -232,7 +230,7 @@ fn main_0() -> i32 {
         x: 1,
         y: 2,
         a: Box::<[_]>::from([1, 2, 3, 4, 5]),
-        r: j.as_pointer(),
+        r: <LvalueRef<i32>>::bind(j.as_pointer()),
         p: Ptr::<i32>::null(),
         pair: Ptr::<Pair>::null(),
         ap: Box::<[_]>::from([Ptr::<i32>::null(), Ptr::<i32>::null()]),

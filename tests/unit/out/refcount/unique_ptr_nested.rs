@@ -29,9 +29,8 @@ pub struct Outer {
 }
 impl Outer {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, inner)).write(
-            (field_ptr!(_a0, inner))
+            (field_ptr!(_a0.as_pointer(), inner))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -125,12 +124,11 @@ fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for Outer {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            Outer::constructor_3(__p.clone(), RvalueRef::bind((args).clone()));
+            Outer::constructor_3(__p.clone(), ((args.as_pointer()).clone()).bind_rvalue());
             __p
         });
     }

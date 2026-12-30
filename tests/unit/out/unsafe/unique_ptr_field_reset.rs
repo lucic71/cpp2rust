@@ -33,8 +33,7 @@ impl Holder {
             Some(Box::from_raw((p)))
         };
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
-        let _a0 = (_a0.as_ptr() as *mut Holder);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         (&raw mut (*this).data).write((*(&mut (*_a0).data).bind_rvalue().as_ptr()).take());
         (&raw mut (*this).n).write((*_a0).n);
     }
@@ -99,11 +98,15 @@ unsafe fn main_0() -> i32 {
         .v) == (5))
     );
     match (
-        (&mut (*pick_holder_1(hp)).data as *mut Option<Box<Data>>),
+        <LvalueRef<Option<Box<Data>>>>::bind(
+            (&mut (*pick_holder_1(hp)).data as *mut Option<Box<Data>>),
+        ),
         { make_data_2(6) },
     ) {
         (__tmp_1, mut __tmp_2) => {
-            *(__tmp_1).bind_lvalue().as_ptr() = if (__tmp_2).is_null() {
+            *(__tmp_1.as_ptr() as *mut Option<Box<Data>>)
+                .bind_lvalue()
+                .as_ptr() = if (__tmp_2).is_null() {
                 None
             } else {
                 Some(Box::from_raw((__tmp_2)))

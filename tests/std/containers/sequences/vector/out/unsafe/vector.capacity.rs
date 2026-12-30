@@ -74,7 +74,6 @@ impl p18_copy_insertable_only_Fixed {
         _a0: LvalueRef<Const<p18_copy_insertable_only_Fixed>>,
     ) {
         let this = (this.as_ptr() as *mut p18_copy_insertable_only_Fixed);
-        let _a0 = (_a0.as_ptr() as *const p18_copy_insertable_only_Fixed);
         assert!((false));
     }
 }
@@ -133,9 +132,11 @@ pub unsafe fn test_1() {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let f: *const p18_copy_insertable_only_Fixed =
-                &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut p18_copy_insertable_only_Fixed));
+            let f: LvalueRef<Const<p18_copy_insertable_only_Fixed>> =
+                <LvalueRef<Const<p18_copy_insertable_only_Fixed>>>::bind(
+                    &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
+                        as *mut p18_copy_insertable_only_Fixed)),
+                );
             assert!((((*f).v) == (1)));
         }
     }
@@ -171,22 +172,19 @@ impl Constructor<()> for Foo {
 }
 impl Constructor<(RvalueRef<Self>,)> for Foo {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p18_copy_insertable_only_Fixed {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p18_copy_insertable_only_Fixed {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

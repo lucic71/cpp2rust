@@ -21,13 +21,9 @@ pub struct Key {
     pub identity: i32,
 }
 pub fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.order) } < { b.with(|__s| __s.order) });
 }
 pub fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.identity) } == { b.with(|__s| __s.identity) });
 }
 #[derive(TypeTraits)]
@@ -63,8 +59,8 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (({
                 operator_eq_2(
-                    LvalueRef::bind(distinct_a.as_pointer()),
-                    LvalueRef::bind(distinct_b.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(distinct_a.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(distinct_b.as_pointer()),
                 )
             }) as i32))
             != 0
@@ -72,12 +68,13 @@ fn main_0() -> i32 {
     object!(distinct, (Map<Key, CxxPair<Key, Mapped>>), |distinct| {
         (distinct.clone()).write(Map::new())
     });
-    let a: Ptr<Mapped> = ({
+    let a: LvalueRef<Mapped> = (({
         let __map = (distinct.as_pointer()).bind_lvalue().as_pointer();
         let __key = (distinct_a.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(a, value).write(11);
     object!(
         a_it,
@@ -101,12 +98,13 @@ fn main_0() -> i32 {
         ))
     };
     ok = { ((ok as i32) & ((default_constructions_0.with(|rc| *rc.borrow()) == 1) as i32)) != 0 };
-    let b: Ptr<Mapped> = ({
+    let b: LvalueRef<Mapped> = (({
         let __map = (distinct.as_pointer()).bind_lvalue().as_pointer();
         let __key = (distinct_b.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(b, value).write(22);
     object!(
         b_it,
@@ -126,7 +124,9 @@ fn main_0() -> i32 {
                 == 2_usize) as i32))
             != 0
     };
-    ok = { ((ok as i32) & (({ (a).clone() } != { (b).clone() }) as i32)) != 0 };
+    ok = {
+        ((ok as i32) & (({ (a.as_pointer()).clone() } != { (b.as_pointer()).clone() }) as i32)) != 0
+    };
     ok = {
         ((ok as i32)
             & (((a.with(|__s| __s.value) == 11) && (b.with(|__s| __s.value) == 22)) as i32))
@@ -225,8 +225,8 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (({
                 operator_eq_2(
-                    LvalueRef::bind(distinct_a.as_pointer()),
-                    LvalueRef::bind(distinct_b.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(distinct_a.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(distinct_b.as_pointer()),
                 )
             }) as i32))
             != 0
@@ -250,9 +250,9 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let entry: Ptr<CxxPair<Key, Mapped>> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let entry: LvalueRef<Const<CxxPair<Key, Mapped>>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue_const();
             if (distinct_count == 0_usize) {
                 ok = {
                     ((ok as i32)
@@ -286,8 +286,8 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (!({
                 operator_eq_2(
-                    LvalueRef::bind(equivalent_a.as_pointer()),
-                    LvalueRef::bind(equivalent_b.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(equivalent_a.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(equivalent_b.as_pointer()),
                 )
             }) as i32))
             != 0
@@ -296,12 +296,13 @@ fn main_0() -> i32 {
         (equivalent.clone()).write(Map::new())
     });
     let mut before_equivalent: i32 = default_constructions_0.with(|rc| *rc.borrow());
-    let first: Ptr<Mapped> = ({
+    let first: LvalueRef<Mapped> = (({
         let __map = (equivalent.as_pointer()).bind_lvalue().as_pointer();
         let __key = (equivalent_a.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(first, value).write(31);
     object!(
         first_it,
@@ -330,12 +331,13 @@ fn main_0() -> i32 {
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_equivalent + 1)) as i32))
             != 0
     };
-    let second: Ptr<Mapped> = ({
+    let second: LvalueRef<Mapped> = (({
         let __map = (equivalent.as_pointer()).bind_lvalue().as_pointer();
         let __key = (equivalent_b.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     let mut reused: bool =
         (default_constructions_0.with(|rc| *rc.borrow()) == (before_equivalent + 1));
     ok = { ((ok as i32) & (reused as i32)) != 0 };
@@ -366,7 +368,11 @@ fn main_0() -> i32 {
                     != 0
             }
         };
-        ok = { ((ok as i32) & (({ (first).clone() } == { (second).clone() }) as i32)) != 0 };
+        ok = {
+            ((ok as i32)
+                & (({ (first.as_pointer()).clone() } == { (second.as_pointer()).clone() }) as i32))
+                != 0
+        };
         {
             temporary!(__tmp_8: Value<BidirectionalIterator<CxxPair<Key, Mapped>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             ok = {
@@ -463,9 +469,10 @@ fn main_0() -> i32 {
                 (__begin2.as_pointer()).bind_lvalue(),
                 (__end2.as_pointer()).bind_lvalue_const(),
             ) {
-                let entry: Ptr<CxxPair<Key, Mapped>> =
-                    (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                        .as_pointer();
+                let entry: LvalueRef<Const<CxxPair<Key, Mapped>>> =
+                    ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                        .clone())
+                    .bind_lvalue_const();
                 ok = {
                     ((ok as i32)
                         & (((entry.with(|__s| __s.first.order) == 3)
@@ -482,8 +489,8 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (!({
                 operator_eq_2(
-                    LvalueRef::bind(equivalent_a.as_pointer()),
-                    LvalueRef::bind(equivalent_b.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(equivalent_a.as_pointer()),
+                    <LvalueRef<Const<Key>>>::bind(equivalent_b.as_pointer()),
                 )
             }) as i32))
             != 0
@@ -492,12 +499,13 @@ fn main_0() -> i32 {
         order: 4,
         identity: 10,
     }));
-    let later: Ptr<Mapped> = ({
+    let later: LvalueRef<Mapped> = (({
         let __map = (equivalent.as_pointer()).bind_lvalue().as_pointer();
         let __key = (later_key.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(later, value).write(41);
     ok = {
         ((ok as i32)
@@ -588,12 +596,13 @@ fn main_0() -> i32 {
     object!(matching, (Map<Key, CxxPair<Key, Mapped>>), |matching| {
         (matching.clone()).write(Map::new())
     });
-    let matched: Ptr<Mapped> = ({
+    let matched: LvalueRef<Mapped> = (({
         let __map = (matching.as_pointer()).bind_lvalue().as_pointer();
         let __key = (matching_a.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(matched, value).write(51);
     object!(
         matched_it,
@@ -622,12 +631,13 @@ fn main_0() -> i32 {
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_matching + 1)) as i32))
             != 0
     };
-    let matched_again: Ptr<Mapped> = ({
+    let matched_again: LvalueRef<Mapped> = (({
         let __map = (matching.as_pointer()).bind_lvalue().as_pointer();
         let __key = (matching_b.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     ok = {
         ((ok as i32)
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_matching + 1)) as i32))
@@ -642,7 +652,12 @@ fn main_0() -> i32 {
                 == 1_usize) as i32))
             != 0
     };
-    ok = { ((ok as i32) & (({ (matched).clone() } == { (matched_again).clone() }) as i32)) != 0 };
+    ok = {
+        ((ok as i32)
+            & (({ (matched.as_pointer()).clone() } == { (matched_again.as_pointer()).clone() })
+                as i32))
+            != 0
+    };
     {
         temporary!(__tmp_16: Value<BidirectionalIterator<CxxPair<Key, Mapped>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
@@ -700,12 +715,13 @@ fn main_0() -> i32 {
                 != 0
         }
     };
-    let other: Ptr<Mapped> = ({
+    let other: LvalueRef<Mapped> = (({
         let __map = (matching.as_pointer()).bind_lvalue().as_pointer();
         let __key = (matching_c.as_pointer()).bind_lvalue_const().as_pointer();
         __map.with_mut(|__m| __m.subscript(__key, || <Mapped>::default_constructed()))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     field!(other, value).write(61);
     ok = {
         ((ok as i32)
@@ -783,16 +799,19 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_1(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
@@ -805,7 +824,6 @@ impl Constructor<()> for Mapped {
 impl Constructor<(RvalueRef<Self>,)> for Key {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

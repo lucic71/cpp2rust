@@ -7,10 +7,12 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn fn_0(__return: *mut Vec<libc::c_char>, v: ParameterObject<Vec<libc::c_char>>) {
-    let v = (v.as_ptr() as *mut Vec<libc::c_char>);
+pub unsafe fn fn_0(__return: *mut Vec<libc::c_char>, mut v: ParameterObject<Vec<libc::c_char>>) {
     {
-        let mut __tmp2 = (*(v).bind_lvalue_const().as_const_ptr()).clone();
+        let mut __tmp2 = (*(v.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .clone();
         __tmp2.pop();
         __tmp2.extend_from_slice(::std::slice::from_raw_parts(
             (c" str".as_ptr()),
@@ -22,8 +24,7 @@ pub unsafe fn fn_0(__return: *mut Vec<libc::c_char>, v: ParameterObject<Vec<libc
     return;
 }
 pub unsafe fn fn2_1(v: LvalueRef<Const<Vec<libc::c_char>>>) -> LvalueRef<Const<Vec<libc::c_char>>> {
-    let v = (v.as_ptr() as *const Vec<libc::c_char>);
-    return LvalueRef::bind(v);
+    return (v).bind_lvalue_const();
 }
 pub unsafe fn log_to_2(
     mut out: *mut ::libc::FILE,
@@ -44,9 +45,8 @@ pub unsafe fn log_to_3(mut out: *mut ::libc::FILE, mut fmt: *const libc::c_char,
 pub unsafe fn log_fmt_4(mut fmt: *const libc::c_char, mut v: i32) {
     libc::printf(fmt as *const libc::c_char, (v));
 }
-pub unsafe fn put_5(out: LvalueRef<::libc::FILE>, mut s: *const libc::c_char) {
-    let out = (out.as_ptr() as *mut ::libc::FILE);
-    libc::fputs((s), (out));
+pub unsafe fn put_5(mut out: LvalueRef<::libc::FILE>, mut s: *const libc::c_char) {
+    libc::fputs((s), (out.as_ptr() as *mut ::libc::FILE));
 }
 pub fn main() {
     unsafe {
@@ -124,7 +124,8 @@ unsafe fn main_0() -> i32 {
     };
     libc::printf(
         c"%s\n".as_ptr() as *const libc::c_char,
-        ((&*((fn2_1(LvalueRef::bind(&s))).as_ptr() as *const Vec<libc::c_char>)
+        ((&*((fn2_1(<LvalueRef<Const<Vec<libc::c_char>>>>::bind(&s))).as_ptr()
+            as *const Vec<libc::c_char>)
             .bind_lvalue_const()
             .as_const_ptr())
             .as_ptr()),
@@ -148,7 +149,10 @@ unsafe fn main_0() -> i32 {
     );
     let mut fp: *mut ::libc::FILE =
         (*((c_stdout_var().bind_lvalue()).as_ptr() as *mut *mut ::libc::FILE));
-    put_5(LvalueRef::bind(&mut (*fp)), c"value\n".as_ptr());
+    put_5(
+        <LvalueRef<::libc::FILE>>::bind(&mut (*fp)),
+        c"value\n".as_ptr(),
+    );
     let mut bytes: *const libc::c_char = c"\xe9\xc3\xa9".as_ptr();
     libc::printf(
         c"\xff%s|%c|%.1s|%5s\n".as_ptr() as *const libc::c_char,
@@ -163,7 +167,10 @@ unsafe fn main_0() -> i32 {
         (bytes),
     );
     libc::printf(c"no newline, ".as_ptr() as *const libc::c_char);
-    put_5(LvalueRef::bind(&mut (*fp)), c"then fputs\n".as_ptr());
+    put_5(
+        <LvalueRef<::libc::FILE>>::bind(&mut (*fp)),
+        c"then fputs\n".as_ptr(),
+    );
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

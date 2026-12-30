@@ -22,7 +22,6 @@ impl S {
         o: LvalueRef<Const<S>>,
     ) -> libcc2rs::StrongOrdering {
         let this = (this.as_ptr() as *const S);
-        let o = (o.as_ptr() as *const S);
         if (((*this).v) < ((*o).v)) {
             return (*(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
                 as *const libcc2rs::StrongOrdering));
@@ -36,7 +35,6 @@ impl S {
     }
     pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = (this.as_ptr() as *const S);
-        let o = (o.as_ptr() as *const S);
         return (((*this).v) == ((*o).v));
     }
 }
@@ -50,22 +48,50 @@ unsafe fn main_0() -> i32 {
     let mut a: S = S { v: 1 };
     let mut b: S = S { v: 2 };
     assert!(
-        (libcc2rs::is_lt((S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))))
+        (libcc2rs::is_lt(
+            (S::operator_cmp(
+                LvalueRef::bind(&raw const a),
+                <LvalueRef<Const<S>>>::bind(&b),
+            ))
+        ))
     );
     assert!(
-        (libcc2rs::is_gt((S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),))))
+        (libcc2rs::is_gt(
+            (S::operator_cmp(
+                LvalueRef::bind(&raw const b),
+                <LvalueRef<Const<S>>>::bind(&a),
+            ))
+        ))
     );
     assert!(
-        (libcc2rs::is_lteq((S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))))
+        (libcc2rs::is_lteq(
+            (S::operator_cmp(
+                LvalueRef::bind(&raw const a),
+                <LvalueRef<Const<S>>>::bind(&b),
+            ))
+        ))
     );
     assert!(
-        (libcc2rs::is_gteq((S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),))))
+        (libcc2rs::is_gteq(
+            (S::operator_cmp(
+                LvalueRef::bind(&raw const b),
+                <LvalueRef<Const<S>>>::bind(&a),
+            ))
+        ))
     );
-    assert!((!(S::operator_eq(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))));
+    assert!(
+        (!(S::operator_eq(
+            LvalueRef::bind(&raw const a),
+            <LvalueRef<Const<S>>>::bind(&b),
+        )))
+    );
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(
-                (S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b))),
+                (S::operator_cmp(
+                    LvalueRef::bind(&raw const a),
+                    <LvalueRef<Const<S>>>::bind(&b),
+                )),
             );
             let __b = libcc2rs::PartialOrdering::from(
                 (*(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()

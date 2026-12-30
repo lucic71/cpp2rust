@@ -18,8 +18,7 @@ pub struct NonCopy {
     pub tag: i32,
 }
 impl NonCopy {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<NonCopy>) {
-        let _a0 = (_a0.as_ptr() as *mut NonCopy);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<NonCopy>) {
         Constructor::construct((&raw mut (*this).data), ((&mut (*_a0).data).bind_rvalue(),));
         (&raw mut (*this).tag).write((*_a0).tag);
     }

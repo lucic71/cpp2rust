@@ -18,7 +18,6 @@ pub struct P {
 impl P {
     pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<P>>) -> bool {
         let this = (this.as_ptr() as *const P);
-        let o = (o.as_ptr() as *const P);
         return (((*this).x) == ((*o).x));
     }
 }
@@ -41,7 +40,10 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_2: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_3: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
-        match ((temporary!(__tmp_1 = 2) as *const i32),) {
+        match (<LvalueRef<Const<i32>>>::bind(
+            (temporary!(__tmp_1 = 2) as *const i32),
+        ),)
+        {
             (__tmp_0,) => {
                 let __it = (temporary!(
                     __tmp_2,
@@ -63,7 +65,7 @@ unsafe fn main_0() -> i32 {
                     __last.bind_lvalue_const(),
                 ) && !Cpp17EqualityComparable::is_equal(
                     Indirection::indirection(__it.bind_lvalue_const()),
-                    (__tmp_0).bind_lvalue_const(),
+                    (__tmp_0.as_ptr() as *const i32).bind_lvalue_const(),
                 ) {
                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                 }
@@ -114,7 +116,7 @@ unsafe fn main_0() -> i32 {
                 && (Cpp17EqualityComparable::is_equal(
                     (temporary!(
                         __tmp_5,
-                        match ((&mut (2) as *const i32),) {
+                        match (<LvalueRef<Const<i32>>>::bind((&mut (2) as *const i32)),) {
                             (__tmp_6,) => {
                                 {
                                     let __it = (temporary!(
@@ -136,7 +138,7 @@ unsafe fn main_0() -> i32 {
                                         __last.bind_lvalue_const(),
                                     ) && !Cpp17EqualityComparable::is_equal(
                                         Indirection::indirection(__it.bind_lvalue_const()),
-                                        (__tmp_6).bind_lvalue_const(),
+                                        (__tmp_6.as_ptr() as *const i32).bind_lvalue_const(),
                                     ) {
                                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                     }
@@ -179,7 +181,7 @@ unsafe fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_10,
-                    match ((&mut (4) as *const i32),) {
+                    match (<LvalueRef<Const<i32>>>::bind((&mut (4) as *const i32)),) {
                         (__tmp_11,) => {
                             {
                                 let __it = (temporary!(
@@ -209,7 +211,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (__tmp_11).bind_lvalue_const(),
+                                    (__tmp_11.as_ptr() as *const i32).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -245,7 +247,7 @@ unsafe fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_17,
-                    match ((&mut (1) as *const i32),) {
+                    match (<LvalueRef<Const<i32>>>::bind((&mut (1) as *const i32)),) {
                         (__tmp_18,) => {
                             {
                                 let __it = (temporary!(
@@ -275,7 +277,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (__tmp_18).bind_lvalue_const(),
+                                    (__tmp_18.as_ptr() as *const i32).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -305,7 +307,7 @@ unsafe fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_23,
-                    match ((&mut (5) as *const i32),) {
+                    match (<LvalueRef<Const<i32>>>::bind((&mut (5) as *const i32)),) {
                         (__tmp_24,) => {
                             {
                                 let __it = (temporary!(
@@ -343,7 +345,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (__tmp_24).bind_lvalue_const(),
+                                    (__tmp_24.as_ptr() as *const i32).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -390,7 +392,7 @@ unsafe fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_31,
-                    match ((&mut (P { x: 1 }) as *const P),) {
+                    match (<LvalueRef<Const<P>>>::bind((&mut (P { x: 1 }) as *const P)),) {
                         (__tmp_32,) => {
                             {
                                 let __it = (temporary!(
@@ -412,7 +414,7 @@ unsafe fn main_0() -> i32 {
                                     __last.bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.bind_lvalue_const()),
-                                    (__tmp_32).bind_lvalue_const(),
+                                    (__tmp_32.as_ptr() as *const P).bind_lvalue_const(),
                                 ) {
                                     PrefixIncrement::prefix_increment(__it.bind_lvalue());
                                 }
@@ -442,26 +444,22 @@ unsafe fn main_0() -> i32 {
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for P {
     type EqualResult = bool;
-    unsafe fn equal(__return: *mut bool, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *mut Self);
-        let b = (b.as_ptr() as *const Self);
+    unsafe fn equal(__return: *mut bool, mut a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
         __return.write(Self::operator_eq(
             LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
+            (b).bind_lvalue_const(),
         ));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for P {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for P {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

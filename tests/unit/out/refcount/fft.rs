@@ -43,7 +43,6 @@ pub fn fft_3(
     a: LvalueRef<Option<Value<Box<[Complex]>>>>,
     mut N: i32,
 ) {
-    let a = a.as_pointer();
     object!(y, (Option<Value<Box<[Complex]>>>), |y| (y.clone()).write(
         Some(Rc::new(RefCell::new(
             (0..(N as usize))
@@ -63,7 +62,7 @@ pub fn fft_3(
             .bind_lvalue())
         .as_pointer()
         .write(Complex {
-            re: (((a).clone())
+            re: (((a.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -74,7 +73,7 @@ pub fn fft_3(
                 .bind_lvalue())
             .as_pointer()
             .with(|__s| __s.re),
-            img: (((a).clone())
+            img: (((a.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -153,7 +152,7 @@ pub fn fft_3(
                     .bind_lvalue())
                 .as_pointer()
                 .write(Complex {
-                    re: (((a).clone())
+                    re: (((a.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -164,7 +163,7 @@ pub fn fft_3(
                         .bind_lvalue())
                     .as_pointer()
                     .with(|__s| __s.re),
-                    img: (((a).clone())
+                    img: (((a.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -187,7 +186,7 @@ pub fn fft_3(
                     .bind_lvalue())
                 .as_pointer()
                 .write(Complex {
-                    re: (((a).clone())
+                    re: (((a.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -198,7 +197,7 @@ pub fn fft_3(
                         .bind_lvalue())
                     .as_pointer()
                     .with(|__s| __s.re),
-                    img: (((a).clone())
+                    img: (((a.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Complex]>>>| match __p {
@@ -215,10 +214,18 @@ pub fn fft_3(
         }
     }
     object!(y0, (Option<Value<Box<[Complex]>>>), |y0| ({
-        fft_3(y0.clone(), LvalueRef::bind(A0.as_pointer()), (N / 2))
+        fft_3(
+            y0.clone(),
+            <LvalueRef<Option<Value<Box<[Complex]>>>>>::bind(A0.as_pointer()),
+            (N / 2),
+        )
     }));
     object!(y1, (Option<Value<Box<[Complex]>>>), |y1| ({
-        fft_3(y1.clone(), LvalueRef::bind(A1.as_pointer()), (N / 2))
+        fft_3(
+            y1.clone(),
+            <LvalueRef<Option<Value<Box<[Complex]>>>>>::bind(A1.as_pointer()),
+            (N / 2),
+        )
     }));
     {
         let mut k: i32 = 0;
@@ -419,7 +426,11 @@ fn main_0() -> i32 {
         }
     }
     object!(b, (Option<Value<Box<[Complex]>>>), |b| ({
-        fft_3(b.clone(), LvalueRef::bind(a.as_pointer()), N)
+        fft_3(
+            b.clone(),
+            <LvalueRef<Option<Value<Box<[Complex]>>>>>::bind(a.as_pointer()),
+            N,
+        )
     }));
     object!(reals, (Option<Value<Box<[i32]>>>), |reals| (reals.clone())
         .write(Some(Rc::new(RefCell::new(

@@ -47,13 +47,13 @@ fn main_0() -> i32 {
     let x: Value<i32> = Rc::new(RefCell::new(10));
     let outer: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let x: Ptr<i32> = x.as_pointer();
+            let x: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
         },
         |y: i32| -> i32 {
             let y: Value<i32> = Rc::new(RefCell::new(y));
             let inner: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
                 {
-                    let x: Ptr<i32> = (x).clone();
+                    let x: LvalueRef<i32> = ((x).clone()).bind_lvalue();
                     let y: Value<i32> = Rc::new(RefCell::new((*y.borrow())));
                 },
                 |mut z: i32| -> i32 {

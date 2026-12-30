@@ -3,6 +3,6 @@
 
 #include <utility>
 
-template <typename T1> const T1 &f6(T1 &a0) {
+template <typename T1> decltype(auto) f6(T1 &a0) {
   return std::move_if_noexcept(a0);
 }

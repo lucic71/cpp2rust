@@ -14,7 +14,7 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    let a: *const i32 = {
+    let a: LvalueRef<Const<i32>> = ({
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         {
@@ -31,8 +31,9 @@ unsafe fn main_0() -> i32 {
             })
             .as_ptr() as *const i32)
         }
-    };
-    let b: *const i32 = {
+    })
+    .bind_lvalue_const();
+    let b: LvalueRef<Const<i32>> = ({
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         {
@@ -49,7 +50,8 @@ unsafe fn main_0() -> i32 {
             })
             .as_ptr() as *const i32)
         }
-    };
+    })
+    .bind_lvalue_const();
     return (((*a) == (*b)) as i32);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -33,8 +33,7 @@ pub struct Holder {
     pub points: CxxVector<Point>,
 }
 impl Holder {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
-        let _a0 = (_a0.as_ptr() as *mut Holder);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (&raw mut (*this).values),
             ((&mut (*_a0).values).bind_rvalue(),),
@@ -49,19 +48,27 @@ impl Holder {
         Constructor::construct((&raw mut (*this).points), ());
     }
 }
-pub unsafe fn push_and_index_0(v: LvalueRef<CxxVector<i32>>) -> i32 {
-    let v = (v.as_ptr() as *mut CxxVector<i32>);
-    CxxVector::push_back_rvalue((v).bind_lvalue(), (&mut (42)).bind_rvalue());
-    return (((CxxVector::size((v).bind_lvalue_const())) as i32) - (1));
+pub unsafe fn push_and_index_0(mut v: LvalueRef<CxxVector<i32>>) -> i32 {
+    CxxVector::push_back_rvalue(
+        (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+        (&mut (42)).bind_rvalue(),
+    );
+    return (((CxxVector::size((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue_const())) as i32)
+        - (1));
 }
 pub unsafe fn sum_ref_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
-    let v = (v.as_ptr() as *const CxxVector<i32>);
     let mut s: i32 = 0;
     {
         let mut i: usize = 0_usize;
-        'loop_: while ((i) < (CxxVector::size((v).bind_lvalue_const()))) {
+        'loop_: while ((i)
+            < (CxxVector::size((v.as_ptr() as *const CxxVector<i32>).bind_lvalue_const())))
+        {
             'for_body: {
-                s += (CxxVector::element_const((v).bind_lvalue_const(), (i)).read());
+                s += (CxxVector::element_const(
+                    (v.as_ptr() as *const CxxVector<i32>).bind_lvalue_const(),
+                    (i),
+                )
+                .read());
             }
             i.prefix_inc();
         }
@@ -115,14 +122,14 @@ unsafe fn main_0() -> i32 {
     assert!(
         ((CxxVector::element(
             (&mut v).bind_lvalue(),
-            (push_and_index_0(LvalueRef::bind(&mut v),) as usize)
+            (push_and_index_0(<LvalueRef<CxxVector<i32>>>::bind(&mut v),) as usize)
         )
         .read())
             == (42))
     );
     (*((CxxVector::element(
         (&mut v).bind_lvalue(),
-        (push_and_index_0(LvalueRef::bind(&mut v)) as usize),
+        (push_and_index_0(<LvalueRef<CxxVector<i32>>>::bind(&mut v)) as usize),
     ))
     .as_ptr() as *mut i32)) = 5;
     assert!(
@@ -133,7 +140,10 @@ unsafe fn main_0() -> i32 {
         as *mut i32)) as *mut i32);
     (*p) = 9;
     assert!(((CxxVector::element((&mut v).bind_lvalue(), (2_usize)).read()) == (9)));
-    assert!(((sum_ref_1(LvalueRef::bind(&v),)) == (((((3) + (0)) + (9)) + (42)) + (5))));
+    assert!(
+        ((sum_ref_1(<LvalueRef<Const<CxxVector<i32>>>>::bind(&v),))
+            == (((((3) + (0)) + (9)) + (42)) + (5)))
+    );
     object!(h, Holder::constructor_1());
     CxxVector::resize((&mut h.values).bind_lvalue(), (2_usize));
     (*((CxxVector::element((&mut h.values).bind_lvalue(), (1_usize))).as_ptr() as *mut i32)) = 6;
@@ -297,14 +307,12 @@ unsafe fn main_0() -> i32 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Point {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Point {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

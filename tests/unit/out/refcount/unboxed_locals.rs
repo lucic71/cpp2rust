@@ -10,7 +10,6 @@ pub fn set_0(mut p: Ptr<i32>, mut v: i32) {
     p.write(v);
 }
 pub fn inc_1(r: LvalueRef<i32>) {
-    let r = r.as_pointer();
     r.with_mut(|__v| {
         __v.prefix_inc();
     });
@@ -27,15 +26,18 @@ pub struct Pair {
     pub second: i32,
 }
 pub fn total_2(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
-    let v = v.as_pointer();
     let mut s: i32 = 0;
     {
         object!(__begin1, (RandomAccessIterator<i32>), |__begin1| (__begin1
             .clone())
-        .write(CxxVector::begin_const(((v).clone()).bind_lvalue_const())));
+        .write(CxxVector::begin_const(
+            ((v.as_pointer()).clone()).bind_lvalue_const()
+        )));
         object!(__end1, (RandomAccessIterator<i32>), |__end1| (__end1
             .clone())
-        .write(CxxVector::end_const(((v).clone()).bind_lvalue_const())));
+        .write(CxxVector::end_const(
+            ((v.as_pointer()).clone()).bind_lvalue_const()
+        )));
         'loop_: for _ in Iterator::new(
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
@@ -100,14 +102,14 @@ fn main_0() -> i32 {
     ({ set_0((addr.as_pointer()), 5) });
     assert!(({ ((*addr.borrow()) == 5) }));
     let ref_: Value<i32> = Rc::new(RefCell::new(1));
-    ({ inc_1(LvalueRef::bind(ref_.as_pointer())) });
-    let alias: Ptr<i32> = ref_.as_pointer();
+    ({ inc_1(<LvalueRef<i32>>::bind(ref_.as_pointer())) });
+    let alias: LvalueRef<i32> = <LvalueRef<i32>>::bind(ref_.as_pointer());
     alias.with_mut(|__v| __v.postfix_inc());
     assert!(({ ((*ref_.borrow()) == 3) }));
     let captured: Value<i32> = Rc::new(RefCell::new(7));
     let get: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let captured: Ptr<i32> = captured.as_pointer();
+            let captured: LvalueRef<i32> = <LvalueRef<i32>>::bind(captured.as_pointer());
         },
         || -> i32 {
             return (captured.read());
@@ -126,7 +128,7 @@ fn main_0() -> i32 {
     assert!((({ sum_3(decay_copy(decayed.as_pointer().bind_lvalue()), 3,) }) == 6));
     let elem_ref: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 1])));
     ({
-        inc_1(LvalueRef::bind(
+        inc_1(<LvalueRef<i32>>::bind(
             decay_copy(elem_ref.as_pointer().bind_lvalue()).offset(0),
         ))
     });
@@ -210,7 +212,13 @@ fn main_0() -> i32 {
             ((Rc::new(RefCell::new(3))).as_pointer()).bind_lvalue_const()
         )
     ));
-    assert!((({ total_2(LvalueRef::bind(by_ref.as_pointer()),) }) == 6));
+    assert!(
+        (({
+            total_2(<LvalueRef<Const<CxxVector<i32>>>>::bind(
+                by_ref.as_pointer(),
+            ))
+        }) == 6)
+    );
     object!(elem_ptr, (CxxVector<i32>), |elem_ptr| {
         Constructor::construct(
             (elem_ptr.clone()),

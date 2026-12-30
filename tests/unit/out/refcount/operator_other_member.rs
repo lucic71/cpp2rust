@@ -42,7 +42,6 @@ impl S {
     }
     pub fn operator_comma(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ (this.with(|__s| __s.v) * 10) } + { o.with(|__s| __s.v) }),
         };
@@ -71,7 +70,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_comma(
                     LvalueRef::bind(s.as_pointer()),
-                    LvalueRef::bind(t.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(t.as_pointer()),
                 )
             })
             .v

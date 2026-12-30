@@ -35,8 +35,7 @@ pub trait ByteRepr: 'static {
     where
         Self: Sized,
     {
-        (offset == 0 && ty == std::any::TypeId::of::<Self>())
-            .then_some(self as &dyn std::any::Any)
+        (offset == 0 && ty == std::any::TypeId::of::<Self>()).then_some(self as &dyn std::any::Any)
     }
     fn object_at_mut(
         &mut self,
@@ -235,6 +234,22 @@ impl<T: ByteRepr> ByteRepr for Box<T> {}
 impl<T: ByteRepr, const N: usize> ByteRepr for [T; N] {}
 impl<T: 'static> ByteRepr for *const T {}
 impl<T: 'static> ByteRepr for *mut T {}
+
+macro_rules! fn_byte_repr {
+    ($($arg:ident)*) => {
+        impl<R: 'static, $($arg: 'static),*> ByteRepr for unsafe fn($($arg),*) -> R {}
+    };
+}
+
+fn_byte_repr!();
+fn_byte_repr!(A1);
+fn_byte_repr!(A1 A2);
+fn_byte_repr!(A1 A2 A3);
+fn_byte_repr!(A1 A2 A3 A4);
+fn_byte_repr!(A1 A2 A3 A4 A5);
+fn_byte_repr!(A1 A2 A3 A4 A5 A6);
+fn_byte_repr!(A1 A2 A3 A4 A5 A6 A7);
+fn_byte_repr!(A1 A2 A3 A4 A5 A6 A7 A8);
 
 // Runs `f` with a zeroed scratch buffer of `len` elements. Small buffers live
 // on the stack so that accessing memory through a reinterpreted pointer does

@@ -32,9 +32,9 @@ unsafe fn main_0() -> i32 {
     assert!(((by_value.call(10,)) == (16)));
     let mut by_ref: FnPtr<fn(i32) -> i32> = lambda!(
         {
-            let a: *mut i32 = &mut a;
-            let b: *mut i32 = &mut b;
-            let c: *mut i32 = &mut c;
+            let a: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut a);
+            let b: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut b);
+            let c: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut c);
         },
         |mut x: i32| -> i32 {
             return ((((*a) + (*b)) + (*c)) + (x));
@@ -45,7 +45,7 @@ unsafe fn main_0() -> i32 {
     assert!(((by_ref.call(10,)) == (313)));
     let mut mixed: FnPtr<fn(i32) -> i32> = lambda!(
         {
-            let c: *mut i32 = &mut c;
+            let c: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut c);
             let a: i32 = a;
             let b: i32 = b;
         },

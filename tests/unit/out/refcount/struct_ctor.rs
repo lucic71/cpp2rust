@@ -30,16 +30,15 @@ impl StructWithCtor {
     }
     pub fn x1(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x1_));
+        return <LvalueRef<Const<i32>>>::bind(field_ptr!(this, x1_));
     }
     pub fn x2(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x2_));
+        return <LvalueRef<Const<i32>>>::bind(field_ptr!(this, x2_));
     }
 }
 pub fn foo_0(x: LvalueRef<i32>) -> LvalueRef<i32> {
-    let x = x.as_pointer();
-    return LvalueRef::bind((x).clone());
+    return ((x).clone()).bind_lvalue();
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -82,7 +81,7 @@ fn main_0() -> i32 {
     object!(struct_with_ctor, StructWithCtor::constructor_1(1, 2));
     let x: Value<i32> = Rc::new(RefCell::new(3));
     assert!(
-        ((((({ foo_0(LvalueRef::bind(x.as_pointer()),) }).read()) == 3)
+        ((((({ foo_0(<LvalueRef<i32>>::bind(x.as_pointer()),) }).read()) == 3)
             && ((({ StructWithCtor::x1(LvalueRef::bind(struct_with_ctor.as_pointer()),) })
                 .read())
                 == 2))

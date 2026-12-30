@@ -7,17 +7,15 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn more_refs_0(x1: i32, x2: i32, r1: LvalueRef<i32>, r2: LvalueRef<Const<i32>>) {
-    let r1 = r1.as_pointer();
-    let r2 = r2.as_pointer();
     let x1: Value<i32> = Rc::new(RefCell::new(x1));
     let x2: Value<i32> = Rc::new(RefCell::new(x2));
-    let rx1: Ptr<i32> = x1.as_pointer();
-    let rx2: Ptr<i32> = x2.as_pointer();
-    let mut pr1: Ptr<i32> = (r1).clone();
-    let mut pr2: Ptr<i32> = (r2).clone();
-    let rpr1: Ptr<i32> = (pr1).clone();
-    let rpr2: Ptr<i32> = (pr2).clone();
-    let r: Ptr<i32> = (r1).clone();
+    let rx1: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(x1.as_pointer());
+    let rx2: LvalueRef<i32> = <LvalueRef<i32>>::bind(x2.as_pointer());
+    let mut pr1: Ptr<i32> = (r1.as_pointer()).clone();
+    let mut pr2: Ptr<i32> = (r2.as_pointer()).clone();
+    let rpr1: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind((pr1).clone());
+    let rpr2: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind((pr2).clone());
+    let r: LvalueRef<Const<i32>> = ((r1).clone()).bind_lvalue_const();
     {
         let __rhs = ({
             ({
@@ -51,7 +49,6 @@ pub fn store_3(mut v: i32) {
     (*stored_2.with(Value::clone).borrow()).write((v + 1));
 }
 pub fn twice_4(a: LvalueRef<i32>, mut b: i32) -> i32 {
-    let a = a.as_pointer();
     a.write((b * 2));
     return (a.read());
 }
@@ -66,8 +63,8 @@ fn main_0() -> i32 {
         more_refs_0(
             3,
             4,
-            LvalueRef::bind(x1.as_pointer()),
-            LvalueRef::bind(x2.as_pointer()),
+            <LvalueRef<i32>>::bind(x1.as_pointer()),
+            <LvalueRef<Const<i32>>>::bind(x2.as_pointer()),
         )
     });
     assert!(({ (((*x1.borrow()) + (*x2.borrow())) == 21) }));
@@ -83,7 +80,7 @@ fn main_0() -> i32 {
     assert!(({ ((*y.borrow()) == 2) }));
     assert!(
         ({
-            (({ twice_4(LvalueRef::bind(y.as_pointer()), { (*y.borrow()) }) }) == 4)
+            (({ twice_4(<LvalueRef<i32>>::bind(y.as_pointer()), { (*y.borrow()) }) }) == 4)
                 && ((*y.borrow()) == 4)
         })
     );

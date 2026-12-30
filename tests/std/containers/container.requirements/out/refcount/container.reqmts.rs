@@ -66,27 +66,21 @@ p .delete() ;
 } }
 impl Default for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn default() -> Self { { Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { id : next_id_2 .with(|rc| *rc.borrow()) , } } } }
 pub fn operator_eq_3(
-    a: LvalueRef<Const<Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
-    b: LvalueRef<Const<Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
+    a : LvalueRef<Const<Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
+    b : LvalueRef<Const<Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
 ) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.id) } == { b.with(|__s| __s.id) });
 }
 pub fn operator_eq_4(
-    a: LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
-    b: LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
+    a : LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
+    b : LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ >>,
 ) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.id) } == { b.with(|__s| __s.id) });
 }
 pub fn operator_eq_5(
-    a: LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ >>,
-    b: LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ >>,
+    a : LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ >>,
+    b : LvalueRef<Const<Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ >>,
 ) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.id) } == { b.with(|__s| __s.id) });
 }
 pub fn test_6() {
@@ -448,48 +442,48 @@ fn main_0() -> i32 {
     ({ test_13() });
     return 0;
 }
-impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { let a = a.as_pointer(); let b = b.as_pointer(); __return .write ( ( { operator_eq_3 ( LvalueRef ::bind ( (a ).clone() ) , LvalueRef ::bind ( (b ).clone() ) , ) } ) ) ;
+impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { __return .write ( ( { operator_eq_3 ( ((a ).clone() ).bind_lvalue_const() , ((b ).clone() ).bind_lvalue_const() , ) } ) ) ;
 } }
-impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { let a = a.as_pointer(); let b = b.as_pointer(); __return .write ( ( { operator_eq_4 ( LvalueRef ::bind ( (a ).clone() ) , LvalueRef ::bind ( (b ).clone() ) , ) } ) ) ;
+impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { __return .write ( ( { operator_eq_4 ( ((a ).clone() ).bind_lvalue_const() , ((b ).clone() ).bind_lvalue_const() , ) } ) ) ;
 } }
-impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { let a = a.as_pointer(); let b = b.as_pointer(); __return .write ( ( { operator_eq_5 ( LvalueRef ::bind ( (a ).clone() ) , LvalueRef ::bind ( (b ).clone() ) , ) } ) ) ;
+impl Cpp17EqualityComparable<Self , LvalueRef<Const<Self >>, LvalueRef<Const<Self >>> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { type EqualResult = bool ; fn equal ( __return: Ptr< bool > , a: LvalueRef<Const<Self >>, b: LvalueRef<Const<Self >>, ) { __return .write ( ( { operator_eq_5 ( ((a ).clone() ).bind_lvalue_const() , ((b ).clone() ).bind_lvalue_const() , ) } ) ) ;
 } }
 impl Cpp17AllocatorDestroy<i32 > for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { }
-impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, n: usize , ) -> Ptr< i32 > { let a = a.as_pointer(); ( { Self :: allocate ( LvalueRef::bind((a ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, p: Ptr< i32 > , n: usize , ) { let a = a.as_pointer(); & ( ( { Self :: deallocate ( LvalueRef::bind((a ).clone()) , (p ).clone() , n , ) } ) ) ;
+impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, mut n: usize , ) -> Ptr< i32 > { ( { Self :: allocate ( LvalueRef::bind((a.as_pointer() ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, mut p: Ptr< i32 > , mut n: usize , ) { & ( ( { Self :: deallocate ( LvalueRef::bind((a.as_pointer() ).clone()) , (p ).clone() , n , ) } ) ) ;
 } }
 impl Constructor<()> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: () ) { let () = __args; __return .write ( <Self >::default() ) ;
 } }
-impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; let a = a.as_pointer(); let args = args.as_pointer(); __return .write ( (args.read()) ) ;
+impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; __return .write ( (args.read()) ) ;
 } }
-impl Cpp17AllocatorConstruct<i32 , (LvalueRef<Const<i32 >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (LvalueRef<Const<i32 >>,) ) { let (args,) = __args; let a = a.as_pointer(); let args = args.as_pointer(); __return .write ( (args.read()) ) ;
+impl Cpp17AllocatorConstruct<i32 , (LvalueRef<Const<i32 >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (LvalueRef<Const<i32 >>,) ) { let (args,) = __args; __return .write ( (args.read()) ) ;
 } }
-impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
-impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
 impl Cpp17AllocatorDestroy<i32 > for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { }
-impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = TrueType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, n: usize , ) -> Ptr< i32 > { let a = a.as_pointer(); ( { Self :: allocate ( LvalueRef::bind((a ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, p: Ptr< i32 > , n: usize , ) { let a = a.as_pointer(); & ( ( { Self :: deallocate ( LvalueRef::bind((a ).clone()) , (p ).clone() , n , ) } ) ) ;
+impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = TrueType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, mut n: usize , ) -> Ptr< i32 > { ( { Self :: allocate ( LvalueRef::bind((a.as_pointer() ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, mut p: Ptr< i32 > , mut n: usize , ) { & ( ( { Self :: deallocate ( LvalueRef::bind((a.as_pointer() ).clone()) , (p ).clone() , n , ) } ) ) ;
 } }
 impl Constructor<()> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: () ) { let () = __args; __return .write ( <Self >::default() ) ;
 } }
-impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; let a = a.as_pointer(); let args = args.as_pointer(); __return .write ( (args.read()) ) ;
+impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; __return .write ( (args.read()) ) ;
 } }
-impl Cpp17AllocatorConstruct<i32 , (LvalueRef<Const<i32 >>,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (LvalueRef<Const<i32 >>,) ) { let (args,) = __args; let a = a.as_pointer(); let args = args.as_pointer(); __return .write ( (args.read()) ) ;
+impl Cpp17AllocatorConstruct<i32 , (LvalueRef<Const<i32 >>,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (LvalueRef<Const<i32 >>,) ) { let (args,) = __args; __return .write ( (args.read()) ) ;
 } }
 impl Cpp17AllocatorDestroy<i32 > for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { }
-impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = TrueType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, n: usize , ) -> Ptr< i32 > { let a = a.as_pointer(); ( { Self :: allocate ( LvalueRef::bind((a ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, p: Ptr< i32 > , n: usize , ) { let a = a.as_pointer(); & ( ( { Self :: deallocate ( LvalueRef::bind((a ).clone()) , (p ).clone() , n , ) } ) ) ;
+impl Cpp17Allocator for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { type ValueType = i32 ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = TrueType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = FalseType ; fn allocate ( a: LvalueRef<Self >, mut n: usize , ) -> Ptr< i32 > { ( { Self :: allocate ( LvalueRef::bind((a.as_pointer() ).clone()) , n , ) } ) } fn deallocate ( a: LvalueRef<Self >, mut p: Ptr< i32 > , mut n: usize , ) { & ( ( { Self :: deallocate ( LvalueRef::bind((a.as_pointer() ).clone()) , (p ).clone() , n , ) } ) ) ;
 } }
 impl Constructor<()> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: () ) { let () = __args; __return .write ( <Self >::default() ) ;
 } }
-impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; let a = a.as_pointer(); let args = args.as_pointer(); __return .write ( (args.read()) ) ;
+impl Cpp17AllocatorConstruct<i32 , (RvalueRef<i32 >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct_at ( __return: Ptr< i32 > , a: LvalueRef<Self >, __args: (RvalueRef<i32 >,) ) { let (args,) = __args; __return .write ( (args.read()) ) ;
 } }
-impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
-impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(LvalueRef<Const<Self >>,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
-impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__true___std_integral_constant_bool__false___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
-impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; let args = args.as_pointer(); __return .write ( args.read() ) ;
+impl Constructor<(RvalueRef<Self >,)> for Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__true___std_integral_constant_bool__false__ { fn construct ( __return: Ptr< Self > , __args: (RvalueRef<Self >,) ) { let (args,) = __args; __return .write ( args.read() ) ;
 } }
 pub fn __cpp2rust_init_globals() {
     let _ = allocations_0.with(|_| ());

@@ -8,24 +8,28 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn f1_0(
-    first: ParameterObject<RandomAccessIterator<i32>>,
-    last: ParameterObject<RandomAccessIterator<i32>>,
+    mut first: ParameterObject<RandomAccessIterator<i32>>,
+    mut last: ParameterObject<RandomAccessIterator<i32>>,
 ) {
-    let first = (first.as_ptr() as *mut RandomAccessIterator<i32>);
-    let last = (last.as_ptr() as *mut RandomAccessIterator<i32>);
     {
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         {
             let __first = (temporary!(
                 __tmp_0,
-                Constructor::construct((&raw mut __tmp_0), ((first).bind_lvalue_const(),))
+                Constructor::construct(
+                    (&raw mut __tmp_0),
+                    ((first.as_ptr() as *mut RandomAccessIterator<i32>).bind_lvalue_const(),)
+                )
             ))
             .bind_parameter_object()
             .as_ptr();
             let __last = (temporary!(
                 __tmp_1,
-                Constructor::construct((&raw mut __tmp_1), ((last).bind_lvalue_const(),))
+                Constructor::construct(
+                    (&raw mut __tmp_1),
+                    ((last.as_ptr() as *mut RandomAccessIterator<i32>).bind_lvalue_const(),)
+                )
             ))
             .bind_parameter_object()
             .as_ptr();

@@ -232,20 +232,26 @@ unsafe fn main_0() -> i32 {
     );
     {
         temporary!(__tmp_5: Vec<libc::c_char> = ZeroInitialization::zero_init());
-        match ((temporary!(
-            __tmp_5,
-            (&raw mut __tmp_5).write(
-                std::slice::from_raw_parts(
-                    (c"z".as_ptr()),
-                    (0..).take_while(|&i| *(c"z".as_ptr()).add(i) != 0).count() + 1
+        match (<LvalueRef<Vec<libc::c_char>>>::bind(
+            (temporary!(
+                __tmp_5,
+                (&raw mut __tmp_5).write(
+                    std::slice::from_raw_parts(
+                        (c"z".as_ptr()),
+                        (0..).take_while(|&i| *(c"z".as_ptr()).add(i) != 0).count() + 1
+                    )
+                    .to_vec(),
                 )
-                .to_vec(),
-            )
-        ) as *mut Vec<libc::c_char>),)
+            ) as *mut Vec<libc::c_char>),
+        ),)
         {
             (__tmp_4,) => {
-                let __value: Vec<libc::c_char> =
-                    std::mem::replace(&mut *(__tmp_4).bind_rvalue().as_ptr(), vec![0]);
+                let __value: Vec<libc::c_char> = std::mem::replace(
+                    &mut *(__tmp_4.as_ptr() as *mut Vec<libc::c_char>)
+                        .bind_rvalue()
+                        .as_ptr(),
+                    vec![0],
+                );
                 let __this = ((CxxVector::element(
                     (({
                         let __v = &mut *((CxxVector::element((&mut copy).bind_lvalue(), (0_usize)))
@@ -439,18 +445,18 @@ unsafe fn main_0() -> i32 {
     (&mut *(&mut d).bind_lvalue().as_ptr()).push(copy_constructed(
         (&mut last).bind_lvalue_const().as_const_ptr(),
     ));
-    let r: *mut i32 = (({
+    let mut r: LvalueRef<i32> = ({
         let __v = &mut *(&mut d).bind_lvalue().as_ptr();
         (&mut __v[0]).bind_lvalue()
     })
-    .as_ptr() as *mut i32);
+    .bind_lvalue();
     (*r) = 5;
-    let c: *const i32 = (({
+    let c: LvalueRef<Const<i32>> = ({
         let __v = &mut *(&mut d).bind_lvalue().as_ptr();
         let __n = __v.len() - 1;
         (&mut __v[__n]).bind_lvalue()
     })
-    .as_ptr() as *mut i32);
+    .bind_lvalue_const();
     assert!(
         ((({
             let __v = &mut *(&mut d).bind_lvalue().as_ptr();
@@ -468,12 +474,11 @@ impl
     for Vec<CxxVector<Vec<libc::c_char>>>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<Vec<CxxVector<Vec<libc::c_char>>>>>,
-        p: *mut Vec<CxxVector<Vec<libc::c_char>>>,
+        mut a: LvalueRef<CxxAllocator<Vec<CxxVector<Vec<libc::c_char>>>>>,
+        mut p: *mut Vec<CxxVector<Vec<libc::c_char>>>,
         __args: (),
     ) {
         let () = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<Vec<CxxVector<Vec<libc::c_char>>>>);
         &({
             let __p: *mut Vec<CxxVector<Vec<libc::c_char>>> = (p as *mut ::libc::c_void).cast();
             (__p).write(Vec::new());
@@ -485,12 +490,11 @@ impl Cpp17EmplaceConstructible<CxxAllocator<CxxVector<Vec<libc::c_char>>>, (), O
     for CxxVector<Vec<libc::c_char>>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxVector<Vec<libc::c_char>>>>,
-        p: *mut CxxVector<Vec<libc::c_char>>,
+        mut a: LvalueRef<CxxAllocator<CxxVector<Vec<libc::c_char>>>>,
+        mut p: *mut CxxVector<Vec<libc::c_char>>,
         __args: (),
     ) {
         let () = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxVector<Vec<libc::c_char>>>);
         &({
             let __p: *mut CxxVector<Vec<libc::c_char>> = (p as *mut ::libc::c_void).cast();
             Constructor::construct((__p), ());

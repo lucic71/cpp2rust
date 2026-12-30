@@ -75,10 +75,10 @@ pub fn expand(input: TokenStream) -> TokenStream {
     let locate = search_fields(&fields, &|ident| {
         let found = if generic.contains(ident) {
             quote! { ::libcc2rs::ByteRepr::object_at(
-                &self.#ident, offset - Self::OFFSETS.#ident, ty) }
+            &self.#ident, offset - Self::OFFSETS.#ident, ty) }
         } else {
             quote! { ::libcc2rs::__locate_field!(
-                &self.#ident, offset - Self::OFFSETS.#ident, ty) }
+            &self.#ident, offset - Self::OFFSETS.#ident, ty) }
         };
         quote! {
             if offset >= Self::OFFSETS.#ident {
@@ -91,10 +91,10 @@ pub fn expand(input: TokenStream) -> TokenStream {
     let locate_mut = search_fields(&fields, &|ident| {
         let found = if generic.contains(ident) {
             quote! { ::libcc2rs::ByteRepr::object_at_mut(
-                &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
+            &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
         } else {
             quote! { ::libcc2rs::__locate_field_mut!(
-                &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
+            &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
         };
         quote! {
             if offset >= Self::OFFSETS.#ident {
@@ -107,10 +107,10 @@ pub fn expand(input: TokenStream) -> TokenStream {
     let len_at = search_fields(&fields, &|ident| {
         let found = if generic.contains(ident) {
             quote! { ::libcc2rs::ByteRepr::len_at_offset(
-                &self.#ident, offset - Self::OFFSETS.#ident) }
+            &self.#ident, offset - Self::OFFSETS.#ident) }
         } else {
             quote! { ::libcc2rs::__len_field!(
-                &self.#ident, offset - Self::OFFSETS.#ident) }
+            &self.#ident, offset - Self::OFFSETS.#ident) }
         };
         quote! {
             if offset >= Self::OFFSETS.#ident {

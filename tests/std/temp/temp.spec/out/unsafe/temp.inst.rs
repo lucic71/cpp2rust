@@ -23,7 +23,6 @@ impl p2_reference_does_not_instantiate_Member {
         this: *mut Self,
         _a0: LvalueRef<Const<p2_reference_does_not_instantiate_Wrapper_int_>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p2_reference_does_not_instantiate_Wrapper_int_);
         (&raw mut (*this).value).write(2);
     }
 }
@@ -45,9 +44,8 @@ impl p2_reference_does_not_instantiate_Holder {
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p2_reference_does_not_instantiate_Holder>,
+        mut _a0: RvalueRef<p2_reference_does_not_instantiate_Holder>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p2_reference_does_not_instantiate_Holder);
         (&raw mut (*this).member).write((*_a0).member);
     }
 }

@@ -7,9 +7,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_0(a0: ParameterObject<RandomAccessIterator<i32>>) {
-    let a0 = (a0.as_ptr() as *mut RandomAccessIterator<i32>);
-}
+pub unsafe fn foo_0(mut a0: ParameterObject<RandomAccessIterator<i32>>) {}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();

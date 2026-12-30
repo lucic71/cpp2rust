@@ -6,12 +6,12 @@ use libcc2rs::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-fn t4<T1: ByteRepr>() -> Ptr<T1> {
-    Ptr::null()
+fn t4<T1: ByteRepr>() -> LvalueRef<T1> {
+    Default::default()
 }
 
-fn t5<T1: ByteRepr>() -> Ptr<T1> {
-    Ptr::null()
+fn t5<T1: ByteRepr>() -> LvalueRef<Const<T1>> {
+    Default::default()
 }
 
 fn f1<T1: ByteRepr>(a0: LvalueRef<Vec<T1>>) -> LvalueRef<T1> {

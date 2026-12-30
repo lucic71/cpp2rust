@@ -29,7 +29,6 @@ impl Destructible for Guard {
     }
 }
 pub fn step_0(i: LvalueRef<i32>) {
-    let i = i.as_pointer();
     printf!(b"9 ");
     i.with_mut(|__v| {
         __v.prefix_inc();
@@ -53,7 +52,7 @@ fn main_0() -> i32 {
                     break 'for_body;
                 }
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(<LvalueRef<i32>>::bind(i.as_pointer())) });
         }
     }
     printf!(b"\nbreak: ");
@@ -65,7 +64,7 @@ fn main_0() -> i32 {
                 let _dtor_g = DestroyGuard::new(&g);
                 break 'loop_;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(<LvalueRef<i32>>::bind(i.as_pointer())) });
         }
     }
     printf!(b"\nnested for: ");
@@ -86,12 +85,12 @@ fn main_0() -> i32 {
                             }
                             break 'loop_;
                         }
-                        ({ step_0(LvalueRef::bind(j.as_pointer())) });
+                        ({ step_0(<LvalueRef<i32>>::bind(j.as_pointer())) });
                     }
                 }
                 break 'for_body;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(<LvalueRef<i32>>::bind(i.as_pointer())) });
         }
     }
     printf!(b"\ninner while/do/range: ");
@@ -139,7 +138,7 @@ fn main_0() -> i32 {
                 }
                 break 'for_body;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(<LvalueRef<i32>>::bind(i.as_pointer())) });
         }
     }
     printf!(b"\ncondition: ");
@@ -174,7 +173,7 @@ fn main_0() -> i32 {
                 let body: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 6 }));
                 let _dtor_body = DestroyGuard::new(&body);
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(<LvalueRef<i32>>::bind(i.as_pointer())) });
         }
     }
     printf!(b"\nno increment: ");

@@ -28,8 +28,7 @@ impl Destructible for Guard {
         libc::printf(c"%d ".as_ptr() as *const libc::c_char, ((*this).digit));
     }
 }
-pub unsafe fn step_0(i: LvalueRef<i32>) {
-    let i = (i.as_ptr() as *mut i32);
+pub unsafe fn step_0(mut i: LvalueRef<i32>) {
     libc::printf(c"9 ".as_ptr() as *const libc::c_char);
     (*i).prefix_inc();
 }
@@ -53,7 +52,7 @@ unsafe fn main_0() -> i32 {
                     break 'for_body;
                 }
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(<LvalueRef<i32>>::bind(&mut i));
         }
     }
     libc::printf(c"\nbreak: ".as_ptr() as *const libc::c_char);
@@ -65,7 +64,7 @@ unsafe fn main_0() -> i32 {
                 let _dtor_g = DestroyGuard::new(&raw mut g);
                 break 'loop_;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(<LvalueRef<i32>>::bind(&mut i));
         }
     }
     libc::printf(c"\nnested for: ".as_ptr() as *const libc::c_char);
@@ -86,12 +85,12 @@ unsafe fn main_0() -> i32 {
                             }
                             break 'loop_;
                         }
-                        step_0(LvalueRef::bind(&mut j));
+                        step_0(<LvalueRef<i32>>::bind(&mut j));
                     }
                 }
                 break 'for_body;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(<LvalueRef<i32>>::bind(&mut i));
         }
     }
     libc::printf(c"\ninner while/do/range: ".as_ptr() as *const libc::c_char);
@@ -136,7 +135,7 @@ unsafe fn main_0() -> i32 {
                 }
                 break 'for_body;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(<LvalueRef<i32>>::bind(&mut i));
         }
     }
     libc::printf(c"\ncondition: ".as_ptr() as *const libc::c_char);
@@ -171,7 +170,7 @@ unsafe fn main_0() -> i32 {
                 let mut body: Guard = Guard { digit: 6 };
                 let _dtor_body = DestroyGuard::new(&raw mut body);
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(<LvalueRef<i32>>::bind(&mut i));
         }
     }
     libc::printf(c"\nno increment: ".as_ptr() as *const libc::c_char);

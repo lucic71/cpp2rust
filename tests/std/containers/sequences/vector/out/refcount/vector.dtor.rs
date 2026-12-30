@@ -38,10 +38,9 @@ pub struct Holder {
 }
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, items)),
-            ((field_ptr!(_a0, items)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -93,7 +92,6 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write((*args.upgrade().deref()).clone());
     }
 }
@@ -106,7 +104,6 @@ impl Constructor<()> for Counted {
 impl Constructor<(RvalueRef<Self>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write((*args.upgrade().deref()).clone());
     }
 }

@@ -22,12 +22,10 @@ impl S {
     }
     pub fn operator_and(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return (this.with(|__s| __s.v) != 0) && (o.with(|__s| __s.v) != 0);
     }
     pub fn operator_or(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return (this.with(|__s| __s.v) != 0) || (o.with(|__s| __s.v) != 0);
     }
 }
@@ -44,7 +42,7 @@ fn main_0() -> i32 {
         ({
             S::operator_and(
                 LvalueRef::bind(t.as_pointer()),
-                LvalueRef::bind(t.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(t.as_pointer()),
             )
         })
     );
@@ -52,7 +50,7 @@ fn main_0() -> i32 {
         (!({
             S::operator_and(
                 LvalueRef::bind(t.as_pointer()),
-                LvalueRef::bind(f.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(f.as_pointer()),
             )
         }))
     );
@@ -60,7 +58,7 @@ fn main_0() -> i32 {
         ({
             S::operator_or(
                 LvalueRef::bind(t.as_pointer()),
-                LvalueRef::bind(f.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(f.as_pointer()),
             )
         })
     );
@@ -68,7 +66,7 @@ fn main_0() -> i32 {
         (!({
             S::operator_or(
                 LvalueRef::bind(f.as_pointer()),
-                LvalueRef::bind(f.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(f.as_pointer()),
             )
         }))
     );

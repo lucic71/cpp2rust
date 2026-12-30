@@ -21,7 +21,6 @@ impl table28_equal_operator_Ticket {
         other: LvalueRef<Const<table28_equal_operator_Ticket>>,
     ) -> bool {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return ({ this.with(|__s| __s.number) } == { other.with(|__s| __s.number) });
     }
 }
@@ -62,10 +61,13 @@ pub fn test_0() {
                     Indirection::indirection(
                         (temporary!(
                             __tmp_1,
-                            match (temporary!(
-                                __tmp_3 = Rc::new(RefCell::new(table28_equal_operator_Ticket {
-                                    number: 7,
-                                }))
+                            match (<LvalueRef<Const<table28_equal_operator_Ticket>>>::bind(
+                                temporary!(
+                                    __tmp_3 =
+                                        Rc::new(RefCell::new(table28_equal_operator_Ticket {
+                                            number: 7,
+                                        }))
+                                )
                             ),)
                             {
                                 (__tmp_2,) => {
@@ -91,7 +93,7 @@ pub fn test_0() {
                                             Indirection::indirection(
                                                 __it.as_pointer().bind_lvalue_const(),
                                             ),
-                                            ((__tmp_2).clone())
+                                            ((__tmp_2.as_pointer()).clone())
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .bind_lvalue_const(),
@@ -127,10 +129,11 @@ pub fn test_0() {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_6,
-                    match (
+                    match (<LvalueRef<Const<table28_equal_operator_Ticket>>>::bind(
                         (Rc::new(RefCell::new(table28_equal_operator_Ticket { number: 5 })))
-                            .as_pointer(),
-                    ) {
+                            .as_pointer()
+                    ),)
+                    {
                         (__tmp_7,) => {
                             {
                                 let __it = (temporary!(
@@ -152,7 +155,7 @@ pub fn test_0() {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_7).clone())
+                                    ((__tmp_7.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -311,7 +314,6 @@ impl table28_result_convertible_to_bool_Ticket {
         other: LvalueRef<Const<table28_result_convertible_to_bool_Ticket>>,
     ) -> table28_result_convertible_to_bool_Truth {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return table28_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.number) } == { other.with(|__s| __s.number) }),
         };
@@ -332,7 +334,6 @@ impl table28_result_convertible_to_bool_Badge {
         other: LvalueRef<Const<i32>>,
     ) -> table28_result_convertible_to_bool_Truth {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return table28_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.id) } == { (other.read()) }),
         };
@@ -373,12 +374,15 @@ pub fn test_1() {
                     Indirection::indirection(
                         (temporary!(
                             __tmp_16,
-                            match (temporary!(
-                                __tmp_18 = Rc::new(RefCell::new(
-                                    table28_result_convertible_to_bool_Ticket { number: 9 }
-                                ))
-                            ),)
-                            {
+                            match (
+                                <LvalueRef<Const<table28_result_convertible_to_bool_Ticket>>>::bind(
+                                    temporary!(
+                                        __tmp_18 = Rc::new(RefCell::new(
+                                            table28_result_convertible_to_bool_Ticket { number: 9 }
+                                        ))
+                                    )
+                                ),
+                            ) {
                                 (__tmp_17,) => {
                                     {
                                         let __it = (temporary!(
@@ -402,7 +406,7 @@ pub fn test_1() {
                                             Indirection::indirection(
                                                 __it.as_pointer().bind_lvalue_const(),
                                             ),
-                                            ((__tmp_17).clone())
+                                            ((__tmp_17.as_pointer()).clone())
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .bind_lvalue_const(),
@@ -439,10 +443,12 @@ pub fn test_1() {
                 (temporary!(
                     __tmp_21,
                     match (
-                        (Rc::new(RefCell::new(table28_result_convertible_to_bool_Ticket {
-                            number: 5,
-                        })))
-                        .as_pointer(),
+                        <LvalueRef<Const<table28_result_convertible_to_bool_Ticket>>>::bind(
+                            (Rc::new(RefCell::new(table28_result_convertible_to_bool_Ticket {
+                                number: 5,
+                            })))
+                            .as_pointer()
+                        ),
                     ) {
                         (__tmp_22,) => {
                             {
@@ -465,7 +471,7 @@ pub fn test_1() {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_22).clone())
+                                    ((__tmp_22.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -526,7 +532,10 @@ pub fn test_1() {
                     Indirection::indirection(
                         (temporary!(
                             __tmp_27,
-                            match (temporary!(__tmp_29 = Rc::new(RefCell::new(2))),) {
+                            match (<LvalueRef<Const<i32>>>::bind(temporary!(
+                                __tmp_29 = Rc::new(RefCell::new(2))
+                            )),)
+                            {
                                 (__tmp_28,) => {
                                     {
                                         let __it = (temporary!(
@@ -550,7 +559,7 @@ pub fn test_1() {
                                             Indirection::indirection(
                                                 __it.as_pointer().bind_lvalue_const(),
                                             ),
-                                            ((__tmp_28).clone())
+                                            ((__tmp_28.as_pointer()).clone())
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .bind_lvalue_const(),
@@ -586,7 +595,10 @@ pub fn test_1() {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_32,
-                    match ((Rc::new(RefCell::new(8))).as_pointer(),) {
+                    match (<LvalueRef<Const<i32>>>::bind(
+                        (Rc::new(RefCell::new(8))).as_pointer()
+                    ),)
+                    {
                         (__tmp_33,) => {
                             {
                                 let __it = (temporary!(
@@ -607,7 +619,7 @@ pub fn test_1() {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_33).clone())
+                                    ((__tmp_33.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -655,7 +667,6 @@ impl table29_member_operator_Version {
         other: LvalueRef<Const<table29_member_operator_Version>>,
     ) -> bool {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         (*less_calls_2.with(Value::clone).borrow_mut()).prefix_inc();
         return ({ this.with(|__s| __s.major) } < { other.with(|__s| __s.major) })
             || (({ this.with(|__s| __s.major) } == { other.with(|__s| __s.major) })
@@ -968,8 +979,6 @@ pub fn operator_lt_4(
     lhs: LvalueRef<Const<table29_other_operator_shapes_Height>>,
     rhs: LvalueRef<Const<table29_other_operator_shapes_Height>>,
 ) -> bool {
-    let lhs = lhs.as_pointer();
-    let rhs = rhs.as_pointer();
     return ({ lhs.with(|__s| __s.millimeters) } < { rhs.with(|__s| __s.millimeters) });
 }
 #[derive(TypeTraits)]
@@ -987,7 +996,6 @@ impl table29_other_operator_shapes_Depth {
         other: LvalueRef<Const<table29_other_operator_shapes_Depth>>,
     ) -> libcc2rs::StrongOrdering {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &(this.with(|__s| __s.millimeters)),
             &(other.with(|__s| __s.millimeters)),
@@ -1010,7 +1018,6 @@ impl table29_other_operator_shapes_Length {
         _a0: LvalueRef<Const<table29_other_operator_shapes_Length>>,
     ) -> libcc2rs::StrongOrdering {
         let this = this.as_pointer();
-        let _a0 = _a0.as_pointer();
         {
             let cmp: Value<libcc2rs::StrongOrdering> = Rc::new(RefCell::new(
                 libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
@@ -1032,7 +1039,6 @@ impl table29_other_operator_shapes_Length {
         _a0: LvalueRef<Const<table29_other_operator_shapes_Length>>,
     ) -> bool {
         let this = this.as_pointer();
-        let _a0 = _a0.as_pointer();
         return ({ this.with(|__s| __s.meters) } == { _a0.with(|__s| __s.meters) });
     }
 }
@@ -1197,7 +1203,6 @@ impl table29_result_convertible_to_bool_Priority {
         other: LvalueRef<Const<table29_result_convertible_to_bool_Priority>>,
     ) -> table29_result_convertible_to_bool_Truth {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return table29_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.level) } < { other.with(|__s| __s.level) }),
         };
@@ -1433,7 +1438,6 @@ impl pairs_spec_p3_members_order_pairs_Rank {
         other: LvalueRef<Const<pairs_spec_p3_members_order_pairs_Rank>>,
     ) -> bool {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return ({ this.with(|__s| __s.value) } < { other.with(|__s| __s.value) });
     }
 }
@@ -1546,10 +1550,13 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
 {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1558,24 +1565,24 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
 {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Self>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
 impl AssignableFrom<LvalueRef<Self>> for table28_equal_operator_Ticket {
     fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Self>) -> LvalueRef<Self> {
-        let lhs = lhs.as_pointer();
-        let rhs = rhs.as_pointer();
-        LvalueRef::bind(
-            ({
-                lhs.write(rhs.read());
-                lhs
-            })
-            .clone(),
-        )
+        (({
+            lhs.write(rhs.read());
+            lhs
+        })
+        .clone())
+        .bind_lvalue()
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
@@ -1587,10 +1594,13 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
         a: LvalueRef<Self>,
         b: LvalueRef<Const<Self>>,
     ) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1603,10 +1613,13 @@ impl Cpp17EqualityComparable<i32, LvalueRef<Self>, LvalueRef<Const<i32>>>
         a: LvalueRef<Self>,
         b: LvalueRef<Const<i32>>,
     ) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1615,10 +1628,13 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1627,10 +1643,13 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Self>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1639,9 +1658,8 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return.write(({ Self::operator_lt(LvalueRef::bind((a).clone()), b.read()) }));
+        __return
+            .write(({ Self::operator_lt(LvalueRef::bind((a.as_pointer()).clone()), b.read()) }));
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -1649,10 +1667,14 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -1660,10 +1682,13 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         ));
     }
 }
@@ -1672,10 +1697,13 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         ));
     }
 }
@@ -1688,10 +1716,13 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         a: LvalueRef<Const<Self>>,
         b: LvalueRef<Const<Self>>,
     ) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1704,10 +1735,13 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
         a: LvalueRef<Self>,
         b: LvalueRef<Self>,
     ) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -1716,92 +1750,83 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
 {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
 impl ConvertibleTo<bool> for table28_result_convertible_to_bool_Truth {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_bool(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table29_member_operator_Version {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl ConvertibleTo<bool> for table29_result_convertible_to_bool_Truth {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_bool(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_equal_operator_Ticket {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bool_Ticket {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bool_Badge {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for table29_member_operator_Version {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table29_result_convertible_to_bool_Priority {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for table28_equal_operator_Ticket {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for table28_result_convertible_to_bool_Ticket {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for table28_result_convertible_to_bool_Badge {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for table29_result_convertible_to_bool_Priority {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

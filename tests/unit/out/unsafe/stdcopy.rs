@@ -40,23 +40,21 @@ pub struct Tally {
 impl Tally {
     pub unsafe fn operator_assign_1(
         this: LvalueRef<Self>,
-        c: LvalueRef<Counter>,
+        mut c: LvalueRef<Counter>,
     ) -> LvalueRef<Tally> {
         let this = (this.as_ptr() as *mut Tally);
-        let c = (c.as_ptr() as *mut Counter);
         (*this).seen = (*c).hits.postfix_inc();
         (*this).mutated = true;
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<Tally>>::bind(&mut (*this));
     }
     pub unsafe fn operator_assign_2(
         this: LvalueRef<Self>,
         c: LvalueRef<Const<Counter>>,
     ) -> LvalueRef<Tally> {
         let this = (this.as_ptr() as *mut Tally);
-        let c = (c.as_ptr() as *const Counter);
         (*this).seen = (*c).hits;
         (*this).mutated = false;
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<Tally>>::bind(&mut (*this));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -342,40 +340,40 @@ unsafe fn main_0() -> i32 {
     return 0;
 }
 impl AssignableFrom<LvalueRef<i32>> for Degrees {
-    unsafe fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<i32>) -> LvalueRef<Self> {
-        let lhs = (lhs.as_ptr() as *mut Self);
-        let rhs = (rhs.as_ptr() as *mut i32);
-        LvalueRef::bind({
+    unsafe fn assign_from(mut lhs: LvalueRef<Self>, mut rhs: LvalueRef<i32>) -> LvalueRef<Self> {
+        <LvalueRef<Self>>::bind({
             (*lhs) = {
                 let mut __v: Self = ZeroInitialization::zero_init();
                 Degrees::constructor_1(&raw mut __v, (*rhs));
                 __v
             };
-            lhs
+            (lhs.as_ptr() as *mut Self)
         })
     }
 }
 impl AssignableFrom<LvalueRef<Counter>> for Tally {
-    unsafe fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Counter>) -> LvalueRef<Self> {
-        let lhs = (lhs.as_ptr() as *mut Self);
-        let rhs = (rhs.as_ptr() as *mut Counter);
-        LvalueRef::bind(
+    unsafe fn assign_from(
+        mut lhs: LvalueRef<Self>,
+        mut rhs: LvalueRef<Counter>,
+    ) -> LvalueRef<Self> {
+        <LvalueRef<Self>>::bind(
             &mut (*((Self::operator_assign_1(
                 LvalueRef::bind(&raw mut (*lhs)),
-                LvalueRef::bind(rhs),
+                (rhs.as_ptr() as *mut Counter).bind_lvalue(),
             ))
             .as_ptr() as *mut Self)),
         )
     }
 }
 impl AssignableFrom<LvalueRef<Const<Counter>>> for Tally {
-    unsafe fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<Const<Counter>>) -> LvalueRef<Self> {
-        let lhs = (lhs.as_ptr() as *mut Self);
-        let rhs = (rhs.as_ptr() as *const Counter);
-        LvalueRef::bind(
+    unsafe fn assign_from(
+        mut lhs: LvalueRef<Self>,
+        rhs: LvalueRef<Const<Counter>>,
+    ) -> LvalueRef<Self> {
+        <LvalueRef<Self>>::bind(
             &mut (*((Self::operator_assign_2(
                 LvalueRef::bind(&raw mut (*lhs)),
-                LvalueRef::bind(rhs),
+                (rhs.as_ptr() as *const Counter).bind_lvalue_const(),
             ))
             .as_ptr() as *mut Self)),
         )
@@ -384,7 +382,6 @@ impl AssignableFrom<LvalueRef<Const<Counter>>> for Tally {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Degrees {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
@@ -396,8 +393,7 @@ impl Constructor<()> for Tally {
 }
 impl Constructor<(RvalueRef<Self>,)> for Degrees {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

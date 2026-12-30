@@ -11,7 +11,7 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let a: Ptr<i32> = {
+    let a: LvalueRef<Const<i32>> = ({
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
@@ -31,8 +31,9 @@ fn main_0() -> i32 {
             })
             .as_pointer()
         })
-    };
-    let b: Ptr<i32> = {
+    })
+    .bind_lvalue_const();
+    let b: LvalueRef<Const<i32>> = ({
         temporary!(__tmp_2: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
@@ -52,7 +53,8 @@ fn main_0() -> i32 {
             })
             .as_pointer()
         })
-    };
+    })
+    .bind_lvalue_const();
     return (({ (a.read()) } == { (b.read()) }) as i32);
 }
 pub fn __cpp2rust_init_globals() {}

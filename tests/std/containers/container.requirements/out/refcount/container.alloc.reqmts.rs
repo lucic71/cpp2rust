@@ -56,8 +56,6 @@ impl Default for Alloc_int_ {
     }
 }
 pub fn operator_eq_3(a: LvalueRef<Const<Alloc_int_>>, b: LvalueRef<Const<Alloc_int_>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.id) } == { b.with(|__s| __s.id) });
 }
 pub fn test_4() {
@@ -304,8 +302,6 @@ pub fn operator_eq_10(
     _a0: LvalueRef<Const<p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>>,
     _a1: LvalueRef<Const<p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>>,
 ) -> bool {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     return true;
 }
 pub fn test_11() {
@@ -360,8 +356,6 @@ pub fn operator_eq_13(
     _a0: LvalueRef<Const<p91_move_assignment_empty_allocator_EmptyAlloc_int_>>,
     _a1: LvalueRef<Const<p91_move_assignment_empty_allocator_EmptyAlloc_int_>>,
 ) -> bool {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     return true;
 }
 pub fn test_14() {
@@ -460,10 +454,14 @@ fn main_0() -> i32 {
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Alloc_int_ {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_eq_3(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_eq_3(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -471,10 +469,13 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
 {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ operator_eq_10(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                operator_eq_10(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -483,10 +484,13 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
 {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ operator_eq_13(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                operator_eq_13(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -499,13 +503,11 @@ impl Cpp17Allocator for Alloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = FalseType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(a: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        ({ Self::allocate(LvalueRef::bind((a.as_pointer()).clone()), n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(a: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        &({ Self::deallocate(LvalueRef::bind((a.as_pointer()).clone()), (p).clone(), n) });
     }
 }
 impl Constructor<()> for Alloc_int_ {
@@ -517,23 +519,18 @@ impl Constructor<()> for Alloc_int_ {
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for Alloc_int_ {
     fn construct_at(__return: Ptr<i32>, a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         __return.write((args.read()));
     }
 }
 impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for Alloc_int_ {
     fn construct_at(__return: Ptr<i32>, a: LvalueRef<Self>, __args: (LvalueRef<Const<i32>>,)) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         __return.write((args.read()));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Alloc_int_ {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
@@ -546,13 +543,11 @@ impl Cpp17Allocator for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(a: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        ({ Self::allocate(LvalueRef::bind((a.as_pointer()).clone()), n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(a: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        &({ Self::deallocate(LvalueRef::bind((a.as_pointer()).clone()), (p).clone(), n) });
     }
 }
 impl Constructor<()> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
@@ -566,8 +561,6 @@ impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)>
 {
     fn construct_at(__return: Ptr<i32>, a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         __return.write((args.read()));
     }
 }
@@ -580,13 +573,11 @@ impl Cpp17Allocator for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(a: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        ({ Self::allocate(LvalueRef::bind((a.as_pointer()).clone()), n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(a: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        &({ Self::deallocate(LvalueRef::bind((a.as_pointer()).clone()), (p).clone(), n) });
     }
 }
 impl Constructor<()> for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
@@ -600,15 +591,12 @@ impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)>
 {
     fn construct_at(__return: Ptr<i32>, a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         __return.write((args.read()));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Alloc_int_ {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
@@ -617,7 +605,6 @@ impl Constructor<(LvalueRef<Const<Self>>,)>
 {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
@@ -626,21 +613,18 @@ impl Constructor<(LvalueRef<Const<Self>>,)>
 {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn next_0(mut pp: Ptr<Ptr<i32>>, calls: LvalueRef<i32>) -> Ptr<Ptr<i32>> {
-    let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
@@ -16,13 +15,15 @@ pub fn next_0(mut pp: Ptr<Ptr<i32>>, calls: LvalueRef<i32>) -> Ptr<Ptr<i32>> {
 pub fn test_1() {
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let mut b: i32 = 42;
-    let r: Ptr<i32> = (match ({ b }, a.as_pointer()) {
-        (__tmp_1, __tmp_0) => {
-            __tmp_0.write(__tmp_1);
-            __tmp_0
-        }
-    });
-    assert!(({ (r).clone() } == { (a.as_pointer()) }));
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(
+        (match ({ b }, a.as_pointer()) {
+            (__tmp_1, __tmp_0) => {
+                __tmp_0.write(__tmp_1);
+                __tmp_0
+            }
+        }),
+    );
+    assert!(({ (r.as_pointer()).clone() } == { (a.as_pointer()) }));
     (match ({ b }, a.as_pointer()) {
         (__tmp_3, __tmp_2) => {
             __tmp_2.write(__tmp_3);
@@ -102,7 +103,7 @@ pub fn test_1() {
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     {
         match ({ 1 }, {
-            ({ next_0((q.as_pointer()), LvalueRef::bind(calls.as_pointer())) })
+            ({ next_0((q.as_pointer()), <LvalueRef<i32>>::bind(calls.as_pointer())) })
         }) {
             (__tmp_16, __tmp_17) => __tmp_17.with_mut(|__tmp_17| {
                 (*__tmp_17) = (*__tmp_17).offset((__tmp_16 as isize));

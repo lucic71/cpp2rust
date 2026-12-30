@@ -19,10 +19,9 @@ pub struct Outer {
 }
 impl Outer {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, values)),
-            ((field_ptr!(_a0, values)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -57,9 +56,12 @@ pub struct H {
 }
 impl H {
     pub fn constructor_1(this: Ptr<Self>, values: LvalueRef<Const<CxxVector<i32>>>) {
-        let values = values.as_pointer();
         field!(this, last).write(
-            (CxxVector::element_const(((values).clone()).bind_lvalue_const(), (3_usize)).read()),
+            (CxxVector::element_const(
+                ((values.as_pointer()).clone()).bind_lvalue_const(),
+                (3_usize),
+            )
+            .read()),
         );
     }
 }
@@ -72,7 +74,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         H::constructor_1(
             h.clone(),
-            LvalueRef::bind(
+            <LvalueRef<Const<CxxVector<i32>>>>::bind(
                 (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),) })) {
                     __tmp_0 => field_ptr!(__tmp_0, values),
                 }),

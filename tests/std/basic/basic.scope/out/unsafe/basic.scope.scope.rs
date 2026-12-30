@@ -208,7 +208,8 @@ impl Default for p3_2_const_qualified_member_is_distinct_HasConstOverload {
 pub unsafe fn test_12() {
     let mut object: p3_2_const_qualified_member_is_distinct_HasConstOverload =
         <p3_2_const_qualified_member_is_distinct_HasConstOverload>::default();
-    let view: *const p3_2_const_qualified_member_is_distinct_HasConstOverload = &object;
+    let view: LvalueRef<Const<p3_2_const_qualified_member_is_distinct_HasConstOverload>> =
+        <LvalueRef<Const<p3_2_const_qualified_member_is_distinct_HasConstOverload>>>::bind(&object);
     assert!(
         ((p3_2_const_qualified_member_is_distinct_HasConstOverload::get_1(LvalueRef::bind(
             &raw mut object
@@ -238,13 +239,11 @@ pub struct p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjec
 }
 impl p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload {
     pub unsafe fn pick_1(
-        self_: LvalueRef<
+        mut self_: LvalueRef<
             p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload,
         >,
         mut amount: i32,
     ) -> i32 {
-        let self_ = (self_.as_ptr()
-            as *mut p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut explicit_calls_13)).prefix_inc();
         return (((*self_).base) + (amount));
     }
@@ -272,7 +271,9 @@ pub unsafe fn test_15() {
         <p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload>::default();
     assert!(
         ((p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload::pick_1(
-            LvalueRef::bind(&mut object),
+            <LvalueRef<
+                p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload,
+            >>::bind(&mut object),
             1,
         )) == (11))
     );
@@ -374,8 +375,11 @@ impl Default for p3_4_const_qualified_member_templates_are_distinct_HasConstTemp
 pub unsafe fn test_19() {
     let mut object: p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload =
         <p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>::default();
-    let view: *const p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload =
-        &object;
+    let view: LvalueRef<
+        Const<p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>,
+    > = <LvalueRef<
+        Const<p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>,
+    >>::bind(&object);
     assert!(
         ((p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload::get_1_int(
             LvalueRef::bind(&raw mut object),

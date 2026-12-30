@@ -19,8 +19,10 @@ pub struct Holder {
 }
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, v)), ());

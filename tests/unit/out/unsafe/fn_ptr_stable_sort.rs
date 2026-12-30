@@ -17,13 +17,9 @@ pub struct Item {
     pub value: i32,
 }
 pub unsafe fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
-    let a = (a.as_ptr() as *const Item);
-    let b = (b.as_ptr() as *const Item);
     return (((*a).key) < ((*b).key));
 }
 pub unsafe fn CompareDesc_1(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
-    let a = (a.as_ptr() as *const Item);
-    let b = (b.as_ptr() as *const Item);
     return (((*a).key) > ((*b).key));
 }
 pub fn main() {
@@ -112,19 +108,20 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         ({
-            let _a: *const Item =
-                &(*((CxxVector::element((&mut v).bind_lvalue(), (2_usize))).as_ptr() as *mut Item));
-            let _b: *const Item =
-                &(*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr() as *mut Item));
-            (Compare_0)(LvalueRef::bind(_a), LvalueRef::bind(_b))
+            let _a: LvalueRef<Const<Item>> = <LvalueRef<Const<Item>>>::bind(
+                &(*((CxxVector::element((&mut v).bind_lvalue(), (2_usize))).as_ptr() as *mut Item)),
+            );
+            let _b: LvalueRef<Const<Item>> = <LvalueRef<Const<Item>>>::bind(
+                &(*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr() as *mut Item)),
+            );
+            (Compare_0)(_a, _b)
         })
     );
     return 0;
 }
 impl Constructor<(RvalueRef<Self>,)> for Item {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

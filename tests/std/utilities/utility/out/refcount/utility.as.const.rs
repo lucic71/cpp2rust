@@ -27,12 +27,13 @@ impl p1_as_const_Counter {
 }
 pub fn test_0() {
     let number: Value<i32> = Rc::new(RefCell::new(3));
-    let ref_: Ptr<i32> = ((number.as_pointer())
+    let ref_: LvalueRef<Const<i32>> = (((number.as_pointer())
         .bind_lvalue()
         .as_pointer()
         .bind_lvalue_const())
-    .as_pointer();
-    assert!(({ (ref_).clone() } == { (number.as_pointer()) }));
+    .clone())
+    .bind_lvalue_const();
+    assert!(({ (ref_.as_pointer()).clone() } == { (number.as_pointer()) }));
     (*number.borrow_mut()) = 4;
     assert!(((ref_.read()) == 4));
     assert!(

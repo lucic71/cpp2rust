@@ -23,17 +23,21 @@ unsafe fn main_0() -> i32 {
             as *mut std::fs::File)
     };
     write!((*os1), "hello\n",);
-    let os2: *mut std::fs::File = if cond {
+    let mut os2: LvalueRef<std::fs::File> = <LvalueRef<std::fs::File>>::bind(if cond {
         (&raw mut (*((libcc2rs::cout_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File))
             as *mut std::fs::File)
     } else {
         (&raw mut (*((libcc2rs::cerr_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File))
             as *mut std::fs::File)
-    };
+    });
     write!((*os2), "hello\n",);
-    let is: *mut std::fs::File =
-        &mut (*((libcc2rs::cin_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File));
-    assert!(((libcc2rs::istream_get(&mut *(is).bind_lvalue().as_ptr())) == (-1_i32)));
+    let mut is: LvalueRef<std::fs::File> = <LvalueRef<std::fs::File>>::bind(
+        &mut (*((libcc2rs::cin_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File)),
+    );
+    assert!(
+        ((libcc2rs::istream_get(&mut *(is.as_ptr() as *mut std::fs::File).bind_lvalue().as_ptr()))
+            == (-1_i32))
+    );
     let mut is_ptr: *mut std::fs::File = (&raw mut (*((libcc2rs::cin_unsafe().bind_lvalue())
         .as_ptr() as *mut std::fs::File))
         as *mut std::fs::File);

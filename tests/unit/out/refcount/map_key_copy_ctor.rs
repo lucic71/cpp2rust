@@ -28,18 +28,15 @@ impl Key {
         field!(this, k).write(k);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Key>>) {
-        let o = o.as_pointer();
         field!(this, k).write(o.with(|__s| __s.k));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Key>) {
-        let o = o.as_pointer();
         field!(this, k).write(o.with(|__s| __s.k));
         (*moves_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Key>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.k) } < { o.with(|__s| __s.k) });
     }
 }
@@ -128,14 +125,14 @@ fn main_0() -> i32 {
     ok = { ((ok as i32) & ((copies_0.with(|rc| *rc.borrow()) == 2) as i32)) != 0 };
     {
         temporary!(__tmp_3: Value<Key > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(
+        (match (<LvalueRef<Key>>::bind(temporary!(
             __tmp_3,
             ({ make_key_3(__tmp_3.as_pointer(), 4,) })
-        ),)
+        )),)
         {
             (__tmp_2,) => {
                 let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-                let __key = ((__tmp_2).clone()).bind_lvalue().as_pointer();
+                let __key = ((__tmp_2.as_pointer()).clone()).bind_lvalue().as_pointer();
                 __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
             }
         })
@@ -144,14 +141,14 @@ fn main_0() -> i32 {
     };
     {
         temporary!(__tmp_5: Value<Key > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(
+        (match (<LvalueRef<Key>>::bind(temporary!(
             __tmp_5,
             ({ make_key_3(__tmp_5.as_pointer(), 4,) })
-        ),)
+        )),)
         {
             (__tmp_4,) => {
                 let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-                let __key = ((__tmp_4).clone()).bind_lvalue().as_pointer();
+                let __key = ((__tmp_4.as_pointer()).clone()).bind_lvalue().as_pointer();
                 __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
             }
         })
@@ -262,14 +259,14 @@ fn main_0() -> i32 {
     };
     {
         temporary!(__tmp_11: Value<Key > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        (match (temporary!(
+        (match (<LvalueRef<Key>>::bind(temporary!(
             __tmp_11,
             Key::constructor_1(__tmp_11.as_pointer(), 0)
-        ),)
+        )),)
         {
             (__tmp_10,) => {
                 let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-                let __key = ((__tmp_10).clone()).bind_lvalue().as_pointer();
+                let __key = ((__tmp_10.as_pointer()).clone()).bind_lvalue().as_pointer();
                 __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
             }
         })
@@ -432,9 +429,9 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let entry: Ptr<CxxPair<Key, i32>> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let entry: LvalueRef<Const<CxxPair<Key, i32>>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue_const();
             sum += ({ entry.with(|__s| __s.first.k) } * { entry.with(|__s| __s.second) });
         }
     }
@@ -456,25 +453,32 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Key::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
+        Key::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Key {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Key::constructor_3(__return.clone(), RvalueRef::bind((args).clone()));
+        Key::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {

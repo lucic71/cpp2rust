@@ -20,19 +20,16 @@ pub struct NonTrivial {
 }
 impl NonTrivial {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonTrivial>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, data)),
-            ((field_ptr!(_a0, data)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), data)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, data)), ());
     }
 }
-pub fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) {
-    let x = x.as_pointer();
-}
+pub fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) {}
 pub fn unused_ptr_param_2(mut p: Ptr<NonTrivial>) {}
 thread_local!(
     pub static side_effect_counter_3: Value<i32> = Rc::new(RefCell::new(0));
@@ -62,9 +59,8 @@ pub struct NonCopyable {
 }
 impl NonCopyable {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonCopyable>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, value)).write(
-            (field_ptr!(_a0, value))
+            (field_ptr!(_a0.as_pointer(), value))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -74,9 +70,7 @@ impl NonCopyable {
         (field_ptr!(this, value)).write(None);
     }
 }
-pub fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) {
-    let x = x.as_pointer();
-}
+pub fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) {}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());
@@ -125,13 +119,13 @@ fn main_0() -> i32 {
     let h: Value<Holder> = Rc::new(RefCell::new(Holder { field: 17 }));
     let mut hp: Ptr<Holder> = (h.as_pointer());
     object!(nt, NonTrivial::constructor_1());
-    ({ unused_ref_param_1(LvalueRef::bind(nt.as_pointer())) });
+    ({ unused_ref_param_1(<LvalueRef<Const<NonTrivial>>>::bind(nt.as_pointer())) });
     ({ unused_ptr_param_2((nt.as_pointer())) });
     object!(g, (NonCopyable), |g| {
         (field_ptr!(g.clone(), value)).write(Some(new_object::<i32, _, _>(9)));
     });
     ();
-    ({ unused_noncopyable_param_5(LvalueRef::bind(g.as_pointer())) });
+    ({ unused_noncopyable_param_5(<LvalueRef<Const<NonCopyable>>>::bind(g.as_pointer())) });
     assert!(
         (((field_ptr!(g.as_pointer(), value))
             .bind_lvalue_const()

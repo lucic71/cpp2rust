@@ -44,7 +44,7 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let __decomp_0: *mut Pair = &mut (*__begin1);
+            let mut __decomp_0: LvalueRef<Pair> = <LvalueRef<Pair>>::bind(&mut (*__begin1));
             (*__decomp_0).first += (*__decomp_0).second;
         }
     }
@@ -72,7 +72,7 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let __decomp_2: *const Pair = &(*__begin1);
+            let __decomp_2: LvalueRef<Const<Pair>> = <LvalueRef<Const<Pair>>>::bind(&(*__begin1));
             sum += (((*__decomp_2).first) * ((*__decomp_2).second));
         }
     }

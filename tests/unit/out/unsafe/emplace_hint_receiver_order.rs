@@ -147,7 +147,7 @@ unsafe fn main_0() -> i32 {
                         }
                     };
                 }
-                let inserted: *const CxxVector<i32> = {
+                let inserted: LvalueRef<Const<CxxVector<i32>>> = ({
                     temporary!(__tmp_7: i32 = ZeroInitialization::zero_init());
                     {
                         temporary!(__tmp_7 = 1);
@@ -159,13 +159,18 @@ unsafe fn main_0() -> i32 {
                         })
                         .as_ptr() as *mut CxxVector<i32>)
                     }
-                };
+                })
+                .bind_lvalue_const();
                 libc::printf(
                     c"receiver=%d hint=%d source=%d inserted=%d\n".as_ptr() as *const libc::c_char,
                     (a),
                     (b),
                     (CxxVector::element((&mut v).bind_lvalue(), (2_usize)).read()),
-                    (CxxVector::element_const((inserted).bind_lvalue_const(), (2_usize)).read()),
+                    (CxxVector::element_const(
+                        (inserted.as_ptr() as *const CxxVector<i32>).bind_lvalue_const(),
+                        (2_usize),
+                    )
+                    .read()),
                 );
             }
             select_receiver.prefix_dec();
@@ -182,14 +187,11 @@ impl
     > for CxxPair<i32, CxxVector<i32>>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, CxxVector<i32>>>>,
-        p: *mut CxxPair<i32, CxxVector<i32>>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, CxxVector<i32>>>>,
+        mut p: *mut CxxPair<i32, CxxVector<i32>>,
         __args: (RvalueRef<i32>, LvalueRef<CxxVector<i32>>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, CxxVector<i32>>>);
-        let args_2 = (args_2.as_ptr() as *mut i32);
-        let args_3 = (args_3.as_ptr() as *mut CxxVector<i32>);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut CxxPair<i32, CxxVector<i32>> = (p as *mut ::libc::c_void).cast();
             {
@@ -199,7 +201,7 @@ impl
                 );
                 <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
-                    (<LvalueRef<CxxVector<i32>>>::bind(args_3),),
+                    ((args_3.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),),
                 )
             };
             __p
@@ -207,12 +209,14 @@ impl
     }
 }
 impl ConstructibleFrom<(LvalueRef<CxxVector<i32>>,), OrphanRuleMarker> for CxxVector<i32> {
-    unsafe fn construct_from(p: *mut CxxVector<i32>, __args: (LvalueRef<CxxVector<i32>>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut CxxVector<i32>);
+    unsafe fn construct_from(mut p: *mut CxxVector<i32>, __args: (LvalueRef<CxxVector<i32>>,)) {
+        let (mut args,) = __args;
         &({
             let __p: *mut CxxVector<i32> = ((p as *const ::libc::c_void).cast_mut()).cast();
-            Constructor::construct((__p), ((args).bind_lvalue_const(),));
+            Constructor::construct(
+                (__p),
+                ((args.as_ptr() as *mut CxxVector<i32>).bind_lvalue_const(),),
+            );
             __p
         });
     }

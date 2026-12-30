@@ -512,10 +512,10 @@ pub fn test_reference_members_5() {
     let other: Value<u32> = Rc::new(RefCell::new(77_u32));
     let mut a: [Slot_6; 2] = [
         Slot_6 {
-            value: index.as_pointer(),
+            value: <LvalueRef<u32>>::bind(index.as_pointer()),
         },
         Slot_6 {
-            value: other.as_pointer(),
+            value: <LvalueRef<u32>>::bind(other.as_pointer()),
         },
     ];
     {
@@ -529,7 +529,9 @@ pub fn test_reference_members_5() {
     );
     (*index.borrow_mut()) = 0_u32;
     let mut result: u32 = ({
-        match ({ 1_u32 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1_u32 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_54, __tmp_55) => __tmp_55.with_mut(|__tmp_55| {
                 (*__tmp_55) = (*__tmp_55).wrapping_add(__tmp_54);
                 (*__tmp_55)
@@ -544,7 +546,9 @@ pub fn test_reference_members_5() {
     );
     (*index.borrow_mut()) = 0_u32;
     result = ({
-        match ({ 1_u32 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1_u32 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_56, __tmp_57) => __tmp_57.with_mut(|__tmp_57| {
                 (*__tmp_57) = __tmp_56;
                 (*__tmp_57)
@@ -560,7 +564,10 @@ pub fn test_reference_members_5() {
     (*index.borrow_mut()) = 0_u32;
     result = ({
         match ({ 1_u32 }, {
-            (a[((*index.borrow_mut()).postfix_inc()) as usize].value).clone()
+            (a[((*index.borrow_mut()).postfix_inc()) as usize]
+                .value
+                .as_pointer())
+            .clone()
         }) {
             (__tmp_58, __tmp_59) => __tmp_59.with_mut(|__tmp_59| {
                 (*__tmp_59) = (*__tmp_59).wrapping_add(__tmp_58);
@@ -583,7 +590,7 @@ pub fn test_reference_members_5() {
                     2_u32
                 }
             },
-            { (a[(*index.borrow()) as usize].value).clone() },
+            { (a[(*index.borrow()) as usize].value.as_pointer()).clone() },
         ) {
             (__tmp_60, __tmp_61) => __tmp_61.with_mut(|__tmp_61| {
                 (*__tmp_61) = (*__tmp_61).wrapping_add(__tmp_60);
@@ -613,10 +620,10 @@ pub fn test_reference_members_7() {
     let other: Value<i16> = Rc::new(RefCell::new(77_i16));
     let mut a: [Slot_8; 2] = [
         Slot_8 {
-            value: index.as_pointer(),
+            value: <LvalueRef<i16>>::bind(index.as_pointer()),
         },
         Slot_8 {
-            value: other.as_pointer(),
+            value: <LvalueRef<i16>>::bind(other.as_pointer()),
         },
     ];
     {
@@ -630,7 +637,9 @@ pub fn test_reference_members_7() {
     );
     (*index.borrow_mut()) = 0_i16;
     let mut result: i16 = ({
-        match ({ 1 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_62, __tmp_63) => __tmp_63.with_mut(|__tmp_63| {
                 (*__tmp_63) = (((*__tmp_63) as i32) + __tmp_62) as i16;
                 (*__tmp_63)
@@ -645,7 +654,9 @@ pub fn test_reference_members_7() {
     );
     (*index.borrow_mut()) = 0_i16;
     result = ({
-        match ({ 1_i16 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1_i16 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_64, __tmp_65) => __tmp_65.with_mut(|__tmp_65| {
                 (*__tmp_65) = __tmp_64;
                 (*__tmp_65)
@@ -661,7 +672,10 @@ pub fn test_reference_members_7() {
     (*index.borrow_mut()) = 0_i16;
     result = ({
         match ({ 1 }, {
-            (a[((*index.borrow_mut()).postfix_inc()) as usize].value).clone()
+            (a[((*index.borrow_mut()).postfix_inc()) as usize]
+                .value
+                .as_pointer())
+            .clone()
         }) {
             (__tmp_66, __tmp_67) => __tmp_67.with_mut(|__tmp_67| {
                 (*__tmp_67) = (((*__tmp_67) as i32) + __tmp_66) as i16;
@@ -684,7 +698,7 @@ pub fn test_reference_members_7() {
                     2_i16
                 } as i32)
             },
-            { (a[(*index.borrow()) as usize].value).clone() },
+            { (a[(*index.borrow()) as usize].value.as_pointer()).clone() },
         ) {
             (__tmp_68, __tmp_69) => __tmp_69.with_mut(|__tmp_69| {
                 (*__tmp_69) = (((*__tmp_69) as i32) + __tmp_68) as i16;
@@ -714,10 +728,10 @@ pub fn test_reference_members_9() {
     let other: Value<i32> = Rc::new(RefCell::new(77));
     let mut a: [Slot_10; 2] = [
         Slot_10 {
-            value: index.as_pointer(),
+            value: <LvalueRef<i32>>::bind(index.as_pointer()),
         },
         Slot_10 {
-            value: other.as_pointer(),
+            value: <LvalueRef<i32>>::bind(other.as_pointer()),
         },
     ];
     {
@@ -731,7 +745,9 @@ pub fn test_reference_members_9() {
     );
     (*index.borrow_mut()) = 0;
     let mut result: i32 = ({
-        match ({ 1 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_70, __tmp_71) => __tmp_71.with_mut(|__tmp_71| {
                 (*__tmp_71) = (*__tmp_71) + __tmp_70;
                 (*__tmp_71)
@@ -746,7 +762,9 @@ pub fn test_reference_members_9() {
     );
     (*index.borrow_mut()) = 0;
     result = ({
-        match ({ 1 }, { (a[(*index.borrow()) as usize].value).clone() }) {
+        match ({ 1 }, {
+            (a[(*index.borrow()) as usize].value.as_pointer()).clone()
+        }) {
             (__tmp_72, __tmp_73) => __tmp_73.with_mut(|__tmp_73| {
                 (*__tmp_73) = __tmp_72;
                 (*__tmp_73)
@@ -762,7 +780,10 @@ pub fn test_reference_members_9() {
     (*index.borrow_mut()) = 0;
     result = ({
         match ({ 1 }, {
-            (a[((*index.borrow_mut()).postfix_inc()) as usize].value).clone()
+            (a[((*index.borrow_mut()).postfix_inc()) as usize]
+                .value
+                .as_pointer())
+            .clone()
         }) {
             (__tmp_74, __tmp_75) => __tmp_75.with_mut(|__tmp_75| {
                 (*__tmp_75) = (*__tmp_75) + __tmp_74;
@@ -785,7 +806,7 @@ pub fn test_reference_members_9() {
                     2
                 }
             },
-            { (a[(*index.borrow()) as usize].value).clone() },
+            { (a[(*index.borrow()) as usize].value.as_pointer()).clone() },
         ) {
             (__tmp_76, __tmp_77) => __tmp_77.with_mut(|__tmp_77| {
                 (*__tmp_77) = (*__tmp_77) + __tmp_76;
@@ -818,7 +839,7 @@ pub fn test_reference_members_9() {
 pub struct Slot_6 {
     #[offset(0)]
     #[byte_size(8)]
-    pub value: Ptr<u32>,
+    pub value: LvalueRef<u32>,
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -828,7 +849,7 @@ pub struct Slot_6 {
 pub struct Slot_8 {
     #[offset(0)]
     #[byte_size(8)]
-    pub value: Ptr<i16>,
+    pub value: LvalueRef<i16>,
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -838,7 +859,7 @@ pub struct Slot_8 {
 pub struct Slot_10 {
     #[offset(0)]
     #[byte_size(8)]
-    pub value: Ptr<i32>,
+    pub value: LvalueRef<i32>,
 }
 pub fn test_pointer_elements_11() {
     let index: Value<i32> = Rc::new(RefCell::new(0));
@@ -912,16 +933,16 @@ pub fn test_reference_pointer_13() {
     let p: Value<Ptr<Node_14>> = Rc::new(RefCell::new(Ptr::<Node_14>::null()));
     let q: Value<Ptr<Node_14>> = Rc::new(RefCell::new(Ptr::<Node_14>::null()));
     let first: Value<Node_14> = Rc::new(RefCell::new(Node_14 {
-        link: p.as_pointer(),
+        link: <LvalueRef<Ptr<Node_14>>>::bind(p.as_pointer()),
     }));
     let second: Value<Node_14> = Rc::new(RefCell::new(Node_14 {
-        link: q.as_pointer(),
+        link: <LvalueRef<Ptr<Node_14>>>::bind(q.as_pointer()),
     }));
     (*p.borrow_mut()) = (first.as_pointer());
     (*q.borrow_mut()) = (first.as_pointer());
     let mut result: Ptr<Node_14> = ({
         match ({ (second.as_pointer()) }, {
-            ((*p.borrow()).with(|__s| __s.link.clone())).clone()
+            ((*p.borrow()).with(|__s| __s.link.as_pointer())).clone()
         }) {
             (__tmp_80, __tmp_81) => __tmp_81.with_mut(|__tmp_81| {
                 (*__tmp_81) = __tmp_80;
@@ -943,22 +964,25 @@ pub fn test_reference_pointer_13() {
 pub struct Node_14 {
     #[offset(0)]
     #[byte_size(8)]
-    pub link: Ptr<Ptr<Node_14>>,
+    pub link: LvalueRef<Ptr<Node_14>>,
 }
 pub fn test_reference_subfields_15() {
     let index: Value<Index_16> = Rc::new(RefCell::new(Index_16 { value: 0_u32 }));
     let other: Value<Index_16> = Rc::new(RefCell::new(Index_16 { value: 77_u32 }));
     let mut a: [Slot_17; 2] = [
         Slot_17 {
-            ref_: index.as_pointer(),
+            ref_: <LvalueRef<Index_16>>::bind(index.as_pointer()),
         },
         Slot_17 {
-            ref_: other.as_pointer(),
+            ref_: <LvalueRef<Index_16>>::bind(other.as_pointer()),
         },
     ];
     let mut result: u32 = ({
         match ({ 1_u32 }, {
-            field_ptr!(a[({ (*index.borrow()).value }) as usize].ref_, value)
+            field_ptr!(
+                a[({ (*index.borrow()).value }) as usize].ref_.as_pointer(),
+                value
+            )
         }) {
             (__tmp_82, __tmp_83) => __tmp_83.with_mut(|__tmp_83| {
                 (*__tmp_83) = (*__tmp_83).wrapping_add(__tmp_82);
@@ -975,7 +999,10 @@ pub fn test_reference_subfields_15() {
     (*index.borrow_mut()).value = 0_u32;
     result = ({
         match ({ 1_u32 }, {
-            field_ptr!(a[({ (*index.borrow()).value }) as usize].ref_, value)
+            field_ptr!(
+                a[({ (*index.borrow()).value }) as usize].ref_.as_pointer(),
+                value
+            )
         }) {
             (__tmp_84, __tmp_85) => __tmp_85.with_mut(|__tmp_85| {
                 (*__tmp_85) = __tmp_84;
@@ -995,15 +1022,18 @@ pub fn test_reference_subfields_18() {
     let other: Value<Index_19> = Rc::new(RefCell::new(Index_19 { value: 77_i16 }));
     let mut a: [Slot_20; 2] = [
         Slot_20 {
-            ref_: index.as_pointer(),
+            ref_: <LvalueRef<Index_19>>::bind(index.as_pointer()),
         },
         Slot_20 {
-            ref_: other.as_pointer(),
+            ref_: <LvalueRef<Index_19>>::bind(other.as_pointer()),
         },
     ];
     let mut result: i16 = ({
         match ({ 1 }, {
-            field_ptr!(a[({ (*index.borrow()).value }) as usize].ref_, value)
+            field_ptr!(
+                a[({ (*index.borrow()).value }) as usize].ref_.as_pointer(),
+                value
+            )
         }) {
             (__tmp_86, __tmp_87) => __tmp_87.with_mut(|__tmp_87| {
                 (*__tmp_87) = (((*__tmp_87) as i32) + __tmp_86) as i16;
@@ -1020,7 +1050,10 @@ pub fn test_reference_subfields_18() {
     (*index.borrow_mut()).value = 0_i16;
     result = ({
         match ({ 1_i16 }, {
-            field_ptr!(a[({ (*index.borrow()).value }) as usize].ref_, value)
+            field_ptr!(
+                a[({ (*index.borrow()).value }) as usize].ref_.as_pointer(),
+                value
+            )
         }) {
             (__tmp_88, __tmp_89) => __tmp_89.with_mut(|__tmp_89| {
                 (*__tmp_89) = __tmp_88;
@@ -1052,7 +1085,7 @@ pub struct Index_16 {
 pub struct Slot_17 {
     #[offset(0)]
     #[byte_size(8)]
-    pub ref_: Ptr<Index_16>,
+    pub ref_: LvalueRef<Index_16>,
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -1071,15 +1104,15 @@ pub struct Index_19 {
 pub struct Slot_20 {
     #[offset(0)]
     #[byte_size(8)]
-    pub ref_: Ptr<Index_19>,
+    pub ref_: LvalueRef<Index_19>,
 }
 pub fn test_captured_alias_21() {
     let x: Value<i16> = Rc::new(RefCell::new(10_i16));
     let p: Value<Ptr<i16>> = Rc::new(RefCell::new((x.as_pointer())));
     let f: Value<FnPtr<fn() -> i16>> = Rc::new(RefCell::new(lambda!(
         {
-            let x: Ptr<i16> = x.as_pointer();
-            let p: Ptr<Ptr<i16>> = p.as_pointer();
+            let x: LvalueRef<i16> = <LvalueRef<i16>>::bind(x.as_pointer());
+            let p: LvalueRef<Ptr<i16>> = <LvalueRef<Ptr<i16>>>::bind(p.as_pointer());
         },
         || -> i16 {
             return ({
@@ -1313,7 +1346,8 @@ pub fn test_borrows_29() {
     let second: Value<Link_33> = Rc::new(RefCell::new(Link_33 {
         next: (first.as_pointer()),
     }));
-    let selector: Ptr<Ptr<Link_33>> = field_ptr!(first.as_pointer(), next);
+    let selector: LvalueRef<Ptr<Link_33>> =
+        <LvalueRef<Ptr<Link_33>>>::bind(field_ptr!(first.as_pointer(), next));
     let mut selected: Ptr<Link_33> = ({
         match ({ (second.as_pointer()) }, {
             field_ptr!((selector.read()), next)
@@ -1413,7 +1447,7 @@ pub struct IndexedBinding {}
 impl IndexedBinding {
     pub fn get_1_0(this: LvalueRef<Self>) -> LvalueRef<u32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(
+        return <LvalueRef<u32>>::bind(
             decay_copy(selected_values_34.with(|v| v.as_pointer()).bind_lvalue()).offset(
                 ({
                     let __idx0 = (0) as usize;
@@ -1425,12 +1459,16 @@ impl IndexedBinding {
 }
 pub fn test_binding_35() {
     let owner: Value<IndexedBinding> = Rc::new(RefCell::new(<IndexedBinding>::default()));
-    let __decomp_36: Ptr<IndexedBinding> = owner.as_pointer();
-    let value: Ptr<u32> =
-        ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone())) }).as_pointer();
+    let __decomp_36: LvalueRef<IndexedBinding> =
+        <LvalueRef<IndexedBinding>>::bind(owner.as_pointer());
+    let value: LvalueRef<u32> =
+        (({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36.as_pointer()).clone())) })
+            .clone())
+        .bind_lvalue();
     let mut result: u32 = ({
         match ({ 1_u32 }, {
-            ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone())) }).as_pointer()
+            ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36.as_pointer()).clone())) })
+                .as_pointer()
         }) {
             (__tmp_101, __tmp_102) => __tmp_102.with_mut(|__tmp_102| {
                 (*__tmp_102) = (*__tmp_102).wrapping_add(__tmp_101);
@@ -1489,7 +1527,7 @@ pub fn test_alias_scopes_40(parameter: i16) {
     let local: Value<i16> = Rc::new(RefCell::new(10_i16));
     let mutate: Value<FnPtr<fn() -> f64>> = Rc::new(RefCell::new(lambda!(
         {
-            let local: Ptr<i16> = local.as_pointer();
+            let local: LvalueRef<i16> = <LvalueRef<i16>>::bind(local.as_pointer());
         },
         || -> f64 {
             local.write((-1_i32 as i16));
@@ -2239,11 +2277,15 @@ pub fn test_stable_containers_58() {
             ),
         )
     });
-    let vr: Ptr<CxxVector<u32>> = vector_values.as_pointer();
+    let vr: LvalueRef<CxxVector<u32>> =
+        <LvalueRef<CxxVector<u32>>>::bind(vector_values.as_pointer());
     {
         match ({ 1_u32 }, {
-            (CxxVector::element(((vr).clone()).bind_lvalue(), ({ ((*k.borrow()) as usize) })))
-                .as_pointer()
+            (CxxVector::element(
+                ((vr.as_pointer()).clone()).bind_lvalue(),
+                ({ ((*k.borrow()) as usize) }),
+            ))
+            .as_pointer()
         }) {
             (__tmp_145, __tmp_146) => __tmp_146.with_mut(|__tmp_146| {
                 (*__tmp_146) = (*__tmp_146).wrapping_add(__tmp_145);
@@ -2393,7 +2435,11 @@ pub fn test_stable_containers_58() {
             ({ ((*k.borrow()) as usize) })
         )
         .read()),
-        (CxxVector::element(((vr).clone()).bind_lvalue(), ({ ((*k.borrow()) as usize) })).read()),
+        (CxxVector::element(
+            ((vr.as_pointer()).clone()).bind_lvalue(),
+            ({ ((*k.borrow()) as usize) })
+        )
+        .read()),
         (CxxVector::element(
             (ps.as_pointer()).bind_lvalue(),
             ({ ((*k.borrow()) as usize) })
@@ -2457,10 +2503,9 @@ pub struct Counts_59 {
 }
 impl Counts_59 {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Counts_59>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, counts)),
-            ((field_ptr!(_a0, counts)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), counts)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -2544,7 +2589,8 @@ fn main_0() -> i32 {
         (*a.borrow())[(1) as usize],
         row_value
     );
-    let alias: Ptr<i32> = decay_copy(a.as_pointer().bind_lvalue()).offset(0);
+    let alias: LvalueRef<i32> =
+        <LvalueRef<i32>>::bind(decay_copy(a.as_pointer().bind_lvalue()).offset(0));
     alias.write(0);
     value = ({
         match ({ 1 }, {
@@ -2668,8 +2714,10 @@ fn main_0() -> i32 {
     let captured_pointer: Value<Ptr<i32>> = Rc::new(RefCell::new((captured_index.as_pointer())));
     let assign_captured: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let captured_pointer: Ptr<Ptr<i32>> = captured_pointer.as_pointer();
-            let captured_index: Ptr<i32> = captured_index.as_pointer();
+            let captured_pointer: LvalueRef<Ptr<i32>> =
+                <LvalueRef<Ptr<i32>>>::bind(captured_pointer.as_pointer());
+            let captured_index: LvalueRef<i32> =
+                <LvalueRef<i32>>::bind(captured_index.as_pointer());
         },
         || -> i32 {
             return ({
@@ -2825,14 +2873,12 @@ pub struct Owner_63 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Pair_60 {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Pair_60 {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

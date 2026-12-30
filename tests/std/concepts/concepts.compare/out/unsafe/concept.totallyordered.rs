@@ -27,7 +27,6 @@ impl p1_each_relation_is_an_operator_Score {
         other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_each_relation_is_an_operator_Score);
-        let other = (other.as_ptr() as *const p1_each_relation_is_an_operator_Score);
         return (((*this).points) == ((*other).points));
     }
     pub unsafe fn operator_lt(
@@ -35,7 +34,6 @@ impl p1_each_relation_is_an_operator_Score {
         other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_each_relation_is_an_operator_Score);
-        let other = (other.as_ptr() as *const p1_each_relation_is_an_operator_Score);
         return (((*this).points) < ((*other).points));
     }
     pub unsafe fn operator_gt(
@@ -43,7 +41,6 @@ impl p1_each_relation_is_an_operator_Score {
         other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_each_relation_is_an_operator_Score);
-        let other = (other.as_ptr() as *const p1_each_relation_is_an_operator_Score);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut greater_calls_0)).prefix_inc();
         return (((*this).points) > ((*other).points));
     }
@@ -52,7 +49,6 @@ impl p1_each_relation_is_an_operator_Score {
         other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_each_relation_is_an_operator_Score);
-        let other = (other.as_ptr() as *const p1_each_relation_is_an_operator_Score);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut less_equal_calls_1)).prefix_inc();
         return (((*this).points) <= ((*other).points));
     }
@@ -61,7 +57,6 @@ impl p1_each_relation_is_an_operator_Score {
         other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_each_relation_is_an_operator_Score);
-        let other = (other.as_ptr() as *const p1_each_relation_is_an_operator_Score);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut greater_equal_calls_2)).prefix_inc();
         return (((*this).points) >= ((*other).points));
     }
@@ -74,40 +69,41 @@ pub unsafe fn test_3() {
     assert!(
         (p1_each_relation_is_an_operator_Score::operator_lt(
             LvalueRef::bind(&raw const low),
-            LvalueRef::bind(&high),
+            <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&high),
         ))
     );
     assert!(
         (p1_each_relation_is_an_operator_Score::operator_gt(
             LvalueRef::bind(&raw const high),
-            LvalueRef::bind(&low),
+            <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&low),
         ))
     );
     assert!(
         (p1_each_relation_is_an_operator_Score::operator_le(
             LvalueRef::bind(&raw const low),
-            LvalueRef::bind(&high),
+            <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&high),
         ))
     );
     assert!(
         ({
-            let _other: *const p1_each_relation_is_an_operator_Score = &low;
+            let _other: LvalueRef<Const<p1_each_relation_is_an_operator_Score>> =
+                <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&low);
             p1_each_relation_is_an_operator_Score::operator_le(
                 LvalueRef::bind(&raw const low),
-                LvalueRef::bind(_other),
+                _other,
             )
         })
     );
     assert!(
         (p1_each_relation_is_an_operator_Score::operator_ge(
             LvalueRef::bind(&raw const high),
-            LvalueRef::bind(&low),
+            <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&low),
         ))
     );
     assert!(
         (!(p1_each_relation_is_an_operator_Score::operator_ge(
             LvalueRef::bind(&raw const low),
-            LvalueRef::bind(&high),
+            <LvalueRef<Const<p1_each_relation_is_an_operator_Score>>>::bind(&high),
         )))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut greater_calls_0)) == (1)));
@@ -129,7 +125,6 @@ impl p1_relations_from_three_way_Level {
         other: LvalueRef<Const<p1_relations_from_three_way_Level>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_relations_from_three_way_Level);
-        let other = (other.as_ptr() as *const p1_relations_from_three_way_Level);
         return (((*this).depth) == ((*other).depth));
     }
     pub unsafe fn operator_cmp(
@@ -137,7 +132,6 @@ impl p1_relations_from_three_way_Level {
         other: LvalueRef<Const<p1_relations_from_three_way_Level>>,
     ) -> libcc2rs::StrongOrdering {
         let this = (this.as_ptr() as *const p1_relations_from_three_way_Level);
-        let other = (other.as_ptr() as *const p1_relations_from_three_way_Level);
         return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &((*this).depth),
             &((*other).depth),
@@ -153,7 +147,7 @@ pub unsafe fn test_4() {
         (libcc2rs::is_lt(
             (p1_relations_from_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const shallow),
-                LvalueRef::bind(&deep),
+                <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&deep),
             ))
         ))
     );
@@ -161,7 +155,7 @@ pub unsafe fn test_4() {
         (libcc2rs::is_gt(
             (p1_relations_from_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const deep),
-                LvalueRef::bind(&shallow),
+                <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&shallow),
             ))
         ))
     );
@@ -169,17 +163,18 @@ pub unsafe fn test_4() {
         (libcc2rs::is_lteq(
             (p1_relations_from_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const shallow),
-                LvalueRef::bind(&deep),
+                <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&deep),
             ))
         ))
     );
     assert!(
         (libcc2rs::is_lteq(
             ({
-                let _other: *const p1_relations_from_three_way_Level = &shallow;
+                let _other: LvalueRef<Const<p1_relations_from_three_way_Level>> =
+                    <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&shallow);
                 p1_relations_from_three_way_Level::operator_cmp(
                     LvalueRef::bind(&raw const shallow),
-                    LvalueRef::bind(_other),
+                    _other,
                 )
             })
         ))
@@ -188,7 +183,7 @@ pub unsafe fn test_4() {
         (libcc2rs::is_gteq(
             (p1_relations_from_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const deep),
-                LvalueRef::bind(&shallow),
+                <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&shallow),
             ))
         ))
     );
@@ -196,7 +191,7 @@ pub unsafe fn test_4() {
         (!(libcc2rs::is_gteq(
             (p1_relations_from_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const shallow),
-                LvalueRef::bind(&deep),
+                <LvalueRef<Const<p1_relations_from_three_way_Level>>>::bind(&deep),
             ))
         )))
     );
@@ -217,7 +212,6 @@ impl p1_operator_preferred_over_three_way_Level {
         other: LvalueRef<Const<p1_operator_preferred_over_three_way_Level>>,
     ) -> libcc2rs::StrongOrdering {
         let this = (this.as_ptr() as *const p1_operator_preferred_over_three_way_Level);
-        let other = (other.as_ptr() as *const p1_operator_preferred_over_three_way_Level);
         return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &((*this).depth),
             &((*other).depth),
@@ -228,7 +222,6 @@ impl p1_operator_preferred_over_three_way_Level {
         other: LvalueRef<Const<p1_operator_preferred_over_three_way_Level>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_operator_preferred_over_three_way_Level);
-        let other = (other.as_ptr() as *const p1_operator_preferred_over_three_way_Level);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut greater_calls_5)).prefix_inc();
         return (((*this).depth) > ((*other).depth));
     }
@@ -241,7 +234,7 @@ pub unsafe fn test_6() {
     assert!(
         (p1_operator_preferred_over_three_way_Level::operator_gt(
             LvalueRef::bind(&raw const deep),
-            LvalueRef::bind(&shallow),
+            <LvalueRef<Const<p1_operator_preferred_over_three_way_Level>>>::bind(&shallow),
         ))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut greater_calls_5)) == (1)));
@@ -249,7 +242,7 @@ pub unsafe fn test_6() {
         (libcc2rs::is_lt(
             (p1_operator_preferred_over_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const shallow),
-                LvalueRef::bind(&deep),
+                <LvalueRef<Const<p1_operator_preferred_over_three_way_Level>>>::bind(&deep),
             ))
         ))
     );
@@ -257,7 +250,7 @@ pub unsafe fn test_6() {
         (libcc2rs::is_gteq(
             (p1_operator_preferred_over_three_way_Level::operator_cmp(
                 LvalueRef::bind(&raw const deep),
-                LvalueRef::bind(&shallow),
+                <LvalueRef<Const<p1_operator_preferred_over_three_way_Level>>>::bind(&shallow),
             ))
         ))
     );
@@ -277,7 +270,6 @@ impl p1_some_relations_Deadline {
         other: LvalueRef<Const<p1_some_relations_Deadline>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_some_relations_Deadline);
-        let other = (other.as_ptr() as *const p1_some_relations_Deadline);
         return (((*this).day) > ((*other).day));
     }
     pub unsafe fn operator_le(
@@ -285,7 +277,6 @@ impl p1_some_relations_Deadline {
         other: LvalueRef<Const<p1_some_relations_Deadline>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p1_some_relations_Deadline);
-        let other = (other.as_ptr() as *const p1_some_relations_Deadline);
         return (((*this).day) <= ((*other).day));
     }
 }
@@ -296,28 +287,26 @@ pub unsafe fn test_7() {
     assert!(
         (p1_some_relations_Deadline::operator_gt(
             LvalueRef::bind(&raw const late),
-            LvalueRef::bind(&early),
+            <LvalueRef<Const<p1_some_relations_Deadline>>>::bind(&early),
         ))
     );
     assert!(
         (!(p1_some_relations_Deadline::operator_gt(
             LvalueRef::bind(&raw const early),
-            LvalueRef::bind(&late),
+            <LvalueRef<Const<p1_some_relations_Deadline>>>::bind(&late),
         )))
     );
     assert!(
         (p1_some_relations_Deadline::operator_le(
             LvalueRef::bind(&raw const early),
-            LvalueRef::bind(&late),
+            <LvalueRef<Const<p1_some_relations_Deadline>>>::bind(&late),
         ))
     );
     assert!(
         ({
-            let _other: *const p1_some_relations_Deadline = &early;
-            p1_some_relations_Deadline::operator_le(
-                LvalueRef::bind(&raw const early),
-                LvalueRef::bind(_other),
-            )
+            let _other: LvalueRef<Const<p1_some_relations_Deadline>> =
+                <LvalueRef<Const<p1_some_relations_Deadline>>>::bind(&early);
+            p1_some_relations_Deadline::operator_le(LvalueRef::bind(&raw const early), _other)
         })
     );
 }
@@ -332,12 +321,10 @@ pub struct p1_one_direction_with_other_type_Temperature {
 impl p1_one_direction_with_other_type_Temperature {
     pub unsafe fn operator_lt(this: LvalueRef<Const<Self>>, other: LvalueRef<Const<i32>>) -> bool {
         let this = (this.as_ptr() as *const p1_one_direction_with_other_type_Temperature);
-        let other = (other.as_ptr() as *const i32);
         return (((*this).degrees) < (*other));
     }
     pub unsafe fn operator_ge(this: LvalueRef<Const<Self>>, other: LvalueRef<Const<i32>>) -> bool {
         let this = (this.as_ptr() as *const p1_one_direction_with_other_type_Temperature);
-        let other = (other.as_ptr() as *const i32);
         return (((*this).degrees) >= (*other));
     }
 }

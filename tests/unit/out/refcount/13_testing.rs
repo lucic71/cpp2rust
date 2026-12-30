@@ -12,7 +12,7 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let a: Value<i32> = Rc::new(RefCell::new(1));
-    let r: Ptr<i32> = a.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(a.as_pointer());
     let p: Value<Ptr<i32>> = Rc::new(RefCell::new((a.as_pointer())));
     r.write(2);
     (*p.borrow()).write(3);

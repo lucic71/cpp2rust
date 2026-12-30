@@ -24,9 +24,7 @@ impl MinHeapNode {
         return (((*this).left).is_null()) && (((*this).right).is_null());
     }
 }
-pub unsafe fn Swap_0(a: LvalueRef<MinHeapNode>, b: LvalueRef<MinHeapNode>) {
-    let a = (a.as_ptr() as *mut MinHeapNode);
-    let b = (b.as_ptr() as *mut MinHeapNode);
+pub unsafe fn Swap_0(mut a: LvalueRef<MinHeapNode>, mut b: LvalueRef<MinHeapNode>) {
     let mut t: MinHeapNode = MinHeapNode {
         data: (*a).data,
         freq: (*a).freq,
@@ -134,7 +132,7 @@ impl MinHeap {
         }
         if ((smallest) != (idx)) {
             ({
-                let _a: *mut MinHeapNode =
+                let mut _a: LvalueRef<MinHeapNode> = <LvalueRef<MinHeapNode>>::bind(
                     &mut (*((*(&mut (*this).arr).bind_lvalue_const().as_const_ptr())
                         .as_deref()
                         .map_or(::std::ptr::null_mut(), |s| {
@@ -142,8 +140,9 @@ impl MinHeap {
                         })
                         .add((smallest as usize))
                         .bind_lvalue()
-                        .read()));
-                let _b: *mut MinHeapNode =
+                        .read())),
+                );
+                let mut _b: LvalueRef<MinHeapNode> = <LvalueRef<MinHeapNode>>::bind(
                     &mut (*((*(&mut (*this).arr).bind_lvalue_const().as_const_ptr())
                         .as_deref()
                         .map_or(::std::ptr::null_mut(), |s| {
@@ -151,8 +150,9 @@ impl MinHeap {
                         })
                         .add((idx as usize))
                         .bind_lvalue()
-                        .read()));
-                Swap_0(LvalueRef::bind(_a), LvalueRef::bind(_b))
+                        .read())),
+                );
+                Swap_0(_a, _b)
             });
             MinHeap::Heapify(LvalueRef::bind(this), smallest);
         }
@@ -232,13 +232,11 @@ impl MinHeap {
     }
     pub unsafe fn Build(
         this: LvalueRef<Self>,
-        data: LvalueRef<Option<Box<[libc::c_char]>>>,
-        freq: LvalueRef<Option<Box<[i32]>>>,
+        mut data: LvalueRef<Option<Box<[libc::c_char]>>>,
+        mut freq: LvalueRef<Option<Box<[i32]>>>,
         mut n: i32,
     ) {
         let this = (this.as_ptr() as *mut MinHeap);
-        let data = (data.as_ptr() as *mut Option<Box<[libc::c_char]>>);
-        let freq = (freq.as_ptr() as *mut Option<Box<[i32]>>);
         {
             let mut i: i32 = 0;
             'loop_: while ((i) < (n)) {
@@ -251,18 +249,23 @@ impl MinHeap {
                         .add(((*this).size.postfix_inc() as usize))
                         .bind_lvalue())
                     .as_ptr() as *mut *mut MinHeapNode)) = ({
-                        let _data: libc::c_char = ((*(data).bind_lvalue_const().as_const_ptr())
-                            .as_deref()
-                            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut libc::c_char)
-                            .add((i as usize))
-                            .bind_lvalue()
-                            .read());
-                        let _freq: i32 = ((*(freq).bind_lvalue_const().as_const_ptr())
-                            .as_deref()
-                            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                            .add((i as usize))
-                            .bind_lvalue()
-                            .read());
+                        let _data: libc::c_char = ((*(data.as_ptr()
+                            as *mut Option<Box<[libc::c_char]>>)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                        .as_deref()
+                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut libc::c_char)
+                        .add((i as usize))
+                        .bind_lvalue()
+                        .read());
+                        let _freq: i32 = ((*(freq.as_ptr() as *mut Option<Box<[i32]>>)
+                            .bind_lvalue_const()
+                            .as_const_ptr())
+                        .as_deref()
+                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+                        .add((i as usize))
+                        .bind_lvalue()
+                        .read());
                         MinHeap::Alloc(LvalueRef::bind(this), _data, _freq)
                     });
                 }
@@ -279,8 +282,7 @@ impl MinHeap {
             }
         }
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MinHeap>) {
-        let _a0 = (_a0.as_ptr() as *mut MinHeap);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<MinHeap>) {
         (&raw mut (*this).size).write((*_a0).size);
         (&raw mut (*this).capacity).write((*_a0).capacity);
         (&raw mut (*this).arr).write((*(&mut (*_a0).arr).bind_rvalue().as_ptr()).take());
@@ -321,12 +323,10 @@ pub unsafe fn AllocMinHeap_1(__return: *mut Option<Box<MinHeap>>, mut capacity: 
 }
 pub unsafe fn Huffman_2(
     __return: *mut Option<Box<MinHeap>>,
-    data: LvalueRef<Option<Box<[libc::c_char]>>>,
-    freq: LvalueRef<Option<Box<[i32]>>>,
+    mut data: LvalueRef<Option<Box<[libc::c_char]>>>,
+    mut freq: LvalueRef<Option<Box<[i32]>>>,
     mut size: i32,
 ) {
-    let data = (data.as_ptr() as *mut Option<Box<[libc::c_char]>>);
-    let freq = (freq.as_ptr() as *mut Option<Box<[i32]>>);
     object!(minHeap, (Option<Box<MinHeap>>), |minHeap| AllocMinHeap_1(
         minHeap, size,
     ));
@@ -340,8 +340,8 @@ pub unsafe fn Huffman_2(
                 .bind_lvalue())
             .as_ptr() as *mut MinHeap)),
         ),
-        LvalueRef::bind(data),
-        LvalueRef::bind(freq),
+        (data).bind_lvalue(),
+        (freq).bind_lvalue(),
         size,
     );
     'loop_: while (((*(((*(&mut minHeap).bind_lvalue_const().as_const_ptr())
@@ -404,53 +404,62 @@ pub unsafe fn Huffman_2(
     return;
 }
 pub unsafe fn CollectCode_3(
-    arr: LvalueRef<Option<Box<[i32]>>>,
+    mut arr: LvalueRef<Option<Box<[i32]>>>,
     mut top: i32,
-    out: LvalueRef<Option<Box<[i32]>>>,
-    next: LvalueRef<i32>,
+    mut out: LvalueRef<Option<Box<[i32]>>>,
+    mut next: LvalueRef<i32>,
 ) {
-    let arr = (arr.as_ptr() as *mut Option<Box<[i32]>>);
-    let out = (out.as_ptr() as *mut Option<Box<[i32]>>);
-    let next = (next.as_ptr() as *mut i32);
-    (*(((*(out).bind_lvalue_const().as_const_ptr())
-        .as_deref()
-        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-        .add(((*next) as usize))
-        .bind_lvalue())
+    (*(((*(out.as_ptr() as *mut Option<Box<[i32]>>)
+        .bind_lvalue_const()
+        .as_const_ptr())
+    .as_deref()
+    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+    .add(((*next) as usize))
+    .bind_lvalue())
     .as_ptr() as *mut i32)) = 0;
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (top)) {
             'for_body: {
-                (*(((*(out).bind_lvalue_const().as_const_ptr())
-                    .as_deref()
-                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                    .add(((*next) as usize))
-                    .bind_lvalue())
-                .as_ptr() as *mut i32)) = (((*(out).bind_lvalue_const().as_const_ptr())
-                    .as_deref()
-                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                    .add(((*next) as usize))
-                    .bind_lvalue()
-                    .read())
+                (*(((*(out.as_ptr() as *mut Option<Box<[i32]>>)
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .as_deref()
+                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+                .add(((*next) as usize))
+                .bind_lvalue())
+                .as_ptr() as *mut i32)) = (((*(out.as_ptr() as *mut Option<Box<[i32]>>)
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .as_deref()
+                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+                .add(((*next) as usize))
+                .bind_lvalue()
+                .read())
                     * (10));
-                (*(((*(out).bind_lvalue_const().as_const_ptr())
+                (*(((*(out.as_ptr() as *mut Option<Box<[i32]>>)
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .as_deref()
+                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+                .add(((*next) as usize))
+                .bind_lvalue())
+                .as_ptr() as *mut i32)) = (((*(out.as_ptr() as *mut Option<Box<[i32]>>)
+                    .bind_lvalue_const()
+                    .as_const_ptr())
+                .as_deref()
+                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+                .add(((*next) as usize))
+                .bind_lvalue()
+                .read())
+                    + ((*(arr.as_ptr() as *mut Option<Box<[i32]>>)
+                        .bind_lvalue_const()
+                        .as_const_ptr())
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                    .add(((*next) as usize))
-                    .bind_lvalue())
-                .as_ptr() as *mut i32)) = (((*(out).bind_lvalue_const().as_const_ptr())
-                    .as_deref()
-                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                    .add(((*next) as usize))
+                    .add((i as usize))
                     .bind_lvalue()
-                    .read())
-                    + ((*(arr).bind_lvalue_const().as_const_ptr())
-                        .as_deref()
-                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-                        .add((i as usize))
-                        .bind_lvalue()
-                        .read()));
+                    .read()));
             }
             i.prefix_inc();
         }
@@ -459,65 +468,64 @@ pub unsafe fn CollectCode_3(
 }
 pub unsafe fn CollectCodes_4(
     mut root: *mut MinHeapNode,
-    arr: LvalueRef<Option<Box<[i32]>>>,
+    mut arr: LvalueRef<Option<Box<[i32]>>>,
     mut top: i32,
-    out: LvalueRef<Option<Box<[i32]>>>,
-    next: LvalueRef<i32>,
+    mut out: LvalueRef<Option<Box<[i32]>>>,
+    mut next: LvalueRef<i32>,
 ) {
-    let arr = (arr.as_ptr() as *mut Option<Box<[i32]>>);
-    let out = (out.as_ptr() as *mut Option<Box<[i32]>>);
-    let next = (next.as_ptr() as *mut i32);
     if !(((*root).left).is_null()) {
-        (*(((*(arr).bind_lvalue_const().as_const_ptr())
-            .as_deref()
-            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-            .add((top as usize))
-            .bind_lvalue())
+        (*(((*(arr.as_ptr() as *mut Option<Box<[i32]>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .as_deref()
+        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+        .add((top as usize))
+        .bind_lvalue())
         .as_ptr() as *mut i32)) = 0;
         CollectCodes_4(
             (*root).left,
-            LvalueRef::bind(arr),
+            (arr).bind_lvalue(),
             ((top) + (1)),
-            LvalueRef::bind(out),
-            LvalueRef::bind(next),
+            (out).bind_lvalue(),
+            (next).bind_lvalue(),
         );
     }
     if !(((*root).right).is_null()) {
-        (*(((*(arr).bind_lvalue_const().as_const_ptr())
-            .as_deref()
-            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-            .add((top as usize))
-            .bind_lvalue())
+        (*(((*(arr.as_ptr() as *mut Option<Box<[i32]>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .as_deref()
+        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
+        .add((top as usize))
+        .bind_lvalue())
         .as_ptr() as *mut i32)) = 1;
         CollectCodes_4(
             (*root).right,
-            LvalueRef::bind(arr),
+            (arr).bind_lvalue(),
             ((top) + (1)),
-            LvalueRef::bind(out),
-            LvalueRef::bind(next),
+            (out).bind_lvalue(),
+            (next).bind_lvalue(),
         );
     }
     if MinHeapNode::IsLeaf(LvalueRef::bind(&raw const (*(root).cast_const()))) {
         CollectCode_3(
-            LvalueRef::bind(arr),
+            (arr).bind_lvalue(),
             top,
-            LvalueRef::bind(out),
-            LvalueRef::bind(next),
+            (out).bind_lvalue(),
+            (next).bind_lvalue(),
         );
     }
 }
 pub unsafe fn HuffmanCodes_5(
     __return: *mut Option<Box<[i32]>>,
-    data: LvalueRef<Option<Box<[libc::c_char]>>>,
-    freq: LvalueRef<Option<Box<[i32]>>>,
+    mut data: LvalueRef<Option<Box<[libc::c_char]>>>,
+    mut freq: LvalueRef<Option<Box<[i32]>>>,
     mut size: i32,
 ) {
-    let data = (data.as_ptr() as *mut Option<Box<[libc::c_char]>>);
-    let freq = (freq.as_ptr() as *mut Option<Box<[i32]>>);
     object!(minHeap, (Option<Box<MinHeap>>), |minHeap| Huffman_2(
         minHeap,
-        LvalueRef::bind(data),
-        LvalueRef::bind(freq),
+        (data).bind_lvalue(),
+        (freq).bind_lvalue(),
         size,
     ));
     let mut root: *mut MinHeapNode = MinHeap::ExtractMin(LvalueRef::bind(
@@ -539,10 +547,10 @@ pub unsafe fn HuffmanCodes_5(
     let mut next: i32 = 0;
     CollectCodes_4(
         root,
-        LvalueRef::bind(&mut arr),
+        <LvalueRef<Option<Box<[i32]>>>>::bind(&mut arr),
         top,
-        LvalueRef::bind(&mut out),
-        LvalueRef::bind(&mut next),
+        <LvalueRef<Option<Box<[i32]>>>>::bind(&mut out),
+        <LvalueRef<i32>>::bind(&mut next),
     );
     (__return).write((*(&mut out).bind_rvalue().as_ptr()).take());
     return;
@@ -596,8 +604,8 @@ unsafe fn main_0() -> i32 {
     }
     object!(out, (Option<Box<[i32]>>), |out| HuffmanCodes_5(
         out,
-        LvalueRef::bind(&mut data),
-        LvalueRef::bind(&mut freq),
+        <LvalueRef<Option<Box<[libc::c_char]>>>>::bind(&mut data),
+        <LvalueRef<Option<Box<[i32]>>>>::bind(&mut freq),
         size,
     ));
     assert!(
@@ -648,12 +656,11 @@ unsafe fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for MinHeap {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+    unsafe fn construct_from(mut p: *mut Self, __args: (RvalueRef<Self>,)) {
+        let (mut args,) = __args;
         &({
             let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            MinHeap::constructor_3(__p, RvalueRef::bind(args));
+            MinHeap::constructor_3(__p, (args.as_ptr() as *mut Self).bind_rvalue());
             __p
         });
     }

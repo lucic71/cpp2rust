@@ -27,7 +27,7 @@ unsafe fn main_0() -> i32 {
             )))
         }
     };
-    let N2: *mut i32 = &mut N;
+    let mut N2: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut N);
     let mut A2: *mut i32 =
         Box::leak((0..((*N2) as usize)).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
     {

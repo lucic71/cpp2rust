@@ -15,19 +15,19 @@ use std::rc::Rc;
 pub struct p4_reference_const_cast_Pair {
     pub x: i32,
 }
-pub unsafe fn take_0(r: RvalueRef<i32>) {
-    let r = (r.as_ptr() as *mut i32);
+pub unsafe fn take_0(mut r: RvalueRef<i32>) {
     (*r) = 8;
 }
 pub unsafe fn test_1() {
     let mut v: i32 = 1;
-    let cr: *const i32 = &v;
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(&v);
     (*(&raw const (*cr) as *mut i32)) = 2;
     assert!(((v) == (2)));
-    take_0(RvalueRef::bind((&raw const (*cr) as *mut i32)));
+    take_0((&raw const (*cr) as *mut i32).bind_rvalue());
     assert!(((v) == (8)));
     let mut pair: p4_reference_const_cast_Pair = p4_reference_const_cast_Pair { x: 1 };
-    let cpair: *const p4_reference_const_cast_Pair = &pair;
+    let cpair: LvalueRef<Const<p4_reference_const_cast_Pair>> =
+        <LvalueRef<Const<p4_reference_const_cast_Pair>>>::bind(&pair);
     (*(&raw const (*cpair) as *mut p4_reference_const_cast_Pair)).x = 2;
     assert!(((pair.x) == (2)));
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
@@ -41,7 +41,7 @@ pub unsafe fn test_1() {
         )))
             .bind_parameter_object(),)
     ));
-    let cvec: *const CxxVector<i32> = &vec_;
+    let cvec: LvalueRef<Const<CxxVector<i32>>> = <LvalueRef<Const<CxxVector<i32>>>>::bind(&vec_);
     CxxVector::push_back_rvalue(
         (&raw const (*cvec) as *mut CxxVector<i32>).bind_lvalue(),
         (&mut (2)).bind_rvalue(),

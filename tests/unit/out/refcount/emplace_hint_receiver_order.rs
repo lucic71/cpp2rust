@@ -167,29 +167,17 @@ fn main_0() -> i32 {
                         }
                     };
                 }
-                let inserted: Ptr<CxxVector<i32>> = {
-                    temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-                    ({
-                        temporary!(__tmp_7 = Rc::new(RefCell::new(1)));
-                        ({
-                            let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-                            let __key = (__tmp_7.as_pointer()).bind_lvalue_const().as_pointer();
-                            field_ptr!(
-                                __map.with(|__m| __m.get(&__key)).expect("out of range!"),
-                                second
-                            )
-                            .bind_lvalue()
-                        })
-                        .as_pointer()
-                    })
-                };
+                let inserted : LvalueRef<Const<CxxVector<i32> >> = ({ temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));({ temporary!(__tmp_7 = Rc::new(RefCell::new(1 ))); ({let __map = (m .as_pointer() ).bind_lvalue().as_pointer(); let __key = (__tmp_7.as_pointer()).bind_lvalue_const().as_pointer(); field_ptr!( __map.with(|__m| __m.get(&__key)).expect("out of range!"), second ).bind_lvalue()} ).as_pointer() }) } ).bind_lvalue_const() ;
                 printf!(
                     b"receiver=%d hint=%d source=%d inserted=%d\n",
                     (*a.borrow()),
                     (*b.borrow()),
                     (CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize)).read()),
-                    (CxxVector::element_const(((inserted).clone()).bind_lvalue_const(), (2_usize))
-                        .read())
+                    (CxxVector::element_const(
+                        ((inserted.as_pointer()).clone()).bind_lvalue_const(),
+                        (2_usize)
+                    )
+                    .read())
                 );
             }
             select_receiver.prefix_dec();
@@ -207,13 +195,10 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxPair<i32, CxxVector<i32>>>>,
-        p: Ptr<CxxPair<i32, CxxVector<i32>>>,
+        mut p: Ptr<CxxPair<i32, CxxVector<i32>>>,
         __args: (RvalueRef<i32>, LvalueRef<CxxVector<i32>>),
     ) {
         let (args_2, args_3) = __args;
-        let a = a.as_pointer();
-        let args_2 = args_2.as_pointer();
-        let args_3 = args_3.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxPair<i32, CxxVector<i32>>>();
             {
@@ -223,7 +208,7 @@ impl
                 );
                 <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
                     field_ptr!((__p.clone()), second),
-                    (<LvalueRef<CxxVector<i32>>>::bind((args_3).clone()),),
+                    (((args_3.as_pointer()).clone()).bind_lvalue(),),
                 )
             };
             __p
@@ -231,12 +216,14 @@ impl
     }
 }
 impl ConstructibleFrom<(LvalueRef<CxxVector<i32>>,), OrphanRuleMarker> for CxxVector<i32> {
-    fn construct_from(p: Ptr<CxxVector<i32>>, __args: (LvalueRef<CxxVector<i32>>,)) {
+    fn construct_from(mut p: Ptr<CxxVector<i32>>, __args: (LvalueRef<CxxVector<i32>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<i32>>();
-            Constructor::construct((__p.clone()), (((args).clone()).bind_lvalue_const(),));
+            Constructor::construct(
+                (__p.clone()),
+                (((args.as_pointer()).clone()).bind_lvalue_const(),),
+            );
             __p
         });
     }

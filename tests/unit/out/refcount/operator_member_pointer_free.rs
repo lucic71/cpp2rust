@@ -30,12 +30,10 @@ pub struct S {
     pub inner: Inner,
 }
 pub fn operator_deref_0(s: LvalueRef<S>) -> LvalueRef<Inner> {
-    let s = s.as_pointer();
-    return LvalueRef::bind(field_ptr!(s, inner));
+    return <LvalueRef<Inner>>::bind(field_ptr!(s.as_pointer(), inner));
 }
 pub fn operator_addr_1(s: LvalueRef<S>) -> Ptr<i32> {
-    let s = s.as_pointer();
-    return (decay_copy(field_ptr!(s, data).bind_lvalue()).offset((0) as isize));
+    return (decay_copy(field_ptr!(s.as_pointer(), data).bind_lvalue()).offset((0) as isize));
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -47,18 +45,18 @@ fn main_0() -> i32 {
         inner: Inner { x: 9 },
     }));
     assert!(
-        (({ operator_deref_0(LvalueRef::bind(s.as_pointer()),) })
+        (({ operator_deref_0(<LvalueRef<S>>::bind(s.as_pointer()),) })
             .as_pointer()
             .with(|__s| (__s).x)
             == 9)
     );
     field!(
-        ({ operator_deref_0(LvalueRef::bind(s.as_pointer()),) }).as_pointer(),
+        ({ operator_deref_0(<LvalueRef<S>>::bind(s.as_pointer()),) }).as_pointer(),
         x
     )
     .write(10);
     assert!(({ (*s.borrow()).inner.x } == 10));
-    let mut p: Ptr<i32> = ({ operator_addr_1(LvalueRef::bind(s.as_pointer())) });
+    let mut p: Ptr<i32> = ({ operator_addr_1(<LvalueRef<S>>::bind(s.as_pointer())) });
     assert!(((p.read()) == 1));
     p.write(5);
     assert!(((array_elem!(s.as_pointer(), data, 0).read()) == 5));

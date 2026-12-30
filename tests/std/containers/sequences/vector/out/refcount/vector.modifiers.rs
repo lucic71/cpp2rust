@@ -29,13 +29,11 @@ impl p2_push_back_nothrow_move_Element {
         this: Ptr<Self>,
         other: LvalueRef<Const<p2_push_back_nothrow_move_Element>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(this, moves).write(other.with(|__s| __s.moves));
         field!(this, copies).write((other.with(|__s| __s.copies) + 1));
     }
     pub fn constructor_3(this: Ptr<Self>, other: RvalueRef<p2_push_back_nothrow_move_Element>) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(this, moves).write((other.with(|__s| __s.moves) + 1));
         field!(this, copies).write(other.with(|__s| __s.copies));
@@ -118,7 +116,6 @@ impl p2_push_back_throwing_move_copyable_Element {
         this: Ptr<Self>,
         other: LvalueRef<Const<p2_push_back_throwing_move_copyable_Element>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(this, moves).write(other.with(|__s| __s.moves));
         field!(this, copies).write((other.with(|__s| __s.copies) + 1));
@@ -127,7 +124,6 @@ impl p2_push_back_throwing_move_copyable_Element {
         this: Ptr<Self>,
         other: RvalueRef<p2_push_back_throwing_move_copyable_Element>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(this, moves).write((other.with(|__s| __s.moves) + 1));
         field!(this, copies).write(other.with(|__s| __s.copies));
@@ -207,7 +203,6 @@ impl p2_push_back_throwing_move_not_copyable_Element {
         this: Ptr<Self>,
         other: RvalueRef<p2_push_back_throwing_move_not_copyable_Element>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(this, moves).write((other.with(|__s| __s.moves) + 1));
     }
@@ -283,14 +278,12 @@ impl p2_push_back_vector_of_vectors_Element {
         this: Ptr<Self>,
         other: LvalueRef<Const<p2_push_back_vector_of_vectors_Element>>,
     ) {
-        let other = other.as_pointer();
         field!(this, copies).write((other.with(|__s| __s.copies) + 1));
     }
     pub fn constructor_3(
         this: Ptr<Self>,
         other: RvalueRef<p2_push_back_vector_of_vectors_Element>,
     ) {
-        let other = other.as_pointer();
         field!(this, copies).write(other.with(|__s| __s.copies));
     }
 }
@@ -358,7 +351,6 @@ impl p5_erase_range_counts_Element {
         field!(this, value).write(value);
     }
     pub fn constructor_2(this: Ptr<Self>, other: LvalueRef<Const<p5_erase_range_counts_Element>>) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
     }
 }
@@ -368,10 +360,9 @@ impl CopyAssignable for p5_erase_range_counts_Element {
         other: LvalueRef<Const<p5_erase_range_counts_Element>>,
     ) -> LvalueRef<p5_erase_range_counts_Element> {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         (*assignments_5.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<p5_erase_range_counts_Element>>::bind((this).clone());
     }
 }
 impl Destructible for p5_erase_range_counts_Element {
@@ -496,40 +487,36 @@ fn main_0() -> i32 {
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_nothrow_move_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_nothrow_move_Element::constructor_3(
             __return.clone(),
-            RvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_rvalue(),
         );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_throwing_move_copyable_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_throwing_move_copyable_Element::constructor_3(
             __return.clone(),
-            RvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_rvalue(),
         );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_push_back_throwing_move_copyable_Element {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_throwing_move_copyable_Element::constructor_2(
             __return.clone(),
-            LvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_throwing_move_not_copyable_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_throwing_move_not_copyable_Element::constructor_3(
             __return.clone(),
-            RvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_rvalue(),
         );
     }
 }
@@ -542,40 +529,36 @@ impl Constructor<()> for p2_push_back_vector_of_vectors_Element {
 impl Constructor<(RvalueRef<Self>,)> for p5_erase_range_counts_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p5_erase_range_counts_Element::constructor_2(
             __return.clone(),
-            LvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p5_erase_range_counts_Element {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p5_erase_range_counts_Element::constructor_2(
             __return.clone(),
-            LvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_push_back_vector_of_vectors_Element {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_vector_of_vectors_Element::constructor_2(
             __return.clone(),
-            LvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_vector_of_vectors_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_push_back_vector_of_vectors_Element::constructor_3(
             __return.clone(),
-            RvalueRef::bind((args).clone()),
+            ((args.as_pointer()).clone()).bind_rvalue(),
         );
     }
 }

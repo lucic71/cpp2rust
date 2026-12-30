@@ -39,10 +39,9 @@ pub unsafe fn Neg_2(mut z1: Complex) -> Complex {
 }
 pub unsafe fn fft_3(
     __return: *mut Option<Box<[Complex]>>,
-    a: LvalueRef<Option<Box<[Complex]>>>,
+    mut a: LvalueRef<Option<Box<[Complex]>>>,
     mut N: i32,
 ) {
-    let a = (a.as_ptr() as *mut Option<Box<[Complex]>>);
     object!(y, (Option<Box<[Complex]>>), |y| (y).write(Some(
         (0..(N as usize))
             .map(|_| <Complex>::default())
@@ -55,18 +54,22 @@ pub unsafe fn fft_3(
             .add((0_usize))
             .bind_lvalue())
         .as_ptr() as *mut Complex)) = Complex {
-            re: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                .as_deref()
-                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                .add((0_usize))
-                .bind_lvalue())
+            re: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .as_deref()
+            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+            .add((0_usize))
+            .bind_lvalue())
             .as_ptr() as *mut Complex))
                 .re,
-            img: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                .as_deref()
-                .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                .add((0_usize))
-                .bind_lvalue())
+            img: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                .bind_lvalue_const()
+                .as_const_ptr())
+            .as_deref()
+            .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+            .add((0_usize))
+            .bind_lvalue())
             .as_ptr() as *mut Complex))
                 .img,
         };
@@ -117,18 +120,22 @@ pub unsafe fn fft_3(
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Complex)) = Complex {
-                    re: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                        .as_deref()
-                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                        .add((((i) * (2)) as usize))
-                        .bind_lvalue())
+                    re: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                        .bind_lvalue_const()
+                        .as_const_ptr())
+                    .as_deref()
+                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+                    .add((((i) * (2)) as usize))
+                    .bind_lvalue())
                     .as_ptr() as *mut Complex))
                         .re,
-                    img: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                        .as_deref()
-                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                        .add((((i) * (2)) as usize))
-                        .bind_lvalue())
+                    img: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                        .bind_lvalue_const()
+                        .as_const_ptr())
+                    .as_deref()
+                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+                    .add((((i) * (2)) as usize))
+                    .bind_lvalue())
                     .as_ptr() as *mut Complex))
                         .img,
                 };
@@ -138,18 +145,22 @@ pub unsafe fn fft_3(
                     .add((i as usize))
                     .bind_lvalue())
                 .as_ptr() as *mut Complex)) = Complex {
-                    re: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                        .as_deref()
-                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                        .add(((((i) * (2)) + (1)) as usize))
-                        .bind_lvalue())
+                    re: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                        .bind_lvalue_const()
+                        .as_const_ptr())
+                    .as_deref()
+                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+                    .add(((((i) * (2)) + (1)) as usize))
+                    .bind_lvalue())
                     .as_ptr() as *mut Complex))
                         .re,
-                    img: (*(((*(a).bind_lvalue_const().as_const_ptr())
-                        .as_deref()
-                        .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
-                        .add(((((i) * (2)) + (1)) as usize))
-                        .bind_lvalue())
+                    img: (*(((*(a.as_ptr() as *mut Option<Box<[Complex]>>)
+                        .bind_lvalue_const()
+                        .as_const_ptr())
+                    .as_deref()
+                    .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
+                    .add(((((i) * (2)) + (1)) as usize))
+                    .bind_lvalue())
                     .as_ptr() as *mut Complex))
                         .img,
                 };
@@ -159,12 +170,12 @@ pub unsafe fn fft_3(
     }
     object!(y0, (Option<Box<[Complex]>>), |y0| fft_3(
         y0,
-        LvalueRef::bind(&mut A0),
+        <LvalueRef<Option<Box<[Complex]>>>>::bind(&mut A0),
         ((N) / (2)),
     ));
     object!(y1, (Option<Box<[Complex]>>), |y1| fft_3(
         y1,
-        LvalueRef::bind(&mut A1),
+        <LvalueRef<Option<Box<[Complex]>>>>::bind(&mut A1),
         ((N) / (2)),
     ));
     {
@@ -283,7 +294,7 @@ unsafe fn main_0() -> i32 {
     }
     object!(b, (Option<Box<[Complex]>>), |b| fft_3(
         b,
-        LvalueRef::bind(&mut a),
+        <LvalueRef<Option<Box<[Complex]>>>>::bind(&mut a),
         N,
     ));
     object!(reals, (Option<Box<[i32]>>), |reals| (reals).write(Some(

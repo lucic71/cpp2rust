@@ -44,7 +44,6 @@ impl S {
     }
     pub unsafe fn operator_comma(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = (this.as_ptr() as *const S);
-        let o = (o.as_ptr() as *const S);
         return S {
             v: ((((*this).v) * (10)) + ((*o).v)),
         };
@@ -70,7 +69,13 @@ unsafe fn main_0() -> i32 {
     assert!(((S::operator_call_1(LvalueRef::bind(&raw const s),)) == (3)));
     assert!(((S::operator_call_2(LvalueRef::bind(&raw const s), 1,)) == (4)));
     assert!(((S::operator_call_3(LvalueRef::bind(&raw const s), 1, 2,)) == (6)));
-    assert!((((S::operator_comma(LvalueRef::bind(&raw const s), LvalueRef::bind(&t),)).v) == (34)));
+    assert!(
+        (((S::operator_comma(
+            LvalueRef::bind(&raw const s),
+            <LvalueRef<Const<S>>>::bind(&t),
+        ))
+        .v) == (34))
+    );
     let mut i: i32 = S::to_i32(LvalueRef::bind(&raw const s));
     assert!(((i) == (3)));
     assert!((((S::to_i32(LvalueRef::bind(&raw const s),)) + (1)) == (4)));

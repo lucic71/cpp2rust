@@ -18,13 +18,9 @@ pub struct Item {
     pub value: i32,
 }
 pub fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) });
 }
 pub fn CompareDesc_1(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.key) } > { b.with(|__s| __s.key) });
 }
 pub fn main() {
@@ -131,12 +127,10 @@ fn main_0() -> i32 {
     assert!(
         ({
             (Compare_0)(
-                LvalueRef::bind(
-                    (CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize))).as_pointer(),
-                ),
-                LvalueRef::bind(
-                    (CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize))).as_pointer(),
-                ),
+                ((CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize))).clone())
+                    .bind_lvalue_const(),
+                ((CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize))).clone())
+                    .bind_lvalue_const(),
             )
         })
     );
@@ -145,7 +139,6 @@ fn main_0() -> i32 {
 impl Constructor<(RvalueRef<Self>,)> for Item {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

@@ -38,7 +38,8 @@ pub fn none_match_7(pred: FnPtr<fn(i32) -> bool>, mut a: i32, mut b: i32) -> boo
     let pred: Value<FnPtr<fn(i32) -> bool>> = Rc::new(RefCell::new(pred));
     let neg_pred: Value<FnPtr<fn(i32) -> bool>> = Rc::new(RefCell::new(lambda!(
         {
-            let pred: Ptr<FnPtr<fn(i32) -> bool>> = pred.as_pointer();
+            let pred: LvalueRef<FnPtr<fn(i32) -> bool>> =
+                <LvalueRef<FnPtr<fn(i32) -> bool>>>::bind(pred.as_pointer());
         },
         |mut x: i32| -> bool {
             return !({ (*pred.upgrade().deref()).call(x) });

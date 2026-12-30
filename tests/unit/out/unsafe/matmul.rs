@@ -22,11 +22,14 @@ pub unsafe fn matalloc_0(
             'for_body: {
                 {
                     temporary!(__tmp_1: Option<Box<[i32]>> = ZeroInitialization::zero_init());
-                    match ((temporary!(
-                        __tmp_1,
-                        (&raw mut __tmp_1)
-                            .write(Some((0..(p as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),))
-                    ) as *mut Option<Box<[i32]>>),)
+                    match (<LvalueRef<Option<Box<[i32]>>>>::bind(
+                        (temporary!(
+                            __tmp_1,
+                            (&raw mut __tmp_1).write(Some(
+                                (0..(p as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
+                            ))
+                        ) as *mut Option<Box<[i32]>>),
+                    ),)
                     {
                         (__tmp_0,) => <Option<Box<[i32]>> as MoveAssignable>::move_assign(
                             (((*(&mut m).bind_lvalue_const().as_const_ptr())
@@ -38,7 +41,7 @@ pub unsafe fn matalloc_0(
                                 .bind_lvalue())
                             .as_ptr() as *mut Option<Box<[i32]>>)
                                 .bind_lvalue(),
-                            (__tmp_0).bind_rvalue(),
+                            (__tmp_0.as_ptr() as *mut Option<Box<[i32]>>).bind_rvalue(),
                         ),
                     }
                 };
@@ -75,15 +78,13 @@ pub unsafe fn matalloc_0(
 }
 pub unsafe fn matmul_1(
     __return: *mut Option<Box<[Option<Box<[i32]>>]>>,
-    m1: ParameterObject<Option<Box<[Option<Box<[i32]>>]>>>,
+    mut m1: ParameterObject<Option<Box<[Option<Box<[i32]>>]>>>,
     mut n1: i32,
     mut p1: i32,
-    m2: ParameterObject<Option<Box<[Option<Box<[i32]>>]>>>,
+    mut m2: ParameterObject<Option<Box<[Option<Box<[i32]>>]>>>,
     mut n2: i32,
     mut p2: i32,
 ) {
-    let m1 = (m1.as_ptr() as *mut Option<Box<[Option<Box<[i32]>>]>>);
-    let m2 = (m2.as_ptr() as *mut Option<Box<[Option<Box<[i32]>>]>>);
     object!(m3, (Option<Box<[Option<Box<[i32]>>]>>), |m3| matalloc_0(
         m3, n1, p2, 0,
     ));
@@ -100,13 +101,16 @@ pub unsafe fn matmul_1(
                                 let mut k: i32 = 0;
                                 'loop_: while ((k) < (p1)) {
                                     'for_body: {
-                                        sum += (((*(((*(m1).bind_lvalue_const().as_const_ptr())
-                                            .as_deref()
-                                            .map_or(::std::ptr::null_mut(), |s| {
-                                                s.as_ptr() as *mut Option<Box<[i32]>>
-                                            })
-                                            .add((i as usize))
-                                            .bind_lvalue())
+                                        sum += (((*(((*(m1.as_ptr()
+                                            as *mut Option<Box<[Option<Box<[i32]>>]>>)
+                                            .bind_lvalue_const()
+                                            .as_const_ptr())
+                                        .as_deref()
+                                        .map_or(::std::ptr::null_mut(), |s| {
+                                            s.as_ptr() as *mut Option<Box<[i32]>>
+                                        })
+                                        .add((i as usize))
+                                        .bind_lvalue())
                                         .as_ptr()
                                             as *mut Option<Box<[i32]>>)
                                             .bind_lvalue_const()
@@ -116,13 +120,16 @@ pub unsafe fn matmul_1(
                                         .add((k as usize))
                                         .bind_lvalue()
                                         .read())
-                                            * ((*(((*(m2).bind_lvalue_const().as_const_ptr())
-                                                .as_deref()
-                                                .map_or(::std::ptr::null_mut(), |s| {
-                                                    s.as_ptr() as *mut Option<Box<[i32]>>
-                                                })
-                                                .add((k as usize))
-                                                .bind_lvalue())
+                                            * ((*(((*(m2.as_ptr()
+                                                as *mut Option<Box<[Option<Box<[i32]>>]>>)
+                                                .bind_lvalue_const()
+                                                .as_const_ptr())
+                                            .as_deref()
+                                            .map_or(::std::ptr::null_mut(), |s| {
+                                                s.as_ptr() as *mut Option<Box<[i32]>>
+                                            })
+                                            .add((k as usize))
+                                            .bind_lvalue())
                                             .as_ptr()
                                                 as *mut Option<Box<[i32]>>)
                                                 .bind_lvalue_const()

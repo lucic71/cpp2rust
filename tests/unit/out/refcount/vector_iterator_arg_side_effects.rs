@@ -88,11 +88,12 @@ fn main_0() -> i32 {
             && ((CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)).read()) == 9))
             && (CxxVector::size((v.as_pointer()).bind_lvalue_const()) == 4_usize))
     );
-    let c: Ptr<CxxVector<i32>> = v.as_pointer();
+    let c: LvalueRef<Const<CxxVector<i32>>> =
+        <LvalueRef<Const<CxxVector<i32>>>>::bind(v.as_pointer());
     let mut i: i32 = 1;
     assert!(
         (((CxxVector::at_const(
-            ((c).clone()).bind_lvalue_const(),
+            ((c.as_pointer()).clone()).bind_lvalue_const(),
             (i.postfix_inc() as usize)
         )
         .read())
@@ -113,40 +114,44 @@ fn main_0() -> i32 {
     ));
     object!(a, (RandomAccessIterator<i32>), |a| (a.clone())
         .write(CxxVector::end((w.as_pointer()).bind_lvalue())));
-    let ra: Ptr<RandomAccessIterator<i32>> = (({
-        let __n: Value<isize> = Rc::new(RefCell::new((3_isize)));
-        SubtractionAssignment::subtraction_assignment(
-            (a.as_pointer()).bind_lvalue(),
-            __n.as_pointer().bind_lvalue_const(),
-        )
-    })
-    .as_pointer());
+    let ra: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
+        (({
+            let __n: Value<isize> = Rc::new(RefCell::new((3_isize)));
+            SubtractionAssignment::subtraction_assignment(
+                (a.as_pointer()).bind_lvalue(),
+                __n.as_pointer().bind_lvalue_const(),
+            )
+        })
+        .as_pointer()),
+    );
     assert!(
-        (({ (ra).clone() } == { (a.as_pointer()) })
+        (({ (ra.as_pointer()).clone() } == { (a.as_pointer()) })
             && ((Indirection::indirection((a.as_pointer()).bind_lvalue_const()).read()) == 20))
     );
-    let rb: Ptr<RandomAccessIterator<i32>> =
-        (PrefixIncrement::prefix_increment((a.as_pointer()).bind_lvalue())).as_pointer();
+    let rb: LvalueRef<RandomAccessIterator<i32>> =
+        ((PrefixIncrement::prefix_increment((a.as_pointer()).bind_lvalue())).clone()).bind_lvalue();
     assert!(
-        (({ (rb).clone() } == { (a.as_pointer()) })
+        (({ (rb.as_pointer()).clone() } == { (a.as_pointer()) })
             && ((Indirection::indirection((a.as_pointer()).bind_lvalue_const()).read()) == 30))
     );
-    let rc: Ptr<RandomAccessIterator<i32>> =
-        (PrefixDecrement::prefix_decrement((a.as_pointer()).bind_lvalue())).as_pointer();
+    let rc: LvalueRef<RandomAccessIterator<i32>> =
+        ((PrefixDecrement::prefix_decrement((a.as_pointer()).bind_lvalue())).clone()).bind_lvalue();
     assert!(
-        (({ (rc).clone() } == { (a.as_pointer()) })
+        (({ (rc.as_pointer()).clone() } == { (a.as_pointer()) })
             && ((Indirection::indirection((a.as_pointer()).bind_lvalue_const()).read()) == 20))
     );
-    let rd: Ptr<RandomAccessIterator<i32>> = (({
-        let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
-        AdditionAssignment::addition_assignment(
-            (a.as_pointer()).bind_lvalue(),
-            __n.as_pointer().bind_lvalue_const(),
-        )
-    })
-    .as_pointer());
+    let rd: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
+        (({
+            let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+            AdditionAssignment::addition_assignment(
+                (a.as_pointer()).bind_lvalue(),
+                __n.as_pointer().bind_lvalue_const(),
+            )
+        })
+        .as_pointer()),
+    );
     assert!(
-        (({ (rd).clone() } == { (a.as_pointer()) })
+        (({ (rd.as_pointer()).clone() } == { (a.as_pointer()) })
             && ((Indirection::indirection((a.as_pointer()).bind_lvalue_const()).read()) == 40))
     );
     object!(b, (RandomAccessIterator<i32>), |b| (b.clone())

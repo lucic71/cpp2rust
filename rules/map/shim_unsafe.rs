@@ -3,8 +3,8 @@
 
 use crate::{
     BidirectionalIteratorUnsafe, ByteRepr, Const, ConstructorUnsafe, CopyAssignableUnsafe,
-    CopyConstructibleUnsafe, CxxPairUnsafe, LessThanComparableUnsafe, LvalueRef, LvalueRefUnsafe, Map,
-    MoveConstructibleUnsafe, copy_constructed_unsafe, move_constructed_unsafe,
+    CopyConstructibleUnsafe, CxxPairUnsafe, LessThanComparableUnsafe, LvalueRef, LvalueRefUnsafe,
+    Map, MoveConstructibleUnsafe, copy_constructed_unsafe, move_constructed_unsafe,
 };
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -233,7 +233,8 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, CxxPairUnsafe<K, V>> {
         let key = UnsafeMapKey(key);
         match self.nodes.range(..=&key).next_back() {
             Some((k, node)) => {
-                let node = &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>;
+                let node = &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>>
+                    as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>;
                 if *k == key { Ok(node) } else { Err(node) }
             }
             None => Err(self.header_ptr()),
@@ -334,7 +335,8 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, CxxPairUnsafe<K, V>> {
     pub fn get(&self, key: &K) -> Option<*mut CxxPairUnsafe<K, V>> {
         self.nodes.get(&UnsafeMapKey(key)).map(|node| {
             MapNodeUnsafe::value(
-                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
+                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>>
+                    as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
             )
         })
     }
@@ -342,13 +344,16 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, CxxPairUnsafe<K, V>> {
     pub fn find(&self, key: &K) -> BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>> {
         match self.nodes.get(&UnsafeMapKey(key)) {
             Some(node) => BidirectionalIteratorUnsafe::Map(
-                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
+                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>>
+                    as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
             ),
             None => self.end(),
         }
     }
 
-    fn unlink(node: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>) -> *mut MapNodeUnsafe<CxxPairUnsafe<K, V>> {
+    fn unlink(
+        node: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
+    ) -> *mut MapNodeUnsafe<CxxPairUnsafe<K, V>> {
         let prev = MapNodeUnsafe::prev(node);
         let next = MapNodeUnsafe::next(node);
         unsafe {

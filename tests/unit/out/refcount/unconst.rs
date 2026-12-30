@@ -7,12 +7,10 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn set_0(r: LvalueRef<i32>) {
-    let r = r.as_pointer();
     r.write(7);
 }
 pub fn set_through_1(v: LvalueRef<Const<i32>>) {
-    let v = v.as_pointer();
-    ({ set_0(LvalueRef::bind((v).clone())) });
+    ({ set_0(((v.as_pointer()).clone()).bind_lvalue()) });
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -28,37 +26,36 @@ pub struct Object {
     pub a: Box<[i32]>,
 }
 pub fn set_eleven_2(r: LvalueRef<Const<i32>>) {
-    let r = r.as_pointer();
     r.write(11);
 }
 pub fn test_writes_through_const_3() {
     let x: Value<i32> = Rc::new(RefCell::new(1));
-    let c: Ptr<i32> = x.as_pointer();
-    let m: Ptr<i32> = (c).clone();
+    let c: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(x.as_pointer());
+    let m: LvalueRef<i32> = ((c.as_pointer()).clone()).bind_lvalue();
     m.write(2);
     assert!(({ ((c.read()) == 2) && ((*x.borrow()) == 2) }));
-    let u: Ptr<u32> = c.reinterpret_cast::<u32>();
+    let u: LvalueRef<u32> = (c.as_pointer().reinterpret_cast::<u32>()).bind_lvalue();
     u.write(3_u32);
     assert!(({ ((*x.borrow()) == 3) }));
-    ({ set_eleven_2(LvalueRef::bind(x.as_pointer())) });
+    ({ set_eleven_2(<LvalueRef<Const<i32>>>::bind(x.as_pointer())) });
     assert!(({ ((*x.borrow()) == 11) }));
     let s: Value<Object> = Rc::new(RefCell::new(Object {
         f: 1,
         a: Box::<[_]>::from([2, 3]),
     }));
-    let cs: Ptr<Object> = s.as_pointer();
-    let ms: Ptr<Object> = (cs).clone();
+    let cs: LvalueRef<Const<Object>> = <LvalueRef<Const<Object>>>::bind(s.as_pointer());
+    let ms: LvalueRef<Object> = ((cs.as_pointer()).clone()).bind_lvalue();
     field!(ms, f).write(4);
-    array_elem!(cs, a, 1).write(5);
+    array_elem!(cs.as_pointer(), a, 1).write(5);
     assert!((({ (*s.borrow()).f } == 4) && ((array_elem!(s.as_pointer(), a, 1).read()) == 5)));
     let ca: Ptr<Box<[i32]>> = field_ptr!(s.as_pointer(), a);
     let ma: Ptr<Box<[i32]>> = (ca).clone();
     elem!(decay_copy((ma).clone().bind_lvalue()), 0).write(6);
     assert!(((array_elem!(s.as_pointer(), a, 0).read()) == 6));
     let mut p: Ptr<i32> = (x.as_pointer());
-    let d: Ptr<i32> = (p).clone();
+    let d: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind((p).clone());
     d.write(12);
-    let mut q: Ptr<i32> = (c).clone();
+    let mut q: Ptr<i32> = (c.as_pointer()).clone();
     q.write(13);
     let mut w: Ptr<i32> = (q).clone();
     {
@@ -79,11 +76,11 @@ fn main_0() -> i32 {
     let mut q: Ptr<i32> = (<AnyPtr>::from_int((p).to_any().to_int())).reinterpret_cast::<i32>();
     assert!(({ (p).clone() } == { (q).clone() }));
     let v: Value<i32> = Rc::new(RefCell::new(1));
-    let cr: Ptr<i32> = v.as_pointer();
-    ({ set_0(LvalueRef::bind((cr).clone())) });
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(v.as_pointer());
+    ({ set_0(((cr.as_pointer()).clone()).bind_lvalue()) });
     assert!(({ ((*v.borrow()) == 7) }));
     (*v.borrow_mut()) = 0;
-    ({ set_through_1(LvalueRef::bind(v.as_pointer())) });
+    ({ set_through_1(<LvalueRef<Const<i32>>>::bind(v.as_pointer())) });
     assert!(({ ((*v.borrow()) == 7) }));
     ({ test_writes_through_const_3() });
     return 0;

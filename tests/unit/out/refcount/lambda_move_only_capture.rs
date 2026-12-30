@@ -18,7 +18,6 @@ impl Owner {
         field!(this, p).write(Ptr::alloc(v));
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Owner>) {
-        let o = o.as_pointer();
         field!(this, p).write(o.with(|__s| __s.p.clone()));
         field!(o, p).write(Ptr::<i32>::null());
     }
@@ -29,7 +28,10 @@ impl Owner {
                 #[move_constructor(Owner::constructor_3)]
                 let self_: Value<Owner> = Rc::new(RefCell::new({
                     let __v: Value<Owner> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                    Owner::constructor_3(__v.as_pointer(), RvalueRef::bind((this).clone()));
+                    Owner::constructor_3(
+                        __v.as_pointer(),
+                        <RvalueRef<Owner>>::bind((this).clone()),
+                    );
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 }));
             },
@@ -56,7 +58,7 @@ fn main_0() -> i32 {
             #[move_constructor(Owner::constructor_3)]
             let h: Value<Owner> = Rc::new(RefCell::new({
                 let __v: Value<Owner> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                Owner::constructor_3(__v.as_pointer(), RvalueRef::bind(o.as_pointer()));
+                Owner::constructor_3(__v.as_pointer(), <RvalueRef<Owner>>::bind(o.as_pointer()));
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
@@ -79,7 +81,7 @@ fn main_0() -> i32 {
                 Owner::constructor_1(__v.as_pointer(), 7);
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
-            let total: Ptr<i32> = total.as_pointer();
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(total.as_pointer());
         },
         || {
             {

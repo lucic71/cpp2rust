@@ -7,12 +7,10 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn smaller_0(x1: LvalueRef<i32>, x2: LvalueRef<i32>) -> Ptr<i32> {
-    let x1 = x1.as_pointer();
-    let x2 = x2.as_pointer();
     return if ({ (x1.read()) } < { (x2.read()) }) {
-        (x1).clone()
+        (x1.as_pointer()).clone()
     } else {
-        (x2).clone()
+        (x2.as_pointer()).clone()
     };
 }
 pub fn main() {
@@ -26,8 +24,8 @@ fn main_0() -> i32 {
         let x2: Value<i32> = Rc::new(RefCell::new(-1_i32));
         out = ({
             smaller_0(
-                LvalueRef::bind(x1.as_pointer()),
-                LvalueRef::bind(x2.as_pointer()),
+                <LvalueRef<i32>>::bind(x1.as_pointer()),
+                <LvalueRef<i32>>::bind(x2.as_pointer()),
             )
         });
     }

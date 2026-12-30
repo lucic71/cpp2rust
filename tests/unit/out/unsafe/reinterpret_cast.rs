@@ -31,9 +31,8 @@ pub struct WithArray {
     pub tag: i32,
     pub arr: [i32; 2],
 }
-pub unsafe fn as_u32_0(x: LvalueRef<i32>) -> LvalueRef<u32> {
-    let x = (x.as_ptr() as *mut i32);
-    return LvalueRef::bind((&raw mut (*x) as *mut u32));
+pub unsafe fn as_u32_0(mut x: LvalueRef<i32>) -> LvalueRef<u32> {
+    return (&raw mut (*x) as *mut u32).bind_lvalue();
 }
 pub unsafe fn only_read_1() -> u32 {
     let mut x: i32 = -1_i32;
@@ -53,10 +52,9 @@ pub unsafe fn subscript_ptr_casts_on_arr_ref_4(a: *mut [i32; 2], ca: *const [i32
     return ((u).wrapping_add((s as u32))).wrapping_add((c as u32));
 }
 pub static mut side_count_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn counted_ref_6(x: LvalueRef<i32>) -> LvalueRef<i32> {
-    let x = (x.as_ptr() as *mut i32);
+pub unsafe fn counted_ref_6(mut x: LvalueRef<i32>) -> LvalueRef<i32> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut side_count_5)).prefix_inc();
-    return LvalueRef::bind(x);
+    return (x).bind_lvalue();
 }
 pub unsafe fn counted_arr_7(a: *mut [i32; 2]) -> *mut [i32; 2] {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut side_count_5)).prefix_inc();
@@ -64,7 +62,7 @@ pub unsafe fn counted_arr_7(a: *mut [i32; 2]) -> *mut [i32; 2] {
 }
 pub unsafe fn test_reference_casts_8() {
     let mut x: i32 = -1_i32;
-    let u: *mut u32 = (&raw mut x as *mut u32);
+    let mut u: LvalueRef<u32> = (&raw mut x as *mut u32).bind_lvalue();
     assert!(((*u) == (4294967295_u32)));
     (*u) = 42_u32;
     assert!(((x) == (42)));
@@ -77,22 +75,22 @@ pub unsafe fn test_reference_casts_8() {
     let mut up: *mut u32 = (&raw mut x as *mut u32);
     assert!(((*up) == (11_u32)));
     assert!(((only_read_1()) == (4294967295_u32)));
-    (*((as_u32_0(LvalueRef::bind(&mut x))).as_ptr() as *mut u32)) = 99_u32;
+    (*((as_u32_0(<LvalueRef<i32>>::bind(&mut x))).as_ptr() as *mut u32)) = 99_u32;
     assert!(((x) == (99)));
     let cx: i32 = -3_i32;
-    let cu: *const u32 = (&raw const cx as *const u32);
+    let cu: LvalueRef<Const<u32>> = (&raw const cx as *const u32).bind_lvalue_const();
     assert!(((*cu) == (4294967293_u32)));
     assert!(((*(&raw const cx as *const u32)) == (4294967293_u32)));
-    let rv: *mut u32 = (&raw mut x as *mut u32);
+    let mut rv: RvalueRef<u32> = (&raw mut x as *mut u32).bind_rvalue();
     assert!(((*rv) == (99_u32)));
     (*rv) = 123_u32;
     assert!(((x) == (123)));
     let mut packed: u32 = 305419896_u32;
-    let first_byte: *mut u8 = (&raw mut packed as *mut u8);
+    let mut first_byte: LvalueRef<u8> = (&raw mut packed as *mut u8).bind_lvalue();
     assert!((((*first_byte) as i32) == (120)));
     (*first_byte) = 153_u8;
     assert!(((packed) == (305419929_u32)));
-    let pr: *mut Pair = (&raw mut packed as *mut Pair);
+    let mut pr: LvalueRef<Pair> = (&raw mut packed as *mut Pair).bind_lvalue();
     assert!(((((*pr).lo as i32) == (22169)) && (((*pr).hi as i32) == (4660))));
     assert!(
         ((Pair::sum(LvalueRef::bind(&raw const (*pr)),))
@@ -108,11 +106,12 @@ pub unsafe fn test_reference_casts_8() {
     let mut a: i32 = 12;
     let mut b: i32 = 34;
     let mut pa: *mut i32 = (&mut a as *mut i32);
-    let vp: *mut *mut ::libc::c_void = (&raw mut pa as *mut *mut ::libc::c_void);
+    let mut vp: LvalueRef<*mut ::libc::c_void> =
+        (&raw mut pa as *mut *mut ::libc::c_void).bind_lvalue();
     assert!(((*((*vp) as *mut i32)) == (12)));
     (*vp) = ((&mut b as *mut i32) as *mut ::libc::c_void);
     assert!(((*pa) == (34)));
-    let pa2: *mut *mut i32 = (&raw mut (*vp) as *mut *mut i32);
+    let mut pa2: LvalueRef<*mut i32> = (&raw mut (*vp) as *mut *mut i32).bind_lvalue();
     assert!(((*(*pa2)) == (34)));
     let mut arr: [i32; 2] = [10, 20];
     let uarr: *mut [u32; 2] = (&raw mut arr as *mut [u32; 2]);
@@ -196,10 +195,10 @@ pub unsafe fn test_reference_casts_8() {
     assert!(((((*wa_arr)[(0) as usize]) == (100_u32)) && (((*wa_arr)[(1) as usize]) == (200_u32))));
     (*wa_arr)[(0) as usize] = 111_u32;
     assert!(((wa.arr[(0) as usize]) == (111)));
-    let wa0: *mut u32 = (&raw mut wa.arr as *mut u32);
+    let mut wa0: LvalueRef<u32> = (&raw mut wa.arr as *mut u32).bind_lvalue();
     (*wa0) = 112_u32;
     assert!(((wa.arr[(0) as usize]) == (112)));
-    let cstyle: *mut u32 = (&raw mut x as *mut u32);
+    let mut cstyle: LvalueRef<u32> = (&raw mut x as *mut u32).bind_lvalue();
     (*cstyle) = 200_u32;
     assert!(((x) == (200)));
     (*(&raw mut x as *mut u32)) = 201_u32;
@@ -207,27 +206,28 @@ pub unsafe fn test_reference_casts_8() {
     let mut cp: *const i32 = (&mut x as *mut i32).cast_const();
     (*(&raw const (*cp) as *mut u32)) = 205_u32;
     assert!(((x) == (205)));
-    let cptr_ref: *mut u32 = (&raw const (*cp) as *mut u32);
+    let mut cptr_ref: LvalueRef<u32> = (&raw const (*cp) as *mut u32).bind_lvalue();
     (*cptr_ref) = 206_u32;
     assert!(((x) == (206)));
-    let cr: *const i32 = &x;
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(&x);
     (*(&raw const (*cr) as *mut u32)) = 207_u32;
     assert!(((x) == (207)));
-    let cref_ref: *mut u32 = (&raw const (*cr) as *mut u32);
+    let mut cref_ref: LvalueRef<u32> = (&raw const (*cr) as *mut u32).bind_lvalue();
     (*cref_ref) = 208_u32;
     assert!(((x) == (208)));
-    let func_cast: *mut u32 = (&raw mut x as *mut u32);
+    let mut func_cast: LvalueRef<u32> = (&raw mut x as *mut u32).bind_lvalue();
     (*func_cast) = 202_u32;
     assert!(((x) == (202)));
     (*(&raw mut x as *mut u32)) = 203_u32;
     assert!(((x) == (203)));
-    let roundtrip: *mut i32 = (&raw mut (*(&raw mut x as *mut u32)) as *mut i32);
+    let mut roundtrip: LvalueRef<i32> =
+        (&raw mut (*(&raw mut x as *mut u32)) as *mut i32).bind_lvalue();
     (*roundtrip) = 204;
     assert!(((x) == (204)));
     (*std::cell::LazyCell::force_mut(&mut *&raw mut side_count_5)) = 0;
     match (
         { 1_u32 },
-        &mut (*(&raw mut (*((counted_ref_6(LvalueRef::bind(&mut a))).as_ptr() as *mut i32))
+        &mut (*(&raw mut (*((counted_ref_6(<LvalueRef<i32>>::bind(&mut a))).as_ptr() as *mut i32))
             as *mut u32)),
     ) {
         (__tmp_0, __tmp_1) => {
@@ -237,7 +237,8 @@ pub unsafe fn test_reference_casts_8() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut side_count_5)) == (1)) && ((a) == (13)))
     );
-    (*(&raw mut (*((counted_ref_6(LvalueRef::bind(&mut a))).as_ptr() as *mut i32)) as *mut u32))
+    (*(&raw mut (*((counted_ref_6(<LvalueRef<i32>>::bind(&mut a))).as_ptr() as *mut i32))
+        as *mut u32))
         .prefix_inc();
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut side_count_5)) == (2)) && ((a) == (14)))
@@ -293,7 +294,7 @@ pub unsafe fn test_arrays_of_arrays_12() {
                     (&mut __begin2).bind_lvalue(),
                     (&mut __end2).bind_lvalue_const(),
                 ) {
-                    let e: *mut u32 = &mut (*__begin2);
+                    let mut e: LvalueRef<u32> = <LvalueRef<u32>>::bind(&mut (*__begin2));
                     (*e) = (*e).wrapping_add(1_u32);
                 }
             }

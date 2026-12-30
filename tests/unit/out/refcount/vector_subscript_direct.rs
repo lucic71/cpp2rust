@@ -39,14 +39,13 @@ pub struct Holder {
 }
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, values)),
-            ((field_ptr!(_a0, values)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_rvalue(),),
         );
         Constructor::construct(
             (field_ptr!(this, points)),
-            ((field_ptr!(_a0, points)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), points)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -55,21 +54,22 @@ impl Holder {
     }
 }
 pub fn push_and_index_0(v: LvalueRef<CxxVector<i32>>) -> i32 {
-    let v = v.as_pointer();
     CxxVector::push_back_rvalue(
-        ((v).clone()).bind_lvalue(),
+        ((v.as_pointer()).clone()).bind_lvalue(),
         ((Rc::new(RefCell::new(42))).as_pointer()).bind_rvalue(),
     );
-    return (((CxxVector::size(((v).clone()).bind_lvalue_const())) as i32) - 1);
+    return (((CxxVector::size(((v.as_pointer()).clone()).bind_lvalue_const())) as i32) - 1);
 }
 pub fn sum_ref_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
-    let v = v.as_pointer();
     let mut s: i32 = 0;
     {
         let mut i: usize = 0_usize;
-        'loop_: while ({ i } < { CxxVector::size(((v).clone()).bind_lvalue_const()) }) {
+        'loop_: while ({ i } < { CxxVector::size(((v.as_pointer()).clone()).bind_lvalue_const()) })
+        {
             'for_body: {
-                s += (CxxVector::element_const(((v).clone()).bind_lvalue_const(), (i)).read());
+                s +=
+                    (CxxVector::element_const(((v.as_pointer()).clone()).bind_lvalue_const(), (i))
+                        .read());
             }
             i.prefix_inc();
         }
@@ -135,14 +135,14 @@ fn main_0() -> i32 {
     assert!(
         ((CxxVector::element(
             (v.as_pointer()).bind_lvalue(),
-            (({ push_and_index_0(LvalueRef::bind(v.as_pointer()),) }) as usize)
+            (({ push_and_index_0(<LvalueRef<CxxVector<i32>>>::bind(v.as_pointer()),) }) as usize)
         )
         .read())
             == 42)
     );
     (CxxVector::element(
         (v.as_pointer()).bind_lvalue(),
-        (({ push_and_index_0(LvalueRef::bind(v.as_pointer())) }) as usize),
+        (({ push_and_index_0(<LvalueRef<CxxVector<i32>>>::bind(v.as_pointer())) }) as usize),
     ))
     .as_pointer()
     .write(5);
@@ -154,7 +154,10 @@ fn main_0() -> i32 {
         ((CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize))).as_pointer());
     p.write(9);
     assert!(((CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize)).read()) == 9));
-    assert!((({ sum_ref_1(LvalueRef::bind(v.as_pointer()),) }) == ((((3 + 0) + 9) + 42) + 5)));
+    assert!(
+        (({ sum_ref_1(<LvalueRef<Const<CxxVector<i32>>>>::bind(v.as_pointer()),) })
+            == ((((3 + 0) + 9) + 42) + 5))
+    );
     object!(h, Holder::constructor_1());
     CxxVector::resize(
         (field_ptr!(h.as_pointer(), values)).bind_lvalue(),
@@ -380,14 +383,12 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Point {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Point {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

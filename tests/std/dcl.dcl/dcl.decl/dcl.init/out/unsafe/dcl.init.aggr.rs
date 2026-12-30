@@ -24,7 +24,6 @@ impl p4_2_elements_from_initializer_clauses_S {
         this: *mut Self,
         other: LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>,
     ) {
-        let other = (other.as_ptr() as *const p4_2_elements_from_initializer_clauses_S);
         (&raw mut (*this).value).write((((*other).value) + (100)));
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)).prefix_inc();
     }
@@ -43,28 +42,26 @@ impl p4_2_elements_from_initializer_clauses_Pair {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_elements_from_initializer_clauses_Pair);
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).first),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).second),
         );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Pair>,
+        mut _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Pair>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_elements_from_initializer_clauses_Pair);
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).first),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).second),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -86,22 +83,20 @@ impl p4_2_elements_from_initializer_clauses_Mixed {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Mixed>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_elements_from_initializer_clauses_Mixed);
         (&raw mut (*this).number).write((*_a0).number);
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).object,
-            LvalueRef::bind(&(*_a0).object),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).object),
         );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Mixed>,
+        mut _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Mixed>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_elements_from_initializer_clauses_Mixed);
         (&raw mut (*this).number).write((*_a0).number);
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).object,
-            LvalueRef::bind(&(*_a0).object),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).object),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -123,28 +118,26 @@ impl p4_2_elements_from_initializer_clauses_Outer {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Outer>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_elements_from_initializer_clauses_Outer);
         p4_2_elements_from_initializer_clauses_Pair::constructor_2(
             &raw mut (*this).pair,
-            LvalueRef::bind(&(*_a0).pair),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>>::bind(&(*_a0).pair),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).last,
-            LvalueRef::bind(&(*_a0).last),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).last),
         );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Outer>,
+        mut _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Outer>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_elements_from_initializer_clauses_Outer);
         p4_2_elements_from_initializer_clauses_Pair::constructor_3(
             &raw mut (*this).pair,
-            RvalueRef::bind(&mut (*_a0).pair),
+            <RvalueRef<p4_2_elements_from_initializer_clauses_Pair>>::bind(&mut (*_a0).pair),
         );
         p4_2_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).last,
-            LvalueRef::bind(&(*_a0).last),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_S>>>::bind(&(*_a0).last),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -177,20 +170,18 @@ impl p4_2_elements_from_initializer_clauses_Holder {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Holder>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_elements_from_initializer_clauses_Holder);
         p4_2_elements_from_initializer_clauses_Pair::constructor_2(
             &raw mut (*this).pair,
-            LvalueRef::bind(&(*_a0).pair),
+            <LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>>::bind(&(*_a0).pair),
         );
     }
     pub unsafe fn constructor_4(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Holder>,
+        mut _a0: RvalueRef<p4_2_elements_from_initializer_clauses_Holder>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_elements_from_initializer_clauses_Holder);
         p4_2_elements_from_initializer_clauses_Pair::constructor_3(
             &raw mut (*this).pair,
-            RvalueRef::bind(&mut (*_a0).pair),
+            <RvalueRef<p4_2_elements_from_initializer_clauses_Pair>>::bind(&mut (*_a0).pair),
         );
     }
 }
@@ -221,7 +212,6 @@ pub unsafe fn make_braced_2(
     return;
 }
 pub unsafe fn sum_3(pair: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>) -> i32 {
-    let pair = (pair.as_ptr() as *const p4_2_elements_from_initializer_clauses_Pair);
     return (((*pair).first.value) + ((*pair).second.value));
 }
 pub unsafe fn test_4() {
@@ -418,7 +408,6 @@ impl p4_2_array_elements_from_initializer_clauses_S {
         this: *mut Self,
         other: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>,
     ) {
-        let other = (other.as_ptr() as *const p4_2_array_elements_from_initializer_clauses_S);
         (&raw mut (*this).value).write((((*other).value) + (100)));
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_5)).prefix_inc();
     }
@@ -437,28 +426,30 @@ impl p4_2_array_elements_from_initializer_clauses_Pair {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_Pair>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_array_elements_from_initializer_clauses_Pair);
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(&(*_a0).first),
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                &(*_a0).second,
+            ),
         );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_Pair>,
+        mut _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_Pair>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_array_elements_from_initializer_clauses_Pair);
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(&(*_a0).first),
         );
         p4_2_array_elements_from_initializer_clauses_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                &(*_a0).second,
+            ),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -479,23 +470,25 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         this: *mut Self,
         _a0: LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_WithArray>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p4_2_array_elements_from_initializer_clauses_WithArray);
         for __tmp_2 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
                 &raw mut (*&raw mut (*this).items)[__tmp_2],
-                LvalueRef::bind(&(*_a0).items[(__tmp_2)]),
+                <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                    &(*_a0).items[(__tmp_2)],
+                ),
             );
         }
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_WithArray>,
+        mut _a0: RvalueRef<p4_2_array_elements_from_initializer_clauses_WithArray>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_2_array_elements_from_initializer_clauses_WithArray);
         for __tmp_3 in 0..2 {
             p4_2_array_elements_from_initializer_clauses_S::constructor_2(
                 &raw mut (*&raw mut (*this).items)[__tmp_3],
-                LvalueRef::bind(&(*_a0).items[(__tmp_3)]),
+                <LvalueRef<Const<p4_2_array_elements_from_initializer_clauses_S>>>::bind(
+                    &(*_a0).items[(__tmp_3)],
+                ),
             );
         }
     }
@@ -649,7 +642,6 @@ impl p5_2_remaining_elements_from_empty_list_S {
         this: *mut Self,
         other: LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>,
     ) {
-        let other = (other.as_ptr() as *const p5_2_remaining_elements_from_empty_list_S);
         (&raw mut (*this).value).write((((*other).value) + (100)));
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_8)).prefix_inc();
     }
@@ -668,28 +660,26 @@ impl p5_2_remaining_elements_from_empty_list_Pair {
         this: *mut Self,
         _a0: LvalueRef<Const<p5_2_remaining_elements_from_empty_list_Pair>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p5_2_remaining_elements_from_empty_list_Pair);
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(&(*_a0).first),
         );
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(&(*_a0).second),
         );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p5_2_remaining_elements_from_empty_list_Pair>,
+        mut _a0: RvalueRef<p5_2_remaining_elements_from_empty_list_Pair>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p5_2_remaining_elements_from_empty_list_Pair);
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             &raw mut (*this).first,
-            LvalueRef::bind(&(*_a0).first),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(&(*_a0).first),
         );
         p5_2_remaining_elements_from_empty_list_S::constructor_2(
             &raw mut (*this).second,
-            LvalueRef::bind(&(*_a0).second),
+            <LvalueRef<Const<p5_2_remaining_elements_from_empty_list_S>>>::bind(&(*_a0).second),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {

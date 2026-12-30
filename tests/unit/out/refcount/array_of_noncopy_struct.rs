@@ -21,10 +21,9 @@ pub struct NonCopy {
 }
 impl NonCopy {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonCopy>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, data)),
-            ((field_ptr!(_a0, data)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), data)).bind_rvalue(),),
         );
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });
     }

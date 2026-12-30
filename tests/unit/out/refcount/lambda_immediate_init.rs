@@ -91,7 +91,7 @@ fn main_0() -> i32 {
     let mut c: i32 = ({
         lambda!(
             {
-                let a: Ptr<i32> = a.as_pointer();
+                let a: LvalueRef<i32> = <LvalueRef<i32>>::bind(a.as_pointer());
             },
             || -> i32 {
                 a.with_mut(|__v| __v.postfix_inc());

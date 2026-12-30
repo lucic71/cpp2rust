@@ -8,13 +8,14 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn first_0(u: LvalueRef<Const<Option<Box<CxxVector<u8>>>>>) -> *mut u8 {
-    let u = (u.as_ptr() as *const Option<Box<CxxVector<u8>>>);
     return CxxVector::data(
-        ((*(u).bind_lvalue_const().as_const_ptr())
-            .as_deref()
-            .map_or(::std::ptr::null_mut(), |v| {
-                v as *const CxxVector<u8> as *mut CxxVector<u8>
-            }))
+        ((*(u.as_ptr() as *const Option<Box<CxxVector<u8>>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .as_deref()
+        .map_or(::std::ptr::null_mut(), |v| {
+            v as *const CxxVector<u8> as *mut CxxVector<u8>
+        }))
         .bind_lvalue(),
     );
 }
@@ -43,9 +44,14 @@ unsafe fn main_0() -> i32 {
         .bind_lvalue(),
     );
     (*p.offset((2) as isize)) = 1_u8;
-    (*first_0(LvalueRef::bind(&v)).offset((0) as isize)) = 5_u8;
+    (*first_0(<LvalueRef<Const<Option<Box<CxxVector<u8>>>>>>::bind(&v)).offset((0) as isize)) =
+        5_u8;
     assert!((((*p.offset((0) as isize)) as i32) == (5)));
-    assert!((((*first_0(LvalueRef::bind(&v),).offset((2) as isize)) as i32) == (1)));
+    assert!(
+        (((*first_0(<LvalueRef<Const<Option<Box<CxxVector<u8>>>>>>::bind(&v),).offset((2) as isize))
+            as i32)
+            == (1))
+    );
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

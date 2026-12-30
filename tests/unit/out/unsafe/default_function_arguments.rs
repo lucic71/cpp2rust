@@ -34,7 +34,6 @@ pub unsafe fn lazy_4(mut x: i32) -> i32 {
     return x;
 }
 pub unsafe fn by_ref_5(b: LvalueRef<Const<Bar>>) -> i32 {
-    let b = (b.as_ptr() as *const Bar);
     return (*b).v;
 }
 pub static mut global_bar_6: std::cell::LazyCell<Bar> = std::cell::LazyCell::new(|| unsafe {
@@ -45,7 +44,6 @@ pub static mut global_bar_6: std::cell::LazyCell<Bar> = std::cell::LazyCell::new
     }
 });
 pub unsafe fn by_global_ref_7(b: LvalueRef<Const<Bar>>) -> i32 {
-    let b = (b.as_ptr() as *const Bar);
     return (*b).v;
 }
 pub unsafe fn shifted_8(mut x: i32, mut y: i32) -> i32 {
@@ -123,7 +121,7 @@ unsafe fn main_0() -> i32 {
         )
     };
     assert!(
-        ((by_global_ref_7(LvalueRef::bind(
+        ((by_global_ref_7(<LvalueRef<Const<Bar>>>::bind(
             &(*std::cell::LazyCell::force_mut(&mut *&raw mut global_bar_6))
         ),)) == (9))
     );

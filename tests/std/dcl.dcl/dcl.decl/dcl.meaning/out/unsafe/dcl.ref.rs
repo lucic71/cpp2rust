@@ -10,10 +10,10 @@ use std::rc::Rc;
 pub unsafe fn test_0() {
     let mut x: i32 = 1;
     let mut y: i32 = 2;
-    let alias: *mut i32 = &mut x;
+    let mut alias: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
     (*alias) = y;
     assert!(((x) == (2)));
-    assert!(((alias) == (&mut x as *mut i32)));
+    assert!(((alias.as_ptr() as *mut i32) == (&mut x as *mut i32)));
     y = 9;
     assert!(((*alias) == (2)));
 }
@@ -21,47 +21,44 @@ pub unsafe fn test_1() {
     let mut x: i32 = 1;
     let mut y: i32 = 2;
     let mut pointer: *mut i32 = (&mut x as *mut i32);
-    let alias: *mut *mut i32 = &mut pointer;
+    let mut alias: LvalueRef<*mut i32> = <LvalueRef<*mut i32>>::bind(&mut pointer);
     (*alias) = (&mut y as *mut i32);
     assert!(((pointer) == (&mut y as *mut i32)));
     (*(*alias)) = 7;
     assert!(((y) == (7)));
     assert!(((x) == (1)));
 }
-pub unsafe fn assign_through_2(target: LvalueRef<i32>, mut value: i32) {
-    let target = (target.as_ptr() as *mut i32);
+pub unsafe fn assign_through_2(mut target: LvalueRef<i32>, mut value: i32) {
     (*target) = value;
 }
-pub unsafe fn as_lvalue_reference_3(target: LvalueRef<i32>) -> LvalueRef<i32> {
-    let target = (target.as_ptr() as *mut i32);
-    return LvalueRef::bind(target);
+pub unsafe fn as_lvalue_reference_3(mut target: LvalueRef<i32>) -> LvalueRef<i32> {
+    return (target).bind_lvalue();
 }
 pub unsafe fn test_4() {
     let mut x: i32 = 1;
-    assign_through_2(LvalueRef::bind(&mut x), 5);
+    assign_through_2(<LvalueRef<i32>>::bind(&mut x), 5);
     assert!(((x) == (5)));
-    let lvalue_of_lvalue: *mut i32 = &mut x;
-    let rvalue_of_lvalue: *mut i32 = &mut x;
-    let lvalue_of_rvalue: *mut i32 = &mut x;
+    let mut lvalue_of_lvalue: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
+    let mut rvalue_of_lvalue: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
+    let mut lvalue_of_rvalue: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
     (*lvalue_of_lvalue) = 6;
     assert!(((x) == (6)));
     (*rvalue_of_lvalue) = 7;
     assert!(((x) == (7)));
     (*lvalue_of_rvalue) = 8;
     assert!(((x) == (8)));
-    assert!(((lvalue_of_lvalue) == (&mut x as *mut i32)));
-    assert!(((rvalue_of_lvalue) == (&mut x as *mut i32)));
-    assert!(((lvalue_of_rvalue) == (&mut x as *mut i32)));
-    (*((as_lvalue_reference_3(LvalueRef::bind(&mut x))).as_ptr() as *mut i32)) = 9;
+    assert!(((lvalue_of_lvalue.as_ptr() as *mut i32) == (&mut x as *mut i32)));
+    assert!(((rvalue_of_lvalue.as_ptr() as *mut i32) == (&mut x as *mut i32)));
+    assert!(((lvalue_of_rvalue.as_ptr() as *mut i32) == (&mut x as *mut i32)));
+    (*((as_lvalue_reference_3(<LvalueRef<i32>>::bind(&mut x))).as_ptr() as *mut i32)) = 9;
     assert!(((x) == (9)));
 }
-pub unsafe fn take_5(value: RvalueRef<i32>) -> i32 {
-    let value = (value.as_ptr() as *mut i32);
+pub unsafe fn take_5(mut value: RvalueRef<i32>) -> i32 {
     return (*value);
 }
 pub unsafe fn test_6() {
     let mut x: i32 = 4;
-    assert!(((take_5(RvalueRef::bind(&mut x),)) == (4)));
+    assert!(((take_5(<RvalueRef<i32>>::bind(&mut x),)) == (4)));
     {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         assert!(

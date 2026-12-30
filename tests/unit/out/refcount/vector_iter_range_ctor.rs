@@ -58,12 +58,10 @@ pub struct Observer {
 }
 impl Observer {
     pub fn constructor_1(this: Ptr<Self>, c: LvalueRef<Counter>) {
-        let c = c.as_pointer();
         field!(this, seen).write(field!(c, hits).with_mut(|__v| __v.postfix_inc()));
         field!(this, mutated).write(true);
     }
     pub fn constructor_2(this: Ptr<Self>, c: LvalueRef<Const<Counter>>) {
-        let c = c.as_pointer();
         field!(this, seen).write(c.with(|__s| __s.hits));
         field!(this, mutated).write(false);
     }
@@ -81,13 +79,11 @@ pub struct Entry {
 }
 impl Entry {
     pub fn constructor_1(this: Ptr<Self>, e: LvalueRef<CxxPair<i32, i32>>) {
-        let e = e.as_pointer();
         field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(true);
         field!(e, second).with_mut(|__v| __v.postfix_inc());
     }
     pub fn constructor_2(this: Ptr<Self>, e: LvalueRef<Const<CxxPair<i32, i32>>>) {
-        let e = e.as_pointer();
         field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(false);
     }
@@ -615,7 +611,8 @@ fn main_0() -> i32 {
                 } == 31))
         )
     };
-    let cm: Ptr<Map<i32, CxxPair<i32, i32>>> = m.as_pointer();
+    let cm: LvalueRef<Const<Map<i32, CxxPair<i32, i32>>>> =
+        <LvalueRef<Const<Map<i32, CxxPair<i32, i32>>>>>::bind(m.as_pointer());
     object!(v12, (CxxVector<Entry>), |v12| {
         temporary!(__tmp_33: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_34: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -628,14 +625,16 @@ fn main_0() -> i32 {
                 ParameterObject::bind(__pos.as_pointer()),
                 (temporary!(
                     __tmp_33,
-                    (__tmp_33.as_pointer())
-                        .write(Map::begin(((cm).clone()).bind_lvalue_const().as_pointer()))
+                    (__tmp_33.as_pointer()).write(Map::begin(
+                        ((cm.as_pointer()).clone()).bind_lvalue_const().as_pointer()
+                    ))
                 ))
                 .bind_parameter_object(),
                 (temporary!(
                     __tmp_34,
-                    (__tmp_34.as_pointer())
-                        .write(Map::end(((cm).clone()).bind_lvalue_const().as_pointer()))
+                    (__tmp_34.as_pointer()).write(Map::end(
+                        ((cm.as_pointer()).clone()).bind_lvalue_const().as_pointer()
+                    ))
                 ))
                 .bind_parameter_object(),
             );
@@ -664,62 +663,65 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<i32>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         Degrees::constructor_1(__return.clone(), (args.read()));
     }
 }
 impl Constructor<(LvalueRef<Counter>,)> for Observer {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Counter>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Observer::constructor_1(__return.clone(), LvalueRef::bind((args).clone()));
+        Observer::constructor_1(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Counter>>,)> for Observer {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Counter>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Observer::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
+        Observer::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Entry {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Entry::constructor_1(__return.clone(), LvalueRef::bind((args).clone()));
+        Entry::constructor_1(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<CxxPair<i32, i32>>>,)> for Entry {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<CxxPair<i32, i32>>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Entry::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
+        Entry::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl ConversionFunction<i64> for Reading {
     fn convert(__return: Ptr<i64>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_i64(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_i64(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Observer {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Entry {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

@@ -11,12 +11,12 @@ fn t4() -> Vec<libc::c_char> {
     vec![0]
 }
 
-fn t5() -> *mut libc::c_char {
-    ::std::ptr::null_mut()
+fn t5() -> LvalueRef<libc::c_char> {
+    Default::default()
 }
 
-fn t6() -> *const libc::c_char {
-    ::std::ptr::null()
+fn t6() -> LvalueRef<Const<libc::c_char>> {
+    Default::default()
 }
 
 fn t3() -> usize {
@@ -137,7 +137,9 @@ unsafe fn f14(
 }
 unsafe fn f15(ret: *mut RandomAccessIterator<libc::c_char>, a0: LvalueRef<Vec<libc::c_char>>) {
     let __s = &mut *a0.as_ptr();
-    ret.write(RandomAccessIterator::Vec(__s.as_mut_ptr().add(__s.len() - 1)))
+    ret.write(RandomAccessIterator::Vec(
+        __s.as_mut_ptr().add(__s.len() - 1),
+    ))
 }
 unsafe fn f16(a0: LvalueRef<Const<Vec<libc::c_char>>>, a1: *const libc::c_char) -> usize {
     match (&*a0.as_const_ptr()).iter().rposition(|&c| {

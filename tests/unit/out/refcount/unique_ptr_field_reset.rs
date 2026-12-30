@@ -36,9 +36,8 @@ impl Holder {
             .write(((p).clone()).to_owned_opt());
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, data)).write(
-            (field_ptr!(_a0, data))
+            (field_ptr!(_a0.as_pointer(), data))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),

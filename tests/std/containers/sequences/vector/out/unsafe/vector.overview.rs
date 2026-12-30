@@ -96,8 +96,9 @@ pub unsafe fn test_4() {
         )))
             .bind_parameter_object(),)
     ));
-    let r: *mut i32 =
-        &mut (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr() as *mut i32));
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(
+        &mut (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr() as *mut i32)),
+    );
     (*r) = 8;
     assert!(((CxxVector::element((&mut v).bind_lvalue(), (1_usize)).read()) == (8)));
     (*((CxxVector::element((&mut v).bind_lvalue(), (1_usize))).as_ptr() as *mut i32)) = 9;
@@ -115,8 +116,9 @@ pub unsafe fn test_5() {
         )))
             .bind_parameter_object(),)
     ));
-    let r: *const i32 =
-        &(*((CxxVector::element((&mut v).bind_lvalue(), (2_usize))).as_ptr() as *mut i32));
+    let r: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+        &(*((CxxVector::element((&mut v).bind_lvalue(), (2_usize))).as_ptr() as *mut i32)),
+    );
     assert!(((*r) == (3)));
     (*((CxxVector::element((&mut v).bind_lvalue(), (2_usize))).as_ptr() as *mut i32)) = 6;
     assert!(((*r) == (6)));

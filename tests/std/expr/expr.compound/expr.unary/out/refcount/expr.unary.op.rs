@@ -49,7 +49,6 @@ impl p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember {
         >,
         mut amount: i32,
     ) -> i32 {
-        let self_ = self_.as_pointer();
         return ({ self_.with(|__s| __s.base) } + { amount });
     }
 }
@@ -73,9 +72,27 @@ pub fn test_3() {
         Rc::new(RefCell::new(
             p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember { base: 3 },
         ));
-    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 4,) }) == 7));
+    assert!(
+        (({
+            function_pointer.call(
+                <LvalueRef<
+                    Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
+                >>::bind(object.as_pointer()),
+                4,
+            )
+        }) == 7)
+    );
     (*object.borrow_mut()).base = 5;
-    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 1,) }) == 6));
+    assert!(
+        (({
+            function_pointer.call(
+                <LvalueRef<
+                    Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
+                >>::bind(object.as_pointer()),
+                1,
+            )
+        }) == 6)
+    );
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]

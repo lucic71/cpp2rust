@@ -28,13 +28,11 @@ impl Movable {
         field!(this, y).write(y);
     }
     pub fn constructor_2(this: Ptr<Self>, other: LvalueRef<Const<Movable>>) {
-        let other = other.as_pointer();
         field!(this, x).write(other.with(|__s| __s.x));
         field!(this, y).write(other.with(|__s| __s.y));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, other: RvalueRef<Movable>) {
-        let other = other.as_pointer();
         field!(this, x).write(other.with(|__s| __s.x));
         field!(this, y).write(other.with(|__s| __s.y));
         field!(other, x).write(0);
@@ -72,14 +70,13 @@ impl Holder {
         return;
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, xs)),
-            ((field_ptr!(_a0, xs)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), xs)).bind_rvalue(),),
         );
         Constructor::construct(
             (field_ptr!(this, ys)),
-            ((field_ptr!(_a0, ys)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), ys)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -95,7 +92,7 @@ fn main_0() -> i32 {
     object!(m, Movable::constructor_1(3, 4));
     object!(
         __decomp_2,
-        Movable::constructor_3(RvalueRef::bind(m.as_pointer()))
+        Movable::constructor_3(<RvalueRef<Movable>>::bind(m.as_pointer()))
     );
     assert!((moves_1.with(|rc| *rc.borrow()) == 1));
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));

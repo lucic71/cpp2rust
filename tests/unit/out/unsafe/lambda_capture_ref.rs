@@ -26,7 +26,7 @@ unsafe fn main_0() -> i32 {
     let mut base: i32 = 10;
     let mut add_base: FnPtr<fn(i32) -> i32> = lambda!(
         {
-            let base: *mut i32 = &mut base;
+            let base: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut base);
         },
         |mut x: i32| -> i32 {
             return ((x) + (*base));
@@ -38,7 +38,7 @@ unsafe fn main_0() -> i32 {
     let mut s: S = S { x: 1, y: 2 };
     let mut sum: FnPtr<fn() -> i32> = lambda!(
         {
-            let s: *mut S = &mut s;
+            let s: LvalueRef<S> = <LvalueRef<S>>::bind(&mut s);
         },
         || -> i32 {
             return (((*s).x) + ((*s).y));
@@ -50,7 +50,7 @@ unsafe fn main_0() -> i32 {
     let mut counter: i32 = 0;
     let mut bump: FnPtr<fn()> = lambda!(
         {
-            let counter: *mut i32 = &mut counter;
+            let counter: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut counter);
         },
         || {
             (*counter).postfix_inc();
@@ -76,7 +76,7 @@ unsafe fn main_0() -> i32 {
     let mut total: i32 = 0;
     let mut add: FnPtr<fn(i32)> = lambda!(
         {
-            let t: *mut i32 = &mut total;
+            let t: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut total);
         },
         |mut x: i32| {
             (*t) += x;
@@ -87,7 +87,7 @@ unsafe fn main_0() -> i32 {
     assert!(((total) == (5)));
     let mut set_y: FnPtr<fn(i32)> = lambda!(
         {
-            let y: *mut i32 = &mut s.y;
+            let y: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut s.y);
         },
         |mut v: i32| {
             (*y) = v;

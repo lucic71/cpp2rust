@@ -28,7 +28,7 @@ pub fn convert_without_rhs_0() {
     c = arr2[(p1.read()) as usize];
     let mut p2: Ptr<i32> = (x.as_pointer());
     p2.write(1);
-    let r: Ptr<i32> = x.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     r.write(1);
 }
 pub fn convert_with_rhs_1() {
@@ -40,7 +40,7 @@ pub fn convert_with_rhs_1() {
     (*arr.borrow_mut())[(y) as usize] = (y + 1);
     (*arr.borrow_mut())[(*x.borrow()) as usize] = ((*x.borrow()) + 1);
     (*arr.borrow_mut())[(*x.borrow()) as usize] = { ((*arr.borrow())[(y) as usize] + 1) };
-    let z: Ptr<i32> = x.as_pointer();
+    let z: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     (*x.borrow_mut()) += (z.read());
     y += (z.read());
     let mut p: Ptr<i32> = (x.as_pointer());

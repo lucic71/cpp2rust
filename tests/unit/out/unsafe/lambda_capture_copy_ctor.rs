@@ -20,12 +20,10 @@ impl Counted {
         this.write(<Self as Default>::default());
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<Counted>>) {
-        let o = (o.as_ptr() as *const Counted);
         (&raw mut (*this).copies).write((((*o).copies) + (1)));
         (&raw mut (*this).moves).write((*o).moves);
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<Counted>) {
-        let o = (o.as_ptr() as *mut Counted);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<Counted>) {
         (&raw mut (*this).copies).write((*o).copies);
         (&raw mut (*this).moves).write((((*o).moves) + (1)));
     }
@@ -53,11 +51,9 @@ impl Dropped {
         this.write(<Self as Default>::default());
     }
     pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Dropped>>) {
-        let _a0 = (_a0.as_ptr() as *const Dropped);
         (&raw mut (*this).__empty).write(0);
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Dropped>) {
-        let _a0 = (_a0.as_ptr() as *mut Dropped);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Dropped>) {
         (&raw mut (*this).__empty).write(0);
     }
 }
@@ -86,7 +82,7 @@ unsafe fn main_0() -> i32 {
             #[move_constructor(Counted::constructor_3)]
             let c: Counted = {
                 let mut __v: Counted = ZeroInitialization::zero_init();
-                Counted::constructor_2(&raw mut __v, LvalueRef::bind(&c));
+                Counted::constructor_2(&raw mut __v, <LvalueRef<Const<Counted>>>::bind(&c));
                 __v
             };
         },
@@ -110,12 +106,12 @@ unsafe fn main_0() -> i32 {
                     #[move_constructor(Counted::constructor_3)]
                     let c: Counted = {
                         let mut __v: Counted = ZeroInitialization::zero_init();
-                        Counted::constructor_2(&raw mut __v, LvalueRef::bind(&c));
+                        Counted::constructor_2(&raw mut __v, <LvalueRef<Const<Counted>>>::bind(&c));
                         __v
                     };
                 },
                 |__return: *mut Counted| {
-                    Counted::constructor_2(__return, LvalueRef::bind(&c));
+                    Counted::constructor_2(__return, <LvalueRef<Const<Counted>>>::bind(&c));
                     return;
                 }
             )
@@ -134,7 +130,7 @@ unsafe fn main_0() -> i32 {
                 for __tmp_1 in 0..2 {
                     Counted::constructor_2(
                         &raw mut (*&raw mut __v)[__tmp_1],
-                        LvalueRef::bind(&arr[(__tmp_1)]),
+                        <LvalueRef<Const<Counted>>>::bind(&arr[(__tmp_1)]),
                     );
                 }
                 __v

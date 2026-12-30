@@ -29,16 +29,13 @@ impl Counted {
         (&raw mut (*this).value).write(v);
     }
     pub unsafe fn constructor_2(this: *mut Self, other: LvalueRef<Const<Counted>>) {
-        let other = (other.as_ptr() as *const Counted);
         (&raw mut (*this).value).write((((*other).value) + (100)));
     }
 }
 pub unsafe fn twice_0(v: LvalueRef<Const<i64>>) -> i64 {
-    let v = (v.as_ptr() as *const i64);
     return ((*v) * (2_i64));
 }
 pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
-    let p = (p.as_ptr() as *const Pair);
     return (((*p).first) + ((*p).second));
 }
 pub fn main() {
@@ -129,7 +126,7 @@ unsafe fn main_0() -> i32 {
         )
     };
     assert!(
-        ((sum_1(LvalueRef::bind(
+        ((sum_1(<LvalueRef<Const<Pair>>>::bind(
             &(*({
                 a = 7;
                 &mut p1

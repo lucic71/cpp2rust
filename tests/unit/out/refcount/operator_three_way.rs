@@ -22,7 +22,6 @@ impl S {
         o: LvalueRef<Const<S>>,
     ) -> libcc2rs::StrongOrdering {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         if ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }) {
             return (*(libcc2rs::strong_ordering_less())
                 .as_pointer()
@@ -42,7 +41,6 @@ impl S {
     }
     pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
     }
 }
@@ -58,7 +56,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_cmp(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
         ))
@@ -68,7 +66,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_cmp(
                     LvalueRef::bind(b.as_pointer()),
-                    LvalueRef::bind(a.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(a.as_pointer()),
                 )
             })
         ))
@@ -78,7 +76,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_cmp(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
         ))
@@ -88,7 +86,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_cmp(
                     LvalueRef::bind(b.as_pointer()),
-                    LvalueRef::bind(a.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(a.as_pointer()),
                 )
             })
         ))
@@ -97,7 +95,7 @@ fn main_0() -> i32 {
         (!({
             S::operator_eq(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(b.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(b.as_pointer()),
             )
         }))
     );
@@ -107,7 +105,7 @@ fn main_0() -> i32 {
                 ({
                     S::operator_cmp(
                         LvalueRef::bind(a.as_pointer()),
-                        LvalueRef::bind(b.as_pointer()),
+                        <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                     )
                 }),
             );

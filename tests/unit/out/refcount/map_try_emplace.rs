@@ -35,12 +35,10 @@ impl Item {
         (*made_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, other: LvalueRef<Const<Item>>) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         (*copies_2.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_4(this: Ptr<Self>, other: RvalueRef<Item>) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         (*moves_3.with(Value::clone).borrow_mut()).prefix_inc();
         field!(other, value).write(-1_i32);
@@ -52,9 +50,8 @@ impl Default for Item {
     }
 }
 pub fn argument_4(item: LvalueRef<Item>) -> LvalueRef<Item> {
-    let item = item.as_pointer();
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((item).clone());
+    return ((item).clone()).bind_lvalue();
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -70,7 +67,6 @@ impl RefItem {
         this.write(<Self as Default>::default());
     }
     pub fn constructor_2(this: Ptr<Self>, counter: LvalueRef<i32>, mut amount: i32) {
-        let counter = counter.as_pointer();
         field!(this, value).write({
             {
                 counter.with_mut(|__v| *__v = *__v + amount)
@@ -86,9 +82,8 @@ impl Default for RefItem {
     }
 }
 pub fn reference_5(counter: LvalueRef<i32>) -> LvalueRef<i32> {
-    let counter = counter.as_pointer();
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((counter).clone());
+    return ((counter).clone()).bind_lvalue();
 }
 thread_local!(
     pub static global_map_6: Value<Map<i32, CxxPair<i32, i32>>> = {
@@ -467,9 +462,10 @@ fn main_0() -> i32 {
         hit,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |hit| {
-            let __args = (<LvalueRef<Item>>::bind(
-                ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
-            ),);
+            let __args = (
+                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
+                    .bind_lvalue(),
+            );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
             let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
@@ -515,9 +511,10 @@ fn main_0() -> i32 {
         move_hit,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |move_hit| {
-            let __args = (<RvalueRef<Item>>::bind(
-                ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
-            ),);
+            let __args = (
+                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
+                    .bind_rvalue(),
+            );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
             let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
@@ -550,9 +547,10 @@ fn main_0() -> i32 {
         copied,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |copied| {
-            let __args = (<LvalueRef<Item>>::bind(
-                ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
-            ),);
+            let __args = (
+                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
+                    .bind_lvalue(),
+            );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
             let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
@@ -599,9 +597,10 @@ fn main_0() -> i32 {
         moved,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |moved| {
-            let __args = (<RvalueRef<Item>>::bind(
-                ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
-            ),);
+            let __args = (
+                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
+                    .bind_rvalue(),
+            );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
             let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
@@ -685,9 +684,8 @@ fn main_0() -> i32 {
             temporary!(__tmp_9: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
                 let __args = (
-                    <LvalueRef<i32>>::bind(
-                        ({ reference_5(LvalueRef::bind(counter.as_pointer())) }).as_pointer(),
-                    ),
+                    (({ reference_5(<LvalueRef<i32>>::bind(counter.as_pointer())) }).clone())
+                        .bind_lvalue(),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_9 = Rc::new(RefCell::new(2)))),
                 );
                 let __map = (refs.as_pointer()).bind_lvalue().as_pointer();
@@ -723,9 +721,8 @@ fn main_0() -> i32 {
             temporary!(__tmp_10: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
                 let __args = (
-                    <LvalueRef<i32>>::bind(
-                        ({ reference_5(LvalueRef::bind(counter.as_pointer())) }).as_pointer(),
-                    ),
+                    (({ reference_5(<LvalueRef<i32>>::bind(counter.as_pointer())) }).clone())
+                        .bind_lvalue(),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_10 = Rc::new(RefCell::new(2)))),
                 );
                 let __map = (refs.as_pointer()).bind_lvalue().as_pointer();
@@ -902,12 +899,10 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: Ptr<Self>,
+        mut p: Ptr<Self>,
         __args: (RvalueRef<i32>,),
     ) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Item::constructor_2(__p.clone(), (args.read()));
@@ -924,15 +919,16 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: Ptr<Self>,
+        mut p: Ptr<Self>,
         __args: (LvalueRef<Self>,),
     ) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            Item::constructor_3(__p.clone(), LvalueRef::bind((args).clone()));
+            Item::constructor_3(
+                __p.clone(),
+                ((args.as_pointer()).clone()).bind_lvalue_const(),
+            );
             __p
         });
     }
@@ -946,15 +942,13 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: Ptr<Self>,
+        mut p: Ptr<Self>,
         __args: (RvalueRef<Self>,),
     ) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            Item::constructor_4(__p.clone(), RvalueRef::bind((args).clone()));
+            Item::constructor_4(__p.clone(), ((args.as_pointer()).clone()).bind_rvalue());
             __p
         });
     }
@@ -968,18 +962,15 @@ impl
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: Ptr<Self>,
+        mut p: Ptr<Self>,
         __args: (LvalueRef<i32>, RvalueRef<i32>),
     ) {
         let (args_2, args_3) = __args;
-        let a = a.as_pointer();
-        let args_2 = args_2.as_pointer();
-        let args_3 = args_3.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             RefItem::constructor_2(
                 __p.clone(),
-                LvalueRef::bind((args_2).clone()),
+                ((args_2.as_pointer()).clone()).bind_lvalue(),
                 (args_3.read()),
             );
             __p

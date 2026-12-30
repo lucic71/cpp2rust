@@ -6,9 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn foo_0(a0: ParameterObject<RandomAccessIterator<i32>>) {
-    let a0 = a0.as_pointer();
-}
+pub fn foo_0(a0: ParameterObject<RandomAccessIterator<i32>>) {}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());

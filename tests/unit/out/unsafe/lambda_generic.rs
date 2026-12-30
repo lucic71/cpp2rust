@@ -45,7 +45,7 @@ unsafe fn main_0() -> i32 {
     let mut accumulate: FnPtr<Generic> = lambda!(
         Generic,
         {
-            let total: *mut i32 = &mut total;
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut total);
         },
         |mut x: i32, mut y: i32| {
             (*total) += ((x) * (y));

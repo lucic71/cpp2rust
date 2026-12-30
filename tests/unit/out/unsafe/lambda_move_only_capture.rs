@@ -16,8 +16,7 @@ impl Owner {
     pub unsafe fn constructor_1(this: *mut Self, mut v: i32) {
         (&raw mut (*this).p).write((Box::leak(Box::new(v)) as *mut i32));
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<Owner>) {
-        let o = (o.as_ptr() as *mut Owner);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<Owner>) {
         (&raw mut (*this).p).write((*o).p);
         (*o).p = std::ptr::null_mut();
     }
@@ -28,7 +27,7 @@ impl Owner {
                 #[move_constructor(Owner::constructor_3)]
                 let self_: Owner = {
                     let mut __v: Owner = ZeroInitialization::zero_init();
-                    Owner::constructor_3(&raw mut __v, RvalueRef::bind(&mut (*this)));
+                    Owner::constructor_3(&raw mut __v, <RvalueRef<Owner>>::bind(&mut (*this)));
                     __v
                 };
             },
@@ -62,7 +61,7 @@ unsafe fn main_0() -> i32 {
             #[move_constructor(Owner::constructor_3)]
             let h: Owner = {
                 let mut __v: Owner = ZeroInitialization::zero_init();
-                Owner::constructor_3(&raw mut __v, RvalueRef::bind(&mut o));
+                Owner::constructor_3(&raw mut __v, <RvalueRef<Owner>>::bind(&mut o));
                 __v
             };
         },
@@ -85,7 +84,7 @@ unsafe fn main_0() -> i32 {
                 Owner::constructor_1(&raw mut __v, 7);
                 __v
             };
-            let total: *mut i32 = &mut total;
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut total);
         },
         || {
             (*total) += (*h.p);

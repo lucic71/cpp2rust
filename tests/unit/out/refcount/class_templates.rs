@@ -28,9 +28,7 @@ impl MyContainer_int_ {
     }
     pub fn back_4(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(
-            (CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).as_pointer(),
-        );
+        return ((CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).clone()).bind_lvalue();
     }
     pub fn pop_back(this: LvalueRef<Self>) {
         let this = this.as_pointer();
@@ -39,17 +37,15 @@ impl MyContainer_int_ {
     }
     pub fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<i32>>) {
         let this = this.as_pointer();
-        let item = item.as_pointer();
         CxxVector::push_back(
             (field_ptr!(this, vec_)).bind_lvalue(),
-            ((item).clone()).bind_lvalue_const(),
+            ((item.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_int_>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, vec_)),
-            ((field_ptr!(_a0, vec_)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -78,9 +74,7 @@ impl MyContainer_char_ {
     }
     pub fn back_4(this: LvalueRef<Self>) -> LvalueRef<i8> {
         let this = this.as_pointer();
-        return LvalueRef::bind(
-            (CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).as_pointer(),
-        );
+        return ((CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).clone()).bind_lvalue();
     }
     pub fn pop_back(this: LvalueRef<Self>) {
         let this = this.as_pointer();
@@ -89,17 +83,15 @@ impl MyContainer_char_ {
     }
     pub fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<i8>>) {
         let this = this.as_pointer();
-        let item = item.as_pointer();
         CxxVector::push_back(
             (field_ptr!(this, vec_)).bind_lvalue(),
-            ((item).clone()).bind_lvalue_const(),
+            ((item.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_char_>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, vec_)),
-            ((field_ptr!(_a0, vec_)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -128,9 +120,7 @@ impl MyContainer_float_ {
     }
     pub fn back_4(this: LvalueRef<Self>) -> LvalueRef<f32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(
-            (CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).as_pointer(),
-        );
+        return ((CxxVector::back((field_ptr!(this, vec_)).bind_lvalue())).clone()).bind_lvalue();
     }
     pub fn pop_back(this: LvalueRef<Self>) {
         let this = this.as_pointer();
@@ -139,17 +129,15 @@ impl MyContainer_float_ {
     }
     pub fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<f32>>) {
         let this = this.as_pointer();
-        let item = item.as_pointer();
         CxxVector::push_back(
             (field_ptr!(this, vec_)).bind_lvalue(),
-            ((item).clone()).bind_lvalue_const(),
+            ((item.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_float_>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, vec_)),
-            ((field_ptr!(_a0, vec_)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -429,7 +417,6 @@ fn main_0() -> i32 {
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

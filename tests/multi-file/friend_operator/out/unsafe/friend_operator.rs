@@ -28,69 +28,76 @@ unsafe fn main_0() -> i32 {
     let mut s3: S = S { a: 1, b: 3 };
     assert!(
         ({
-            let _x: *const S = &s1;
-            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s2))
+            let _x: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s1);
+            operator_eq_0(_x, <LvalueRef<Const<S>>>::bind(&s2))
         })
     );
     assert!(
         ({
-            let _x: *const S = &s1;
-            operator_ne_1(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            let _x: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s1);
+            operator_ne_1(_x, <LvalueRef<Const<S>>>::bind(&s3))
         })
     );
     assert!(
         (!({
-            let _x: *const S = &s1;
-            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            let _x: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s1);
+            operator_eq_0(_x, <LvalueRef<Const<S>>>::bind(&s3))
         }))
     );
     assert!(
         ({
-            let _x: *const S = &s1;
-            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            let _x: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s1);
+            operator_lt_2(_x, <LvalueRef<Const<S>>>::bind(&s3))
         })
     );
     assert!(
         (!({
-            let _x: *const S = &s3;
-            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s1))
+            let _x: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s3);
+            operator_lt_2(_x, <LvalueRef<Const<S>>>::bind(&s1))
         }))
     );
-    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s3),)) == (-1_i32)));
-    assert!(((compare_3(LvalueRef::bind(&s3), LvalueRef::bind(&s1),)) == (1)));
-    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s2),)) == (0)));
+    assert!(
+        ((compare_3(
+            <LvalueRef<Const<S>>>::bind(&s1),
+            <LvalueRef<Const<S>>>::bind(&s3),
+        )) == (-1_i32))
+    );
+    assert!(
+        ((compare_3(
+            <LvalueRef<Const<S>>>::bind(&s3),
+            <LvalueRef<Const<S>>>::bind(&s1),
+        )) == (1))
+    );
+    assert!(
+        ((compare_3(
+            <LvalueRef<Const<S>>>::bind(&s1),
+            <LvalueRef<Const<S>>>::bind(&s2),
+        )) == (0))
+    );
     return 0;
 }
 pub unsafe fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = (x.as_ptr() as *const S);
-    let y = (y.as_ptr() as *const S);
     return (((*x).a) == ((*y).a)) && (((*x).b) == ((*y).b));
 }
 pub unsafe fn operator_ne_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = (x.as_ptr() as *const S);
-    let y = (y.as_ptr() as *const S);
     return !({
-        let _x: *const S = x;
-        operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(y))
+        let _x: LvalueRef<Const<S>> = (x).bind_lvalue_const();
+        operator_eq_0(_x, (y).bind_lvalue_const())
     });
 }
 pub unsafe fn operator_lt_2(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = (x.as_ptr() as *const S);
-    let y = (y.as_ptr() as *const S);
     return (((*x).a) < ((*y).a)) || ((((*x).a) == ((*y).a)) && (((*x).b) < ((*y).b)));
 }
 pub unsafe fn compare_3(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> i32 {
-    let x = (x.as_ptr() as *const S);
-    let y = (y.as_ptr() as *const S);
     if ({
-        let _x: *const S = x;
-        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(y))
+        let _x: LvalueRef<Const<S>> = (x).bind_lvalue_const();
+        operator_lt_2(_x, (y).bind_lvalue_const())
     }) {
         return -1_i32;
     }
     if ({
-        let _x: *const S = y;
-        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(x))
+        let _x: LvalueRef<Const<S>> = (y).bind_lvalue_const();
+        operator_lt_2(_x, (x).bind_lvalue_const())
     }) {
         return 1;
     }

@@ -41,7 +41,7 @@ impl S {
     }
     pub fn returns_this_reference(this: LvalueRef<Self>) -> LvalueRef<S> {
         let this = this.as_pointer();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<S>>::bind((this).clone());
     }
     pub fn returns_this_pointer(this: LvalueRef<Self>) -> Ptr<S> {
         let this = this.as_pointer();
@@ -50,7 +50,7 @@ impl S {
     pub fn inc(this: LvalueRef<Self>) -> LvalueRef<S> {
         let this = this.as_pointer();
         field!(this, a_).with_mut(|__v| __v.postfix_inc());
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<S>>::bind((this).clone());
     }
     pub fn set_from_this(this: LvalueRef<Self>) {
         let this = this.as_pointer();
@@ -74,7 +74,7 @@ impl S {
     }
     pub fn cref(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<S>> {
         let this = this.as_pointer();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Const<S>>>::bind((this).clone());
     }
     pub fn is(this: LvalueRef<Const<Self>>, mut o: Ptr<S>) -> bool {
         let this = this.as_pointer();
@@ -138,8 +138,8 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     object!(s, S::constructor_1(1));
-    let ref_: Ptr<S> =
-        ({ S::returns_this_reference(LvalueRef::bind(s.as_pointer())) }).as_pointer();
+    let ref_: LvalueRef<S> =
+        (({ S::returns_this_reference(LvalueRef::bind(s.as_pointer())) }).clone()).bind_lvalue();
     field!(ref_, a_).with_mut(|__v| __v.postfix_inc());
     assert!(({ (*s.borrow()).a_ } == 2));
     let mut ptr: Ptr<S> = ({ S::returns_this_pointer(LvalueRef::bind(s.as_pointer())) });
@@ -167,7 +167,8 @@ fn main_0() -> i32 {
     assert!(({ (*s.borrow()).a_ } == 9));
     object!(d, D::constructor_1(3));
     assert!(({ (*d.borrow()).a_ } == 6));
-    let cr: Ptr<S> = ({ S::cref(LvalueRef::bind(s.as_pointer())) }).as_pointer();
+    let cr: LvalueRef<Const<S>> =
+        (({ S::cref(LvalueRef::bind(s.as_pointer())) }).clone()).bind_lvalue_const();
     assert!((cr.with(|__s| __s.a_) == 9));
     object!(t, S::constructor_1(0));
     assert!(({ S::is(LvalueRef::bind(s.as_pointer()), (s.as_pointer()),) }));

@@ -71,9 +71,9 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let e1: Ptr<i32> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let e1: LvalueRef<i32> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
@@ -85,9 +85,10 @@ fn main_0() -> i32 {
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let e2: Ptr<i32> =
-                        (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                            .as_pointer();
+                    let e2: LvalueRef<Const<i32>> =
+                        ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                            .clone())
+                        .bind_lvalue_const();
                     square += ({ (e1.read()) } * { (e2.read()) });
                 }
             }
@@ -104,9 +105,9 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let e1: Ptr<i32> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let e1: LvalueRef<Const<i32>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue_const();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
@@ -118,9 +119,10 @@ fn main_0() -> i32 {
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let e2: Ptr<i32> =
-                        (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                            .as_pointer();
+                    let e2: LvalueRef<i32> =
+                        ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                            .clone())
+                        .bind_lvalue();
                     square += ({ (e1.read()) } * { (e2.read()) });
                 }
             }
@@ -137,9 +139,9 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let e1: Ptr<i32> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let e1: LvalueRef<i32> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
@@ -151,9 +153,10 @@ fn main_0() -> i32 {
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let e2: Ptr<i32> =
-                        (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                            .as_pointer();
+                    let e2: LvalueRef<i32> =
+                        ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                            .clone())
+                        .bind_lvalue();
                     square += ({ (e1.read()) } * { (e2.read()) });
                 }
             }
@@ -200,23 +203,24 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let row: Ptr<CxxVector<i32>> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let row: LvalueRef<CxxVector<i32>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue();
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2
                     .clone())
-                .write(CxxVector::begin(((row).clone()).bind_lvalue())));
+                .write(CxxVector::begin(((row.as_pointer()).clone()).bind_lvalue())));
                 object!(__end2, (RandomAccessIterator<i32>), |__end2| (__end2
                     .clone())
-                .write(CxxVector::end(((row).clone()).bind_lvalue())));
+                .write(CxxVector::end(((row.as_pointer()).clone()).bind_lvalue())));
                 'loop_: for _ in Iterator::new(
                     (__begin2.as_pointer()).bind_lvalue(),
                     (__end2.as_pointer()).bind_lvalue_const(),
                 ) {
-                    let col: Ptr<i32> =
-                        (Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
-                            .as_pointer();
+                    let col: LvalueRef<i32> =
+                        ((Indirection::indirection((__begin2.as_pointer()).bind_lvalue_const()))
+                            .clone())
+                        .bind_lvalue();
                     square += (col.read());
                 }
             }

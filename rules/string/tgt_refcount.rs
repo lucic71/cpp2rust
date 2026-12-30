@@ -13,12 +13,12 @@ fn t4() -> Vec<i8> {
     vec![0]
 }
 
-fn t5() -> Ptr<i8> {
-    Ptr::null()
+fn t5() -> LvalueRef<i8> {
+    Default::default()
 }
 
-fn t6() -> Ptr<i8> {
-    Ptr::null()
+fn t6() -> LvalueRef<Const<i8>> {
+    Default::default()
 }
 
 fn t7() -> i8 {
@@ -118,7 +118,8 @@ fn f17(ret: Ptr<Vec<i8>>, a0: RvalueRef<Vec<i8>>, a1: Ptr<i8>) {
 }
 
 fn f18(a0: LvalueRef<Const<Vec<i8>>>, a1: Ptr<i8>) -> bool {
-    a0.as_pointer().with(|__v| a1.with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s))
+    a0.as_pointer()
+        .with(|__v| a1.with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s))
 }
 
 fn f21(a0: LvalueRef<Vec<i8>>, a1: usize, a2: i8) -> LvalueRef<Vec<i8>> {
@@ -214,7 +215,10 @@ fn f27(ret: Ptr<Vec<i8>>, a0: LvalueRef<Const<Vec<i8>>>) {
 }
 
 fn f28(ret: Ptr<Vec<i8>>, a0: RvalueRef<Vec<i8>>) {
-    ret.write(a0.as_pointer().with_mut(|__v| std::mem::replace(__v, vec![0])))
+    ret.write(
+        a0.as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
+    )
 }
 
 fn f29(a0: LvalueRef<Vec<i8>>, a1: LvalueRef<Const<Vec<i8>>>) -> LvalueRef<Vec<i8>> {
@@ -225,14 +229,17 @@ fn f29(a0: LvalueRef<Vec<i8>>, a1: LvalueRef<Const<Vec<i8>>>) -> LvalueRef<Vec<i
 }
 
 fn f30(a0: LvalueRef<Vec<i8>>, a1: RvalueRef<Vec<i8>>) -> LvalueRef<Vec<i8>> {
-    let __value: Vec<i8> = a1.as_pointer().with_mut(|__v| std::mem::replace(__v, vec![0]));
+    let __value: Vec<i8> = a1
+        .as_pointer()
+        .with_mut(|__v| std::mem::replace(__v, vec![0]));
     let __this = a0.as_pointer();
     __this.write(__value);
     __this.bind_lvalue()
 }
 
 fn f31(a0: LvalueRef<Const<Vec<i8>>>, a1: Ptr<i8>) -> bool {
-    a0.as_pointer().with(|__v| a1.with_c_str(|__s| __v[..__v.len().saturating_sub(1)] != *__s))
+    a0.as_pointer()
+        .with(|__v| a1.with_c_str(|__s| __v[..__v.len().saturating_sub(1)] != *__s))
 }
 
 fn f32(a0: LvalueRef<Const<Vec<i8>>>, a1: Ptr<i8>, a2: usize) -> usize {

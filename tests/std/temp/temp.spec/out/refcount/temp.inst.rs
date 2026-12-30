@@ -23,7 +23,6 @@ impl p2_reference_does_not_instantiate_Member {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p2_reference_does_not_instantiate_Wrapper_int_>>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, value).write(2);
     }
 }
@@ -49,7 +48,6 @@ impl p2_reference_does_not_instantiate_Holder {
         this: Ptr<Self>,
         _a0: RvalueRef<p2_reference_does_not_instantiate_Holder>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, member).write({ (*_a0.upgrade().deref()).member });
     }
 }

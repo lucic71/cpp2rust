@@ -19,13 +19,9 @@ pub struct Key {
     pub identity: i32,
 }
 pub unsafe fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = (a.as_ptr() as *const Key);
-    let b = (b.as_ptr() as *const Key);
     return (((*a).order) < ((*b).order));
 }
 pub unsafe fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
-    let a = (a.as_ptr() as *const Key);
-    let b = (b.as_ptr() as *const Key);
     return (((*a).identity) == ((*b).identity));
 }
 #[repr(C)]
@@ -60,18 +56,20 @@ unsafe fn main_0() -> i32 {
     };
     ok = ((ok as i32)
         & (({
-            let _a: *const Key = &distinct_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))
+            let _a: LvalueRef<Const<Key>> = <LvalueRef<Const<Key>>>::bind(&distinct_a);
+            operator_eq_2(_a, <LvalueRef<Const<Key>>>::bind(&distinct_b))
         }) as i32))
         != 0;
     object!(distinct, (Map<Key, CxxPair<Key, Mapped>>), |distinct| {
         (distinct).write(Map::new())
     });
-    let a: *mut Mapped = &mut (*(((*(&mut distinct).bind_lvalue().as_ptr())
-        .subscript(&*(&distinct_a).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut a: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut distinct).bind_lvalue().as_ptr())
+            .subscript(&*(&distinct_a).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*a).value = 11;
     object!(
         a_it,
@@ -94,11 +92,13 @@ unsafe fn main_0() -> i32 {
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0)) == (1))
             as i32))
         != 0;
-    let b: *mut Mapped = &mut (*(((*(&mut distinct).bind_lvalue().as_ptr())
-        .subscript(&*(&distinct_b).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut b: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut distinct).bind_lvalue().as_ptr())
+            .subscript(&*(&distinct_b).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*b).value = 22;
     object!(
         b_it,
@@ -115,7 +115,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & ((((*(&mut distinct).bind_lvalue_const().as_const_ptr()).len()) == (2_usize)) as i32))
         != 0;
-    ok = ((ok as i32) & (((a) != (b)) as i32)) != 0;
+    ok = ((ok as i32) & (((a.as_ptr() as *mut Mapped) != (b.as_ptr() as *mut Mapped)) as i32)) != 0;
     ok = ((ok as i32) & (((((*a).value) == (11)) && (((*b).value) == (22))) as i32)) != 0;
     {
         temporary!(__tmp_1: BidirectionalIterator<CxxPair<Key, Mapped>> = ZeroInitialization::zero_init());
@@ -189,8 +189,8 @@ unsafe fn main_0() -> i32 {
     };
     ok = ((ok as i32)
         & (({
-            let _a: *const Key = &distinct_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))
+            let _a: LvalueRef<Const<Key>> = <LvalueRef<Const<Key>>>::bind(&distinct_a);
+            operator_eq_2(_a, <LvalueRef<Const<Key>>>::bind(&distinct_b))
         }) as i32))
         != 0;
     let mut distinct_count: usize = 0_usize;
@@ -209,9 +209,11 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let entry: *const CxxPair<Key, Mapped> =
-                &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut CxxPair<Key, Mapped>));
+            let entry: LvalueRef<Const<CxxPair<Key, Mapped>>> =
+                <LvalueRef<Const<CxxPair<Key, Mapped>>>>::bind(
+                    &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
+                        as *mut CxxPair<Key, Mapped>)),
+                );
             if ((distinct_count) == (0_usize)) {
                 ok = ((ok as i32)
                     & (((((*entry).first.order) == (1)) && (((*entry).second.value) == (11)))
@@ -237,8 +239,8 @@ unsafe fn main_0() -> i32 {
     };
     ok = ((ok as i32)
         & (!({
-            let _a: *const Key = &equivalent_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))
+            let _a: LvalueRef<Const<Key>> = <LvalueRef<Const<Key>>>::bind(&equivalent_a);
+            operator_eq_2(_a, <LvalueRef<Const<Key>>>::bind(&equivalent_b))
         }) as i32))
         != 0;
     object!(equivalent, (Map<Key, CxxPair<Key, Mapped>>), |equivalent| {
@@ -246,11 +248,13 @@ unsafe fn main_0() -> i32 {
     });
     let before_equivalent: i32 =
         (*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0));
-    let first: *mut Mapped = &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
-        .subscript(&*(&equivalent_a).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut first: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
+            .subscript(&*(&equivalent_a).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*first).value = 31;
     object!(
         first_it,
@@ -273,11 +277,13 @@ unsafe fn main_0() -> i32 {
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
             == ((before_equivalent) + (1))) as i32))
         != 0;
-    let second: *mut Mapped = &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
-        .subscript(&*(&equivalent_b).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut second: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
+            .subscript(&*(&equivalent_b).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     let reused: bool = ((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
         == ((before_equivalent) + (1)));
     ok = ((ok as i32) & (reused as i32)) != 0;
@@ -298,7 +304,9 @@ unsafe fn main_0() -> i32 {
                 )) as i32))
                 != 0
         };
-        ok = ((ok as i32) & (((first) == (second)) as i32)) != 0;
+        ok = ((ok as i32)
+            & (((first.as_ptr() as *mut Mapped) == (second.as_ptr() as *mut Mapped)) as i32))
+            != 0;
         {
             temporary!(__tmp_8: BidirectionalIterator<CxxPair<Key, Mapped>> = ZeroInitialization::zero_init());
             ok = ((ok as i32)
@@ -375,9 +383,11 @@ unsafe fn main_0() -> i32 {
                 (&mut __begin2).bind_lvalue(),
                 (&mut __end2).bind_lvalue_const(),
             ) {
-                let entry: *const CxxPair<Key, Mapped> =
-                    &(*((Indirection::indirection((&mut __begin2).bind_lvalue_const())).as_ptr()
-                        as *mut CxxPair<Key, Mapped>));
+                let entry: LvalueRef<Const<CxxPair<Key, Mapped>>> =
+                    <LvalueRef<Const<CxxPair<Key, Mapped>>>>::bind(
+                        &(*((Indirection::indirection((&mut __begin2).bind_lvalue_const())).as_ptr()
+                            as *mut CxxPair<Key, Mapped>)),
+                    );
                 ok = ((ok as i32)
                     & (((((*entry).first.order) == (3)) && (((*entry).second.value) == (31)))
                         as i32))
@@ -389,19 +399,21 @@ unsafe fn main_0() -> i32 {
     }
     ok = ((ok as i32)
         & (!({
-            let _a: *const Key = &equivalent_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))
+            let _a: LvalueRef<Const<Key>> = <LvalueRef<Const<Key>>>::bind(&equivalent_a);
+            operator_eq_2(_a, <LvalueRef<Const<Key>>>::bind(&equivalent_b))
         }) as i32))
         != 0;
     let later_key: Key = Key {
         order: 4,
         identity: 10,
     };
-    let later: *mut Mapped = &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
-        .subscript(&*(&later_key).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut later: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut equivalent).bind_lvalue().as_ptr())
+            .subscript(&*(&later_key).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*later).value = 41;
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
@@ -472,11 +484,13 @@ unsafe fn main_0() -> i32 {
     object!(matching, (Map<Key, CxxPair<Key, Mapped>>), |matching| {
         (matching).write(Map::new())
     });
-    let matched: *mut Mapped = &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
-        .subscript(&*(&matching_a).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut matched: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
+            .subscript(&*(&matching_a).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*matched).value = 51;
     object!(
         matched_it,
@@ -499,11 +513,13 @@ unsafe fn main_0() -> i32 {
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
             == ((before_matching) + (1))) as i32))
         != 0;
-    let matched_again: *mut Mapped = &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
-        .subscript(&*(&matching_b).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut matched_again: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
+            .subscript(&*(&matching_b).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
             == ((before_matching) + (1))) as i32))
@@ -511,7 +527,9 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & ((((*(&mut matching).bind_lvalue_const().as_const_ptr()).len()) == (1_usize)) as i32))
         != 0;
-    ok = ((ok as i32) & (((matched) == (matched_again)) as i32)) != 0;
+    ok = ((ok as i32)
+        & (((matched.as_ptr() as *mut Mapped) == (matched_again.as_ptr() as *mut Mapped)) as i32))
+        != 0;
     {
         temporary!(__tmp_16: BidirectionalIterator<CxxPair<Key, Mapped>> = ZeroInitialization::zero_init());
         ok = ((ok as i32)
@@ -555,11 +573,13 @@ unsafe fn main_0() -> i32 {
                 == (51)) as i32))
             != 0
     };
-    let other: *mut Mapped = &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
-        .subscript(&*(&matching_c).bind_lvalue_const().as_const_ptr(), || {
-            <Mapped>::default_constructed()
-        }))
-    .as_ptr() as *mut Mapped));
+    let mut other: LvalueRef<Mapped> = <LvalueRef<Mapped>>::bind(
+        &mut (*(((*(&mut matching).bind_lvalue().as_ptr())
+            .subscript(&*(&matching_c).bind_lvalue_const().as_const_ptr(), || {
+                <Mapped>::default_constructed()
+            }))
+        .as_ptr() as *mut Mapped)),
+    );
     (*other).value = 61;
     ok = ((ok as i32)
         & (((*std::cell::LazyCell::force_mut(&mut *&raw mut default_constructions_0))
@@ -616,12 +636,10 @@ unsafe fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(
             ({
-                let _a: *const Self = a;
-                operator_lt_1(LvalueRef::bind(_a), LvalueRef::bind(b))
+                let _a: LvalueRef<Const<Self>> = (a).bind_lvalue_const();
+                operator_lt_1(_a, (b).bind_lvalue_const())
             }),
         );
     }
@@ -629,7 +647,6 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
@@ -641,8 +658,7 @@ impl Constructor<()> for Mapped {
 }
 impl Constructor<(RvalueRef<Self>,)> for Key {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

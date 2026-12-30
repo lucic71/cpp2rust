@@ -18,9 +18,8 @@ pub struct Point {
     pub y: i32,
 }
 pub fn set_0(ref_: ParameterObject<Ptr<i32>>, mut val: i32) {
-    let ref_ = ref_.as_pointer();
     (ReferenceBinding::bind_lvalue(
-        ((ref_).clone())
+        ((ref_.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__r: &Ptr<i32>| __r.clone()),
@@ -29,14 +28,14 @@ pub fn set_0(ref_: ParameterObject<Ptr<i32>>, mut val: i32) {
     .write(val);
 }
 pub fn read_1(ref_: ParameterObject<Ptr<i32>>) -> i32 {
-    let ref_ = ref_.as_pointer();
-    let r: Ptr<i32> = (ReferenceBinding::bind_lvalue(
-        ((ref_).clone())
+    let r: LvalueRef<i32> = ((ReferenceBinding::bind_lvalue(
+        ((ref_.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__r: &Ptr<i32>| __r.clone()),
     ))
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     return (r.read());
 }
 pub fn main() {
@@ -55,13 +54,14 @@ fn main_0() -> i32 {
     ))
     .as_pointer()
     .write(20);
-    let i2: Ptr<i32> = (ReferenceBinding::bind_lvalue(
+    let i2: LvalueRef<i32> = ((ReferenceBinding::bind_lvalue(
         (ref_1.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__r: &Ptr<i32>| __r.clone()),
     ))
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     {
         i2.with_mut(|__v| *__v = *__v + 5)
     };

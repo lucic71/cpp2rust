@@ -7,10 +7,12 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> i32 {
-    let it = (it.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>);
+pub unsafe fn sink_0(mut it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> i32 {
     object!(cit, (BidirectionalIterator<CxxPair<i32, i32>>), |cit| {
-        Constructor::construct((cit), ((it).bind_lvalue_const(),))
+        Constructor::construct(
+            (cit),
+            ((it.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>).bind_lvalue_const(),),
+        )
     });
     return {
         temporary!(__tmp_1: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
@@ -20,15 +22,26 @@ pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>
                 (&mut cit).bind_lvalue_const(),
                 (temporary!(
                     __tmp_0,
-                    Constructor::construct((&raw mut __tmp_0), ((it).bind_lvalue_const(),))
+                    Constructor::construct(
+                        (&raw mut __tmp_0),
+                        (
+                            (it.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>)
+                                .bind_lvalue_const(),
+                        )
+                    )
                 ))
                 .bind_lvalue_const(),
             )
         } {
             (*(*temporary!(
                 __tmp_1,
-                (&raw mut __tmp_1)
-                    .write(Indirection::indirection((it).bind_lvalue_const()).as_ptr())
+                (&raw mut __tmp_1).write(
+                    Indirection::indirection(
+                        (it.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>)
+                            .bind_lvalue_const()
+                    )
+                    .as_ptr()
+                )
             )))
             .second
         } else {

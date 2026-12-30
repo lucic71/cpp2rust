@@ -18,7 +18,7 @@ fn main_0() -> i32 {
             .collect::<Box<[i32]>>(),
     );
     A.delete();
-    let N2: Ptr<i32> = N.as_pointer();
+    let N2: LvalueRef<i32> = <LvalueRef<i32>>::bind(N.as_pointer());
     let mut A2: Ptr<i32> = Ptr::alloc_array(
         (0..((N2.read()) as usize))
             .map(|_| 0_i32)

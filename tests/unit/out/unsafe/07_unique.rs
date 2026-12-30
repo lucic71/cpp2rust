@@ -7,14 +7,15 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn fn_0(__return: *mut Option<Box<i32>>, u: ParameterObject<Option<Box<i32>>>) {
-    let u = (u.as_ptr() as *mut Option<Box<i32>>);
-    (*(((*(u).bind_lvalue_const().as_const_ptr())
-        .as_deref()
-        .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
-        .bind_lvalue())
+pub unsafe fn fn_0(__return: *mut Option<Box<i32>>, mut u: ParameterObject<Option<Box<i32>>>) {
+    (*(((*(u.as_ptr() as *mut Option<Box<i32>>)
+        .bind_lvalue_const()
+        .as_const_ptr())
+    .as_deref()
+    .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)
+    .bind_lvalue())
     .as_ptr() as *mut i32)) = 10;
-    (__return).write((*(u).bind_rvalue().as_ptr()).take());
+    (__return).write((*(u.as_ptr() as *mut Option<Box<i32>>).bind_rvalue().as_ptr()).take());
     return;
 }
 pub fn main() {

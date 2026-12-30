@@ -61,37 +61,88 @@ impl TestAllocator_double_ {
         };
     }
 }
-pub unsafe fn copy_0(copy_vector: ParameterObject<CxxVector<i32, TestAllocator_int_>>) {
-    let copy_vector = (copy_vector.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
-}
+pub unsafe fn copy_0(mut copy_vector: ParameterObject<CxxVector<i32, TestAllocator_int_>>) {}
 pub unsafe fn fn_1(
-    v: LvalueRef<CxxVector<i32, TestAllocator_int_>>,
-    v3: ParameterObject<CxxVector<i32, TestAllocator_int_>>,
+    mut v: LvalueRef<CxxVector<i32, TestAllocator_int_>>,
+    mut v3: ParameterObject<CxxVector<i32, TestAllocator_int_>>,
 ) {
-    let v3 = (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
-    let v = (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
-    CxxVector::push_back_rvalue((v).bind_lvalue(), (&mut (20)).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+        (&mut (20)).bind_rvalue(),
+    );
     let mut x: i32 = 0_i32;
-    let mut v4: *mut CxxVector<i32, TestAllocator_int_> = (v3);
+    let mut v4: *mut CxxVector<i32, TestAllocator_int_> =
+        (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
     object!(v2, (CxxVector<i32, TestAllocator_int_>), |v2| {
         Constructor::construct((v2), ())
     });
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (0)).bind_rvalue());
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (1)).bind_rvalue());
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (3)).bind_rvalue());
-    x = (CxxVector::element((v).bind_lvalue(), (2_usize)).read());
+    x = (CxxVector::element(
+        (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+        (2_usize),
+    )
+    .read());
     (*((CxxVector::element((&mut v2).bind_lvalue(), (0_usize))).as_ptr() as *mut i32)) = 1;
-    (*((CxxVector::element((if true { (v3) } else { (v) }).bind_lvalue(), (0_usize))).as_ptr()
-        as *mut i32)) = 7;
+    (*((CxxVector::element(
+        (if true {
+            (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>)
+        } else {
+            (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>)
+        })
+        .bind_lvalue(),
+        (0_usize),
+    ))
+    .as_ptr() as *mut i32)) = 7;
     (*((CxxVector::element((v4).bind_lvalue(), (1_usize))).as_ptr() as *mut i32)) = 13;
     assert!(((x) == (6)));
-    assert!(((CxxVector::front((v).bind_lvalue()).read()) == (4)));
-    assert!(((CxxVector::element((v).bind_lvalue(), (1_usize)).read()) == (5)));
-    assert!(((CxxVector::element((v).bind_lvalue(), (2_usize)).read()) == (6)));
-    assert!(((CxxVector::back((v).bind_lvalue()).read()) == (20)));
-    assert!(((CxxVector::element((v3).bind_lvalue(), (0_usize)).read()) == (7)));
-    assert!(((CxxVector::element((v3).bind_lvalue(), (1_usize)).read()) == (13)));
-    CxxVector::push_back_rvalue((v).bind_lvalue(), (&mut (20)).bind_rvalue());
+    assert!(
+        ((CxxVector::front((v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue())
+            .read())
+            == (4))
+    );
+    assert!(
+        ((CxxVector::element(
+            (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+            (1_usize)
+        )
+        .read())
+            == (5))
+    );
+    assert!(
+        ((CxxVector::element(
+            (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+            (2_usize)
+        )
+        .read())
+            == (6))
+    );
+    assert!(
+        ((CxxVector::back((v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue())
+            .read())
+            == (20))
+    );
+    assert!(
+        ((CxxVector::element(
+            (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+            (0_usize)
+        )
+        .read())
+            == (7))
+    );
+    assert!(
+        ((CxxVector::element(
+            (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+            (1_usize)
+        )
+        .read())
+            == (13))
+    );
+    CxxVector::push_back_rvalue(
+        (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>).bind_lvalue(),
+        (&mut (20)).bind_rvalue(),
+    );
 }
 pub fn main() {
     unsafe {
@@ -249,7 +300,7 @@ unsafe fn main_0() -> i32 {
     assert!(((CxxVector::back((&mut v2).bind_lvalue()).read()) == (3)));
     assert!(((CxxVector::back((&mut v3).bind_lvalue()).read()) == (1)));
     assert!(((CxxVector::back((&mut v6).bind_lvalue()).read()) == (2_f64)));
-    let ref0: *mut f64 = ((CxxVector::back((&mut v6).bind_lvalue())).as_ptr() as *mut f64);
+    let mut ref0: LvalueRef<f64> = (CxxVector::back((&mut v6).bind_lvalue())).bind_lvalue();
     (*ref0) = 5_f64;
     assert!(((CxxVector::back((&mut v6).bind_lvalue()).read()) == (5_f64)));
     let mut x0: f64 = (CxxVector::back((&mut v6).bind_lvalue()).read());
@@ -261,8 +312,8 @@ unsafe fn main_0() -> i32 {
     assert!(
         ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))).read()) == (5_f64))
     );
-    let ref1: *mut f64 = ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))))
-        .as_ptr() as *mut f64);
+    let mut ref1: LvalueRef<f64> =
+        (CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize)))).bind_lvalue();
     (*ref1) += 1.5_f64;
     assert!(
         ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))).read())
@@ -294,7 +345,7 @@ unsafe fn main_0() -> i32 {
                 Constructor::construct((&raw mut __tmp_5), ((&mut v8).bind_lvalue_const(),))
             );
             fn_1(
-                LvalueRef::bind(&mut v7),
+                <LvalueRef<CxxVector<i32, TestAllocator_int_>>>::bind(&mut v7),
                 ParameterObject::bind(&mut __tmp_5),
             )
         })
@@ -429,20 +480,16 @@ impl Cpp17Allocator for TestAllocator_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
-        let a = (a.as_ptr() as *mut Self);
+    unsafe fn allocate(mut a: LvalueRef<Self>, mut n: usize) -> *mut i32 {
         Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
     }
-    unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
-        let a = (a.as_ptr() as *mut Self);
+    unsafe fn deallocate(mut a: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
         &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for TestAllocator_int_ {
-    unsafe fn construct_at(__return: *mut i32, a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
-        let args = (args.as_ptr() as *mut i32);
+    unsafe fn construct_at(__return: *mut i32, mut a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }
@@ -453,28 +500,24 @@ impl Constructor<()> for TestAllocator_int_ {
     }
 }
 impl Cpp17AllocatorConstruct<i32, ()> for TestAllocator_int_ {
-    unsafe fn construct_at(__return: *mut i32, a: LvalueRef<Self>, __args: ()) {
+    unsafe fn construct_at(__return: *mut i32, mut a: LvalueRef<Self>, __args: ()) {
         let () = __args;
-        let a = (a.as_ptr() as *mut Self);
         __return.write(0_i32);
     }
 }
 impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for TestAllocator_int_ {
     unsafe fn construct_at(
         __return: *mut i32,
-        a: LvalueRef<Self>,
+        mut a: LvalueRef<Self>,
         __args: (LvalueRef<Const<i32>>,),
     ) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
-        let args = (args.as_ptr() as *const i32);
         __return.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for TestAllocator_int_ {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
@@ -487,24 +530,20 @@ impl Cpp17Allocator for TestAllocator_double_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut f64 {
-        let a = (a.as_ptr() as *mut Self);
+    unsafe fn allocate(mut a: LvalueRef<Self>, mut n: usize) -> *mut f64 {
         Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
     }
-    unsafe fn deallocate(a: LvalueRef<Self>, p: *mut f64, n: usize) {
-        let a = (a.as_ptr() as *mut Self);
+    unsafe fn deallocate(mut a: LvalueRef<Self>, mut p: *mut f64, mut n: usize) {
         &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
     }
 }
 impl Cpp17AllocatorConstruct<f64, (LvalueRef<Const<f64>>,)> for TestAllocator_double_ {
     unsafe fn construct_at(
         __return: *mut f64,
-        a: LvalueRef<Self>,
+        mut a: LvalueRef<Self>,
         __args: (LvalueRef<Const<f64>>,),
     ) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
-        let args = (args.as_ptr() as *const f64);
         __return.write((*args));
     }
 }
@@ -516,30 +555,25 @@ impl Constructor<()> for TestAllocator_double_ {
 }
 impl Constructor<(RvalueRef<Self>,)> for TestAllocator_int_ {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for TestAllocator_double_ {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Cpp17AllocatorConstruct<f64, (RvalueRef<f64>,)> for TestAllocator_double_ {
-    unsafe fn construct_at(__return: *mut f64, a: LvalueRef<Self>, __args: (RvalueRef<f64>,)) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
-        let args = (args.as_ptr() as *mut f64);
+    unsafe fn construct_at(__return: *mut f64, mut a: LvalueRef<Self>, __args: (RvalueRef<f64>,)) {
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for TestAllocator_double_ {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

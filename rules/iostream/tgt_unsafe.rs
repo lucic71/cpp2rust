@@ -8,20 +8,12 @@ fn t1() -> std::fs::File {
 }
 
 // TODO: t2 and t3 should be translated to *mut dyn Traits
-unsafe fn t2() -> *mut std::fs::File {
-    libcc2rs::cout_unsafe()
-}
-
 unsafe fn t3() -> *mut std::fs::File {
     libcc2rs::cout_unsafe()
 }
 
 fn t4() -> std::fs::File {
     std::fs::File::open("").unwrap()
-}
-
-unsafe fn t5() -> *mut std::fs::File {
-    libcc2rs::cin_unsafe()
 }
 
 unsafe fn t6() -> *mut std::fs::File {

@@ -8,19 +8,26 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn test_0() {
-    let less: *const libcc2rs::WeakOrdering = &(*(((&raw const libcc2rs::WEAK_ORDERING_LESS)
-        .bind_lvalue_const())
-    .as_ptr() as *const libcc2rs::WeakOrdering));
-    let greater: *const libcc2rs::WeakOrdering =
-        &(*(((&raw const libcc2rs::WEAK_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::WeakOrdering));
+    let less: LvalueRef<Const<libcc2rs::WeakOrdering>> =
+        <LvalueRef<Const<libcc2rs::WeakOrdering>>>::bind(
+            &(*(((&raw const libcc2rs::WEAK_ORDERING_LESS).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::WeakOrdering)),
+        );
+    let greater: LvalueRef<Const<libcc2rs::WeakOrdering>> =
+        <LvalueRef<Const<libcc2rs::WeakOrdering>>>::bind(
+            &(*(((&raw const libcc2rs::WEAK_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::WeakOrdering)),
+        );
     assert!(
-        ((less)
+        ((less.as_ptr() as *const libcc2rs::WeakOrdering)
             == (&raw const (*(((&raw const libcc2rs::WEAK_ORDERING_LESS).bind_lvalue_const())
                 .as_ptr() as *const libcc2rs::WeakOrdering))
                 as *const libcc2rs::WeakOrdering))
     );
-    assert!(((less) != (greater)));
+    assert!(
+        ((less.as_ptr() as *const libcc2rs::WeakOrdering)
+            != (greater.as_ptr() as *const libcc2rs::WeakOrdering))
+    );
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(

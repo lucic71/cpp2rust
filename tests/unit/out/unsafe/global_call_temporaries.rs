@@ -8,27 +8,30 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn read_0(value: LvalueRef<Const<i32>>) -> i32 {
-    let value = (value.as_ptr() as *const i32);
     return (*value);
 }
 pub static mut selected_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe {
     {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
-        read_0(LvalueRef::bind({
-            temporary!(__tmp_0 = 0);
-            temporary!(__tmp_1 = 0);
-            (({
-                let __a = (&mut __tmp_0).bind_lvalue_const().as_const_ptr();
-                let __b = (&mut __tmp_1).bind_lvalue_const().as_const_ptr();
-                if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
-                    __b.bind_lvalue_const()
-                } else {
-                    __a.bind_lvalue_const()
-                }
+        read_0(
+            ({
+                temporary!(__tmp_0 = 0);
+                temporary!(__tmp_1 = 0);
+                (({
+                    let __a = (&mut __tmp_0).bind_lvalue_const().as_const_ptr();
+                    let __b = (&mut __tmp_1).bind_lvalue_const().as_const_ptr();
+                    if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const())
+                    {
+                        __b.bind_lvalue_const()
+                    } else {
+                        __a.bind_lvalue_const()
+                    }
+                })
+                .as_ptr() as *const i32)
             })
-            .as_ptr() as *const i32)
-        }))
+            .bind_lvalue_const(),
+        )
     }
 });
 pub static mut x_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
@@ -105,7 +108,6 @@ pub unsafe fn read_array_7(value: *const [i32; 1]) -> i32 {
     return (*value)[(0) as usize];
 }
 pub unsafe fn read_record_8(value: LvalueRef<Const<Item>>) -> i32 {
-    let value = (value.as_ptr() as *const Item);
     return (*value).value;
 }
 pub static mut aggregate_selected_9: std::cell::LazyCell<i32> =

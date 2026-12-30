@@ -24,9 +24,8 @@ unsafe fn main_0() -> i32 {
     let mut second: i32 = (TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
         .bind_lvalue()
         .read());
-    let ref_: *mut i32 = ((TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
-        .bind_lvalue())
-    .as_ptr() as *mut i32);
+    let mut ref_: LvalueRef<i32> =
+        (TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue()).bind_lvalue();
     (*ref_) = 7;
     assert!(((first) == (1.5_f64)));
     assert!(((second) == (2)));

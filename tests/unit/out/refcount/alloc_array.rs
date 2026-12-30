@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element: i32) {
-    let arr = arr.as_pointer();
     object!(all, (Option<Value<Box<[i32]>>>), |all| (all.clone()).write(
         Some(Rc::new(RefCell::new(
             (0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
@@ -33,16 +32,15 @@ pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element:
         }
     }
     <Option<Value<Box<[i32]>>> as MoveAssignable>::move_assign(
-        ((arr).clone()).bind_lvalue(),
+        ((arr.as_pointer()).clone()).bind_lvalue(),
         (all.as_pointer()).bind_rvalue(),
     );
 }
 pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) -> i32 {
-    let arr = arr.as_pointer();
     let mut sum: i32 = 0;
     let mut i: i32 = -1_i32;
     'loop_: while ((*i.prefix_inc()) < N) {
-        sum += (((arr).clone())
+        sum += (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -66,7 +64,13 @@ fn main_0() -> i32 {
             (0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
         )))
     ));
-    ({ All_0(LvalueRef::bind(arr.as_pointer()), N, 1) });
+    ({
+        All_0(
+            <LvalueRef<Option<Value<Box<[i32]>>>>>::bind(arr.as_pointer()),
+            N,
+            1,
+        )
+    });
     {
         temporary!(__tmp_0: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(

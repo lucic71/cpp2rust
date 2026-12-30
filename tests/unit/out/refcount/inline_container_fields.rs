@@ -25,14 +25,13 @@ pub struct Elem {
 }
 impl Elem {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Elem>) {
-        let _a0 = _a0.as_pointer();
         field!(this, id).write({ (*_a0.upgrade().deref()).id });
         field!(this, hist).write(Box::<[_]>::from(std::array::from_fn::<_, 4, _>(
             |__i: usize| (*_a0.upgrade().deref()).hist[(__i) as usize],
         )));
         Constructor::construct(
             (field_ptr!(this, coeffs)),
-            ((field_ptr!(_a0, coeffs)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), coeffs)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -67,7 +66,6 @@ pub struct State {
 }
 impl State {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<State>) {
-        let _a0 = _a0.as_pointer();
         field!(this, count).write({ (*_a0.upgrade().deref()).count });
         field!(this, grid).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
             |__i: usize| {
@@ -80,18 +78,18 @@ impl State {
             (field_ptr!(this, arr))
                 .write((0..3).map(|_| ZeroInitialization::zero_init()).collect());
             let __p: Ptr<i32> = decay_copy((field_ptr!(this, arr)).bind_lvalue());
-            let __from: Ptr<i32> = decay_copy((field_ptr!(_a0, arr)).bind_rvalue());
+            let __from: Ptr<i32> = decay_copy((field_ptr!(_a0.as_pointer(), arr)).bind_rvalue());
             for __i in 0..3 {
                 Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
             }
         };
         Constructor::construct(
             (field_ptr!(this, elems)),
-            ((field_ptr!(_a0, elems)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), elems)).bind_rvalue(),),
         );
         Constructor::construct(
             (field_ptr!(this, rows)),
-            ((field_ptr!(_a0, rows)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), rows)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -226,12 +224,10 @@ impl Counted {
         this.write(<Self as Default>::default());
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Counted>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*copies_2.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Counted>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(-1_i32);
         (*moves_3.with(Value::clone).borrow_mut()).prefix_inc();
@@ -240,20 +236,18 @@ impl Counted {
 impl CopyAssignable for Counted {
     fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<Counted>>) -> LvalueRef<Counted> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*copy_assigns_4.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Counted>>::bind((this).clone());
     }
 }
 impl MoveAssignable for Counted {
     fn move_assign(this: LvalueRef<Self>, o: RvalueRef<Counted>) -> LvalueRef<Counted> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(-1_i32);
         (*move_assigns_5.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Counted>>::bind((this).clone());
     }
 }
 impl Default for Counted {
@@ -540,7 +534,10 @@ fn main_0() -> i32 {
             == 5)
             && ((array_elem!(first, hist, 2).read()) == 0))
     );
-    object!(moved, State::constructor_3(RvalueRef::bind(t.as_pointer())));
+    object!(
+        moved,
+        State::constructor_3(<RvalueRef<State>>::bind(t.as_pointer()))
+    );
     assert!(
         ({
             ((*moved.borrow()).grid[(0) as usize][(0) as usize] == 100)
@@ -808,21 +805,24 @@ impl Constructor<()> for Counted {
 impl Constructor<(RvalueRef<Self>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Counted::constructor_3(__return.clone(), RvalueRef::bind((args).clone()));
+        Counted::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Counted::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
+        Counted::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write((*args.upgrade().deref()).clone());
     }
 }
@@ -835,8 +835,10 @@ impl Constructor<()> for Elem {
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Elem::constructor_3(__return.clone(), RvalueRef::bind((args).clone()));
+        Elem::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {

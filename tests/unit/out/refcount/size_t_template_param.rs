@@ -40,7 +40,6 @@ pub struct RefCtor_unsigned_long_ {
 }
 impl RefCtor_unsigned_long_ {
     pub fn constructor_1(this: Ptr<Self>, x: LvalueRef<Const<u64>>) {
-        let x = x.as_pointer();
         field!(this, v).write((x.read()).wrapping_add(1_u64));
     }
 }
@@ -81,7 +80,7 @@ fn main_0() -> i32 {
     let v1: Value<usize> = Rc::new(RefCell::new(6_usize));
     object!(
         rc,
-        RefCtor_unsigned_long_::constructor_1(LvalueRef::bind(
+        RefCtor_unsigned_long_::constructor_1(<LvalueRef<Const<u64>>>::bind(
             (v1.as_pointer()).reinterpret_cast::<u64>()
         ))
     );

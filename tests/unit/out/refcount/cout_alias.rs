@@ -18,15 +18,16 @@ fn main_0() -> i32 {
         ((libcc2rs::cerr().bind_lvalue()).as_pointer())
     };
     write!(os1, "hello\n",);
-    let os2: Ptr<std::fs::File> = if cond {
+    let os2: LvalueRef<std::fs::File> = <LvalueRef<std::fs::File>>::bind(if cond {
         ((libcc2rs::cout().bind_lvalue()).as_pointer())
     } else {
         ((libcc2rs::cerr().bind_lvalue()).as_pointer())
-    };
-    write!(os2, "hello\n",);
-    let is: Ptr<std::fs::File> = (libcc2rs::cin().bind_lvalue()).as_pointer();
+    });
+    write!(os2.as_pointer(), "hello\n",);
+    let is: LvalueRef<std::fs::File> =
+        <LvalueRef<std::fs::File>>::bind((libcc2rs::cin().bind_lvalue()).as_pointer());
     assert!(
-        (((is).clone())
+        (((is.as_pointer()).clone())
             .bind_lvalue()
             .as_pointer()
             .with_mut(libcc2rs::istream_get)

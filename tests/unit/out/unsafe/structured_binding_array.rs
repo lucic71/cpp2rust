@@ -38,13 +38,22 @@ unsafe fn main_0() -> i32 {
         .read());
     (*(((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[0]).bind_lvalue()).as_ptr()
         as *mut i32)) = 8;
-    let __decomp_2: *mut [i32; 3] = &mut std_arr;
-    let p: *mut i32 =
-        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[0]).bind_lvalue()).as_ptr() as *mut i32);
-    let q: *mut i32 =
-        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[1]).bind_lvalue()).as_ptr() as *mut i32);
-    let r: *mut i32 =
-        (((&raw mut (*(__decomp_2).bind_lvalue().as_ptr())[2]).bind_lvalue()).as_ptr() as *mut i32);
+    let mut __decomp_2: LvalueRef<[i32; 3]> = <LvalueRef<[i32; 3]>>::bind(&mut std_arr);
+    let mut p: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+        .bind_lvalue()
+        .as_ptr())[0])
+        .bind_lvalue())
+    .bind_lvalue();
+    let mut q: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+        .bind_lvalue()
+        .as_ptr())[1])
+        .bind_lvalue())
+    .bind_lvalue();
+    let mut r: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+        .bind_lvalue()
+        .as_ptr())[2])
+        .bind_lvalue())
+    .bind_lvalue();
     (*q) += 10;
     assert!(((last) == (6)));
     assert!(

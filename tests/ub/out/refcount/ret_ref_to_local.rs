@@ -9,7 +9,7 @@ use std::rc::{Rc, Weak};
 pub fn foo_0() -> LvalueRef<Const<i32>> {
     {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        return LvalueRef::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5))));
+        return <LvalueRef<Const<i32>>>::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5))));
     };
 }
 pub fn main() {

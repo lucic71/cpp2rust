@@ -14,18 +14,15 @@ use std::rc::{Rc, Weak};
 pub struct Text {
     #[offset(0)]
     #[byte_size(8)]
-    pub value: Ptr<Vec<i8>>,
+    pub value: LvalueRef<Vec<i8>>,
 }
 pub fn receiver_0(s: LvalueRef<Vec<i8>>, calls: LvalueRef<i32>) -> LvalueRef<Vec<i8>> {
-    let s = s.as_pointer();
-    let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return LvalueRef::bind((s).clone());
+    return ((s).clone()).bind_lvalue();
 }
 pub fn temporary_1(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
-    let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
@@ -52,25 +49,30 @@ fn main_0() -> i32 {
     });
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     object!(out, (Vec<i8>), |out| match (
-        ({
-            receiver_0(
-                LvalueRef::bind(s.as_pointer()),
-                LvalueRef::bind(calls.as_pointer()),
-            )
-        })
-        .as_pointer(),
+        <LvalueRef<Const<Vec<i8>>>>::bind(
+            ({
+                receiver_0(
+                    <LvalueRef<Vec<i8>>>::bind(s.as_pointer()),
+                    <LvalueRef<i32>>::bind(calls.as_pointer()),
+                )
+            })
+            .as_pointer()
+        ),
         { ((*calls.borrow()) as usize) },
     ) {
         (__tmp_0, mut __tmp_1) => {
-            (out.clone()).write(((__tmp_0).clone()).bind_lvalue_const().as_pointer().with(
-                |__s: &Vec<i8>| {
-                    let mut __tmp1 = __s[(__tmp_1)
-                        ..::std::cmp::min((__tmp_1) + (2_usize), __s.len().saturating_sub(1))]
-                        .to_vec();
-                    __tmp1.push(0);
-                    __tmp1
-                },
-            ))
+            (out.clone()).write(
+                ((__tmp_0.as_pointer()).clone())
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .with(|__s: &Vec<i8>| {
+                        let mut __tmp1 = __s[(__tmp_1)
+                            ..::std::cmp::min((__tmp_1) + (2_usize), __s.len().saturating_sub(1))]
+                            .to_vec();
+                        __tmp1.push(0);
+                        __tmp1
+                    }),
+            )
         }
     });
     printf!(
@@ -82,12 +84,17 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_3,
             (__tmp_3.as_pointer()).write(
                 (temporary!(
                     __tmp_4,
-                    ({ temporary_1(__tmp_4.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+                    ({
+                        temporary_1(
+                            __tmp_4.as_pointer(),
+                            <LvalueRef<i32>>::bind(calls.as_pointer()),
+                        )
+                    })
                 ))
                 .bind_lvalue_const()
                 .as_pointer()
@@ -99,10 +106,10 @@ fn main_0() -> i32 {
                     __tmp1
                 })
             )
-        ),)
+        )),)
         {
             (__tmp_2,) => {
-                let __value: Vec<i8> = ((__tmp_2).clone())
+                let __value: Vec<i8> = ((__tmp_2.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -119,7 +126,7 @@ fn main_0() -> i32 {
     );
     {
         temporary!(__tmp_6: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_6, {
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(__tmp_6, {
             let mut __tmp_7 = {
                 ({
                     ((s.as_pointer())
@@ -142,10 +149,10 @@ fn main_0() -> i32 {
                     __tmp1
                 },
             ))
-        }),)
+        })),)
         {
             (__tmp_5,) => {
-                let __value: Vec<i8> = ((__tmp_5).clone())
+                let __value: Vec<i8> = ((__tmp_5.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -162,7 +169,7 @@ fn main_0() -> i32 {
     );
     {
         temporary!(__tmp_9: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_9, {
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(__tmp_9, {
             let mut __tmp_10 = {
                 ({
                     ((s.as_pointer())
@@ -185,10 +192,10 @@ fn main_0() -> i32 {
                     __tmp1
                 },
             ))
-        }),)
+        })),)
         {
             (__tmp_8,) => {
-                let __value: Vec<i8> = ((__tmp_8).clone())
+                let __value: Vec<i8> = ((__tmp_8.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -227,7 +234,7 @@ fn main_0() -> i32 {
     let mut p: Ptr<Vec<i8>> = (s.as_pointer());
     {
         temporary!(__tmp_12: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_12,
             (__tmp_12.as_pointer()).write(((p).clone()).bind_lvalue_const().as_pointer().with(
                 |__s: &Vec<i8>| {
@@ -238,10 +245,10 @@ fn main_0() -> i32 {
                     __tmp1
                 }
             ))
-        ),)
+        )),)
         {
             (__tmp_11,) => {
-                let __value: Vec<i8> = ((__tmp_11).clone())
+                let __value: Vec<i8> = ((__tmp_11.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -259,7 +266,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_16: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_15: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_14: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_14,
             (__tmp_14.as_pointer()).write(
                 (temporary!(
@@ -297,10 +304,10 @@ fn main_0() -> i32 {
                     __tmp1
                 })
             )
-        ),)
+        )),)
         {
             (__tmp_13,) => {
-                let __value: Vec<i8> = ((__tmp_13).clone())
+                let __value: Vec<i8> = ((__tmp_13.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -316,7 +323,7 @@ fn main_0() -> i32 {
     );
     {
         temporary!(__tmp_18: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_18, {
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(__tmp_18, {
             let mut __tmp_19 = {
                 (s.as_pointer())
                     .bind_lvalue_const()
@@ -332,10 +339,10 @@ fn main_0() -> i32 {
                     __tmp1
                 },
             ))
-        }),)
+        })),)
         {
             (__tmp_17,) => {
-                let __value: Vec<i8> = ((__tmp_17).clone())
+                let __value: Vec<i8> = ((__tmp_17.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -360,14 +367,14 @@ fn main_0() -> i32 {
         (field.clone()).write(__bytes)
     });
     let text: Value<Text> = Rc::new(RefCell::new(Text {
-        value: field.as_pointer(),
+        value: <LvalueRef<Vec<i8>>>::bind(field.as_pointer()),
     }));
     {
         temporary!(__tmp_21: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_21,
             (__tmp_21.as_pointer()).write(
-                (({ (*text.borrow()).value.clone() }).clone())
+                (({ (*text.borrow()).value.as_pointer() }).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__s: &Vec<i8>| {
@@ -378,10 +385,10 @@ fn main_0() -> i32 {
                         __tmp1
                     })
             )
-        ),)
+        )),)
         {
             (__tmp_20,) => {
-                let __value: Vec<i8> = ((__tmp_20).clone())
+                let __value: Vec<i8> = ((__tmp_20.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -394,7 +401,7 @@ fn main_0() -> i32 {
     printf!(
         b"field: %s %s\n",
         (out.as_pointer()).bind_lvalue_const().as_pointer().decay(),
-        (({ (*text.borrow()).value.clone() }).clone())
+        (({ (*text.borrow()).value.as_pointer() }).clone())
             .bind_lvalue_const()
             .as_pointer()
             .decay()
@@ -436,7 +443,7 @@ fn main_0() -> i32 {
     let mut index: usize = 0_usize;
     {
         temporary!(__tmp_24: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_24,
             (__tmp_24.as_pointer()).write(
                 ((CxxVector::element((strings.as_pointer()).bind_lvalue(), (index.postfix_inc())))
@@ -451,10 +458,10 @@ fn main_0() -> i32 {
                     __tmp1
                 })
             )
-        ),)
+        )),)
         {
             (__tmp_23,) => {
-                let __value: Vec<i8> = ((__tmp_23).clone())
+                let __value: Vec<i8> = ((__tmp_23.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));

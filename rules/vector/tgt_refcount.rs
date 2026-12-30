@@ -25,14 +25,12 @@ fn t15<T1>() -> VectorBoolReference {
     VectorBoolReference::default()
 }
 
-// TODO: LvalueRef<T1>
-fn t13<T1: ByteRepr>() -> Ptr<T1> {
-    Ptr::null()
+fn t13<T1: ByteRepr>() -> LvalueRef<T1> {
+    Default::default()
 }
 
-// TODO: LvalueRef<Const<T1>>
-fn t14<T1: ByteRepr>() -> Ptr<T1> {
-    Ptr::null()
+fn t14<T1: ByteRepr>() -> LvalueRef<Const<T1>> {
+    Default::default()
 }
 
 fn t9() -> usize {

@@ -29,7 +29,6 @@ pub unsafe fn apply_3(mut f: FnPtr<fn(i32) -> i32>, mut x: i32) -> i32 {
     return f.call(x);
 }
 pub unsafe fn by_ref_4(v: LvalueRef<Const<i32>>) -> i32 {
-    let v = (v.as_ptr() as *const i32);
     return ((*v) * (2));
 }
 pub static mut twice_next_5: std::cell::LazyCell<FnPtr<fn(i32) -> i32>> =

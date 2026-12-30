@@ -7,8 +7,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn fn_0(__return: Ptr<Option<Value<i32>>>, u: ParameterObject<Option<Value<i32>>>) {
-    let u = u.as_pointer();
-    (((u).clone())
+    (((u.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<i32>>| __p.as_pointer())
@@ -16,7 +15,7 @@ pub fn fn_0(__return: Ptr<Option<Value<i32>>>, u: ParameterObject<Option<Value<i
     .as_pointer()
     .write(10);
     (__return.clone()).write(
-        ((u).clone())
+        ((u.as_pointer()).clone())
             .bind_rvalue()
             .as_pointer()
             .with_mut(Option::take),

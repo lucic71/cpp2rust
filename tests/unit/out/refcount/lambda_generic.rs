@@ -46,7 +46,7 @@ fn main_0() -> i32 {
     let accumulate: Value<FnPtr<Generic>> = Rc::new(RefCell::new(lambda!(
         Generic,
         {
-            let total: Ptr<i32> = total.as_pointer();
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(total.as_pointer());
         },
         |mut x: i32, mut y: i32| {
             {

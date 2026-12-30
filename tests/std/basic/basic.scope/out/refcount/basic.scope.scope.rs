@@ -250,7 +250,10 @@ pub fn test_12() {
     let object: Value<p3_2_const_qualified_member_is_distinct_HasConstOverload> = Rc::new(
         RefCell::new(<p3_2_const_qualified_member_is_distinct_HasConstOverload>::default()),
     );
-    let view: Ptr<p3_2_const_qualified_member_is_distinct_HasConstOverload> = object.as_pointer();
+    let view: LvalueRef<Const<p3_2_const_qualified_member_is_distinct_HasConstOverload>> =
+        <LvalueRef<Const<p3_2_const_qualified_member_is_distinct_HasConstOverload>>>::bind(
+            object.as_pointer(),
+        );
     assert!(
         (({
             p3_2_const_qualified_member_is_distinct_HasConstOverload::get_1(LvalueRef::bind(
@@ -263,7 +266,7 @@ pub fn test_12() {
     assert!(
         (({
             p3_2_const_qualified_member_is_distinct_HasConstOverload::get_2(LvalueRef::bind(
-                (view).clone(),
+                (view.as_pointer()).clone(),
             ))
         }) == 2)
     );
@@ -292,7 +295,6 @@ impl p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverl
         >,
         mut amount: i32,
     ) -> i32 {
-        let self_ = self_.as_pointer();
         (*explicit_calls_13.with(Value::clone).borrow_mut()).prefix_inc();
         return ({ self_.with(|__s| __s.base) } + { amount });
     }
@@ -323,7 +325,9 @@ pub fn test_15() {
     assert!(
         (({
             p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload::pick_1(
-                LvalueRef::bind(object.as_pointer()),
+                <LvalueRef<
+                    p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload,
+                >>::bind(object.as_pointer()),
                 1,
             )
         }) == 11)
@@ -444,8 +448,11 @@ pub fn test_19() {
             <p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>::default(
             ),
         ));
-    let view: Ptr<p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload> =
-        object.as_pointer();
+    let view: LvalueRef<
+        Const<p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>,
+    > = <LvalueRef<
+        Const<p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>,
+    >>::bind(object.as_pointer());
     assert!(
         (({
             p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload::get_1_int(
@@ -459,7 +466,7 @@ pub fn test_19() {
     assert!(
         (({
             p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload::get_2_int(
-                LvalueRef::bind((view).clone()),
+                LvalueRef::bind((view.as_pointer()).clone()),
                 10,
             )
         }) == 12)

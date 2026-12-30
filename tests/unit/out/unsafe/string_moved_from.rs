@@ -12,10 +12,10 @@ pub unsafe fn print_moved_from_0(
     from: LvalueRef<Const<Vec<libc::c_char>>>,
     to: LvalueRef<Const<Vec<libc::c_char>>>,
 ) {
-    let from = (from.as_ptr() as *const Vec<libc::c_char>);
-    let to = (to.as_ptr() as *const Vec<libc::c_char>);
     object!(sub, (Vec<libc::c_char>), |sub| {
-        let __s = &*(from).bind_lvalue_const().as_const_ptr();
+        let __s = &*(from.as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr();
         let __range = (0_usize)..::std::cmp::min((0_usize) + (0_usize), __s.len() - 1);
         let mut __tmp1 = __s[__range].to_vec();
         __tmp1.push(0);
@@ -24,16 +24,29 @@ pub unsafe fn print_moved_from_0(
     libc::printf(
         c"%s: %zu %zu %d %zu %d [%s]\n".as_ptr() as *const libc::c_char,
         (label),
-        ((&*(from).bind_lvalue_const().as_const_ptr()).len() - 1),
+        ((&*(from.as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .len()
+            - 1),
         ((&*(&mut sub).bind_lvalue_const().as_const_ptr()).len() - 1),
-        ((*(&*(from).bind_lvalue_const().as_const_ptr())
+        ((*(&*(from.as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
             .as_ptr()
             .offset((0) as isize)) as i32),
-        ((&*(to).bind_lvalue_const().as_const_ptr()).len() - 1),
+        ((&*(to.as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .len()
+            - 1),
         ((*(&*(&mut sub).bind_lvalue_const().as_const_ptr())
             .as_ptr()
             .offset((0) as isize)) as i32),
-        ((&*(to).bind_lvalue_const().as_const_ptr()).as_ptr()),
+        ((&*(to.as_ptr() as *const Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+            .as_ptr()),
     );
 }
 pub unsafe fn return_local_1(__return: *mut Vec<libc::c_char>) {
@@ -55,33 +68,36 @@ pub unsafe fn return_local_1(__return: *mut Vec<libc::c_char>) {
 }
 pub unsafe fn return_parameter_2(
     __return: *mut Vec<libc::c_char>,
-    word: ParameterObject<Vec<libc::c_char>>,
+    mut word: ParameterObject<Vec<libc::c_char>>,
 ) {
-    let word = (word.as_ptr() as *mut Vec<libc::c_char>);
     (__return).write(std::mem::replace(
-        &mut *(word).bind_rvalue().as_ptr(),
+        &mut *(word.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_rvalue()
+            .as_ptr(),
         vec![0],
     ));
     return;
 }
 pub unsafe fn return_reference_3(
     __return: *mut Vec<libc::c_char>,
-    word: LvalueRef<Vec<libc::c_char>>,
+    mut word: LvalueRef<Vec<libc::c_char>>,
 ) {
-    let word = (word.as_ptr() as *mut Vec<libc::c_char>);
     (__return).write(std::mem::replace(
-        &mut *(word).bind_rvalue().as_ptr(),
+        &mut *(word.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_rvalue()
+            .as_ptr(),
         vec![0],
     ));
     return;
 }
 pub unsafe fn return_rvalue_reference_4(
     __return: *mut Vec<libc::c_char>,
-    word: RvalueRef<Vec<libc::c_char>>,
+    mut word: RvalueRef<Vec<libc::c_char>>,
 ) {
-    let word = (word.as_ptr() as *mut Vec<libc::c_char>);
     (__return).write(std::mem::replace(
-        &mut *(word).bind_rvalue().as_ptr(),
+        &mut *(word.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_rvalue()
+            .as_ptr(),
         vec![0],
     ));
     return;
@@ -101,8 +117,8 @@ unsafe fn main_0() -> i32 {
         )));
     print_moved_from_0(
         c"construct empty".as_ptr(),
-        LvalueRef::bind(&empty),
-        LvalueRef::bind(&from_empty),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&empty),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&from_empty),
     );
     object!(word, (Vec<libc::c_char>), |word| (word).write(
         std::slice::from_raw_parts(
@@ -121,8 +137,8 @@ unsafe fn main_0() -> i32 {
         )));
     print_moved_from_0(
         c"construct word".as_ptr(),
-        LvalueRef::bind(&word),
-        LvalueRef::bind(&from_word),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&word),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&from_word),
     );
     object!(long_word, (Vec<libc::c_char>), |long_word| (long_word)
         .write(
@@ -151,8 +167,8 @@ unsafe fn main_0() -> i32 {
     };
     print_moved_from_0(
         c"assign long".as_ptr(),
-        LvalueRef::bind(&long_word),
-        LvalueRef::bind(&assigned),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&long_word),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&assigned),
     );
     object!(short_word, (Vec<libc::c_char>), |short_word| (short_word)
         .write(
@@ -174,8 +190,8 @@ unsafe fn main_0() -> i32 {
     };
     print_moved_from_0(
         c"assign short".as_ptr(),
-        LvalueRef::bind(&short_word),
-        LvalueRef::bind(&assigned_short),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&short_word),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&assigned_short),
     );
     {
         let __s = &mut *(&mut word).bind_lvalue().as_ptr();
@@ -227,12 +243,12 @@ unsafe fn main_0() -> i32 {
         .to_vec(),
     ));
     object!(reference, (Vec<libc::c_char>), |reference| {
-        return_reference_3(reference, LvalueRef::bind(&mut source))
+        return_reference_3(reference, <LvalueRef<Vec<libc::c_char>>>::bind(&mut source))
     });
     print_moved_from_0(
         c"return reference".as_ptr(),
-        LvalueRef::bind(&source),
-        LvalueRef::bind(&reference),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&source),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&reference),
     );
     {
         let __s = &mut *(&mut source).bind_lvalue().as_ptr();
@@ -245,12 +261,15 @@ unsafe fn main_0() -> i32 {
         (&raw mut *__s).bind_lvalue()
     };
     object!(rvalue_reference, (Vec<libc::c_char>), |rvalue_reference| {
-        return_rvalue_reference_4(rvalue_reference, RvalueRef::bind(&mut source))
+        return_rvalue_reference_4(
+            rvalue_reference,
+            <RvalueRef<Vec<libc::c_char>>>::bind(&mut source),
+        )
     });
     print_moved_from_0(
         c"return rvalue reference".as_ptr(),
-        LvalueRef::bind(&source),
-        LvalueRef::bind(&rvalue_reference),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&source),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&rvalue_reference),
     );
     return 0;
 }

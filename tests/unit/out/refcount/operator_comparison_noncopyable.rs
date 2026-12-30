@@ -7,13 +7,9 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.data_) } == { y.with(|__s| __s.data_) });
 }
 pub fn operator_lt_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.data_) } < { y.with(|__s| __s.data_) });
 }
 #[derive(TypeTraits)]
@@ -29,7 +25,6 @@ impl S {
         field!(this, data_).write(data);
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<S>) {
-        let _a0 = _a0.as_pointer();
         field!(this, data_).write({ (*_a0.upgrade().deref()).data_ });
     }
 }
@@ -44,24 +39,24 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_0(
-                LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(c.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(a.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(c.as_pointer()),
             )
         })
     );
     assert!(
         ({
             operator_lt_1(
-                LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(b.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(a.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(b.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_lt_1(
-                LvalueRef::bind(b.as_pointer()),
-                LvalueRef::bind(a.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(b.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(a.as_pointer()),
             )
         }))
     );

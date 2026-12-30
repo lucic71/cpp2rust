@@ -17,7 +17,6 @@ impl NoCopy {
         field!(this, v).write(v);
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<NoCopy>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
     }
@@ -25,10 +24,9 @@ impl NoCopy {
 impl MoveAssignable for NoCopy {
     fn move_assign(this: LvalueRef<Self>, o: RvalueRef<NoCopy>) -> LvalueRef<NoCopy> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<NoCopy>>::bind((this).clone());
     }
 }
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -42,7 +40,6 @@ impl PrivateCopy {
         this.write(<Self as Default>::default());
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<PrivateCopy>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
     }
@@ -50,10 +47,9 @@ impl PrivateCopy {
 impl MoveAssignable for PrivateCopy {
     fn move_assign(this: LvalueRef<Self>, o: RvalueRef<PrivateCopy>) -> LvalueRef<PrivateCopy> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<PrivateCopy>>::bind((this).clone());
     }
 }
 impl Default for PrivateCopy {
@@ -89,10 +85,9 @@ pub struct Container {
 }
 impl Container {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Container>) {
-        let _a0 = _a0.as_pointer();
         NoCopy::constructor_3(
             field_ptr!(this, inner),
-            RvalueRef::bind(field_ptr!(_a0, inner)),
+            <RvalueRef<NoCopy>>::bind(field_ptr!(_a0.as_pointer(), inner)),
         );
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });
     }
@@ -109,10 +104,9 @@ pub struct VecHolder {
 }
 impl VecHolder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<VecHolder>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, items)),
-            ((field_ptr!(_a0, items)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -123,7 +117,6 @@ pub fn bump_0(mut p: Ptr<NoCopy>) {
     field!(p, v).with_mut(|__v| __v.postfix_inc());
 }
 pub fn bump_ref_1(r: LvalueRef<Immovable>) {
-    let r = r.as_pointer();
     field!(r, v).with_mut(|__v| __v.postfix_inc());
 }
 pub fn main() {
@@ -132,7 +125,10 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     object!(a, NoCopy::constructor_1(1));
-    object!(b, NoCopy::constructor_3(RvalueRef::bind(a.as_pointer())));
+    object!(
+        b,
+        NoCopy::constructor_3(<RvalueRef<NoCopy>>::bind(a.as_pointer()))
+    );
     assert!((({ (*b.borrow()).v } == 1) && ({ (*a.borrow()).v } == 0)));
     assign!(a = RvalueRef(b));
     assert!((({ (*a.borrow()).v } == 1) && ({ (*b.borrow()).v } == 0)));
@@ -142,21 +138,24 @@ fn main_0() -> i32 {
     (*p.borrow_mut()).v = 3;
     object!(
         q,
-        PrivateCopy::constructor_3(RvalueRef::bind(p.as_pointer()))
+        PrivateCopy::constructor_3(<RvalueRef<PrivateCopy>>::bind(p.as_pointer()))
     );
     assert!((({ (*q.borrow()).v } == 3) && ({ (*p.borrow()).v } == 0)));
     assign!(p = RvalueRef(q));
     assert!((({ (*p.borrow()).v } == 3) && ({ (*q.borrow()).v } == 0)));
     let im: Value<Immovable> = Rc::new(RefCell::new(<Immovable>::default()));
     (*im.borrow_mut()).v = 4;
-    ({ bump_ref_1(LvalueRef::bind(im.as_pointer())) });
+    ({ bump_ref_1(<LvalueRef<Immovable>>::bind(im.as_pointer())) });
     let mut pim: Ptr<Immovable> = (im.as_pointer());
     assert!((pim.with(|__s| __s.v) == 5));
     object!(c, (Container), |c| {
         NoCopy::constructor_1(field_ptr!(c.clone(), inner), 6);
         (field_ptr!(c.clone(), tag)).write(7);
     });
-    object!(d, Container::constructor_3(RvalueRef::bind(c.as_pointer())));
+    object!(
+        d,
+        Container::constructor_3(<RvalueRef<Container>>::bind(c.as_pointer()))
+    );
     assert!(
         ((({ (*d.borrow()).inner.v } == 6) && ({ (*d.borrow()).tag } == 7))
             && ({ (*c.borrow()).inner.v } == 0))
@@ -164,7 +163,7 @@ fn main_0() -> i32 {
     object!(h, VecHolder::constructor_1());
     object!(
         h2,
-        VecHolder::constructor_3(RvalueRef::bind(h.as_pointer()))
+        VecHolder::constructor_3(<RvalueRef<VecHolder>>::bind(h.as_pointer()))
     );
     assert!((CxxVector::size((field_ptr!(h2.as_pointer(), items)).bind_lvalue_const()) == 0_usize));
     return 0;

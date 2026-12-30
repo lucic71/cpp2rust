@@ -74,13 +74,15 @@ impl Outer {
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
-        let _a0 = _a0.as_pointer();
         field!(this, x).write({ (*_a0.upgrade().deref()).x });
         field!(this, inner).write({ (*_a0.upgrade().deref()).inner.clone() });
         field!(this, items).write(Box::<[_]>::from(std::array::from_fn::<_, 3, _>(
             |__i: usize| ((*_a0.upgrade().deref()).items[(__i) as usize]).clone(),
         )));
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
         field!(this, cursor).write({ (*_a0.upgrade().deref()).cursor.clone() });
         field!(this, buf).write(Box::<[_]>::from(std::array::from_fn::<_, 4, _>(
             |__i: usize| (*_a0.upgrade().deref()).buf[(__i) as usize],

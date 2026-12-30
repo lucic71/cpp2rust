@@ -27,9 +27,9 @@ impl p1_as_const_Counter {
 }
 pub unsafe fn test_0() {
     let mut number: i32 = 3;
-    let ref_: *const i32 =
-        (((&mut number).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const i32);
-    assert!(((ref_) == ((&mut number as *mut i32).cast_const())));
+    let ref_: LvalueRef<Const<i32>> =
+        ((&mut number).bind_lvalue().as_ptr().bind_lvalue_const()).bind_lvalue_const();
+    assert!(((ref_.as_ptr() as *const i32) == ((&mut number as *mut i32).cast_const())));
     number = 4;
     assert!(((*ref_) == (4)));
     assert!(

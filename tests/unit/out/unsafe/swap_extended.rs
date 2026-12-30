@@ -15,9 +15,7 @@ pub unsafe fn swap_by_ptr_1(mut a: *mut i32, mut b: *mut i32) {
     (*a) = (*b);
     (*b) = tmp;
 }
-pub unsafe fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
-    let a = (a.as_ptr() as *mut i32);
-    let b = (b.as_ptr() as *mut i32);
+pub unsafe fn swap_by_ref_2(mut a: LvalueRef<i32>, mut b: LvalueRef<i32>) {
     let mut tmp: i32 = (*a);
     (*a) = (*b);
     (*b) = tmp;
@@ -54,7 +52,10 @@ unsafe fn main_0() -> i32 {
     swap_by_ptr_1((&mut d as *mut i32), (&mut e as *mut i32));
     let mut f: i32 = 4;
     let mut g: i32 = 5;
-    swap_by_ref_2(LvalueRef::bind(&mut f), LvalueRef::bind(&mut g));
+    swap_by_ref_2(
+        <LvalueRef<i32>>::bind(&mut f),
+        <LvalueRef<i32>>::bind(&mut g),
+    );
     let mut h: *mut i32 = (Box::leak(Box::new(6)) as *mut i32);
     write!(
         (*((libcc2rs::cout_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File)),
@@ -93,12 +94,12 @@ unsafe fn main_0() -> i32 {
         (Box::leak(Box::new(8)) as *mut i32).offset((0) as isize),
     );
     swap_by_ref_2(
-        LvalueRef::bind(&mut (*(Box::leak(Box::new(9)) as *mut i32))),
-        LvalueRef::bind(&mut (*(Box::leak(Box::new(10)) as *mut i32))),
+        <LvalueRef<i32>>::bind(&mut (*(Box::leak(Box::new(9)) as *mut i32))),
+        <LvalueRef<i32>>::bind(&mut (*(Box::leak(Box::new(10)) as *mut i32))),
     );
     swap_by_ref_2(
-        LvalueRef::bind(&mut (*(Box::leak(Box::new(9)) as *mut i32).offset((0) as isize))),
-        LvalueRef::bind(&mut (*(Box::leak(Box::new(10)) as *mut i32).offset((0) as isize))),
+        <LvalueRef<i32>>::bind(&mut (*(Box::leak(Box::new(9)) as *mut i32).offset((0) as isize))),
+        <LvalueRef<i32>>::bind(&mut (*(Box::leak(Box::new(10)) as *mut i32).offset((0) as isize))),
     );
     object!(j, (Option<Box<i32>>), |j| (j).write(Some(Box::from_raw(
         (Box::leak(Box::new(11)) as *mut i32)

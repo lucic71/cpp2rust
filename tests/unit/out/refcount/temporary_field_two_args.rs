@@ -19,10 +19,9 @@ pub struct Inner {
 }
 impl Inner {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Inner>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, values)),
-            ((field_ptr!(_a0, values)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -45,14 +44,13 @@ pub struct Outer {
 }
 impl Outer {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, values)),
-            ((field_ptr!(_a0, values)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_rvalue(),),
         );
         Inner::constructor_3(
             field_ptr!(this, inner),
-            RvalueRef::bind(field_ptr!(_a0, inner)),
+            <RvalueRef<Inner>>::bind(field_ptr!(_a0.as_pointer(), inner)),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -92,10 +90,11 @@ pub fn make_0(__return: Ptr<Outer>) {
     return;
 }
 pub fn two_1(a: LvalueRef<Const<CxxVector<i32>>>, b: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
-    return ({ (CxxVector::element_const(((a).clone()).bind_lvalue_const(), (0_usize)).read()) }
-        + { (CxxVector::element_const(((b).clone()).bind_lvalue_const(), (2_usize)).read()) });
+    return ({
+        (CxxVector::element_const(((a.as_pointer()).clone()).bind_lvalue_const(), (0_usize)).read())
+    } + {
+        (CxxVector::element_const(((b.as_pointer()).clone()).bind_lvalue_const(), (2_usize)).read())
+    });
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -109,12 +108,12 @@ fn main_0() -> i32 {
             b"%d\n",
             ({
                 two_1(
-                    LvalueRef::bind(
+                    <LvalueRef<Const<CxxVector<i32>>>>::bind(
                         (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),) })) {
                             __tmp_0 => field_ptr!(__tmp_0, values),
                         }),
                     ),
-                    LvalueRef::bind(
+                    <LvalueRef<Const<CxxVector<i32>>>>::bind(
                         (match temporary!(__tmp_3, ({ make_0(__tmp_3.as_pointer(),) })) {
                             __tmp_2 => field_ptr!(field_ptr!(__tmp_2, inner), values),
                         }),

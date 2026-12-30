@@ -15,9 +15,7 @@ pub unsafe fn swap_by_ptr_1(mut a: *mut i32, mut b: *mut i32) {
     (*a) = (*b);
     (*b) = tmp;
 }
-pub unsafe fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
-    let a = (a.as_ptr() as *mut i32);
-    let b = (b.as_ptr() as *mut i32);
+pub unsafe fn swap_by_ref_2(mut a: LvalueRef<i32>, mut b: LvalueRef<i32>) {
     let mut tmp: i32 = (*a);
     (*a) = (*b);
     (*b) = tmp;
@@ -37,7 +35,10 @@ unsafe fn main_0() -> i32 {
     p = (&mut (b) as *mut i32);
     p = (&mut a as *mut i32);
     swap_by_ptr_1(p, (&mut b as *mut i32));
-    swap_by_ref_2(LvalueRef::bind(&mut a), LvalueRef::bind(&mut c));
+    swap_by_ref_2(
+        <LvalueRef<i32>>::bind(&mut a),
+        <LvalueRef<i32>>::bind(&mut c),
+    );
     assert!(((c) == (2)));
     return 0;
 }

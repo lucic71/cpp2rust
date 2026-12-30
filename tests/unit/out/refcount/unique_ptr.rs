@@ -30,9 +30,8 @@ impl SafePointer {
         });
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<SafePointer>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, ptr)).write(
-            (field_ptr!(_a0, ptr))
+            (field_ptr!(_a0.as_pointer(), ptr))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -65,7 +64,6 @@ impl Pair {
     }
 }
 pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>) {
-    let safe_ptr = safe_ptr.as_pointer();
     object!(x1, (Option<Value<i32>>), |x1| (x1.clone())
         .write(Some(new_object::<i32, _, _>(0))));
     object!(x2, (Option<Value<i32>>), |x2| (x2.clone())
@@ -92,7 +90,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     });
     <Option<Value<i32>> as MoveAssignable>::move_assign(
         (field_ptr!(
-            ((((safe_ptr).clone())
+            ((((safe_ptr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
@@ -105,7 +103,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     );
     ({
         SafePointer::inc(LvalueRef::bind(
-            ((((safe_ptr).clone())
+            ((((safe_ptr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
@@ -115,7 +113,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     });
     ({
         SafePointer::inc(LvalueRef::bind(
-            ((((safe_ptr).clone())
+            ((((safe_ptr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
@@ -180,7 +178,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
         )
     });
     ((field_ptr!(
-        ((((safe_ptr).clone())
+        ((((safe_ptr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
@@ -197,7 +195,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
         ({
             ({
                 ((field_ptr!(
-                    ((((safe_ptr).clone())
+                    ((((safe_ptr.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<SafePointer>>| __p.as_pointer())
@@ -231,9 +229,8 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     );
 }
 pub fn Consume_1(safe_ptr: ParameterObject<Option<Value<SafePointer>>>) -> i32 {
-    let safe_ptr = safe_ptr.as_pointer();
     object!(x, (Option<Value<SafePointer>>), |x| (x.clone()).write(
-        ((safe_ptr).clone())
+        ((safe_ptr.as_pointer()).clone())
             .bind_rvalue()
             .as_pointer()
             .with_mut(Option::take)
@@ -549,7 +546,6 @@ impl MoveCounter {
         field!(this, moves).write(a);
     }
     pub fn constructor_2(this: Ptr<Self>, o: RvalueRef<MoveCounter>) {
-        let o = o.as_pointer();
         field!(this, moves).write((o.with(|__s| __s.moves) + 1));
     }
 }
@@ -885,7 +881,11 @@ fn main_0() -> i32 {
         )
         ),))))
     });
-    ({ DoStuffWithSafePointer_0(LvalueRef::bind(safe_ptr.as_pointer())) });
+    ({
+        DoStuffWithSafePointer_0(<LvalueRef<Option<Value<SafePointer>>>>::bind(
+            safe_ptr.as_pointer(),
+        ))
+    });
     {
         temporary!(__tmp_4: Value<Option<Value<SafePointer>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
@@ -931,10 +931,8 @@ fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(LvalueRef<i32>, RvalueRef<i32>), OrphanRuleMarker> for Point {
-    fn construct_from(p: Ptr<Self>, __args: (LvalueRef<i32>, RvalueRef<i32>)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (LvalueRef<i32>, RvalueRef<i32>)) {
         let (args_1, args_2) = __args;
-        let args_1 = args_1.as_pointer();
-        let args_2 = args_2.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Point::constructor_1(__p.clone(), (args_1.read()), (args_2.read()));
@@ -943,9 +941,8 @@ impl ConstructibleFrom<(LvalueRef<i32>, RvalueRef<i32>), OrphanRuleMarker> for P
     }
 }
 impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for SelfPointer {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             SelfPointer::constructor_1(__p.clone(), (args.read()));
@@ -954,9 +951,8 @@ impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for SelfPointer {
     }
 }
 impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for Incremented {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Incremented::constructor_1(__p.clone(), (args.read()));
@@ -965,9 +961,8 @@ impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for Incremented {
     }
 }
 impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for MoveCounter {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             MoveCounter::constructor_1(__p.clone(), (args.read()));
@@ -976,20 +971,18 @@ impl ConstructibleFrom<(RvalueRef<i32>,), OrphanRuleMarker> for MoveCounter {
     }
 }
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for MoveCounter {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            MoveCounter::constructor_2(__p.clone(), RvalueRef::bind((args).clone()));
+            MoveCounter::constructor_2(__p.clone(), ((args.as_pointer()).clone()).bind_rvalue());
             __p
         });
     }
 }
 impl ConstructibleFrom<(LvalueRef<Ptr<i8>>,), OrphanRuleMarker> for Text {
-    fn construct_from(p: Ptr<Self>, __args: (LvalueRef<Ptr<i8>>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (LvalueRef<Ptr<i8>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Text::constructor_1(__p.clone(), (args.read()));
@@ -998,9 +991,8 @@ impl ConstructibleFrom<(LvalueRef<Ptr<i8>>,), OrphanRuleMarker> for Text {
     }
 }
 impl ConstructibleFrom<(LvalueRef<Ptr<i8>>, OverloadMarker<1>), OrphanRuleMarker> for Text {
-    fn construct_from(p: Ptr<Self>, __args: (LvalueRef<Ptr<i8>>, OverloadMarker<1>)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (LvalueRef<Ptr<i8>>, OverloadMarker<1>)) {
         let (args, _) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Text::constructor_2(__p.clone(), (args.read()));
@@ -1009,9 +1001,8 @@ impl ConstructibleFrom<(LvalueRef<Ptr<i8>>, OverloadMarker<1>), OrphanRuleMarker
     }
 }
 impl ConstructibleFrom<(LvalueRef<u64>,), OrphanRuleMarker> for MoveCounter {
-    fn construct_from(p: Ptr<Self>, __args: (LvalueRef<u64>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (LvalueRef<u64>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             MoveCounter::constructor_1(__p.clone(), ((args.read()) as i32));
@@ -1020,9 +1011,8 @@ impl ConstructibleFrom<(LvalueRef<u64>,), OrphanRuleMarker> for MoveCounter {
     }
 }
 impl ConstructibleFrom<(RvalueRef<Ptr<i32>>,), OrphanRuleMarker> for DestroyCounter {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Ptr<i32>>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<Ptr<i32>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             DestroyCounter::constructor_1(__p.clone(), (args.read()));
@@ -1031,12 +1021,11 @@ impl ConstructibleFrom<(RvalueRef<Ptr<i32>>,), OrphanRuleMarker> for DestroyCoun
     }
 }
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for SafePointer {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            SafePointer::constructor_3(__p.clone(), RvalueRef::bind((args).clone()));
+            SafePointer::constructor_3(__p.clone(), ((args.as_pointer()).clone()).bind_rvalue());
             __p
         });
     }

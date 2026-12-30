@@ -4,15 +4,7 @@
 use libcc2rs::*;
 
 // TODO: t2 and t3 should be translated to Ptr<dyn Traits>
-fn t2() -> Ptr<std::fs::File> {
-    Ptr::null()
-}
-
 fn t3() -> Ptr<std::fs::File> {
-    Ptr::null()
-}
-
-fn t5() -> Ptr<std::fs::File> {
     Ptr::null()
 }
 

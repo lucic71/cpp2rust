@@ -37,7 +37,6 @@ impl LifetimeTracked {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)).prefix_inc();
     }
     pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<LifetimeTracked>>) {
-        let _a0 = (_a0.as_ptr() as *const LifetimeTracked);
         (&raw mut (*this).uses).write(0);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1)).prefix_inc();
     }
@@ -108,7 +107,9 @@ pub struct HasInlineMembers {
 }
 impl HasInlineMembers {
     pub unsafe fn instance() -> LvalueRef<LifetimeTracked> {
-        return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut local_6)));
+        return <LvalueRef<LifetimeTracked>>::bind(
+            &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut local_6)),
+        );
     }
 }
 static mut local_6: std::cell::LazyCell<LifetimeTracked> = std::cell::LazyCell::new(|| unsafe {

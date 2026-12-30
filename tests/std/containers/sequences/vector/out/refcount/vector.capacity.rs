@@ -88,7 +88,6 @@ impl p18_copy_insertable_only_Fixed {
         _a0: LvalueRef<Const<p18_copy_insertable_only_Fixed>>,
     ) {
         let this = this.as_pointer();
-        let _a0 = _a0.as_pointer();
         assert!((false));
     }
 }
@@ -150,9 +149,9 @@ pub fn test_1() {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let f: Ptr<p18_copy_insertable_only_Fixed> =
-                (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-                    .as_pointer();
+            let f: LvalueRef<Const<p18_copy_insertable_only_Fixed>> =
+                ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const())).clone())
+                    .bind_lvalue_const();
             assert!((f.with(|__s| __s.v) == 1));
         }
     }
@@ -188,21 +187,18 @@ impl Constructor<()> for Foo {
 impl Constructor<(RvalueRef<Self>,)> for Foo {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p18_copy_insertable_only_Fixed {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write((*args.upgrade().deref()));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p18_copy_insertable_only_Fixed {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write((*args.upgrade().deref()));
     }
 }

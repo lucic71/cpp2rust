@@ -7,8 +7,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
-    let bytes = (bytes.as_ptr() as *mut CxxInitializerList<i32>);
+pub unsafe fn f_0(mut bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
     let mut buf: *mut CxxVector<i32> = {
         let __p: *mut CxxVector<i32> = Box::leak(Box::new(<CxxVector<i32>>::zero_init()));
         {
@@ -17,14 +16,19 @@ pub unsafe fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
                 (__p),
                 ((temporary!(
                     __tmp_0,
-                    Constructor::construct((&raw mut __tmp_0), ((bytes).bind_lvalue_const(),))
+                    Constructor::construct(
+                        (&raw mut __tmp_0),
+                        ((bytes.as_ptr() as *mut CxxInitializerList<i32>).bind_lvalue_const(),)
+                    )
                 ))
                 .bind_parameter_object(),),
             )
         };
         __p
     };
-    let mut n: usize = CxxInitializerList::size((bytes).bind_lvalue_const());
+    let mut n: usize = CxxInitializerList::size(
+        (bytes.as_ptr() as *mut CxxInitializerList<i32>).bind_lvalue_const(),
+    );
     {
         let __p = buf;
         if !__p.is_null() {

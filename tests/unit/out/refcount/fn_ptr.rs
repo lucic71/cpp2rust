@@ -16,7 +16,6 @@ pub fn twice_2(mut x: u64) -> u64 {
     return (x).wrapping_mul(2_u64);
 }
 pub fn twice_in_place_3(x: LvalueRef<u64>) -> u64 {
-    let x = x.as_pointer();
     x.write({ (x.read()).wrapping_mul(2_u64) });
     return (x.read());
 }
@@ -41,7 +40,6 @@ pub struct HashHolder_unsigned_long__ptr__bool__ {
 }
 impl HashHolder_unsigned_long__ptr__bool__ {
     pub fn constructor_1(this: Ptr<Self>, h: LvalueRef<Const<FnPtr<fn(bool) -> u64>>>) {
-        let h = h.as_pointer();
         field!(this, h).write((h.read()));
     }
 }
@@ -52,20 +50,17 @@ pub fn add_to_total_8(mut x: i32) {
     total_7.with(|rc| *rc.borrow_mut() += x);
 }
 pub fn pair_sum_9(p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
-    let p = p.as_pointer();
     return (p.with(|__s| __s.first) + p.with(|__s| __s.second));
 }
 pub fn string_size_10(s: ParameterObject<Vec<i8>>) -> usize {
-    let s = s.as_pointer();
-    return ((s).clone())
+    return ((s.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__v| __v.len() - 1);
 }
 pub fn vector_sum_11(v: ParameterObject<CxxVector<i32>>) -> i32 {
-    let v = v.as_pointer();
-    return ((CxxVector::element(((v).clone()).bind_lvalue(), (0_usize)).read())
-        + (CxxVector::element(((v).clone()).bind_lvalue(), (1_usize)).read()));
+    return ((CxxVector::element(((v.as_pointer()).clone()).bind_lvalue(), (0_usize)).read())
+        + (CxxVector::element(((v.as_pointer()).clone()).bind_lvalue(), (1_usize)).read()));
 }
 pub fn is_less_12(o: libcc2rs::StrongOrdering) -> bool {
     let o: Value<libcc2rs::StrongOrdering> = Rc::new(RefCell::new(o));
@@ -91,9 +86,11 @@ fn main_0() -> i32 {
     let mut ul_ref_fn: FnPtr<fn(LvalueRef<u64>) -> u64> =
         (FnPtr::<fn(LvalueRef<u64>) -> u64>::new(twice_in_place_3));
     let m: Value<usize> = Rc::new(RefCell::new(21_usize));
-    let mut q: usize =
-        (({ ul_ref_fn.call(LvalueRef::bind((m.as_pointer()).reinterpret_cast::<u64>())) })
-            as usize);
+    let mut q: usize = (({
+        ul_ref_fn.call(<LvalueRef<u64>>::bind(
+            (m.as_pointer()).reinterpret_cast::<u64>(),
+        ))
+    }) as usize);
     assert!((q == 42_usize));
     assert!(({ ((*m.borrow()) == 42_usize) }));
     assert!((({ call_fn_5(FnPtr::<fn(i32) -> usize>::new(ret_size_4), 3,) }) == 8_usize));
@@ -101,7 +98,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<FnPtr<fn(bool ,) -> u64 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         HashHolder_unsigned_long__ptr__bool__::constructor_1(
             hh.clone(),
-            LvalueRef::bind(temporary!(
+            <LvalueRef<Const<FnPtr<fn(bool) -> u64>>>>::bind(temporary!(
                 __tmp_0 = Rc::new(RefCell::new(
                     (FnPtr::<fn(bool) -> usize>::new(identity_hash_6)).cast::<fn(bool) -> u64>()
                 ))

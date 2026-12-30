@@ -16,8 +16,6 @@ pub struct S {
     pub v: i32,
 }
 pub fn operator_comma_0(a: LvalueRef<Const<S>>, b: LvalueRef<Const<S>>) -> S {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return S {
         v: ({ (a.with(|__s| __s.v) * 10) } + { b.with(|__s| __s.v) }),
     };
@@ -39,8 +37,8 @@ fn main_0() -> i32 {
         ({
             ({
                 operator_comma_0(
-                    LvalueRef::bind(s.as_pointer()),
-                    LvalueRef::bind(t.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(s.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(t.as_pointer()),
                 )
             })
             .v
@@ -55,15 +53,15 @@ fn main_0() -> i32 {
                         __tmp_0 = Rc::new(RefCell::new(
                             ({
                                 operator_comma_0(
-                                    LvalueRef::bind(s.as_pointer()),
-                                    LvalueRef::bind(t.as_pointer()),
+                                    <LvalueRef<Const<S>>>::bind(s.as_pointer()),
+                                    <LvalueRef<Const<S>>>::bind(t.as_pointer()),
                                 )
                             })
                         ))
                     );
                     operator_comma_0(
                         LvalueRef::bind(__tmp_0.as_pointer()),
-                        LvalueRef::bind(s.as_pointer()),
+                        <LvalueRef<Const<S>>>::bind(s.as_pointer()),
                     )
                 })
                 .v

@@ -27,9 +27,8 @@ fn t6<T1>() -> VectorBoolReference {
     VectorBoolReference::default()
 }
 
-// TODO: LvalueRef<T1>
-fn t13<T1>() -> *mut T1 {
-    ::std::ptr::null_mut()
+fn t13<T1>() -> LvalueRef<T1> {
+    Default::default()
 }
 
 fn t15<T1>() -> VectorBoolReference {
@@ -40,9 +39,8 @@ fn t16<T1>() -> bool {
     false
 }
 
-// TODO: LvalueRef<Const<T1>>
-fn t14<T1>() -> *const T1 {
-    ::std::ptr::null()
+fn t14<T1>() -> LvalueRef<Const<T1>> {
+    Default::default()
 }
 
 fn t17<T1>() -> *mut T1 {

@@ -27,7 +27,7 @@ fn main_0() -> i32 {
     let tally: Value<FnPtr<Generic>> = Rc::new(RefCell::new(lambda!(
         Generic,
         {
-            let total: Ptr<i32> = total.as_pointer();
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(total.as_pointer());
         },
         || {
             total.write({
@@ -56,8 +56,8 @@ fn main_0() -> i32 {
     let pick: Value<FnPtr<Generic>> = Rc::new(RefCell::new(lambda!(
         Generic,
         {
-            let v: Ptr<Val> = v.as_pointer();
-            let acc: Ptr<i32> = acc.as_pointer();
+            let v: LvalueRef<Val> = <LvalueRef<Val>>::bind(v.as_pointer());
+            let acc: LvalueRef<i32> = <LvalueRef<i32>>::bind(acc.as_pointer());
         },
         || {
             let __rhs = ({ sum_0(v.read(), v.read()) });

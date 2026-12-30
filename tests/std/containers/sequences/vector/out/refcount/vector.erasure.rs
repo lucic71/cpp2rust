@@ -55,7 +55,6 @@ impl p1_erase_records_Item {
         other: LvalueRef<Const<p1_erase_records_Item>>,
     ) -> bool {
         let this = this.as_pointer();
-        let other = other.as_pointer();
         return ({ this.with(|__s| __s.key) } == { other.with(|__s| __s.key) });
     }
 }
@@ -122,7 +121,6 @@ pub fn test_1() {
     );
 }
 pub fn is_odd_2(value: LvalueRef<Const<i32>>) -> bool {
-    let value = value.as_pointer();
     return (((value.read()) % 2) != 0);
 }
 pub fn is_negative_3(mut value: i32) -> bool {
@@ -191,7 +189,6 @@ impl p2_erase_if_function_object_KeyIs {
         item: LvalueRef<Const<p2_erase_if_function_object_Item>>,
     ) -> bool {
         let this = this.as_pointer();
-        let item = item.as_pointer();
         return ({ item.with(|__s| __s.key) } == { this.with(|__s| __s.key) });
     }
 }
@@ -269,7 +266,6 @@ pub struct p2_erase_if_int_result_Remainder {
 impl p2_erase_if_int_result_Remainder {
     pub fn operator_call(this: LvalueRef<Const<Self>>, value: LvalueRef<i32>) -> i32 {
         let this = this.as_pointer();
-        let value = value.as_pointer();
         return ({ (value.read()) } % { this.with(|__s| __s.divisor) });
     }
 }
@@ -320,10 +316,13 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
 {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
@@ -333,12 +332,10 @@ impl Invocable<(LvalueRef<p2_erase_if_function_object_Item>,)>
     type InvocableResult = bool;
     fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<p2_erase_if_function_object_Item>,)) -> bool {
         let (args,) = __args;
-        let f = f.as_pointer();
-        let args = args.as_pointer();
         ({
             Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args).clone()),
+                LvalueRef::bind((f.as_pointer()).clone()),
+                ((args.as_pointer()).clone()).bind_lvalue_const(),
             )
         })
     }
@@ -347,12 +344,10 @@ impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
     type InvocableResult = i32;
     fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>,)) -> i32 {
         let (args,) = __args;
-        let f = f.as_pointer();
-        let args = args.as_pointer();
         ({
             Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args).clone()),
+                LvalueRef::bind((f.as_pointer()).clone()),
+                ((args.as_pointer()).clone()).bind_lvalue(),
             )
         })
     }
@@ -360,28 +355,24 @@ impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
 impl Constructor<(LvalueRef<Const<Self>>,)> for p1_erase_records_Item {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p1_erase_records_Item {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_erase_if_function_object_Item {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

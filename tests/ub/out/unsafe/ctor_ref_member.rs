@@ -13,12 +13,11 @@ use std::rc::Rc;
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct S {
-    pub r: *const i32,
+    pub r: LvalueRef<Const<i32>>,
 }
 impl S {
     pub unsafe fn constructor_1(this: *mut Self, x: LvalueRef<Const<i32>>) {
-        let x = (x.as_ptr() as *const i32);
-        (&raw mut (*this).r).write(x);
+        (&raw mut (*this).r).write((x).bind_lvalue_const());
     }
 }
 pub fn main() {
@@ -30,7 +29,7 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(s, (S), |s| {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
-        S::constructor_1(s, LvalueRef::bind(temporary!(__tmp_0 = 5)))
+        S::constructor_1(s, <LvalueRef<Const<i32>>>::bind(temporary!(__tmp_0 = 5)))
     });
     assert!(((*s.r) == (5)));
     return 0;

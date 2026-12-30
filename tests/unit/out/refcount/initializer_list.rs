@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
-    let bytes = bytes.as_pointer();
     let mut buf: Ptr<CxxVector<i32>> = {
         let __p = Ptr::alloc(<CxxVector<i32>>::zero_init());
         {
@@ -18,7 +17,7 @@ pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
                     __tmp_0,
                     Constructor::construct(
                         (__tmp_0.as_pointer()),
-                        (((bytes).clone()).bind_lvalue_const(),)
+                        (((bytes.as_pointer()).clone()).bind_lvalue_const(),)
                     )
                 ))
                 .bind_parameter_object(),),
@@ -26,7 +25,7 @@ pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
         };
         __p
     };
-    let mut n: usize = CxxInitializerList::size(((bytes).clone()).bind_lvalue_const());
+    let mut n: usize = CxxInitializerList::size(((bytes.as_pointer()).clone()).bind_lvalue_const());
     {
         let __p = buf;
         if !__p.is_null() {

@@ -125,6 +125,10 @@ public:
   std::string GetReferredObjectPointer(std::string_view reference,
                                        clang::QualType type) override;
 
+  std::string GetReferredObjectName(const clang::ValueDecl *decl,
+                                    std::string_view name,
+                                    clang::QualType type) override;
+
   bool VisitVarDecl(clang::VarDecl *decl) override;
   bool LazyStaticInit() const override { return false; }
   std::string ForceGlobalInit(const clang::VarDecl *decl) override;
@@ -378,7 +382,6 @@ public:
 
   bool IsReferenceType(const clang::Expr *expr) const override;
 
-
   std::string ConvertCopyThroughPointer(const std::string &ptr) override;
 
   std::string ConvertCloneThroughPointer(const std::string &ptr) override;
@@ -495,7 +498,6 @@ private:
   // The object operand of the assign macro being converted, until it is
   // named instead of reached from its pointer.
   const clang::Expr *object_operand_ = nullptr;
-
 
   bool NeedsMutAccess(const clang::CXXMethodDecl *method,
                       clang::QualType base_type);

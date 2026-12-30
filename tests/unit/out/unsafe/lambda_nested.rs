@@ -48,12 +48,12 @@ unsafe fn main_0() -> i32 {
     let mut x: i32 = 10;
     let mut outer: FnPtr<fn(i32) -> i32> = lambda!(
         {
-            let x: *mut i32 = &mut x;
+            let x: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
         },
         |mut y: i32| -> i32 {
             let mut inner: FnPtr<fn(i32) -> i32> = lambda!(
                 {
-                    let x: *mut i32 = x;
+                    let x: LvalueRef<i32> = (x).bind_lvalue();
                     let y: i32 = y;
                 },
                 |mut z: i32| -> i32 {

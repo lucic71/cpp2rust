@@ -63,11 +63,10 @@ pub struct Bag {
 }
 impl Bag {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Bag>) {
-        let _a0 = _a0.as_pointer();
         field!(this, n).write({ (*_a0.upgrade().deref()).n });
         Constructor::construct(
             (field_ptr!(this, items)),
-            ((field_ptr!(_a0, items)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {

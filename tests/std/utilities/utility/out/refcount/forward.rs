@@ -73,7 +73,6 @@ impl p10_move_constructor_A {
         field!(this, value).write(value);
     }
     pub fn constructor_2(this: Ptr<Self>, other: RvalueRef<p10_move_constructor_A>) {
-        let other = other.as_pointer();
         field!(this, value).write(other.with(|__s| __s.value));
         field!(other, value).write(0);
     }
@@ -82,7 +81,9 @@ pub fn test_2() {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
-        p10_move_constructor_A::constructor_2(RvalueRef::bind(source.as_pointer()))
+        p10_move_constructor_A::constructor_2(<RvalueRef<p10_move_constructor_A>>::bind(
+            source.as_pointer()
+        ))
     );
     assert!(({ (*target.borrow()).value } == 1));
     assert!(({ (*source.borrow()).value } == 0));
@@ -115,15 +116,16 @@ fn main_0() -> i32 {
 impl Constructor<(RvalueRef<Self>,)> for p9_move_trivially_copyable_Point {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p10_move_constructor_A {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        p10_move_constructor_A::constructor_2(__return.clone(), RvalueRef::bind((args).clone()));
+        p10_move_constructor_A::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {}

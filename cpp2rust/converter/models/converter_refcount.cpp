@@ -240,6 +240,10 @@ bool ConverterRefCount::VisitReferenceType(clang::ReferenceType *type) {
     PushConversionKind push(*this, ConversionKind::Unboxed);
     return Convert(ctx_.getPointerType(pointee_type));
   }
+  if (IsReferredObjectType(pointee_type)) {
+    StrCat(GetReferenceMarkerAsString(clang::QualType(type, 0)));
+    return false;
+  }
   PushConversionKind push(*this, ConversionKind::Pointee);
   StrCat("Ptr<");
   Convert(pointee_type);
@@ -685,6 +689,16 @@ ConverterRefCount::GetReferredObjectPointer(std::string_view reference,
   return std::format("{}.as_pointer()", reference);
 }
 
+std::string ConverterRefCount::GetReferredObjectName(
+    const clang::ValueDecl *decl, std::string_view name, clang::QualType type) {
+  // A global is read in its thread-local.
+  if (auto *var = clang::dyn_cast<clang::VarDecl>(decl);
+      var && IsGlobalVar(var)) {
+    return std::string(name);
+  }
+  return GetReferredObjectPointer(name, type);
+}
+
 void ConverterRefCount::EmitFunctionPreamble(clang::FunctionDecl *decl) {
   Converter::EmitFunctionPreamble(decl);
   PushConversionKind push(*this, ConversionKind::FullRefCount);
@@ -726,8 +740,12 @@ void ConverterRefCount::EmitHoistedInArmAssignment(clang::VarDecl *decl) {
   ScopedValue extending(extending_decl_, decl);
   ScopedValue constant(constant_evaluated_,
                        HasConstantEvaluatedInit(ctx_, decl));
-  ConvertFullExpression(
-      [&] { StrCat(ConvertVarInitValue(type, decl->getInit())); });
+  ConvertFullExpression([&] {
+    auto value = ConvertVarInitValue(type, decl->getInit());
+    StrCat(IsReferenceToObject(type)
+               ? BindReference(type, decl->getInit(), std::move(value))
+               : value);
+  });
   StrCat(token::kSemiColon);
 }
 
@@ -885,15 +903,12 @@ void ConverterRefCount::ConvertDeclRefValue(clang::Expr *expr,
   }
 
   const auto decl_t = GetDeclRefType(curr_function_, expr, decl);
-  bool is_global_value = false;
   auto *var = clang::dyn_cast<clang::VarDecl>(decl);
   bool is_global = var && IsGlobalVar(var);
-  if (is_global) {
-    if (decl_t->isReferenceType()) {
-      str += ".with(Ptr::clone)";
-    } else {
-      is_global_value = true;
-    }
+  bool is_global_value = is_global && !decl_t->isReferenceType();
+  if (is_global && decl_t->isReferenceType()) {
+    str += IsReferenceToObject(decl_t) ? ".with(Clone::clone)"
+                                       : ".with(Ptr::clone)";
   }
 
   // A local variable operand of the assign macro is named, a Value or a Ptr.
@@ -1390,7 +1405,7 @@ ConverterRefCount::ConvertReinterpretedPointer(clang::ExplicitCastExpr *expr) {
   PushConversionKind push(*this, ConversionKind::Unboxed);
   auto ptr = object->getType()->isArrayType()
                  ? ConvertObject(object, ObjectShape::Element)
-                                              : ConvertPointer(object);
+                 : ConvertPointer(object);
   auto element = ctx_.getPointerType(ctx_.getBaseElementType(type));
   auto str = std::format("{}.reinterpret_cast::<{}>()", ptr,
                          ConvertPointeeType(element));
@@ -1521,7 +1536,7 @@ void ConverterRefCount::ConvertUnionInitList(clang::InitListExpr *expr,
                      GetDefaultAsString(qual_type)));
   StrCat(std::format("{}::{}(__u.as_pointer()).write(", name,
                      GetNamedDeclAsString(field)));
-  ConvertVarInit(field->getType(), expr->getInit(0));
+  ConvertInitializer(field->getType(), expr->getInit(0));
   StrCat("); Rc::try_unwrap(__u).ok().unwrap().into_inner() }");
 }
 
@@ -1645,7 +1660,11 @@ bool ConverterRefCount::VisitMemberExpr(clang::MemberExpr *expr) {
   } else if (clang::isa<clang::FieldDecl>(member)) {
     // The pointer that the reference field holds, which is used in place in
     // an unboxed struct.
-    str = ReadField(expr, IsFieldOfUnboxedPlace(expr) ? "" : ".clone()");
+    str = ReadField(expr, isAddrOf() && !isReference() &&
+                                  IsReferenceToObject(member->getType())
+                              ? ".as_pointer()"
+                          : IsFieldOfUnboxedPlace(expr) ? ""
+                                                        : ".clone()");
   } else {
     Buffer buf(*this);
     PushExprKind push(*this, ExprKind::RValue);
@@ -2230,6 +2249,11 @@ std::string ConverterRefCount::ConvertVarInitValue(clang::QualType qual_type,
         !IsExtendedTemporary(temp)) {
       return CreateTemporary(expr, qual_type).Expression();
     }
+    // A reference binds to a reference as is.
+    if (BindsToReference(qual_type, expr)) {
+      PushExprKind push(*this, ExprKind::Binding);
+      return MakeFresh(ToString(expr, qual_type));
+    }
     return ConvertFreshPointer(expr, qual_type);
   }
   return ConvertFreshRValue(expr, qual_type);
@@ -2558,10 +2582,10 @@ void ConverterRefCount::ConvertArraySubscript(clang::Expr *base,
                                               clang::Expr *idx,
                                               clang::QualType type) {
   if (isAddrOf()) {
-    StrCat(std::format(
-        "{}.offset({})",
-        ConvertObject(base->IgnoreImpCasts(), ObjectShape::Element),
-        ConvertSubscriptIndex(idx)));
+    StrCat(
+        std::format("{}.offset({})",
+                    ConvertObject(base->IgnoreImpCasts(), ObjectShape::Element),
+                    ConvertSubscriptIndex(idx)));
     MarkFresh();
   } else if (auto *global = GetGlobalArrayRValue(SubscriptedArray(base))) {
     // The element is read in a block, which ends the borrows of the indices.

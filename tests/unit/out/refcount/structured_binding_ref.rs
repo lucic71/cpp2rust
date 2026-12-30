@@ -20,8 +20,7 @@ pub struct Triple {
     pub c: i32,
 }
 pub fn sum_0(t: LvalueRef<Const<Triple>>) -> i32 {
-    let t = t.as_pointer();
-    let __decomp_1: Ptr<Triple> = (t).clone();
+    let __decomp_1: LvalueRef<Const<Triple>> = ((t).clone()).bind_lvalue_const();
     return ((__decomp_1.with(|__s| __s.a) + (if __decomp_1.with(|__s| __s.b) { 1 } else { 0 }))
         + __decomp_1.with(|__s| __s.c));
 }
@@ -35,7 +34,7 @@ fn main_0() -> i32 {
         b: false,
         c: 20,
     }));
-    let __decomp_2: Ptr<Triple> = t.as_pointer();
+    let __decomp_2: LvalueRef<Triple> = <LvalueRef<Triple>>::bind(t.as_pointer());
     field!(__decomp_2, a).write(11);
     field!(__decomp_2, b).write(true);
     {
@@ -46,12 +45,12 @@ fn main_0() -> i32 {
     assert!(({ (*t.borrow()).c } == 21));
     (*t.borrow_mut()).a = 12;
     assert!((__decomp_2.with(|__s| __s.a) == 12));
-    let __decomp_3: Ptr<Triple> = t.as_pointer();
+    let __decomp_3: LvalueRef<Const<Triple>> = <LvalueRef<Const<Triple>>>::bind(t.as_pointer());
     (*t.borrow_mut()).c = 30;
     assert!((__decomp_3.with(|__s| __s.a) == 12));
     assert!((__decomp_3.with(|__s| __s.b)));
     assert!((__decomp_3.with(|__s| __s.c) == 30));
-    assert!((({ sum_0(LvalueRef::bind(t.as_pointer()),) }) == 43));
+    assert!((({ sum_0(<LvalueRef<Const<Triple>>>::bind(t.as_pointer()),) }) == 43));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

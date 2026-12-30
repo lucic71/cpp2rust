@@ -119,7 +119,6 @@ impl p2_conversion_function_to_class_Celsius {
         this: *mut Self,
         other: LvalueRef<Const<p2_conversion_function_to_class_Celsius>>,
     ) {
-        let other = (other.as_ptr() as *const p2_conversion_function_to_class_Celsius);
         (&raw mut (*this).degrees).write((((*other).degrees) + (100)));
     }
 }
@@ -168,17 +167,18 @@ pub struct p1_conversion_function_to_reference_Holder {
     pub value: i32,
 }
 impl p1_conversion_function_to_reference_Holder {
-    pub unsafe fn to_pmuti32(this: LvalueRef<Self>) -> LvalueRef<i32> {
+    pub unsafe fn to_LvalueRefi32(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = (this.as_ptr() as *mut p1_conversion_function_to_reference_Holder);
-        return LvalueRef::bind(&mut (*this).value);
+        return <LvalueRef<i32>>::bind(&mut (*this).value);
     }
 }
 pub unsafe fn test_4() {
     let mut holder: p1_conversion_function_to_reference_Holder =
         p1_conversion_function_to_reference_Holder { value: 1 };
-    let ref_: *mut i32 =
-        ((p1_conversion_function_to_reference_Holder::to_pmuti32(LvalueRef::bind(&raw mut holder)))
-            .as_ptr() as *mut i32);
+    let mut ref_: LvalueRef<i32> = (p1_conversion_function_to_reference_Holder::to_LvalueRefi32(
+        LvalueRef::bind(&raw mut holder),
+    ))
+    .bind_lvalue();
     (*ref_) = 5;
     assert!(((holder.value) == (5)));
 }
@@ -197,14 +197,12 @@ unsafe fn main_0() -> i32 {
     return 0;
 }
 impl ConversionFunction<i32> for p2_implicit_conversion_function_Ratio {
-    unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
-        let from = (from.as_ptr() as *mut Self);
+    unsafe fn convert(__return: *mut i32, mut from: RvalueRef<Self>) {
         __return.write(Self::to_i32(LvalueRef::bind(&(*from))));
     }
 }
 impl ConversionFunction<i64> for p2_implicit_conversion_function_Ratio {
-    unsafe fn convert(__return: *mut i64, from: RvalueRef<Self>) {
-        let from = (from.as_ptr() as *mut Self);
+    unsafe fn convert(__return: *mut i64, mut from: RvalueRef<Self>) {
         __return.write((Self::to_i32(LvalueRef::bind(&(*from))) as i64));
     }
 }

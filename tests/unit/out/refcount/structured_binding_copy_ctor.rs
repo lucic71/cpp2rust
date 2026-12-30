@@ -26,7 +26,6 @@ impl Counted {
         field!(this, y).write(y);
     }
     pub fn constructor_2(this: Ptr<Self>, other: LvalueRef<Const<Counted>>) {
-        let other = other.as_pointer();
         field!(this, x).write((other.with(|__s| __s.x) * 2));
         field!(this, y).write((other.with(|__s| __s.y) * 2));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
@@ -44,16 +43,16 @@ fn main_0() -> i32 {
     object!(s, Counted::constructor_1(1, 2));
     object!(
         __decomp_2,
-        Counted::constructor_2(LvalueRef::bind(s.as_pointer()))
+        Counted::constructor_2(<LvalueRef<Const<Counted>>>::bind(s.as_pointer()))
     );
     assert!((copies_0.with(|rc| *rc.borrow()) == 1));
     assert!(({ (*__decomp_2.borrow()).x } == 2));
     assert!(({ (*__decomp_2.borrow()).y } == 4));
-    let __decomp_3: Ptr<Counted> = s.as_pointer();
+    let __decomp_3: LvalueRef<Counted> = <LvalueRef<Counted>>::bind(s.as_pointer());
     assert!((copies_0.with(|rc| *rc.borrow()) == 1));
     assert!((__decomp_3.with(|__s| __s.x) == 1));
     assert!((__decomp_3.with(|__s| __s.y) == 2));
-    let __decomp_4: Ptr<Counted> = s.as_pointer();
+    let __decomp_4: LvalueRef<Const<Counted>> = <LvalueRef<Const<Counted>>>::bind(s.as_pointer());
     assert!((copies_0.with(|rc| *rc.borrow()) == 1));
     assert!((__decomp_4.with(|__s| __s.x) == 1));
     object!(__decomp_5, (Counted), |__decomp_5| ({

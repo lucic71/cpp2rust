@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn read_0(value: LvalueRef<Const<i32>>) -> i32 {
-    let value = value.as_pointer();
     return (value.read());
 }
 thread_local!(
@@ -15,7 +14,7 @@ thread_local!(
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            read_0(LvalueRef::bind(
+            read_0(
                 ({
                     temporary!(__tmp_0 = Rc::new(RefCell::new(0)));
                     temporary!(__tmp_1 = Rc::new(RefCell::new(0)));
@@ -32,8 +31,9 @@ thread_local!(
                         }
                     })
                     .as_pointer()
-                }),
-            ))
+                })
+                .bind_lvalue_const(),
+            )
         })
     }));
 );
@@ -132,7 +132,6 @@ pub fn read_array_7(value: Ptr<Box<[i32]>>) -> i32 {
     return (elem!(decay_copy((value).clone().bind_lvalue_const()), 0).read());
 }
 pub fn read_record_8(value: LvalueRef<Const<Item>>) -> i32 {
-    let value = value.as_pointer();
     return value.with(|__s| __s.value);
 }
 thread_local!(

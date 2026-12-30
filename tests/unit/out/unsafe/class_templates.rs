@@ -27,9 +27,7 @@ impl MyContainer_int_ {
     }
     pub unsafe fn back_4(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = (this.as_ptr() as *mut MyContainer_int_);
-        return LvalueRef::bind(
-            ((CxxVector::back((&mut (*this).vec_).bind_lvalue())).as_ptr() as *mut i32),
-        );
+        return (CxxVector::back((&mut (*this).vec_).bind_lvalue())).bind_lvalue();
     }
     pub unsafe fn pop_back(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut MyContainer_int_);
@@ -38,14 +36,12 @@ impl MyContainer_int_ {
     }
     pub unsafe fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<i32>>) {
         let this = (this.as_ptr() as *mut MyContainer_int_);
-        let item = (item.as_ptr() as *const i32);
         CxxVector::push_back(
             (&mut (*this).vec_).bind_lvalue(),
-            (item).bind_lvalue_const(),
+            (item.as_ptr() as *const i32).bind_lvalue_const(),
         );
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_int_>) {
-        let _a0 = (_a0.as_ptr() as *mut MyContainer_int_);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<MyContainer_int_>) {
         Constructor::construct((&raw mut (*this).vec_), ((&mut (*_a0).vec_).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -72,9 +68,7 @@ impl MyContainer_char_ {
     }
     pub unsafe fn back_4(this: LvalueRef<Self>) -> LvalueRef<libc::c_char> {
         let this = (this.as_ptr() as *mut MyContainer_char_);
-        return LvalueRef::bind(
-            ((CxxVector::back((&mut (*this).vec_).bind_lvalue())).as_ptr() as *mut libc::c_char),
-        );
+        return (CxxVector::back((&mut (*this).vec_).bind_lvalue())).bind_lvalue();
     }
     pub unsafe fn pop_back(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut MyContainer_char_);
@@ -83,14 +77,12 @@ impl MyContainer_char_ {
     }
     pub unsafe fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<libc::c_char>>) {
         let this = (this.as_ptr() as *mut MyContainer_char_);
-        let item = (item.as_ptr() as *const libc::c_char);
         CxxVector::push_back(
             (&mut (*this).vec_).bind_lvalue(),
-            (item).bind_lvalue_const(),
+            (item.as_ptr() as *const libc::c_char).bind_lvalue_const(),
         );
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_char_>) {
-        let _a0 = (_a0.as_ptr() as *mut MyContainer_char_);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<MyContainer_char_>) {
         Constructor::construct((&raw mut (*this).vec_), ((&mut (*_a0).vec_).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -117,9 +109,7 @@ impl MyContainer_float_ {
     }
     pub unsafe fn back_4(this: LvalueRef<Self>) -> LvalueRef<f32> {
         let this = (this.as_ptr() as *mut MyContainer_float_);
-        return LvalueRef::bind(
-            ((CxxVector::back((&mut (*this).vec_).bind_lvalue())).as_ptr() as *mut f32),
-        );
+        return (CxxVector::back((&mut (*this).vec_).bind_lvalue())).bind_lvalue();
     }
     pub unsafe fn pop_back(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut MyContainer_float_);
@@ -128,14 +118,12 @@ impl MyContainer_float_ {
     }
     pub unsafe fn push_back(this: LvalueRef<Self>, item: LvalueRef<Const<f32>>) {
         let this = (this.as_ptr() as *mut MyContainer_float_);
-        let item = (item.as_ptr() as *const f32);
         CxxVector::push_back(
             (&mut (*this).vec_).bind_lvalue(),
-            (item).bind_lvalue_const(),
+            (item.as_ptr() as *const f32).bind_lvalue_const(),
         );
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_float_>) {
-        let _a0 = (_a0.as_ptr() as *mut MyContainer_float_);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<MyContainer_float_>) {
         Constructor::construct((&raw mut (*this).vec_), ((&mut (*_a0).vec_).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -383,8 +371,7 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

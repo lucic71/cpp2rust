@@ -21,8 +21,7 @@ impl Item {
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
     }
-    pub unsafe fn constructor_2(this: *mut Self, counter: LvalueRef<i32>, mut amount: i32) {
-        let counter = (counter.as_ptr() as *mut i32);
+    pub unsafe fn constructor_2(this: *mut Self, mut counter: LvalueRef<i32>, mut amount: i32) {
         (&raw mut (*this).value).write({
             (*counter) += amount;
             (*counter)
@@ -36,16 +35,14 @@ impl Default for Item {
     }
 }
 pub unsafe fn receiver_2(
-    m: LvalueRef<Map<i32, CxxPair<i32, Item>>>,
+    mut m: LvalueRef<Map<i32, CxxPair<i32, Item>>>,
 ) -> LvalueRef<Map<i32, CxxPair<i32, Item>>> {
-    let m = (m.as_ptr() as *mut Map<i32, CxxPair<i32, Item>>);
     (*std::cell::LazyCell::force_mut(&mut *&raw mut visits_1)).prefix_inc();
-    return LvalueRef::bind(m);
+    return (m).bind_lvalue();
 }
-pub unsafe fn place_3(n: LvalueRef<i32>) -> LvalueRef<i32> {
-    let n = (n.as_ptr() as *mut i32);
+pub unsafe fn place_3(mut n: LvalueRef<i32>) -> LvalueRef<i32> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut visits_1)).prefix_inc();
-    return LvalueRef::bind(n);
+    return (n).bind_lvalue();
 }
 pub static mut temporary_calls_4: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -106,7 +103,7 @@ impl Owner {
     }
     pub unsafe fn value(this: LvalueRef<Self>) -> LvalueRef<Const<i32>> {
         let this = (this.as_ptr() as *mut Owner);
-        return LvalueRef::bind(
+        return <LvalueRef<Const<i32>>>::bind(
             &(*(*(&mut (*this).ptr).bind_lvalue_const().as_const_ptr())
                 .as_deref()
                 .map_or(::std::ptr::null_mut(), |v| {
@@ -115,8 +112,7 @@ impl Owner {
             .n,
         );
     }
-    pub unsafe fn constructor_4(this: *mut Self, _a0: RvalueRef<Owner>) {
-        let _a0 = (_a0.as_ptr() as *mut Owner);
+    pub unsafe fn constructor_4(this: *mut Self, mut _a0: RvalueRef<Owner>) {
         (&raw mut (*this).ptr).write((*(&mut (*_a0).ptr).bind_rvalue().as_ptr()).take());
     }
 }
@@ -148,8 +144,7 @@ impl Held {
         this.write(<Self as Default>::default());
     }
     pub unsafe fn constructor_2(this: *mut Self, n: LvalueRef<Const<i32>>) {
-        let n = (n.as_ptr() as *const i32);
-        (&raw mut (*this).ptr).write((n));
+        (&raw mut (*this).ptr).write((n.as_ptr() as *const i32));
     }
     pub unsafe fn constructor_3(this: *mut Self, n: *const [i32; 2], mut _a1: i32) {
         (&raw mut (*this).ptr).write((*n).as_ptr());
@@ -397,14 +392,15 @@ unsafe fn main_0() -> i32 {
             {
                 let __args = (
                     <LvalueRef<i32>>::bind(
-                        &mut (*(*((place_3(LvalueRef::bind(&mut counter))).as_ptr() as *mut i32))
+                        &mut (*(*((place_3(<LvalueRef<i32>>::bind(&mut counter))).as_ptr()
+                            as *mut i32))
                             .prefix_inc()),
                     ),
                     <RvalueRef<i32>>::bind(temporary!(__tmp_5 = 2)),
                 );
                 (hit).write(
-                    (*((receiver_2(LvalueRef::bind(&mut m))).as_ptr()
-                        as *mut Map<i32, CxxPair<i32, Item>>)
+                    (*((receiver_2(<LvalueRef<Map<i32, CxxPair<i32, Item>>>>::bind(&mut m)))
+                        .as_ptr() as *mut Map<i32, CxxPair<i32, Item>>)
                         .bind_lvalue()
                         .as_ptr())
                     .try_emplace(
@@ -2165,16 +2161,13 @@ unsafe fn main_0() -> i32 {
                                             bool,
                                         > = ZeroInitialization::zero_init();
                                         {
-                                            let __args = (<LvalueRef<Const<i32>>>::bind(
-                                                ((Owner::value(LvalueRef::bind(
-                                                    &mut (*(temporary!(
-                                                        __tmp_61,
-                                                        Owner::constructor_1(&raw mut __tmp_61)
-                                                    ))),
-                                                )))
-                                                .as_ptr()
-                                                    as *const i32),
-                                            ),);
+                                            let __args = ((Owner::value(LvalueRef::bind(
+                                                &mut (*(temporary!(
+                                                    __tmp_61,
+                                                    Owner::constructor_1(&raw mut __tmp_61)
+                                                ))),
+                                            )))
+                                            .bind_lvalue_const(),);
                                             (&raw mut __v).write(
                                                 (*(&mut owners).bind_lvalue().as_ptr())
                                                     .try_emplace(
@@ -2434,7 +2427,7 @@ unsafe fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(), OrphanRuleMarker> for Temporary {
-    unsafe fn construct_from(p: *mut Self, __args: ()) {
+    unsafe fn construct_from(mut p: *mut Self, __args: ()) {
         let () = __args;
         &({
             let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
@@ -2451,17 +2444,14 @@ impl
     > for Item
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: *mut Self,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
+        mut p: *mut Self,
         __args: (LvalueRef<i32>, RvalueRef<i32>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Self>>);
-        let args_2 = (args_2.as_ptr() as *mut i32);
-        let args_3 = (args_3.as_ptr() as *mut i32);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Item::constructor_2(__p, LvalueRef::bind(args_2), (*args_3));
+            Item::constructor_2(__p, (args_2.as_ptr() as *mut i32).bind_lvalue(), (*args_3));
             __p
         });
     }
@@ -2471,16 +2461,14 @@ impl
     for Held
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: *mut Self,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
+        mut p: *mut Self,
         __args: (LvalueRef<i32>,),
     ) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Self>>);
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Held::constructor_2(__p, LvalueRef::bind(args));
+            Held::constructor_2(__p, (args.as_ptr() as *mut i32).bind_lvalue_const());
             __p
         });
     }
@@ -2490,16 +2478,14 @@ impl
     for Held
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: *mut Self,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
+        mut p: *mut Self,
         __args: (RvalueRef<i32>,),
     ) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Self>>);
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Held::constructor_2(__p, LvalueRef::bind(args));
+            Held::constructor_2(__p, (args.as_ptr() as *mut i32).bind_lvalue_const());
             __p
         });
     }
@@ -2512,13 +2498,11 @@ impl
     > for Held
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: *mut Self,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
+        mut p: *mut Self,
         __args: (*mut [i32; 2], RvalueRef<i32>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Self>>);
-        let args_3 = (args_3.as_ptr() as *mut i32);
+        let (args_2, mut args_3) = __args;
         &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
             Held::constructor_3(__p, args_2, (*args_3));
@@ -2527,7 +2511,7 @@ impl
     }
 }
 impl ConstructibleFrom<(), OrphanRuleMarker> for Nested {
-    unsafe fn construct_from(p: *mut Self, __args: ()) {
+    unsafe fn construct_from(mut p: *mut Self, __args: ()) {
         let () = __args;
         &({
             let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
@@ -2540,14 +2524,18 @@ impl ConstructibleFrom<(RvalueRef<Option<Box<Temporary>>>,), OrphanRuleMarker>
     for Option<Box<Temporary>>
 {
     unsafe fn construct_from(
-        p: *mut Option<Box<Temporary>>,
+        mut p: *mut Option<Box<Temporary>>,
         __args: (RvalueRef<Option<Box<Temporary>>>,),
     ) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Option<Box<Temporary>>);
+        let (mut args,) = __args;
         &({
             let __p: *mut Option<Box<Temporary>> = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*(args).bind_rvalue().as_ptr()).take());
+            (__p).write(
+                (*(args.as_ptr() as *mut Option<Box<Temporary>>)
+                    .bind_rvalue()
+                    .as_ptr())
+                .take(),
+            );
             __p
         });
     }
@@ -2560,16 +2548,14 @@ impl
     > for Held
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
-        p: *mut Self,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
+        mut p: *mut Self,
         __args: (LvalueRef<Const<i32>>,),
     ) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Self>>);
-        let args = (args.as_ptr() as *const i32);
         &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Held::constructor_2(__p, LvalueRef::bind(args));
+            Held::constructor_2(__p, (args.as_ptr() as *const i32).bind_lvalue_const());
             __p
         });
     }
@@ -2582,20 +2568,17 @@ impl
     > for CxxPair<Option<Box<Noncopy>>, i32>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, CxxPair<Option<Box<Noncopy>>, i32>>>>,
-        p: *mut CxxPair<Option<Box<Noncopy>>, i32>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, CxxPair<Option<Box<Noncopy>>, i32>>>>,
+        mut p: *mut CxxPair<Option<Box<Noncopy>>, i32>,
         __args: (RvalueRef<Option<Box<Noncopy>>>, RvalueRef<i32>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, CxxPair<Option<Box<Noncopy>>, i32>>>);
-        let args_2 = (args_2.as_ptr() as *mut Option<Box<Noncopy>>);
-        let args_3 = (args_3.as_ptr() as *mut i32);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut CxxPair<Option<Box<Noncopy>>, i32> = (p as *mut ::libc::c_void).cast();
             {
                 <Option<Box<Noncopy>> as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).first,
-                    (<RvalueRef<Option<Box<Noncopy>>>>::bind(args_2),),
+                    ((args_2.as_ptr() as *mut Option<Box<Noncopy>>).bind_rvalue(),),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
@@ -2607,7 +2590,7 @@ impl
     }
 }
 impl ConstructibleFrom<(), OrphanRuleMarker> for Noncopy {
-    unsafe fn construct_from(p: *mut Self, __args: ()) {
+    unsafe fn construct_from(mut p: *mut Self, __args: ()) {
         let () = __args;
         &({
             let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
@@ -2624,12 +2607,11 @@ impl
     > for Vec<libc::c_char>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>>,
-        p: *mut Vec<libc::c_char>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>>,
+        mut p: *mut Vec<libc::c_char>,
         __args: (*const [libc::c_char; 9],),
     ) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>);
         &({
             let __p: *mut Vec<libc::c_char> = (p as *mut ::libc::c_void).cast();
             {
@@ -2654,17 +2636,17 @@ impl
     > for Vec<libc::c_char>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>>,
-        p: *mut Vec<libc::c_char>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>>,
+        mut p: *mut Vec<libc::c_char>,
         __args: (RvalueRef<Vec<libc::c_char>>,),
     ) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Vec<libc::c_char>>>);
-        let args = (args.as_ptr() as *mut Vec<libc::c_char>);
+        let (mut args,) = __args;
         &({
             let __p: *mut Vec<libc::c_char> = (p as *mut ::libc::c_void).cast();
             (__p).write(std::mem::replace(
-                &mut *(args).bind_rvalue().as_ptr(),
+                &mut *(args.as_ptr() as *mut Vec<libc::c_char>)
+                    .bind_rvalue()
+                    .as_ptr(),
                 vec![0],
             ));
             __p
@@ -2687,14 +2669,18 @@ impl ConstructibleFrom<(RvalueRef<Option<Box<Noncopy>>>,), OrphanRuleMarker>
     for Option<Box<Noncopy>>
 {
     unsafe fn construct_from(
-        p: *mut Option<Box<Noncopy>>,
+        mut p: *mut Option<Box<Noncopy>>,
         __args: (RvalueRef<Option<Box<Noncopy>>>,),
     ) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Option<Box<Noncopy>>);
+        let (mut args,) = __args;
         &({
             let __p: *mut Option<Box<Noncopy>> = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*(args).bind_rvalue().as_ptr()).take());
+            (__p).write(
+                (*(args.as_ptr() as *mut Option<Box<Noncopy>>)
+                    .bind_rvalue()
+                    .as_ptr())
+                .take(),
+            );
             __p
         });
     }

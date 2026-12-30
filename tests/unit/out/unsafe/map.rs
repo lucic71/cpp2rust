@@ -10,12 +10,10 @@ use std::rc::Rc;
 pub unsafe fn foo_0(mut x: u32) {
     x = (x).wrapping_add(1_u32);
 }
-pub unsafe fn bar_1(x: LvalueRef<u32>) {
-    let x = (x.as_ptr() as *mut u32);
+pub unsafe fn bar_1(mut x: LvalueRef<u32>) {
     (*x) = (*x).wrapping_add(1_u32);
 }
-pub unsafe fn inc_2(x: LvalueRef<i32>) {
-    let x = (x.as_ptr() as *mut i32);
+pub unsafe fn inc_2(mut x: LvalueRef<i32>) {
     (*x).postfix_inc();
 }
 #[repr(C)]
@@ -111,7 +109,7 @@ unsafe fn main_0() -> i32 {
             .read())
             == (1_u32))
     );
-    bar_1(LvalueRef::bind(
+    bar_1(<LvalueRef<u32>>::bind(
         &mut (*(((*(&mut m).bind_lvalue().as_ptr())
             .subscript_move((&mut (2_i16)).bind_rvalue().as_ptr(), || 0_u32))
         .as_ptr() as *mut u32)),
@@ -343,8 +341,15 @@ unsafe fn main_0() -> i32 {
             .second)
             == (6_u32))
     );
-    let r: *mut Map<i16, CxxPair<i16, u32>> = &mut m;
-    assert!((((*(r).bind_lvalue_const().as_const_ptr()).len()) == (4_usize)));
+    let mut r: LvalueRef<Map<i16, CxxPair<i16, u32>>> =
+        <LvalueRef<Map<i16, CxxPair<i16, u32>>>>::bind(&mut m);
+    assert!(
+        (((*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .len())
+            == (4_usize))
+    );
     {
         temporary!(__tmp_13: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_14: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
@@ -371,7 +376,10 @@ unsafe fn main_0() -> i32 {
         {
             let mut __v: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init();
             (&raw mut __v).write(
-                (*(r).bind_lvalue().as_ptr()).erase(
+                (*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+                    .bind_lvalue()
+                    .as_ptr())
+                .erase(
                     &*(temporary!(
                         __tmp_15,
                         Constructor::construct(
@@ -385,7 +393,13 @@ unsafe fn main_0() -> i32 {
             );
         }
     };
-    assert!((((*(r).bind_lvalue_const().as_const_ptr()).len()) == (3_usize)));
+    assert!(
+        (((*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .len())
+            == (3_usize))
+    );
     {
         temporary!(__tmp_16: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_17: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
@@ -416,7 +430,13 @@ unsafe fn main_0() -> i32 {
     (*(((*(&mut m).bind_lvalue().as_ptr())
         .subscript_move((&mut (9_i16)).bind_rvalue().as_ptr(), || 0_u32))
     .as_ptr() as *mut u32)) = 9_u32;
-    assert!((((*(r).bind_lvalue_const().as_const_ptr()).len()) == (6_usize)));
+    assert!(
+        (((*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .len())
+            == (6_usize))
+    );
     assert!(
         (((*(&mut m).bind_lvalue().as_ptr())
             .erase_key(&*(&mut (10_i16)).bind_lvalue_const().as_const_ptr()))
@@ -428,7 +448,13 @@ unsafe fn main_0() -> i32 {
             .erase_key(&*(&mut (key9 as i16)).bind_lvalue_const().as_const_ptr()))
             == (1_usize))
     );
-    assert!((((*(r).bind_lvalue_const().as_const_ptr()).len()) == (5_usize)));
+    assert!(
+        (((*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .len())
+            == (5_usize))
+    );
     object!(cit, (BidirectionalIterator<CxxPair<i16, u32>>), |cit| {
         temporary!(__tmp_18: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
         Constructor::construct(
@@ -509,7 +535,13 @@ unsafe fn main_0() -> i32 {
             ))
         )
     };
-    assert!((((*(r).bind_lvalue_const().as_const_ptr()).len()) == (3_usize)));
+    assert!(
+        (((*(r.as_ptr() as *mut Map<i16, CxxPair<i16, u32>>)
+            .bind_lvalue_const()
+            .as_const_ptr())
+        .len())
+            == (3_usize))
+    );
     {
         temporary!(__tmp_24: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_25: BidirectionalIterator<CxxPair<i16, u32>> = ZeroInitialization::zero_init());
@@ -683,9 +715,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let pair: *mut CxxPair<i32, bool> =
+            let mut pair: LvalueRef<CxxPair<i32, bool>> = <LvalueRef<CxxPair<i32, bool>>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut CxxPair<i32, bool>));
+                    as *mut CxxPair<i32, bool>)),
+            );
             assert!((((*pair).first) > (last)));
             assert!((((*pair).second as i32) == (((*pair).first) % (2))));
             last = (*pair).first;
@@ -956,13 +989,16 @@ unsafe fn main_0() -> i32 {
     assert!((((*(&mut points).bind_lvalue_const().as_const_ptr()).len()) == (2_usize)));
     object!(mi, (BidirectionalIterator<CxxPair<i32, i32>>), |mi| (mi)
         .write((*(&mut m3).bind_lvalue().as_ptr()).begin()));
-    let mr: *mut BidirectionalIterator<CxxPair<i32, i32>> =
-        &mut (*((PrefixIncrement::prefix_increment((&mut mi).bind_lvalue())).as_ptr()
-            as *mut BidirectionalIterator<CxxPair<i32, i32>>));
+    let mut mr: LvalueRef<BidirectionalIterator<CxxPair<i32, i32>>> =
+        <LvalueRef<BidirectionalIterator<CxxPair<i32, i32>>>>::bind(
+            &mut (*((PrefixIncrement::prefix_increment((&mut mi).bind_lvalue())).as_ptr()
+                as *mut BidirectionalIterator<CxxPair<i32, i32>>)),
+        );
     {
         temporary!(__tmp_41: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
-            (((mr) == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
+            (((mr.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>)
+                == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
                 && (((*(*temporary!(
                     __tmp_41,
                     (&raw mut __tmp_41)
@@ -972,13 +1008,16 @@ unsafe fn main_0() -> i32 {
                     == (4)))
         )
     };
-    let md: *mut BidirectionalIterator<CxxPair<i32, i32>> =
-        &mut (*((PrefixDecrement::prefix_decrement((&mut mi).bind_lvalue())).as_ptr()
-            as *mut BidirectionalIterator<CxxPair<i32, i32>>));
+    let mut md: LvalueRef<BidirectionalIterator<CxxPair<i32, i32>>> =
+        <LvalueRef<BidirectionalIterator<CxxPair<i32, i32>>>>::bind(
+            &mut (*((PrefixDecrement::prefix_decrement((&mut mi).bind_lvalue())).as_ptr()
+                as *mut BidirectionalIterator<CxxPair<i32, i32>>)),
+        );
     {
         temporary!(__tmp_42: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
-            (((md) == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
+            (((md.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>)
+                == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
                 && (((*(*temporary!(
                     __tmp_42,
                     (&raw mut __tmp_42)
@@ -989,7 +1028,7 @@ unsafe fn main_0() -> i32 {
         )
     };
     k = 0;
-    let value_0: *const u32 = {
+    let value_0: LvalueRef<Const<u32>> = ({
         temporary!(__tmp_43: i16 = ZeroInitialization::zero_init());
         {
             temporary!(__tmp_43 = (k as i16));
@@ -1001,7 +1040,8 @@ unsafe fn main_0() -> i32 {
             })
             .as_ptr() as *mut u32)
         }
-    };
+    })
+    .bind_lvalue_const();
     assert!(
         (((((((((*(&mut m).bind_lvalue_const().as_const_ptr()).len())
             .wrapping_add((x1 as usize)))
@@ -1080,15 +1120,17 @@ unsafe fn main_0() -> i32 {
             .subscript_move((&mut (3_i64)).bind_rvalue().as_ptr(), || 0_i32))
         .as_ptr() as *mut i32))
             .postfix_inc();
-        let r: *mut i32 = &mut (*(((*(&mut t).bind_lvalue().as_ptr())
-            .subscript_move((&mut (1_i64)).bind_rvalue().as_ptr(), || 0_i32))
-        .as_ptr() as *mut i32));
+        let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(
+            &mut (*(((*(&mut t).bind_lvalue().as_ptr())
+                .subscript_move((&mut (1_i64)).bind_rvalue().as_ptr(), || 0_i32))
+            .as_ptr() as *mut i32)),
+        );
         (*r) = 6;
         let mut p: *mut i32 = (&mut (*(((*(&mut t).bind_lvalue().as_ptr())
             .subscript_move((&mut (2_i64)).bind_rvalue().as_ptr(), || 0_i32))
         .as_ptr() as *mut i32)) as *mut i32);
         (*p) = 4;
-        inc_2(LvalueRef::bind(
+        inc_2(<LvalueRef<i32>>::bind(
             &mut (*(((*(&mut t).bind_lvalue().as_ptr())
                 .subscript_move((&mut (3_i64)).bind_rvalue().as_ptr(), || 0_i32))
             .as_ptr() as *mut i32)),
@@ -1136,14 +1178,11 @@ impl
     > for CxxPair<i32, i32>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, i32>>>,
-        p: *mut CxxPair<i32, i32>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, i32>>>,
+        mut p: *mut CxxPair<i32, i32>,
         __args: (RvalueRef<i32>, RvalueRef<i32>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, i32>>);
-        let args_2 = (args_2.as_ptr() as *mut i32);
-        let args_3 = (args_3.as_ptr() as *mut i32);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut CxxPair<i32, i32> = (p as *mut ::libc::c_void).cast();
             {
@@ -1168,16 +1207,17 @@ impl
     > for CxxPair<i32, i32>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, i32>>>,
-        p: *mut CxxPair<i32, i32>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, i32>>>,
+        mut p: *mut CxxPair<i32, i32>,
         __args: (RvalueRef<CxxPair<i32, i32>>,),
     ) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, i32>>);
-        let args = (args.as_ptr() as *mut CxxPair<i32, i32>);
+        let (mut args,) = __args;
         &({
             let __p: *mut CxxPair<i32, i32> = (p as *mut ::libc::c_void).cast();
-            Constructor::construct((__p), ((args).bind_rvalue(),));
+            Constructor::construct(
+                (__p),
+                ((args.as_ptr() as *mut CxxPair<i32, i32>).bind_rvalue(),),
+            );
             __p
         });
     }
@@ -1190,14 +1230,11 @@ impl
     > for CxxPair<i32, Point>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxPair<i32, Point>>>,
-        p: *mut CxxPair<i32, Point>,
+        mut a: LvalueRef<CxxAllocator<CxxPair<i32, Point>>>,
+        mut p: *mut CxxPair<i32, Point>,
         __args: (LvalueRef<i32>, RvalueRef<Point>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxPair<i32, Point>>);
-        let args_2 = (args_2.as_ptr() as *mut i32);
-        let args_3 = (args_3.as_ptr() as *mut Point);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut CxxPair<i32, Point> = (p as *mut ::libc::c_void).cast();
             {

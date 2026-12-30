@@ -55,8 +55,7 @@ impl Outer {
             (&mut ((k) + ((*this).x))).bind_rvalue(),
         );
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
-        let _a0 = (_a0.as_ptr() as *mut Outer);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         (&raw mut (*this).x).write((*_a0).x);
         (&raw mut (*this).inner).write((*_a0).inner);
         (&raw mut (*this).items).write(std::array::from_fn::<_, 3, _>(|__i: usize| {

@@ -135,19 +135,21 @@ pub unsafe fn lehmer_3(mut sigma: *const u32, mut len: u32, mut code: *mut u32) 
         }
     }
 }
-pub unsafe fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
-    let v = (v.as_ptr() as *mut CxxVector<i32>);
+pub unsafe fn sum_4(mut v: LvalueRef<CxxVector<i32>>) -> i32 {
     let mut s: i32 = 0;
     {
-        object!(it, (RandomAccessIterator<i32>), |it| (it)
-            .write(CxxVector::begin((v).bind_lvalue())));
+        object!(it, (RandomAccessIterator<i32>), |it| (it).write(
+            CxxVector::begin((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue())
+        ));
         'loop_: while {
             temporary!(__tmp_4: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
             NotEqualComparable::is_not_equal(
                 (&mut it).bind_lvalue_const(),
                 (temporary!(
                     __tmp_4,
-                    (&raw mut __tmp_4).write(CxxVector::end((v).bind_lvalue()))
+                    (&raw mut __tmp_4).write(CxxVector::end(
+                        (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue()
+                    ))
                 ))
                 .bind_lvalue_const(),
             )
@@ -193,7 +195,7 @@ unsafe fn main_0() -> i32 {
         )))
             .bind_parameter_object(),)
     ));
-    assert!(((sum_4(LvalueRef::bind(&mut v),)) == (6)));
+    assert!(((sum_4(<LvalueRef<CxxVector<i32>>>::bind(&mut v),)) == (6)));
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

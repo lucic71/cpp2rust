@@ -28,94 +28,101 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_0(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s2.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s2.as_pointer()),
             )
         })
     );
     assert!(
         ({
             operator_ne_1(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_0(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
             )
         }))
     );
     assert!(
         ({
             operator_lt_2(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_lt_2(
-                LvalueRef::bind(s3.as_pointer()),
-                LvalueRef::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
             )
         }))
     );
     assert!(
         (({
             compare_3(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
             )
         }) == -1_i32)
     );
     assert!(
         (({
             compare_3(
-                LvalueRef::bind(s3.as_pointer()),
-                LvalueRef::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s3.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
             )
         }) == 1)
     );
     assert!(
         (({
             compare_3(
-                LvalueRef::bind(s1.as_pointer()),
-                LvalueRef::bind(s2.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s1.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(s2.as_pointer()),
             )
         }) == 0)
     );
     return 0;
 }
 pub fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) })
         && ({ x.with(|__s| __s.b) } == { y.with(|__s| __s.b) });
 }
 pub fn operator_ne_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
-    return !({ operator_eq_0(LvalueRef::bind((x).clone()), LvalueRef::bind((y).clone())) });
+    return !({
+        operator_eq_0(
+            ((x).clone()).bind_lvalue_const(),
+            ((y).clone()).bind_lvalue_const(),
+        )
+    });
 }
 pub fn operator_lt_2(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.a) } < { y.with(|__s| __s.a) })
         || (({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) })
             && ({ x.with(|__s| __s.b) } < { y.with(|__s| __s.b) }));
 }
 pub fn compare_3(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> i32 {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
-    if ({ operator_lt_2(LvalueRef::bind((x).clone()), LvalueRef::bind((y).clone())) }) {
+    if ({
+        operator_lt_2(
+            ((x).clone()).bind_lvalue_const(),
+            ((y).clone()).bind_lvalue_const(),
+        )
+    }) {
         return -1_i32;
     }
-    if ({ operator_lt_2(LvalueRef::bind((y).clone()), LvalueRef::bind((x).clone())) }) {
+    if ({
+        operator_lt_2(
+            ((y).clone()).bind_lvalue_const(),
+            ((x).clone()).bind_lvalue_const(),
+        )
+    }) {
         return 1;
     }
     return 0;

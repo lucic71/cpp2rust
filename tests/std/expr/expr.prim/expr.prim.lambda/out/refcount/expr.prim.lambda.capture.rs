@@ -12,7 +12,7 @@ pub fn test_0() {
             let n: Value<i32> = Rc::new(RefCell::new(n));
             let increment: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
                 {
-                    let n: Ptr<i32> = n.as_pointer();
+                    let n: LvalueRef<i32> = <LvalueRef<i32>>::bind(n.as_pointer());
                 },
                 || {
                     n.with_mut(|__v| {

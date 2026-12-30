@@ -64,8 +64,7 @@ impl p10_move_constructor_A {
     pub unsafe fn constructor_1(this: *mut Self, mut value: i32) {
         (&raw mut (*this).value).write(value);
     }
-    pub unsafe fn constructor_2(this: *mut Self, other: RvalueRef<p10_move_constructor_A>) {
-        let other = (other.as_ptr() as *mut p10_move_constructor_A);
+    pub unsafe fn constructor_2(this: *mut Self, mut other: RvalueRef<p10_move_constructor_A>) {
         (&raw mut (*this).value).write((*other).value);
         (*other).value = 0;
     }
@@ -74,7 +73,9 @@ pub unsafe fn test_2() {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
-        p10_move_constructor_A::constructor_2(RvalueRef::bind(&mut source))
+        p10_move_constructor_A::constructor_2(<RvalueRef<p10_move_constructor_A>>::bind(
+            &mut source
+        ))
     );
     assert!(((target.value) == (1)));
     assert!(((source.value) == (0)));
@@ -105,16 +106,14 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(RvalueRef<Self>,)> for p9_move_trivially_copyable_Point {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p10_move_constructor_A {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        p10_move_constructor_A::constructor_2(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        p10_move_constructor_A::constructor_2(__return, (args.as_ptr() as *mut Self).bind_rvalue());
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

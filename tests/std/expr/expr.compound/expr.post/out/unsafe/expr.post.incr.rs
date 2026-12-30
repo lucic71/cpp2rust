@@ -28,7 +28,7 @@ pub unsafe fn test_2() {
     assert!((((old) == (0)) && ((x) == (1))));
     x.postfix_inc();
     assert!(((x) == (2)));
-    let r: *mut i32 = &mut x;
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
     let mut via_ref: i32 = (*r).postfix_inc();
     assert!((((via_ref) == (2)) && ((x) == (3))));
     let mut px: *mut i32 = (&mut x as *mut i32);

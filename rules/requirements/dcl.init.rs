@@ -165,4 +165,3 @@ impl<T: ZeroInitialization, const N: usize> ZeroInitialization for [T; N] {
         std::array::from_fn(|_| T::zero_init())
     }
 }
-

@@ -7,21 +7,20 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn next_0(mut pp: *mut *mut i32, calls: LvalueRef<i32>) -> *mut *mut i32 {
-    let calls = (calls.as_ptr() as *mut i32);
+pub unsafe fn next_0(mut pp: *mut *mut i32, mut calls: LvalueRef<i32>) -> *mut *mut i32 {
     (*calls).prefix_inc();
     return pp;
 }
 pub unsafe fn test_1() {
     let mut a: i32 = 1;
     let mut b: i32 = 42;
-    let r: *mut i32 = match ({ b }, (&mut a as *mut i32)) {
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(match ({ b }, (&mut a as *mut i32)) {
         (__tmp_1, __tmp_0) => {
             __tmp_0.write(__tmp_1);
             __tmp_0
         }
-    };
-    assert!(((r) == (&mut a as *mut i32)));
+    });
+    assert!(((r.as_ptr() as *mut i32) == (&mut a as *mut i32)));
     (*(match ({ b }, (&mut a as *mut i32)) {
         (__tmp_3, __tmp_2) => {
             __tmp_2.write(__tmp_3);
@@ -82,7 +81,10 @@ pub unsafe fn test_1() {
     let mut calls: i32 = 0;
     match (
         { 1 },
-        &mut (*next_0((&mut q as *mut *mut i32), LvalueRef::bind(&mut calls))),
+        &mut (*next_0(
+            (&mut q as *mut *mut i32),
+            <LvalueRef<i32>>::bind(&mut calls),
+        )),
     ) {
         (__tmp_16, __tmp_17) => {
             (*__tmp_17) = (*__tmp_17).offset((__tmp_16 as isize));

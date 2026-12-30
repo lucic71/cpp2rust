@@ -52,61 +52,66 @@ pub fn note_3(mut v: i32) {
 }
 pub fn extended_temporaries_4(mut c: bool, mut v: i32) {
     temporary!(__tmp_0: Value<Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let field: Ptr<i32> = field_ptr!(
+    let field: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(field_ptr!(
         temporary!(__tmp_0 = Rc::new(RefCell::new(({ make_pair_1() })))),
         y
-    );
+    ));
     temporary!(__tmp_1: Value<Nested > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let nested: Ptr<i32> = field_ptr!(
+    let nested: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(field_ptr!(
         field_ptr!(
             temporary!(__tmp_1 = Rc::new(RefCell::new(({ make_nested_2() })))),
             p
         ),
         x
-    );
+    ));
     temporary!(__tmp_2: Value<Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let element: Ptr<i32> = decay_copy(
-        field_ptr!(
-            temporary!(__tmp_2 = Rc::new(RefCell::new(({ make_pair_1() })))),
-            arr
+    let element: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+        decay_copy(
+            field_ptr!(
+                temporary!(__tmp_2 = Rc::new(RefCell::new(({ make_pair_1() })))),
+                arr
+            )
+            .bind_lvalue(),
         )
-        .bind_lvalue(),
-    )
-    .offset((1) as isize);
+        .offset((1) as isize),
+    );
     temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let chosen: Ptr<i32> =
-        temporary!(__tmp_3 = Rc::new(RefCell::new(if c { { ({ make_pair_1() }).x } } else { v })));
+    let chosen: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(temporary!(
+        __tmp_3 = Rc::new(RefCell::new(if c { { ({ make_pair_1() }).x } } else { v }))
+    ));
     temporary!(__tmp_4: Value<Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let comma: Ptr<i32> = {
+    let comma: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind({
         ({ note_3(10) });
         field_ptr!(
             temporary!(__tmp_4 = Rc::new(RefCell::new(({ make_pair_1() })))),
             x
         )
-    };
+    });
     temporary!(__tmp_5: Value<Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let rvalue: Ptr<i32> = field_ptr!(
+    let rvalue: RvalueRef<Const<i32>> = <RvalueRef<Const<i32>>>::bind(field_ptr!(
         temporary!(__tmp_5 = Rc::new(RefCell::new(({ make_pair_1() })))),
         y
-    );
+    ));
     assert!(((field.read()) == 2));
     assert!(((nested.read()) == 1));
     assert!(((element.read()) == 4));
     assert!(((chosen.read()) == 1));
     assert!(((comma.read()) == 1));
     assert!(((rvalue.read()) == 2));
-    assert!(((once_5.with(Ptr::clone).read()) == 3));
+    assert!(((once_5.with(Clone::clone).read()) == 3));
     assert!((calls_0.with(|rc| *rc.borrow()) == 18));
 }
 thread_local!(
     static __tmp_6: Value<Pair> = Rc::new(RefCell::new(({ make_pair_1() })));
-    static once_5: Ptr<i32> =
+    static once_5: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
         decay_copy(field_ptr!(__tmp_6.with(Value::as_pointer), arr).bind_lvalue())
-            .offset((0) as isize);
+            .offset((0) as isize),
+    );
 );
 thread_local!(
     static __tmp_7: Value<Pair> = Rc::new(RefCell::new(({ make_pair_1() })));
-    pub static global_field_6: Ptr<i32> = field_ptr!(__tmp_7.with(Value::as_pointer), x);
+    pub static global_field_6: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(field_ptr!(__tmp_7.with(Value::as_pointer), x));
 );
 pub fn main() {
     __cpp2rust_init_globals();
@@ -114,11 +119,11 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let x: Value<i32> = Rc::new(RefCell::new(1));
-    let r: Ptr<i32> = x.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     r.write(5);
     assert!(({ ((*x.borrow()) == 5) }));
     ({ extended_temporaries_4(true, 7) });
-    assert!(((global_field_6.with(Ptr::clone).read()) == 1));
+    assert!(((global_field_6.with(Clone::clone).read()) == 1));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {

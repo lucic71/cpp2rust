@@ -29,7 +29,7 @@ unsafe fn main_0() -> i32 {
     let mut tally: FnPtr<Generic> = lambda!(
         Generic,
         {
-            let total: *mut i32 = &mut total;
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut total);
         },
         || {
             (*total) = (((*total) as usize).wrapping_add(
@@ -54,8 +54,8 @@ unsafe fn main_0() -> i32 {
     let mut pick: FnPtr<Generic> = lambda!(
         Generic,
         {
-            let v: *mut Val = &mut v;
-            let acc: *mut i32 = &mut acc;
+            let v: LvalueRef<Val> = <LvalueRef<Val>>::bind(&mut v);
+            let acc: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut acc);
         },
         || {
             (*acc) += ({

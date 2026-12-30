@@ -22,34 +22,34 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     let mut h: i32 = 15;
-    let h_ref1: *mut i32 = &mut h;
+    let mut h_ref1: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut h);
     (*h_ref1) = 16;
-    let mut h_ptr: *mut i32 = (h_ref1);
-    let h_ref2: *mut i32 = &mut (*h_ptr);
+    let mut h_ptr: *mut i32 = (h_ref1.as_ptr() as *mut i32);
+    let mut h_ref2: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut (*h_ptr));
     (*h_ref2) = 17;
     assert!((((*h_ref1) + (*h_ref2)) == (34)));
     let mut a: i32 = 1;
     let mut b: i32 = 2;
-    let r: *mut i32 = if ((a) < (b)) {
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(if ((a) < (b)) {
         (&mut a as *mut i32)
     } else {
         (&mut b as *mut i32)
-    };
+    });
     (*r) = 10;
     assert!(((a) == (10)));
-    let cr: *const i32 = if ((a) > (b)) {
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(if ((a) > (b)) {
         (&mut a as *mut i32)
     } else {
         (&mut b as *mut i32)
-    };
+    });
     assert!(((*cr) == (10)));
     let x: i32 = 1;
     let y: i32 = 2;
-    let cx: *const i32 = if ((x) < (y)) {
+    let cx: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(if ((x) < (y)) {
         (&x as *const i32)
     } else {
         (&y as *const i32)
-    };
+    });
     assert!(((*cx) == (1)));
     let mut cp: *const i32 = (if ((a) > (b)) {
         (&mut a as *mut i32)

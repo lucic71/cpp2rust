@@ -7,9 +7,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn f_0(list: ParameterObject<CxxInitializerList<i32>>) {
-    let list = (list.as_ptr() as *mut CxxInitializerList<i32>);
-}
+pub unsafe fn f_0(mut list: ParameterObject<CxxInitializerList<i32>>) {}
 #[repr(C)]
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -30,19 +28,17 @@ pub struct Holder {
 impl Holder {
     pub unsafe fn operator_assign_1(
         this: LvalueRef<Self>,
-        o: RvalueRef<Pair>,
+        mut o: RvalueRef<Pair>,
     ) -> LvalueRef<Holder> {
         let this = (this.as_ptr() as *mut Holder);
-        let o = (o.as_ptr() as *mut Pair);
         (*this).p = (*o);
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<Holder>>::bind(&mut (*this));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).p).write(Pair { a: 0, b: 0 });
     }
 }
 pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
-    let p = (p.as_ptr() as *const Pair);
     return (((*p).a) + ((*p).b));
 }
 #[repr(C)]
@@ -110,9 +106,9 @@ unsafe fn main_0() -> i32 {
     };
     let mut p: Pair = Pair { a: 1, b: 2 };
     object!(h, Holder::constructor_1());
-    Holder::operator_assign_1(LvalueRef::bind(&raw mut h), RvalueRef::bind(&mut p));
+    Holder::operator_assign_1(LvalueRef::bind(&raw mut h), <RvalueRef<Pair>>::bind(&mut p));
     assert!((((h.p.a) == (1)) && ((h.p.b) == (2))));
-    assert!(((sum_1(LvalueRef::bind(&p),)) == (3)));
+    assert!(((sum_1(<LvalueRef<Const<Pair>>>::bind(&p),)) == (3)));
     let mut sevens: [Seven; 4] = [Seven { v: 7 }; 4];
     {
         let mut i: i32 = 0;

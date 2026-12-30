@@ -31,7 +31,7 @@ pub struct Y {
 impl Y {
     pub fn foo(this: LvalueRef<Self>) -> LvalueRef<X> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x));
+        return <LvalueRef<X>>::bind(field_ptr!(this, x));
     }
     pub fn ptr(this: LvalueRef<Self>) -> Ptr<X> {
         let this = this.as_pointer();
@@ -57,12 +57,12 @@ fn main_0() -> i32 {
     p1.write({ (((*x1.borrow()) + x4) + 1) });
     let mut x5: i32 = (p1.read());
     let mut x6: i32 = (({ (p1.read()) } + { x3 }) + 5);
-    let r: Ptr<i32> = x1.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(x1.as_pointer());
     r.write(5);
     r.write(((p1.read()) + 5));
     let mut x7: i32 = (r.read());
     let mut x8: i32 = (({ (r.read()) } + { (*x1.borrow()) }) + 5);
-    let mut p2: Ptr<i32> = (r).clone();
+    let mut p2: Ptr<i32> = (r.as_pointer()).clone();
     let x: Value<X> = Rc::new(RefCell::new(X { x: 1 }));
     let y: Value<Y> = Rc::new(RefCell::new(Y {
         x: X { x: 0 },

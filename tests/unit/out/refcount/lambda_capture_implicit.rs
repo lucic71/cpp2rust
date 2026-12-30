@@ -29,9 +29,9 @@ fn main_0() -> i32 {
     assert!(({ (({ (*by_value.borrow()).call(10,) }) == 16) }));
     let by_ref: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let a: Ptr<i32> = a.as_pointer();
-            let b: Ptr<i32> = b.as_pointer();
-            let c: Ptr<i32> = c.as_pointer();
+            let a: LvalueRef<i32> = <LvalueRef<i32>>::bind(a.as_pointer());
+            let b: LvalueRef<i32> = <LvalueRef<i32>>::bind(b.as_pointer());
+            let c: LvalueRef<i32> = <LvalueRef<i32>>::bind(c.as_pointer());
         },
         |mut x: i32| -> i32 {
             return ((((a.read()) + (b.read())) + (c.read())) + x);
@@ -42,7 +42,7 @@ fn main_0() -> i32 {
     assert!(({ (({ (*by_ref.borrow()).call(10,) }) == 313) }));
     let mixed: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let c: Ptr<i32> = c.as_pointer();
+            let c: LvalueRef<i32> = <LvalueRef<i32>>::bind(c.as_pointer());
             let a: Value<i32> = Rc::new(RefCell::new((*a.borrow())));
             let b: Value<i32> = Rc::new(RefCell::new((*b.borrow())));
         },

@@ -11,7 +11,6 @@ impl p1_template_constructor_from_own_type_Probe {
         this: Ptr<Self>,
         u: LvalueRef<p1_template_constructor_from_own_type_Probe>,
     ) {
-        let u = u.as_pointer();
         field!(this, value).write((u.with(|__s| __s.value) + 1));
     }
 }
@@ -36,7 +35,9 @@ pub fn test_0() {
     );
     object!(
         converted,
-        p1_template_constructor_from_own_type_Probe::constructor_2_1(LvalueRef::bind(
+        p1_template_constructor_from_own_type_Probe::constructor_2_1(<LvalueRef<
+            p1_template_constructor_from_own_type_Probe,
+        >>::bind(
             probe.as_pointer()
         ))
     );
@@ -164,7 +165,6 @@ impl p2_explicit_constructor_and_conversion_function_Target {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p2_explicit_constructor_and_conversion_function_Source>>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, from).write(1);
     }
     pub fn constructor_2(this: Ptr<Self>, mut f: i32) {
@@ -193,7 +193,9 @@ pub fn test_3() {
     );
     object!(
         direct,
-        p2_explicit_constructor_and_conversion_function_Target::constructor_1(LvalueRef::bind(
+        p2_explicit_constructor_and_conversion_function_Target::constructor_1(<LvalueRef<
+            Const<p2_explicit_constructor_and_conversion_function_Source>,
+        >>::bind(
             source.as_pointer()
         ))
     );
@@ -217,7 +219,6 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Meters {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p1_implicit_conversion_by_constructor_Meters::constructor_1(
             __return.clone(),
             (args.read()),
@@ -227,7 +228,6 @@ impl Constructor<(LvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Me
 impl Constructor<(RvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Meters {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p1_implicit_conversion_by_constructor_Meters::constructor_1(
             __return.clone(),
             (args.read()),
@@ -237,7 +237,6 @@ impl Constructor<(RvalueRef<i32>,)> for p1_implicit_conversion_by_constructor_Me
 impl Constructor<(RvalueRef<i32>,)> for p2_explicit_constructor_Celsius {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p2_explicit_constructor_Celsius::constructor_1(__return.clone(), (args.read()));
     }
 }

@@ -46,19 +46,22 @@ fn main_0() -> i32 {
         .bind_lvalue())
     .as_pointer()
     .write(8);
-    let __decomp_2: Ptr<Box<[i32]>> = std_arr.as_pointer();
-    let p: Ptr<i32> = (decay_copy(((__decomp_2).clone()).bind_lvalue())
+    let __decomp_2: LvalueRef<Box<[i32]>> = <LvalueRef<Box<[i32]>>>::bind(std_arr.as_pointer());
+    let p: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
         .offset(0)
         .bind_lvalue())
-    .as_pointer();
-    let q: Ptr<i32> = (decay_copy(((__decomp_2).clone()).bind_lvalue())
+    .clone())
+    .bind_lvalue();
+    let q: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
         .offset(1)
         .bind_lvalue())
-    .as_pointer();
-    let r: Ptr<i32> = (decay_copy(((__decomp_2).clone()).bind_lvalue())
+    .clone())
+    .bind_lvalue();
+    let r: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
         .offset(2)
         .bind_lvalue())
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     {
         q.with_mut(|__v| *__v = *__v + 10)
     };

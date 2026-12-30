@@ -59,7 +59,7 @@ unsafe fn main_0() -> i32 {
         })
         .is_null())
     );
-    let q: *mut Point = (({
+    let mut q: LvalueRef<Point> = ({
         let __any = (&mut a).bind_lvalue().as_ptr();
         *__any = Some(new_object::<DecayT<Point>, _, _>({
             let mut __v: Point = ZeroInitialization::zero_init();
@@ -73,7 +73,7 @@ unsafe fn main_0() -> i32 {
             .unwrap()
             .bind_lvalue()
     })
-    .as_ptr() as *mut Point);
+    .bind_lvalue();
     assert!((((*q).x) == (5)));
     assert!(
         (((*match (&mut a as *mut Option<Box<dyn std::any::Any>>)

@@ -78,12 +78,13 @@ pub fn ret_struct_param_10(mut p: pair_t) -> pair_t {
     return p;
 }
 pub fn ret_struct_ref_11(p: LvalueRef<pair_t>) -> pair_t {
-    let p = p.as_pointer();
     return p.read();
 }
 pub fn ret_vec_12(__return: Ptr<CxxVector<i32>>, v: ParameterObject<CxxVector<i32>>) {
-    let v = v.as_pointer();
-    Constructor::construct((__return.clone()), (((v).clone()).bind_rvalue(),));
+    Constructor::construct(
+        (__return.clone()),
+        (((v.as_pointer()).clone()).bind_rvalue(),),
+    );
     return;
 }
 pub fn ret_vec_local_13(__return: Ptr<CxxVector<i32>>) {
@@ -138,7 +139,7 @@ fn main_0() -> i32 {
     assert!(
         (({ (*q.borrow()).a } == 4) && ({ { (*q.borrow()).n.clone() } } == { (a.as_pointer()) }))
     );
-    let mut r: pair_t = ({ ret_struct_ref_11(LvalueRef::bind(q.as_pointer())) });
+    let mut r: pair_t = ({ ret_struct_ref_11(<LvalueRef<pair_t>>::bind(q.as_pointer())) });
     assert!(((r.a == 4) && ({ (r.n).clone() } == { (a.as_pointer()) })));
     {
         temporary!(__tmp_1: Value<CxxVector<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

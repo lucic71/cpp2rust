@@ -7,11 +7,10 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn change_0(n: LvalueRef<Option<Value<i32>>>) {
-    let n = n.as_pointer();
     object!(m, (Option<Value<i32>>), |m| (m.clone())
         .write(Some(new_object::<i32, _, _>(20))));
     <Option<Value<i32>> as MoveAssignable>::move_assign(
-        ((n).clone()).bind_lvalue(),
+        ((n.as_pointer()).clone()).bind_lvalue(),
         (m.as_pointer()).bind_rvalue(),
     );
 }
@@ -22,7 +21,7 @@ pub fn main() {
 fn main_0() -> i32 {
     object!(n, (Option<Value<i32>>), |n| (n.clone())
         .write(Some(new_object::<i32, _, _>(10))));
-    ({ change_0(LvalueRef::bind(n.as_pointer())) });
+    ({ change_0(<LvalueRef<Option<Value<i32>>>>::bind(n.as_pointer())) });
     assert!(
         (((n.as_pointer())
             .bind_lvalue_const()

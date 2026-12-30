@@ -25,7 +25,6 @@ impl Partial {
         field!(this, keep).write(keep);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Partial>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(this, keep).write(o.with(|__s| __s.keep));
     }
@@ -33,13 +32,12 @@ impl Partial {
 impl CopyAssignable for Partial {
     fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<Partial>>) -> LvalueRef<Partial> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
-        if (this == (o)) {
-            return LvalueRef::bind((this).clone());
+        if (this == (o.as_pointer())) {
+            return <LvalueRef<Partial>>::bind((this).clone());
         }
         field!(this, v).write(o.with(|__s| __s.v));
         (*assigns_0.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Partial>>::bind((this).clone());
     }
 }
 #[derive(TypeTraits)]
@@ -69,18 +67,16 @@ impl NonConstAssign {
         o: LvalueRef<NonConstAssign>,
     ) -> LvalueRef<NonConstAssign> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 1));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<NonConstAssign>>::bind((this).clone());
     }
     pub fn operator_assign_3(
         this: LvalueRef<Self>,
         o: LvalueRef<Const<NonConstAssign>>,
     ) -> LvalueRef<NonConstAssign> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 10));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<NonConstAssign>>::bind((this).clone());
     }
 }
 impl Default for NonConstAssign {
@@ -108,9 +104,8 @@ impl CopyAssignable for RefQualified {
         o: LvalueRef<Const<RefQualified>>,
     ) -> LvalueRef<RefQualified> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 1));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<RefQualified>>::bind((this).clone());
     }
 }
 impl Default for RefQualified {
@@ -134,24 +129,31 @@ pub struct Holder {
 }
 impl Holder {
     pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
-        let _a0 = _a0.as_pointer();
-        Partial::constructor_2(field_ptr!(this, p), LvalueRef::bind(field_ptr!(_a0, p)));
+        Partial::constructor_2(
+            field_ptr!(this, p),
+            <LvalueRef<Const<Partial>>>::bind(field_ptr!(_a0.as_pointer(), p)),
+        );
         for __tmp_0 in 0..2 {
             Partial::constructor_2(
                 decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_0),
-                LvalueRef::bind(
-                    decay_copy(field_ptr!(_a0, arr).bind_lvalue_const()).offset(__tmp_0),
+                <LvalueRef<Const<Partial>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), arr).bind_lvalue_const())
+                        .offset(__tmp_0),
                 ),
             );
         }
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
-        Partial::constructor_2(field_ptr!(this, p), LvalueRef::bind(field_ptr!(_a0, p)));
+        Partial::constructor_2(
+            field_ptr!(this, p),
+            <LvalueRef<Const<Partial>>>::bind(field_ptr!(_a0.as_pointer(), p)),
+        );
         for __tmp_1 in 0..2 {
             Partial::constructor_2(
                 decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_1),
-                LvalueRef::bind(decay_copy(field_ptr!(_a0, arr).bind_lvalue()).offset(__tmp_1)),
+                <LvalueRef<Const<Partial>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), arr).bind_lvalue()).offset(__tmp_1),
+                ),
             );
         }
     }
@@ -173,7 +175,6 @@ impl CopyCounted {
         field!(this, v).write(v);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<CopyCounted>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*copies_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -194,24 +195,31 @@ pub struct HasCopyCounted {
 }
 impl HasCopyCounted {
     pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<HasCopyCounted>>) {
-        let _a0 = _a0.as_pointer();
-        CopyCounted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
+        CopyCounted::constructor_2(
+            field_ptr!(this, c),
+            <LvalueRef<Const<CopyCounted>>>::bind(field_ptr!(_a0.as_pointer(), c)),
+        );
         for __tmp_2 in 0..2 {
             CopyCounted::constructor_2(
                 decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_2),
-                LvalueRef::bind(
-                    decay_copy(field_ptr!(_a0, arr).bind_lvalue_const()).offset(__tmp_2),
+                <LvalueRef<Const<CopyCounted>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), arr).bind_lvalue_const())
+                        .offset(__tmp_2),
                 ),
             );
         }
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<HasCopyCounted>) {
-        let _a0 = _a0.as_pointer();
-        CopyCounted::constructor_2(field_ptr!(this, c), LvalueRef::bind(field_ptr!(_a0, c)));
+        CopyCounted::constructor_2(
+            field_ptr!(this, c),
+            <LvalueRef<Const<CopyCounted>>>::bind(field_ptr!(_a0.as_pointer(), c)),
+        );
         for __tmp_3 in 0..2 {
             CopyCounted::constructor_2(
                 decay_copy(field_ptr!(this, arr).bind_lvalue()).offset(__tmp_3),
-                LvalueRef::bind(decay_copy(field_ptr!(_a0, arr).bind_lvalue()).offset(__tmp_3)),
+                <LvalueRef<Const<CopyCounted>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), arr).bind_lvalue()).offset(__tmp_3),
+                ),
             );
         }
     }
@@ -236,12 +244,11 @@ impl CopyAssignable for ExplicitOperatorCall {
         o: LvalueRef<Const<ExplicitOperatorCall>>,
     ) -> LvalueRef<ExplicitOperatorCall> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         CopyAssignable::copy_assign(
             (field_ptr!(this, w)).bind_lvalue(),
-            (field_ptr!(o, w)).bind_lvalue_const(),
+            (field_ptr!(o.as_pointer(), w)).bind_lvalue_const(),
         );
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<ExplicitOperatorCall>>::bind((this).clone());
     }
 }
 thread_local!(
@@ -260,17 +267,15 @@ impl Swapped {
         field!(this, v).write(v);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Swapped>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*swap_copies_2.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn copy_assign(this: LvalueRef<Self>, o: ParameterObject<Swapped>) -> LvalueRef<Swapped> {
-        let o = o.as_pointer();
         let this = this.as_pointer();
         let mut t: i32 = this.with(|__s| __s.v);
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(t);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Swapped>>::bind((this).clone());
     }
 }
 impl CopyAssignable for Swapped {
@@ -311,12 +316,16 @@ pub struct HoldsSwapped {
 }
 impl HoldsSwapped {
     pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<HoldsSwapped>>) {
-        let _a0 = _a0.as_pointer();
-        Swapped::constructor_2(field_ptr!(this, s), LvalueRef::bind(field_ptr!(_a0, s)));
+        Swapped::constructor_2(
+            field_ptr!(this, s),
+            <LvalueRef<Const<Swapped>>>::bind(field_ptr!(_a0.as_pointer(), s)),
+        );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<HoldsSwapped>) {
-        let _a0 = _a0.as_pointer();
-        Swapped::constructor_2(field_ptr!(this, s), LvalueRef::bind(field_ptr!(_a0, s)));
+        Swapped::constructor_2(
+            field_ptr!(this, s),
+            <LvalueRef<Const<Swapped>>>::bind(field_ptr!(_a0.as_pointer(), s)),
+        );
     }
 }
 #[derive(TypeTraits)]
@@ -334,7 +343,6 @@ impl VoidAssign {
     }
     pub fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<VoidAssign>>) {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, x).write((o.with(|__s| __s.x) + 5));
     }
 }
@@ -410,8 +418,8 @@ fn main_0() -> i32 {
     };
     assert!((({ (*a.borrow()).v } == 9) && ({ (*a.borrow()).keep } == 100)));
     assert!((assigns_0.with(|rc| *rc.borrow()) == 4));
-    let ra: Ptr<Partial> = a.as_pointer();
-    assign!(ra = c);
+    let ra: LvalueRef<Partial> = <LvalueRef<Partial>>::bind(a.as_pointer());
+    assign!(ra.as_pointer() = c);
     assert!(({ (*a.borrow()).v } == 2));
     let mut pa: Ptr<Partial> = (a.as_pointer());
     assign!(*pa = b);
@@ -446,11 +454,11 @@ fn main_0() -> i32 {
     let cn: Value<NonConstAssign> = Rc::new(RefCell::new(<NonConstAssign>::default()));
     NonConstAssign::operator_assign_2(
         LvalueRef::bind(n1.as_pointer()),
-        LvalueRef::bind(n.as_pointer()),
+        <LvalueRef<NonConstAssign>>::bind(n.as_pointer()),
     );
     NonConstAssign::operator_assign_3(
         LvalueRef::bind(n2.as_pointer()),
-        LvalueRef::bind(cn.as_pointer()),
+        <LvalueRef<Const<NonConstAssign>>>::bind(cn.as_pointer()),
     );
     assert!(({ (*n1.borrow()).mark } == 1));
     assert!(({ (*n2.borrow()).mark } == 10));
@@ -538,7 +546,10 @@ fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_5,
-                Swapped::constructor_2(__tmp_5.as_pointer(), LvalueRef::bind(sw2.as_pointer()))
+                Swapped::constructor_2(
+                    __tmp_5.as_pointer(),
+                    <LvalueRef<Const<Swapped>>>::bind(sw2.as_pointer())
+                )
             );
             Swapped::copy_assign(
                 LvalueRef::bind(sw1.as_pointer()),

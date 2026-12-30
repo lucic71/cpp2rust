@@ -39,7 +39,7 @@ impl S {
     }
     pub unsafe fn returns_this_reference(this: LvalueRef<Self>) -> LvalueRef<S> {
         let this = (this.as_ptr() as *mut S);
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<S>>::bind(&mut (*this));
     }
     pub unsafe fn returns_this_pointer(this: LvalueRef<Self>) -> *mut S {
         let this = (this.as_ptr() as *mut S);
@@ -48,7 +48,7 @@ impl S {
     pub unsafe fn inc(this: LvalueRef<Self>) -> LvalueRef<S> {
         let this = (this.as_ptr() as *mut S);
         (*this).a_.postfix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<S>>::bind(&mut (*this));
     }
     pub unsafe fn set_from_this(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut S);
@@ -72,7 +72,7 @@ impl S {
     }
     pub unsafe fn cref(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<S>> {
         let this = (this.as_ptr() as *const S);
-        return LvalueRef::bind(&(*this));
+        return <LvalueRef<Const<S>>>::bind(&(*this));
     }
     pub unsafe fn is(this: LvalueRef<Const<Self>>, mut o: *const S) -> bool {
         let this = (this.as_ptr() as *const S);
@@ -139,8 +139,8 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(s, S::constructor_1(1));
-    let ref_: *mut S =
-        ((S::returns_this_reference(LvalueRef::bind(&raw mut s))).as_ptr() as *mut S);
+    let mut ref_: LvalueRef<S> =
+        (S::returns_this_reference(LvalueRef::bind(&raw mut s))).bind_lvalue();
     (*ref_).a_.postfix_inc();
     assert!(((s.a_) == (2)));
     let mut ptr: *mut S = S::returns_this_pointer(LvalueRef::bind(&raw mut s));
@@ -164,7 +164,7 @@ unsafe fn main_0() -> i32 {
     assert!(((s.a_) == (9)));
     object!(d, D::constructor_1(3));
     assert!(((d.a_) == (6)));
-    let cr: *const S = ((S::cref(LvalueRef::bind(&raw const s))).as_ptr() as *const S);
+    let cr: LvalueRef<Const<S>> = (S::cref(LvalueRef::bind(&raw const s))).bind_lvalue_const();
     assert!((((*cr).a_) == (9)));
     object!(t, S::constructor_1(0));
     assert!(

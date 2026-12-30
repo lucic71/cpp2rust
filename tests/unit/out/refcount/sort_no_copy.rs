@@ -26,30 +26,26 @@ impl Tracked {
         field!(this, v).write(v);
     }
     pub fn constructor_3(this: Ptr<Self>, o: LvalueRef<Const<Tracked>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_4(this: Ptr<Self>, o: RvalueRef<Tracked>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
     }
 }
 impl CopyAssignable for Tracked {
     fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<Tracked>>) -> LvalueRef<Tracked> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Tracked>>::bind((this).clone());
     }
 }
 impl MoveAssignable for Tracked {
     fn move_assign(this: LvalueRef<Self>, o: RvalueRef<Tracked>) -> LvalueRef<Tracked> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Tracked>>::bind((this).clone());
     }
 }
 impl Default for Tracked {
@@ -58,13 +54,9 @@ impl Default for Tracked {
     }
 }
 pub fn operator_lt_1(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
 }
 pub fn greater_2(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) });
 }
 #[derive(TypeTraits)]
@@ -81,13 +73,10 @@ impl MoveOnly {
         field!(this, v).write(v);
     }
     pub fn constructor_2(this: Ptr<Self>, _a0: RvalueRef<MoveOnly>) {
-        let _a0 = _a0.as_pointer();
         field!(this, v).write({ (*_a0.upgrade().deref()).v });
     }
 }
 pub fn operator_lt_3(a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
 }
 #[derive(TypeTraits)]
@@ -103,17 +92,15 @@ pub struct Bag {
 }
 impl Bag {
     pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Bag>>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, items)),
-            ((field_ptr!(_a0, items)).bind_lvalue_const(),),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_lvalue_const(),),
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Bag>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, items)),
-            ((field_ptr!(_a0, items)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -121,17 +108,13 @@ impl Bag {
     }
 }
 pub fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
-    return ({ CxxVector::size((field_ptr!(a, items)).bind_lvalue_const()) } < {
-        CxxVector::size((field_ptr!(b, items)).bind_lvalue_const())
+    return ({ CxxVector::size((field_ptr!(a.as_pointer(), items)).bind_lvalue_const()) } < {
+        CxxVector::size((field_ptr!(b.as_pointer(), items)).bind_lvalue_const())
     });
 }
 pub fn operator_eq_5(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
-    return ({ CxxVector::size((field_ptr!(a, items)).bind_lvalue_const()) } == {
-        CxxVector::size((field_ptr!(b, items)).bind_lvalue_const())
+    return ({ CxxVector::size((field_ptr!(a.as_pointer(), items)).bind_lvalue_const()) } == {
+        CxxVector::size((field_ptr!(b.as_pointer(), items)).bind_lvalue_const())
     });
 }
 pub fn main() {
@@ -324,8 +307,6 @@ fn main_0() -> i32 {
             >::new(
                 |a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>| -> bool {
                     {
-                        let a = a.as_pointer();
-                        let b = b.as_pointer();
                         return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
                     }
                 },
@@ -888,8 +869,6 @@ fn main_0() -> i32 {
             >::new(
                 |a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>| -> bool {
                     {
-                        let a = a.as_pointer();
-                        let b = b.as_pointer();
                         return ({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) });
                     }
                 },
@@ -917,10 +896,14 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Tracked {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_1(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 pub struct OrphanRuleMarker;
@@ -929,12 +912,10 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<Self>>,
-        p: Ptr<Self>,
+        mut p: Ptr<Self>,
         __args: (RvalueRef<i32>,),
     ) {
         let (args,) = __args;
-        let a = a.as_pointer();
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Tracked::constructor_2(__p.clone(), (args.read()));
@@ -945,58 +926,80 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Bag {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for Bag {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_eq_5(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_eq_5(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>> for Bag {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Self>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for MoveOnly {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_3(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_3(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Bag {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Bag::constructor_3(__return.clone(), RvalueRef::bind((args).clone()));
+        Bag::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Tracked {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Tracked::constructor_3(__return.clone(), LvalueRef::bind((args).clone()));
+        Tracked::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Tracked {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        Tracked::constructor_4(__return.clone(), RvalueRef::bind((args).clone()));
+        Tracked::constructor_4(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 impl Constructor<()> for Bag {
@@ -1008,8 +1011,10 @@ impl Constructor<()> for Bag {
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        MoveOnly::constructor_2(__return.clone(), RvalueRef::bind((args).clone()));
+        MoveOnly::constructor_2(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {

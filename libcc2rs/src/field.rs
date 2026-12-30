@@ -768,7 +768,7 @@ pub const fn size_of_pointee<S, T>(_f: fn(&S) -> &T) -> usize {
 
 // Something that is read and written in place, like the object a pointer
 // points to.
-pub trait Place: Clone {
+pub trait Place {
     type Target;
     fn with<R>(&self, f: impl FnOnce(&Self::Target) -> R) -> R;
     fn with_mut<R>(&self, f: impl FnOnce(&mut Self::Target) -> R) -> R;

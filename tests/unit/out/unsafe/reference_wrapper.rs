@@ -16,15 +16,21 @@ pub struct Point {
     pub x: i32,
     pub y: i32,
 }
-pub unsafe fn set_0(ref_: ParameterObject<*mut i32>, mut val: i32) {
-    let ref_ = (ref_.as_ptr() as *mut *mut i32);
-    (*((ReferenceBinding::bind_lvalue(*(ref_).bind_lvalue_const().as_const_ptr())).as_ptr()
-        as *mut i32)) = val;
+pub unsafe fn set_0(mut ref_: ParameterObject<*mut i32>, mut val: i32) {
+    (*((ReferenceBinding::bind_lvalue(
+        *(ref_.as_ptr() as *mut *mut i32)
+            .bind_lvalue_const()
+            .as_const_ptr(),
+    ))
+    .as_ptr() as *mut i32)) = val;
 }
-pub unsafe fn read_1(ref_: ParameterObject<*mut i32>) -> i32 {
-    let ref_ = (ref_.as_ptr() as *mut *mut i32);
-    let r: *mut i32 = ((ReferenceBinding::bind_lvalue(*(ref_).bind_lvalue_const().as_const_ptr()))
-        .as_ptr() as *mut i32);
+pub unsafe fn read_1(mut ref_: ParameterObject<*mut i32>) -> i32 {
+    let mut r: LvalueRef<i32> = (ReferenceBinding::bind_lvalue(
+        *(ref_.as_ptr() as *mut *mut i32)
+            .bind_lvalue_const()
+            .as_const_ptr(),
+    ))
+    .bind_lvalue();
     return (*r);
 }
 pub fn main() {
@@ -39,9 +45,9 @@ unsafe fn main_0() -> i32 {
         .write((&mut i1).bind_lvalue().as_ptr()));
     (*((ReferenceBinding::bind_lvalue(*(&mut ref_1).bind_lvalue_const().as_const_ptr())).as_ptr()
         as *mut i32)) = 20;
-    let i2: *mut i32 =
-        ((ReferenceBinding::bind_lvalue(*(&mut ref_1).bind_lvalue_const().as_const_ptr())).as_ptr()
-            as *mut i32);
+    let mut i2: LvalueRef<i32> =
+        (ReferenceBinding::bind_lvalue(*(&mut ref_1).bind_lvalue_const().as_const_ptr()))
+            .bind_lvalue();
     (*i2) += 5;
     write!(
         (*((libcc2rs::cout_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File)),

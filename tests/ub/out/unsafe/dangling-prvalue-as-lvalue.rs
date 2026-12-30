@@ -8,8 +8,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn foo_0(a: LvalueRef<Const<i32>>) -> LvalueRef<Const<i32>> {
-    let a = (a.as_ptr() as *const i32);
-    return LvalueRef::bind(a);
+    return (a).bind_lvalue_const();
 }
 pub fn main() {
     unsafe {
@@ -29,9 +28,9 @@ unsafe fn main_0() -> i32 {
         )))
             .bind_parameter_object(),)
     ));
-    let b: *const i32 = {
+    let b: LvalueRef<Const<i32>> = ({
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
-        ((foo_0(LvalueRef::bind(
+        foo_0(<LvalueRef<Const<i32>>>::bind(
             &(*((Indirection::indirection(
                 (temporary!(
                     __tmp_0,
@@ -40,9 +39,9 @@ unsafe fn main_0() -> i32 {
                 .bind_lvalue_const(),
             ))
             .as_ptr() as *mut i32)),
-        )))
-        .as_ptr() as *const i32)
-    };
+        ))
+    })
+    .bind_lvalue_const();
     CxxVector::clear((&mut v).bind_lvalue());
     return (*b);
 }

@@ -4,8 +4,8 @@
 #![forbid(unsafe_code)]
 
 use crate::{
-    AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, LvalueRef,
-    Ptr, ReferenceBinding, RvalueRef,
+    AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, LvalueRef, Ptr,
+    ReferenceBinding, RvalueRef,
 };
 
 #[repr(C)]

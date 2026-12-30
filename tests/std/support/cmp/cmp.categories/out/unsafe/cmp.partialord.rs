@@ -8,26 +8,33 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn test_0() {
-    let less: *const libcc2rs::PartialOrdering =
-        &(*(((&raw const libcc2rs::PARTIAL_ORDERING_LESS).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::PartialOrdering));
-    let unordered: *const libcc2rs::PartialOrdering =
-        &(*(((&raw const libcc2rs::PARTIAL_ORDERING_UNORDERED).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::PartialOrdering));
+    let less: LvalueRef<Const<libcc2rs::PartialOrdering>> =
+        <LvalueRef<Const<libcc2rs::PartialOrdering>>>::bind(
+            &(*(((&raw const libcc2rs::PARTIAL_ORDERING_LESS).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::PartialOrdering)),
+        );
+    let unordered: LvalueRef<Const<libcc2rs::PartialOrdering>> =
+        <LvalueRef<Const<libcc2rs::PartialOrdering>>>::bind(
+            &(*(((&raw const libcc2rs::PARTIAL_ORDERING_UNORDERED).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::PartialOrdering)),
+        );
     assert!(
-        ((less)
+        ((less.as_ptr() as *const libcc2rs::PartialOrdering)
             == (&raw const (*(((&raw const libcc2rs::PARTIAL_ORDERING_LESS).bind_lvalue_const())
                 .as_ptr() as *const libcc2rs::PartialOrdering))
                 as *const libcc2rs::PartialOrdering))
     );
     assert!(
-        ((unordered)
+        ((unordered.as_ptr() as *const libcc2rs::PartialOrdering)
             == (&raw const (*(((&raw const libcc2rs::PARTIAL_ORDERING_UNORDERED)
                 .bind_lvalue_const())
             .as_ptr() as *const libcc2rs::PartialOrdering))
                 as *const libcc2rs::PartialOrdering))
     );
-    assert!(((less) != (unordered)));
+    assert!(
+        ((less.as_ptr() as *const libcc2rs::PartialOrdering)
+            != (unordered.as_ptr() as *const libcc2rs::PartialOrdering))
+    );
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(

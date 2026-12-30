@@ -23,13 +23,11 @@ impl Movable {
         (&raw mut (*this).y).write(y);
     }
     pub unsafe fn constructor_2(this: *mut Self, other: LvalueRef<Const<Movable>>) {
-        let other = (other.as_ptr() as *const Movable);
         (&raw mut (*this).x).write((*other).x);
         (&raw mut (*this).y).write((*other).y);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)).prefix_inc();
     }
-    pub unsafe fn constructor_3(this: *mut Self, other: RvalueRef<Movable>) {
-        let other = (other.as_ptr() as *mut Movable);
+    pub unsafe fn constructor_3(this: *mut Self, mut other: RvalueRef<Movable>) {
         (&raw mut (*this).x).write((*other).x);
         (&raw mut (*this).y).write((*other).y);
         (*other).x = 0;
@@ -62,8 +60,7 @@ impl Holder {
         };
         return;
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
-        let _a0 = (_a0.as_ptr() as *mut Holder);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct((&raw mut (*this).xs), ((&mut (*_a0).xs).bind_rvalue(),));
         Constructor::construct((&raw mut (*this).ys), ((&mut (*_a0).ys).bind_rvalue(),));
     }
@@ -80,7 +77,10 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(m, Movable::constructor_1(3, 4));
-    object!(__decomp_2, Movable::constructor_3(RvalueRef::bind(&mut m)));
+    object!(
+        __decomp_2,
+        Movable::constructor_3(<RvalueRef<Movable>>::bind(&mut m))
+    );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
     assert!(((__decomp_2.x) == (3)));

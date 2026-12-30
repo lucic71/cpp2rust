@@ -40,9 +40,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let c: *mut libc::c_char =
+            let mut c: LvalueRef<libc::c_char> = <LvalueRef<libc::c_char>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut libc::c_char));
+                    as *mut libc::c_char)),
+            );
             (*c).prefix_inc();
         }
     }
@@ -62,9 +63,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let c: *mut libc::c_char =
+            let mut c: LvalueRef<libc::c_char> = <LvalueRef<libc::c_char>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut libc::c_char));
+                    as *mut libc::c_char)),
+            );
             libc::printf(c"%c\n".as_ptr() as *const libc::c_char, ((*c) as i32));
         }
     }

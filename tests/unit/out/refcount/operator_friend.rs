@@ -7,8 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn operator_eq_0(_a0: LvalueRef<Const<Defaulted>>, _a1: LvalueRef<Const<Defaulted>>) -> bool {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     return ({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) })
         && ({ _a0.with(|__s| __s.b) } == { _a1.with(|__s| __s.b) });
 }
@@ -27,8 +25,6 @@ pub fn operator_cmp_1(
     _a0: LvalueRef<Const<DefaultedOrd>>,
     _a1: LvalueRef<Const<DefaultedOrd>>,
 ) -> libcc2rs::StrongOrdering {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     {
         let cmp: Value<libcc2rs::StrongOrdering> =
             Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
@@ -47,8 +43,6 @@ pub fn operator_eq_2(
     _a0: LvalueRef<Const<DefaultedOrd>>,
     _a1: LvalueRef<Const<DefaultedOrd>>,
 ) -> bool {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     return ({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) });
 }
 #[derive(TypeTraits)]
@@ -62,18 +56,12 @@ pub struct DefaultedOrd {
     pub a: i32,
 }
 pub fn operator_eq_3(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) });
 }
 pub fn operator_lt_4(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.a) } < { y.with(|__s| __s.a) });
 }
 pub fn operator_add_5(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> Inline {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return Inline {
         a: ({ x.with(|__s| __s.a) } + { y.with(|__s| __s.a) }),
     };
@@ -97,28 +85,23 @@ pub struct OutOfLine {
     pub a: i32,
 }
 pub fn operator_eq_6(x: LvalueRef<Const<OutOfLine>>, y: LvalueRef<Const<OutOfLine>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) });
 }
 pub fn operator_ne_7(x: LvalueRef<Const<OutOfLine>>, y: LvalueRef<Const<OutOfLine>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
-    return !({ operator_eq_6(LvalueRef::bind((x).clone()), LvalueRef::bind((y).clone())) });
+    return !({
+        operator_eq_6(
+            ((x).clone()).bind_lvalue_const(),
+            ((y).clone()).bind_lvalue_const(),
+        )
+    });
 }
 pub fn operator_eq_8(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_int_>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.v) } == { y.with(|__s| __s.v) });
 }
 pub fn operator_lt_9(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_int_>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ x.with(|__s| __s.v) } < { y.with(|__s| __s.v) });
 }
 pub fn operator_eq_10(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_long_>>) -> bool {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
     return ({ (x.with(|__s| __s.v) as i64) } == { y.with(|__s| __s.v) });
 }
 #[derive(TypeTraits)]
@@ -143,8 +126,6 @@ pub fn operator_eq_11(
     _a0: LvalueRef<Const<TmplDefaulted_int_>>,
     _a1: LvalueRef<Const<TmplDefaulted_int_>>,
 ) -> bool {
-    let _a0 = _a0.as_pointer();
-    let _a1 = _a1.as_pointer();
     return ({ _a0.with(|__s| __s.v) } == { _a1.with(|__s| __s.v) });
 }
 #[derive(TypeTraits)]
@@ -167,24 +148,24 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_0(
-                LvalueRef::bind(d1.as_pointer()),
-                LvalueRef::bind(d2.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d1.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d2.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_0(
-                LvalueRef::bind(d1.as_pointer()),
-                LvalueRef::bind(d3.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d1.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d3.as_pointer()),
             )
         }))
     );
     assert!(
         (!({
             operator_eq_0(
-                LvalueRef::bind(d1.as_pointer()),
-                LvalueRef::bind(d3.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d1.as_pointer()),
+                <LvalueRef<Const<Defaulted>>>::bind(d3.as_pointer()),
             )
         }))
     );
@@ -194,8 +175,8 @@ fn main_0() -> i32 {
         (libcc2rs::is_lt(
             ({
                 operator_cmp_1(
-                    LvalueRef::bind(o1.as_pointer()),
-                    LvalueRef::bind(o2.as_pointer()),
+                    <LvalueRef<Const<DefaultedOrd>>>::bind(o1.as_pointer()),
+                    <LvalueRef<Const<DefaultedOrd>>>::bind(o2.as_pointer()),
                 )
             })
         ))
@@ -204,8 +185,8 @@ fn main_0() -> i32 {
         (libcc2rs::is_gt(
             ({
                 operator_cmp_1(
-                    LvalueRef::bind(o2.as_pointer()),
-                    LvalueRef::bind(o1.as_pointer()),
+                    <LvalueRef<Const<DefaultedOrd>>>::bind(o2.as_pointer()),
+                    <LvalueRef<Const<DefaultedOrd>>>::bind(o1.as_pointer()),
                 )
             })
         ))
@@ -213,8 +194,8 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_2(
-                LvalueRef::bind(o1.as_pointer()),
-                LvalueRef::bind(o1.as_pointer()),
+                <LvalueRef<Const<DefaultedOrd>>>::bind(o1.as_pointer()),
+                <LvalueRef<Const<DefaultedOrd>>>::bind(o1.as_pointer()),
             )
         })
     );
@@ -223,8 +204,8 @@ fn main_0() -> i32 {
             let __a = libcc2rs::PartialOrdering::from(
                 ({
                     operator_cmp_1(
-                        LvalueRef::bind(o1.as_pointer()),
-                        LvalueRef::bind(o2.as_pointer()),
+                        <LvalueRef<Const<DefaultedOrd>>>::bind(o1.as_pointer()),
+                        <LvalueRef<Const<DefaultedOrd>>>::bind(o2.as_pointer()),
                     )
                 }),
             );
@@ -247,32 +228,32 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_3(
-                LvalueRef::bind(i1.as_pointer()),
-                LvalueRef::bind(i3.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i1.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i3.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_3(
-                LvalueRef::bind(i1.as_pointer()),
-                LvalueRef::bind(i2.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i1.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i2.as_pointer()),
             )
         }))
     );
     assert!(
         ({
             operator_lt_4(
-                LvalueRef::bind(i1.as_pointer()),
-                LvalueRef::bind(i2.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i1.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i2.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_lt_4(
-                LvalueRef::bind(i2.as_pointer()),
-                LvalueRef::bind(i1.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i2.as_pointer()),
+                <LvalueRef<Const<Inline>>>::bind(i1.as_pointer()),
             )
         }))
     );
@@ -285,8 +266,8 @@ fn main_0() -> i32 {
                     __tmp_0 = Rc::new(RefCell::new(
                         ({
                             operator_add_5(
-                                LvalueRef::bind(i1.as_pointer()),
-                                LvalueRef::bind(i2.as_pointer()),
+                                <LvalueRef<Const<Inline>>>::bind(i1.as_pointer()),
+                                <LvalueRef<Const<Inline>>>::bind(i2.as_pointer()),
                             )
                         })
                     ))
@@ -305,24 +286,24 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_6(
-                LvalueRef::bind(f1.as_pointer()),
-                LvalueRef::bind(f2.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f1.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f2.as_pointer()),
             )
         })
     );
     assert!(
         ({
             operator_ne_7(
-                LvalueRef::bind(f1.as_pointer()),
-                LvalueRef::bind(f3.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f1.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f3.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_6(
-                LvalueRef::bind(f1.as_pointer()),
-                LvalueRef::bind(f3.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f1.as_pointer()),
+                <LvalueRef<Const<OutOfLine>>>::bind(f3.as_pointer()),
             )
         }))
     );
@@ -332,24 +313,24 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_8(
-                LvalueRef::bind(t1.as_pointer()),
-                LvalueRef::bind(t3.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t1.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t3.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_8(
-                LvalueRef::bind(t1.as_pointer()),
-                LvalueRef::bind(t2.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t1.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t2.as_pointer()),
             )
         }))
     );
     assert!(
         ({
             operator_lt_9(
-                LvalueRef::bind(t1.as_pointer()),
-                LvalueRef::bind(t2.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t1.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t2.as_pointer()),
             )
         })
     );
@@ -358,16 +339,16 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_10(
-                LvalueRef::bind(t1.as_pointer()),
-                LvalueRef::bind(u1.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t1.as_pointer()),
+                <LvalueRef<Const<Tmpl_long_>>>::bind(u1.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_10(
-                LvalueRef::bind(t1.as_pointer()),
-                LvalueRef::bind(u2.as_pointer()),
+                <LvalueRef<Const<Tmpl_int_>>>::bind(t1.as_pointer()),
+                <LvalueRef<Const<Tmpl_long_>>>::bind(u2.as_pointer()),
             )
         }))
     );
@@ -377,24 +358,24 @@ fn main_0() -> i32 {
     assert!(
         ({
             operator_eq_11(
-                LvalueRef::bind(v1.as_pointer()),
-                LvalueRef::bind(v2.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v1.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v2.as_pointer()),
             )
         })
     );
     assert!(
         (!({
             operator_eq_11(
-                LvalueRef::bind(v1.as_pointer()),
-                LvalueRef::bind(v3.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v1.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v3.as_pointer()),
             )
         }))
     );
     assert!(
         (!({
             operator_eq_11(
-                LvalueRef::bind(v1.as_pointer()),
-                LvalueRef::bind(v3.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v1.as_pointer()),
+                <LvalueRef<Const<TmplDefaulted_int_>>>::bind(v3.as_pointer()),
             )
         }))
     );

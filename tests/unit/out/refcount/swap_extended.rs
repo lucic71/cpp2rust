@@ -15,8 +15,6 @@ pub fn swap_by_ptr_1(mut a: Ptr<i32>, mut b: Ptr<i32>) {
     b.write(tmp);
 }
 pub fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     let mut tmp: i32 = (a.read());
     a.write((b.read()));
     b.write(tmp);
@@ -45,8 +43,8 @@ fn main_0() -> i32 {
     let g: Value<i32> = Rc::new(RefCell::new(5));
     ({
         swap_by_ref_2(
-            LvalueRef::bind(f.as_pointer()),
-            LvalueRef::bind(g.as_pointer()),
+            <LvalueRef<i32>>::bind(f.as_pointer()),
+            <LvalueRef<i32>>::bind(g.as_pointer()),
         )
     });
     let mut h: Ptr<i32> = Ptr::alloc(6);
@@ -73,14 +71,14 @@ fn main_0() -> i32 {
     });
     ({
         swap_by_ref_2(
-            LvalueRef::bind(Ptr::alloc(9)),
-            LvalueRef::bind(Ptr::alloc(10)),
+            <LvalueRef<i32>>::bind(Ptr::alloc(9)),
+            <LvalueRef<i32>>::bind(Ptr::alloc(10)),
         )
     });
     ({
         swap_by_ref_2(
-            LvalueRef::bind((Ptr::alloc(9)).offset((0) as isize)),
-            LvalueRef::bind((Ptr::alloc(10)).offset((0) as isize)),
+            <LvalueRef<i32>>::bind((Ptr::alloc(9)).offset((0) as isize)),
+            <LvalueRef<i32>>::bind((Ptr::alloc(10)).offset((0) as isize)),
         )
     });
     object!(j, (Option<Value<i32>>), |j| (j.clone())

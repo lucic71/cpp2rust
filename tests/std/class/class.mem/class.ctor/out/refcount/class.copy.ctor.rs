@@ -22,7 +22,6 @@ impl p11_defaulted_move_constructor_is_trivial_MoveOnly {
         this: Ptr<Self>,
         _a0: RvalueRef<p11_defaulted_move_constructor_is_trivial_MoveOnly>,
     ) {
-        let _a0 = _a0.as_pointer();
         field!(this, value).write({ (*_a0.upgrade().deref()).value });
     }
 }
@@ -36,7 +35,9 @@ pub fn pass_0(
             Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         p11_defaulted_move_constructor_is_trivial_MoveOnly::constructor_3(
             __v.as_pointer(),
-            RvalueRef::bind(object.as_pointer()),
+            <RvalueRef<p11_defaulted_move_constructor_is_trivial_MoveOnly>>::bind(
+                object.as_pointer(),
+            ),
         );
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
     };
@@ -53,8 +54,7 @@ pub fn test_1() {
     assert!((result.value == 7));
 }
 pub fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> i32 {
-    let it = it.as_pointer();
-    return (Indirection::indirection(((it).clone()).bind_lvalue_const()).read());
+    return (Indirection::indirection(((it.as_pointer()).clone()).bind_lvalue_const()).read());
 }
 pub fn test_3() {
     temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
@@ -126,7 +126,6 @@ impl p14_array_member_copied_elementwise_S {
         this: Ptr<Self>,
         other: LvalueRef<Const<p14_array_member_copied_elementwise_S>>,
     ) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 100));
         (*copies_4.with(Value::clone).borrow_mut()).prefix_inc();
     }
@@ -147,12 +146,12 @@ impl p14_array_member_copied_elementwise_WithArray {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p14_array_member_copied_elementwise_WithArray>>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_2 in 0..2 {
             p14_array_member_copied_elementwise_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_2),
-                LvalueRef::bind(
-                    decay_copy(field_ptr!(_a0, items).bind_lvalue_const()).offset(__tmp_2),
+                <LvalueRef<Const<p14_array_member_copied_elementwise_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue_const())
+                        .offset(__tmp_2),
                 ),
             );
         }
@@ -161,11 +160,12 @@ impl p14_array_member_copied_elementwise_WithArray {
         this: Ptr<Self>,
         _a0: RvalueRef<p14_array_member_copied_elementwise_WithArray>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_3 in 0..2 {
             p14_array_member_copied_elementwise_S::constructor_2(
                 decay_copy(field_ptr!(this, items).bind_lvalue()).offset(__tmp_3),
-                LvalueRef::bind(decay_copy(field_ptr!(_a0, items).bind_lvalue()).offset(__tmp_3)),
+                <LvalueRef<Const<p14_array_member_copied_elementwise_S>>>::bind(
+                    decay_copy(field_ptr!(_a0.as_pointer(), items).bind_lvalue()).offset(__tmp_3),
+                ),
             );
         }
     }
@@ -186,7 +186,6 @@ impl p14_array_member_copied_elementwise_WithGrid {
         this: Ptr<Self>,
         _a0: LvalueRef<Const<p14_array_member_copied_elementwise_WithGrid>>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_4 in 0..2 {
             for __tmp_5 in 0..2 {
                 p14_array_member_copied_elementwise_S::constructor_2(
@@ -196,9 +195,9 @@ impl p14_array_member_copied_elementwise_WithGrid {
                             .bind_lvalue(),
                     )
                     .offset(__tmp_5),
-                    LvalueRef::bind(
+                    <LvalueRef<Const<p14_array_member_copied_elementwise_S>>>::bind(
                         decay_copy(
-                            decay_copy(field_ptr!(_a0, grid).bind_lvalue_const())
+                            decay_copy(field_ptr!(_a0.as_pointer(), grid).bind_lvalue_const())
                                 .offset(__tmp_4)
                                 .bind_lvalue_const(),
                         )
@@ -212,7 +211,6 @@ impl p14_array_member_copied_elementwise_WithGrid {
         this: Ptr<Self>,
         _a0: RvalueRef<p14_array_member_copied_elementwise_WithGrid>,
     ) {
-        let _a0 = _a0.as_pointer();
         for __tmp_6 in 0..2 {
             for __tmp_7 in 0..2 {
                 p14_array_member_copied_elementwise_S::constructor_2(
@@ -222,9 +220,9 @@ impl p14_array_member_copied_elementwise_WithGrid {
                             .bind_lvalue(),
                     )
                     .offset(__tmp_7),
-                    LvalueRef::bind(
+                    <LvalueRef<Const<p14_array_member_copied_elementwise_S>>>::bind(
                         decay_copy(
-                            decay_copy(field_ptr!(_a0, grid).bind_lvalue())
+                            decay_copy(field_ptr!(_a0.as_pointer(), grid).bind_lvalue())
                                 .offset(__tmp_6)
                                 .bind_lvalue(),
                         )
@@ -239,10 +237,9 @@ pub fn pass_through_5(
     __return: Ptr<p14_array_member_copied_elementwise_WithArray>,
     holder: ParameterObject<p14_array_member_copied_elementwise_WithArray>,
 ) {
-    let holder = holder.as_pointer();
     p14_array_member_copied_elementwise_WithArray::constructor_3(
         __return.clone(),
-        RvalueRef::bind((holder).clone()),
+        ((holder).clone()).bind_rvalue(),
     );
     return;
 }
@@ -265,7 +262,9 @@ pub fn test_6() {
     );
     object!(
         copy,
-        p14_array_member_copied_elementwise_WithArray::constructor_2(LvalueRef::bind(
+        p14_array_member_copied_elementwise_WithArray::constructor_2(<LvalueRef<
+            Const<p14_array_member_copied_elementwise_WithArray>,
+        >>::bind(
             source.as_pointer()
         ))
     );
@@ -322,7 +321,9 @@ pub fn test_6() {
     );
     object!(
         grid_copy,
-        p14_array_member_copied_elementwise_WithGrid::constructor_2(LvalueRef::bind(
+        p14_array_member_copied_elementwise_WithGrid::constructor_2(<LvalueRef<
+            Const<p14_array_member_copied_elementwise_WithGrid>,
+        >>::bind(
             grid_source.as_pointer()
         ))
     );
@@ -336,7 +337,9 @@ pub fn test_6() {
                     __tmp_8,
                     p14_array_member_copied_elementwise_WithArray::constructor_2(
                         __tmp_8.as_pointer(),
-                        LvalueRef::bind(source.as_pointer())
+                        <LvalueRef<Const<p14_array_member_copied_elementwise_WithArray>>>::bind(
+                            source.as_pointer()
+                        )
                     )
                 ),
                 items,

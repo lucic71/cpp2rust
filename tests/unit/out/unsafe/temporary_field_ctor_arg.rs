@@ -17,8 +17,7 @@ pub struct Outer {
     pub values: CxxVector<i32>,
 }
 impl Outer {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
-        let _a0 = (_a0.as_ptr() as *mut Outer);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         Constructor::construct(
             (&raw mut (*this).values),
             ((&mut (*_a0).values).bind_rvalue(),),
@@ -54,9 +53,13 @@ pub struct H {
 }
 impl H {
     pub unsafe fn constructor_1(this: *mut Self, values: LvalueRef<Const<CxxVector<i32>>>) {
-        let values = (values.as_ptr() as *const CxxVector<i32>);
-        (&raw mut (*this).last)
-            .write((CxxVector::element_const((values).bind_lvalue_const(), (3_usize)).read()));
+        (&raw mut (*this).last).write(
+            (CxxVector::element_const(
+                (values.as_ptr() as *const CxxVector<i32>).bind_lvalue_const(),
+                (3_usize),
+            )
+            .read()),
+        );
     }
 }
 pub fn main() {
@@ -70,7 +73,9 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_0: Outer = ZeroInitialization::zero_init());
         H::constructor_1(
             h,
-            LvalueRef::bind(&(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values),
+            <LvalueRef<Const<CxxVector<i32>>>>::bind(
+                &(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values,
+            ),
         )
     });
     libc::printf(c"%d\n".as_ptr() as *const libc::c_char, (h.last));

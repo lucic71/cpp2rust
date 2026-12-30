@@ -11,9 +11,7 @@ fn f1<T1: ByteRepr>(a0: LvalueRef<Const<CxxInitializerList<T1>>>) -> usize {
     CxxInitializerList::size(a0)
 }
 
-fn f2<T1: ByteRepr, const T2: usize>(
-    a0: LvalueRef<Const<Box<[T1]>>>,
-) -> CxxInitializerList<T1> {
+fn f2<T1: ByteRepr, const T2: usize>(a0: LvalueRef<Const<Box<[T1]>>>) -> CxxInitializerList<T1> {
     CxxInitializerList::new(decay_copy(a0), T2)
 }
 

@@ -63,7 +63,7 @@ pub fn test_5() {
     let total: Value<i32> = Rc::new(RefCell::new(0));
     let add_doubled: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let total: Ptr<i32> = total.as_pointer();
+            let total: LvalueRef<i32> = <LvalueRef<i32>>::bind(total.as_pointer());
         },
         |mut amount: i32| -> i32 {
             amount *= 2;

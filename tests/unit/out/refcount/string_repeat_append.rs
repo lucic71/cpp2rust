@@ -7,11 +7,10 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn append_to_reference_0(s: LvalueRef<Vec<i8>>) {
-    let s = s.as_pointer();
     {
         let __count: usize = (1_usize);
         let __c: i8 = ('r' as i8);
-        let __this = ((s).clone()).bind_lvalue().as_pointer();
+        let __this = ((s.as_pointer()).clone()).bind_lvalue().as_pointer();
         __this.with_mut(|__v| {
             __v.pop();
             __v.resize(__v.len() + __count, __c);
@@ -239,7 +238,7 @@ fn main_0() -> i32 {
         __bytes.push(0);
         (indirect.clone()).write(__bytes)
     });
-    ({ append_to_reference_0(LvalueRef::bind(indirect.as_pointer())) });
+    ({ append_to_reference_0(<LvalueRef<Vec<i8>>>::bind(indirect.as_pointer())) });
     assert!(
         ((indirect.as_pointer())
             .bind_lvalue_const()

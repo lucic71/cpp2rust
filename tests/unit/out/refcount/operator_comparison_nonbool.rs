@@ -54,7 +54,6 @@ pub struct Custom {
 impl Custom {
     pub fn operator_cmp(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Custom>>) -> Result {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return Result {
             r: ({ this.with(|__s| __s.v) } - { o.with(|__s| __s.v) }),
         };
@@ -72,14 +71,12 @@ pub struct Mixed {
 impl Mixed {
     pub fn operator_cmp(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> Result {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return Result {
             r: ({ this.with(|__s| __s.v) } - { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> i32 {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return if ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }) {
             8
         } else {
@@ -88,7 +85,6 @@ impl Mixed {
     }
     pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> i32 {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return if ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) }) {
             9
         } else {
@@ -178,8 +174,7 @@ impl RefInt {
         _a0: LvalueRef<Const<RefInt>>,
     ) -> LvalueRef<RefBool> {
         let this = this.as_pointer();
-        let _a0 = _a0.as_pointer();
-        return LvalueRef::bind(ref_true_8.with(|v| v.as_pointer()));
+        return <LvalueRef<RefBool>>::bind(ref_true_8.with(|v| v.as_pointer()));
     }
 }
 pub fn main() {
@@ -245,7 +240,7 @@ fn main_0() -> i32 {
     let mut r: Result = ({
         Custom::operator_cmp(
             LvalueRef::bind(p.as_pointer()),
-            LvalueRef::bind(q.as_pointer()),
+            <LvalueRef<Const<Custom>>>::bind(q.as_pointer()),
         )
     });
     assert!((r.r == 3));
@@ -255,7 +250,7 @@ fn main_0() -> i32 {
         (({
             Mixed::operator_eq(
                 LvalueRef::bind(m.as_pointer()),
-                LvalueRef::bind(n.as_pointer()),
+                <LvalueRef<Const<Mixed>>>::bind(n.as_pointer()),
             )
         }) == 9)
     );
@@ -264,7 +259,7 @@ fn main_0() -> i32 {
             ({
                 Mixed::operator_cmp(
                     LvalueRef::bind(m.as_pointer()),
-                    LvalueRef::bind(n.as_pointer()),
+                    <LvalueRef<Const<Mixed>>>::bind(n.as_pointer()),
                 )
             })
             .r
@@ -317,7 +312,9 @@ fn main_0() -> i32 {
         (({
             Mixed::operator_lt(
                 LvalueRef::bind(decay_copy(ms.as_pointer().bind_lvalue()).offset(0)),
-                LvalueRef::bind(decay_copy(ms.as_pointer().bind_lvalue()).offset(1)),
+                <LvalueRef<Const<Mixed>>>::bind(
+                    decay_copy(ms.as_pointer().bind_lvalue()).offset(1),
+                ),
             )
         }) == 8)
     );
@@ -396,7 +393,7 @@ fn main_0() -> i32 {
                 ({
                     RefInt::operator_eq(
                         LvalueRef::bind(ri1.as_pointer()),
-                        LvalueRef::bind(ri2.as_pointer()),
+                        <LvalueRef<Const<RefInt>>>::bind(ri2.as_pointer()),
                     )
                 })
                 .as_pointer(),
@@ -446,50 +443,51 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for X {
     type Result = i32;
     fn less(__return: Ptr<i32>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(({ operator_lt_2(a.read(), b.read()) }));
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Mixed {
     type Result = i32;
     fn less(__return: Ptr<i32>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Boolish {
     type Result = MyBool;
     fn less(__return: Ptr<MyBool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(({ operator_lt_7(a.read(), b.read()) }));
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for RefInt {
     type EqualResult = LvalueRef<RefBool>;
     fn equal(__return: Ptr<LvalueRef<RefBool>>, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return.write(LvalueRef::bind(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) })
-                .as_pointer(),
-        ));
+        __return.write(
+            (({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            })
+            .clone())
+            .bind_lvalue(),
+        );
     }
 }
 impl ConvertibleTo<bool> for MyBool {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_bool(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 impl ConvertibleTo<bool> for RefBool {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_bool(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 pub fn __cpp2rust_init_globals() {

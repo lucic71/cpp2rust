@@ -102,7 +102,8 @@ pub fn test_4() {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let r: Ptr<i32> = (CxxVector::element((v.as_pointer()).bind_lvalue(), (1_usize))).as_pointer();
+    let r: LvalueRef<i32> =
+        ((CxxVector::element((v.as_pointer()).bind_lvalue(), (1_usize))).clone()).bind_lvalue();
     r.write(8);
     assert!(((CxxVector::element((v.as_pointer()).bind_lvalue(), (1_usize)).read()) == 8));
     (CxxVector::element((v.as_pointer()).bind_lvalue(), (1_usize)))
@@ -123,7 +124,9 @@ pub fn test_5() {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let r: Ptr<i32> = (CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize))).as_pointer();
+    let r: LvalueRef<Const<i32>> =
+        ((CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize))).clone())
+            .bind_lvalue_const();
     assert!(((r.read()) == 3));
     (CxxVector::element((v.as_pointer()).bind_lvalue(), (2_usize)))
         .as_pointer()

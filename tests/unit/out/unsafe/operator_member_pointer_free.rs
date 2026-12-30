@@ -24,12 +24,10 @@ pub struct S {
     pub data: [i32; 3],
     pub inner: Inner,
 }
-pub unsafe fn operator_deref_0(s: LvalueRef<S>) -> LvalueRef<Inner> {
-    let s = (s.as_ptr() as *mut S);
-    return LvalueRef::bind(&mut (*s).inner);
+pub unsafe fn operator_deref_0(mut s: LvalueRef<S>) -> LvalueRef<Inner> {
+    return <LvalueRef<Inner>>::bind(&mut (*s).inner);
 }
-pub unsafe fn operator_addr_1(s: LvalueRef<S>) -> *mut i32 {
-    let s = (s.as_ptr() as *mut S);
+pub unsafe fn operator_addr_1(mut s: LvalueRef<S>) -> *mut i32 {
     return (&mut (*s).data[(0) as usize] as *mut i32);
 }
 pub fn main() {
@@ -45,23 +43,23 @@ unsafe fn main_0() -> i32 {
     };
     assert!(
         (((*(({
-            let _s: *mut S = &mut s;
-            operator_deref_0(LvalueRef::bind(_s))
+            let mut _s: LvalueRef<S> = <LvalueRef<S>>::bind(&mut s);
+            operator_deref_0(_s)
         })
         .as_ptr() as *mut Inner))
             .x)
             == (9))
     );
     (*(({
-        let _s: *mut S = &mut s;
-        operator_deref_0(LvalueRef::bind(_s))
+        let mut _s: LvalueRef<S> = <LvalueRef<S>>::bind(&mut s);
+        operator_deref_0(_s)
     })
     .as_ptr() as *mut Inner))
         .x = 10;
     assert!(((s.inner.x) == (10)));
     let mut p: *mut i32 = ({
-        let _s: *mut S = &mut s;
-        operator_addr_1(LvalueRef::bind(_s))
+        let mut _s: LvalueRef<S> = <LvalueRef<S>>::bind(&mut s);
+        operator_addr_1(_s)
     });
     assert!(((*p) == (1)));
     (*p) = 5;

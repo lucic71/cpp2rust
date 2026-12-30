@@ -139,9 +139,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let pair: *mut CxxPair<i32, i32> =
+            let mut pair: LvalueRef<CxxPair<i32, i32>> = <LvalueRef<CxxPair<i32, i32>>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut CxxPair<i32, i32>));
+                    as *mut CxxPair<i32, i32>)),
+            );
             assert!((((*pair).first) > (prev)));
             prev = (*pair).first;
         }

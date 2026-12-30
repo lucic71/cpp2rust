@@ -18,17 +18,14 @@ pub struct NonTrivial {
     pub data: CxxVector<i32>,
 }
 impl NonTrivial {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<NonTrivial>) {
-        let _a0 = (_a0.as_ptr() as *mut NonTrivial);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<NonTrivial>) {
         Constructor::construct((&raw mut (*this).data), ((&mut (*_a0).data).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         Constructor::construct((&raw mut (*this).data), ());
     }
 }
-pub unsafe fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) {
-    let x = (x.as_ptr() as *const NonTrivial);
-}
+pub unsafe fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) {}
 pub unsafe fn unused_ptr_param_2(mut p: *const NonTrivial) {}
 pub static mut side_effect_counter_3: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -53,17 +50,14 @@ pub struct NonCopyable {
     pub value: Option<Box<i32>>,
 }
 impl NonCopyable {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<NonCopyable>) {
-        let _a0 = (_a0.as_ptr() as *mut NonCopyable);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<NonCopyable>) {
         (&raw mut (*this).value).write((*(&mut (*_a0).value).bind_rvalue().as_ptr()).take());
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).value).write(None);
     }
 }
-pub unsafe fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) {
-    let x = (x.as_ptr() as *const NonCopyable);
-}
+pub unsafe fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) {}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
@@ -114,13 +108,13 @@ unsafe fn main_0() -> i32 {
     let mut h: Holder = Holder { field: 17 };
     let mut hp: *mut Holder = (&mut h as *mut Holder);
     object!(nt, NonTrivial::constructor_1());
-    unused_ref_param_1(LvalueRef::bind(&nt));
+    unused_ref_param_1(<LvalueRef<Const<NonTrivial>>>::bind(&nt));
     unused_ptr_param_2((&mut nt as *mut NonTrivial).cast_const());
     object!(g, (NonCopyable), |g| {
         (&raw mut (*g).value).write(Some(new_object::<i32, _, _>(9)));
     });
     ();
-    unused_noncopyable_param_5(LvalueRef::bind(&g));
+    unused_noncopyable_param_5(<LvalueRef<Const<NonCopyable>>>::bind(&g));
     assert!(
         (((*(&mut g.value).bind_lvalue_const().as_const_ptr())
             .as_deref()

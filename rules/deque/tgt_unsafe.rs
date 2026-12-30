@@ -18,12 +18,12 @@ fn t3<T1>() -> T1 {
     unimplemented!()
 }
 
-fn t4<T1>() -> *mut T1 {
-    ::std::ptr::null_mut()
+fn t4<T1>() -> LvalueRef<T1> {
+    Default::default()
 }
 
-fn t5<T1>() -> *const T1 {
-    ::std::ptr::null()
+fn t5<T1>() -> LvalueRef<Const<T1>> {
+    Default::default()
 }
 
 unsafe fn f1<T1>(a0: LvalueRef<Vec<T1>>) -> LvalueRef<T1> {

@@ -186,16 +186,16 @@ fn main_0() -> i32 {
     });
     {
         temporary!(__tmp_5: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_5, {
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(__tmp_5, {
             let mut __bytes =
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"z").bind_lvalue_const()))
                     .to_c_bytes();
             __bytes.push(0);
             (__tmp_5.as_pointer()).write(__bytes)
-        }),)
+        })),)
         {
             (__tmp_4,) => {
-                let __value: Vec<i8> = ((__tmp_4).clone())
+                let __value: Vec<i8> = ((__tmp_4.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -362,19 +362,21 @@ fn main_0() -> i32 {
         let __value = copy_constructed((last.as_pointer()).bind_lvalue_const().as_pointer());
         __dst.with_mut(|__v| __v.push(__value))
     };
-    let r: Ptr<i32> = ((d.as_pointer())
+    let r: LvalueRef<i32> = (((d.as_pointer())
         .bind_lvalue()
         .as_pointer()
         .decay()
         .bind_lvalue())
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     r.write(5);
-    let c: Ptr<i32> = ({
+    let c: LvalueRef<Const<i32>> = (({
         let __p = (d.as_pointer()).bind_lvalue().as_pointer();
         let __n = __p.with(|__v| __v.len()) - 1;
         __p.decay().offset(__n).bind_lvalue()
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue_const();
     assert!(
         ((((d.as_pointer())
             .bind_lvalue()
@@ -393,11 +395,10 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Vec<CxxVector<Vec<i8>>>>, (), Orphan
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<Vec<CxxVector<Vec<i8>>>>>,
-        p: Ptr<Vec<CxxVector<Vec<i8>>>>,
+        mut p: Ptr<Vec<CxxVector<Vec<i8>>>>,
         __args: (),
     ) {
         let () = __args;
-        let a = a.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Vec<CxxVector<Vec<i8>>>>();
             (__p.clone()).write(Vec::new());
@@ -410,11 +411,10 @@ impl Cpp17EmplaceConstructible<CxxAllocator<CxxVector<Vec<i8>>>, (), OrphanRuleM
 {
     fn emplace_construct(
         a: LvalueRef<CxxAllocator<CxxVector<Vec<i8>>>>,
-        p: Ptr<CxxVector<Vec<i8>>>,
+        mut p: Ptr<CxxVector<Vec<i8>>>,
         __args: (),
     ) {
         let () = __args;
-        let a = a.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<Vec<i8>>>();
             Constructor::construct((__p.clone()), ());

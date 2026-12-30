@@ -10,7 +10,7 @@ use std::rc::Rc;
 pub unsafe fn dangling_0() -> LvalueRef<i32> {
     let mut x: i32 = 1;
     let mut p: *mut i32 = (&mut x as *mut i32);
-    return LvalueRef::bind(&mut (*p));
+    return <LvalueRef<i32>>::bind(&mut (*p));
 }
 pub fn main() {
     unsafe {
@@ -19,7 +19,7 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    let x: *mut i32 = ((dangling_0()).as_ptr() as *mut i32);
+    let mut x: LvalueRef<i32> = (dangling_0()).bind_lvalue();
     return (*x);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

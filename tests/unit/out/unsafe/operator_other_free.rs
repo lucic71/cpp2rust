@@ -16,8 +16,6 @@ pub struct S {
     pub v: i32,
 }
 pub unsafe fn operator_comma_0(a: LvalueRef<Const<S>>, b: LvalueRef<Const<S>>) -> S {
-    let a = (a.as_ptr() as *const S);
-    let b = (b.as_ptr() as *const S);
     return S {
         v: ((((*a).v) * (10)) + ((*b).v)),
     };
@@ -39,8 +37,8 @@ unsafe fn main_0() -> i32 {
     let mut t: S = S { v: 4 };
     assert!(
         ((({
-            let _a: *const S = &s;
-            operator_comma_0(LvalueRef::bind(_a), LvalueRef::bind(&t))
+            let _a: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s);
+            operator_comma_0(_a, <LvalueRef<Const<S>>>::bind(&t))
         })
         .v) == (34))
     );
@@ -50,12 +48,12 @@ unsafe fn main_0() -> i32 {
             ((({
                 temporary!(
                     __tmp_0 = ({
-                        let _a: *const S = &s;
-                        operator_comma_0(LvalueRef::bind(_a), LvalueRef::bind(&t))
+                        let _a: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s);
+                        operator_comma_0(_a, <LvalueRef<Const<S>>>::bind(&t))
                     })
                 );
-                let _b: *const S = &s;
-                operator_comma_0(LvalueRef::bind(&mut __tmp_0), LvalueRef::bind(_b))
+                let _b: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s);
+                operator_comma_0(LvalueRef::bind(&mut __tmp_0), _b)
             })
             .v) == (343))
         )

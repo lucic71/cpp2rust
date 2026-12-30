@@ -41,18 +41,22 @@ unsafe fn main_0() -> i32 {
             {
                 let mut __v: *mut ::std::fs::File = ZeroInitialization::zero_init();
                 match (
-                    (temporary!(
-                        __tmp_1,
-                        (&raw mut __tmp_1).write(RandomAccessIterator::Vec(
-                            (&mut *(&mut str).bind_lvalue().as_ptr()).as_mut_ptr()
-                        ))
-                    ) as *mut RandomAccessIterator<libc::c_char>),
-                    (temporary!(__tmp_3, {
-                        let __s = &mut *(&mut str).bind_lvalue().as_ptr();
-                        (&raw mut __tmp_3).write(RandomAccessIterator::Vec(
-                            __s.as_mut_ptr().add(__s.len() - 1),
-                        ))
-                    }) as *mut RandomAccessIterator<libc::c_char>),
+                    <LvalueRef<RandomAccessIterator<libc::c_char>>>::bind(
+                        (temporary!(
+                            __tmp_1,
+                            (&raw mut __tmp_1).write(RandomAccessIterator::Vec(
+                                (&mut *(&mut str).bind_lvalue().as_ptr()).as_mut_ptr()
+                            ))
+                        ) as *mut RandomAccessIterator<libc::c_char>),
+                    ),
+                    <LvalueRef<RandomAccessIterator<libc::c_char>>>::bind(
+                        (temporary!(__tmp_3, {
+                            let __s = &mut *(&mut str).bind_lvalue().as_ptr();
+                            (&raw mut __tmp_3).write(RandomAccessIterator::Vec(
+                                __s.as_mut_ptr().add(__s.len() - 1),
+                            ))
+                        }) as *mut RandomAccessIterator<libc::c_char>),
+                    ),
                     {
                         {
                             let mut __v: *mut ::std::fs::File = ZeroInitialization::zero_init();
@@ -62,8 +66,12 @@ unsafe fn main_0() -> i32 {
                     },
                 ) {
                     (__tmp_0, __tmp_2, mut __tmp_4) => {
-                        let __it = (__tmp_0).bind_parameter_object().as_ptr();
-                        let __last = (__tmp_2).bind_parameter_object().as_ptr();
+                        let __it = (__tmp_0.as_ptr() as *mut RandomAccessIterator<libc::c_char>)
+                            .bind_parameter_object()
+                            .as_ptr();
+                        let __last = (__tmp_2.as_ptr() as *mut RandomAccessIterator<libc::c_char>)
+                            .bind_parameter_object()
+                            .as_ptr();
                         let __out = &mut *(__tmp_4);
                         let mut __bytes: Vec<u8> = Vec::new();
                         while NotEqualComparable::is_not_equal(

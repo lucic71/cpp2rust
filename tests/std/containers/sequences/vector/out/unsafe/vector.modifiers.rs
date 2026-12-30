@@ -27,16 +27,14 @@ impl p2_push_back_nothrow_move_Element {
         this: *mut Self,
         other: LvalueRef<Const<p2_push_back_nothrow_move_Element>>,
     ) {
-        let other = (other.as_ptr() as *const p2_push_back_nothrow_move_Element);
         (&raw mut (*this).value).write((*other).value);
         (&raw mut (*this).moves).write((*other).moves);
         (&raw mut (*this).copies).write((((*other).copies) + (1)));
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        other: RvalueRef<p2_push_back_nothrow_move_Element>,
+        mut other: RvalueRef<p2_push_back_nothrow_move_Element>,
     ) {
-        let other = (other.as_ptr() as *mut p2_push_back_nothrow_move_Element);
         (&raw mut (*this).value).write((*other).value);
         (&raw mut (*this).moves).write((((*other).moves) + (1)));
         (&raw mut (*this).copies).write((*other).copies);
@@ -116,16 +114,14 @@ impl p2_push_back_throwing_move_copyable_Element {
         this: *mut Self,
         other: LvalueRef<Const<p2_push_back_throwing_move_copyable_Element>>,
     ) {
-        let other = (other.as_ptr() as *const p2_push_back_throwing_move_copyable_Element);
         (&raw mut (*this).value).write((*other).value);
         (&raw mut (*this).moves).write((*other).moves);
         (&raw mut (*this).copies).write((((*other).copies) + (1)));
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        other: RvalueRef<p2_push_back_throwing_move_copyable_Element>,
+        mut other: RvalueRef<p2_push_back_throwing_move_copyable_Element>,
     ) {
-        let other = (other.as_ptr() as *mut p2_push_back_throwing_move_copyable_Element);
         (&raw mut (*this).value).write((*other).value);
         (&raw mut (*this).moves).write((((*other).moves) + (1)));
         (&raw mut (*this).copies).write((*other).copies);
@@ -201,9 +197,8 @@ impl p2_push_back_throwing_move_not_copyable_Element {
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        other: RvalueRef<p2_push_back_throwing_move_not_copyable_Element>,
+        mut other: RvalueRef<p2_push_back_throwing_move_not_copyable_Element>,
     ) {
-        let other = (other.as_ptr() as *mut p2_push_back_throwing_move_not_copyable_Element);
         (&raw mut (*this).value).write((*other).value);
         (&raw mut (*this).moves).write((((*other).moves) + (1)));
     }
@@ -272,14 +267,12 @@ impl p2_push_back_vector_of_vectors_Element {
         this: *mut Self,
         other: LvalueRef<Const<p2_push_back_vector_of_vectors_Element>>,
     ) {
-        let other = (other.as_ptr() as *const p2_push_back_vector_of_vectors_Element);
         (&raw mut (*this).copies).write((((*other).copies) + (1)));
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        other: RvalueRef<p2_push_back_vector_of_vectors_Element>,
+        mut other: RvalueRef<p2_push_back_vector_of_vectors_Element>,
     ) {
-        let other = (other.as_ptr() as *mut p2_push_back_vector_of_vectors_Element);
         (&raw mut (*this).copies).write((*other).copies);
     }
 }
@@ -341,7 +334,6 @@ impl p5_erase_range_counts_Element {
         this: *mut Self,
         other: LvalueRef<Const<p5_erase_range_counts_Element>>,
     ) {
-        let other = (other.as_ptr() as *const p5_erase_range_counts_Element);
         (&raw mut (*this).value).write((*other).value);
     }
 }
@@ -351,10 +343,9 @@ impl CopyAssignable for p5_erase_range_counts_Element {
         other: LvalueRef<Const<p5_erase_range_counts_Element>>,
     ) -> LvalueRef<p5_erase_range_counts_Element> {
         let this = (this.as_ptr() as *mut p5_erase_range_counts_Element);
-        let other = (other.as_ptr() as *const p5_erase_range_counts_Element);
         (*this).value = (*other).value;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut assignments_5)).prefix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<p5_erase_range_counts_Element>>::bind(&mut (*this));
     }
 }
 impl Destructible for p5_erase_range_counts_Element {
@@ -480,32 +471,37 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_nothrow_move_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        p2_push_back_nothrow_move_Element::constructor_3(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        p2_push_back_nothrow_move_Element::constructor_3(
+            __return,
+            (args.as_ptr() as *mut Self).bind_rvalue(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_throwing_move_copyable_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        p2_push_back_throwing_move_copyable_Element::constructor_3(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        p2_push_back_throwing_move_copyable_Element::constructor_3(
+            __return,
+            (args.as_ptr() as *mut Self).bind_rvalue(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_push_back_throwing_move_copyable_Element {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
-        p2_push_back_throwing_move_copyable_Element::constructor_2(__return, LvalueRef::bind(args));
+        p2_push_back_throwing_move_copyable_Element::constructor_2(
+            __return,
+            (args.as_ptr() as *const Self).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_throwing_move_not_copyable_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         p2_push_back_throwing_move_not_copyable_Element::constructor_3(
             __return,
-            RvalueRef::bind(args),
+            (args.as_ptr() as *mut Self).bind_rvalue(),
         );
     }
 }
@@ -517,30 +513,38 @@ impl Constructor<()> for p2_push_back_vector_of_vectors_Element {
 }
 impl Constructor<(RvalueRef<Self>,)> for p5_erase_range_counts_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        p5_erase_range_counts_Element::constructor_2(__return, LvalueRef::bind(args));
+        let (mut args,) = __args;
+        p5_erase_range_counts_Element::constructor_2(
+            __return,
+            (args.as_ptr() as *mut Self).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p5_erase_range_counts_Element {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
-        p5_erase_range_counts_Element::constructor_2(__return, LvalueRef::bind(args));
+        p5_erase_range_counts_Element::constructor_2(
+            __return,
+            (args.as_ptr() as *const Self).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_push_back_vector_of_vectors_Element {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
-        p2_push_back_vector_of_vectors_Element::constructor_2(__return, LvalueRef::bind(args));
+        p2_push_back_vector_of_vectors_Element::constructor_2(
+            __return,
+            (args.as_ptr() as *const Self).bind_lvalue_const(),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_vector_of_vectors_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        p2_push_back_vector_of_vectors_Element::constructor_3(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        p2_push_back_vector_of_vectors_Element::constructor_3(
+            __return,
+            (args.as_ptr() as *mut Self).bind_rvalue(),
+        );
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {

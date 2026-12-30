@@ -73,7 +73,7 @@ fn main_0() -> i32 {
         })
         .is_null())
     );
-    let q: Ptr<Point> = ({
+    let q: LvalueRef<Point> = (({
         let __value = new_object::<DecayT<Point>, _, _>({
             let __v: Value<Point> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             Point::constructor_1(__v.as_pointer(), 5, 6);
@@ -86,7 +86,8 @@ fn main_0() -> i32 {
             .write(Some(__value));
         __ptr.bind_lvalue()
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     assert!((q.with(|__s| __s.x) == 5));
     assert!(
         ({

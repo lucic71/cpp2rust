@@ -7,9 +7,11 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> i32 {
-    let it = it.as_pointer();
     object!(cit, (BidirectionalIterator<CxxPair<i32, i32>>), |cit| {
-        Constructor::construct((cit.clone()), (((it).clone()).bind_lvalue_const(),))
+        Constructor::construct(
+            (cit.clone()),
+            (((it.as_pointer()).clone()).bind_lvalue_const(),),
+        )
     });
     return {
         temporary!(__tmp_1: Value<Ptr< CxxPair<i32, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -21,7 +23,7 @@ pub fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> 
                     __tmp_0,
                     Constructor::construct(
                         (__tmp_0.as_pointer()),
-                        (((it).clone()).bind_lvalue_const(),)
+                        (((it.as_pointer()).clone()).bind_lvalue_const(),)
                     )
                 ))
                 .bind_lvalue_const(),
@@ -30,7 +32,8 @@ pub fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> 
             (temporary!(
                 __tmp_1,
                 (__tmp_1.as_pointer()).write(
-                    Indirection::indirection(((it).clone()).bind_lvalue_const()).as_pointer()
+                    Indirection::indirection(((it.as_pointer()).clone()).bind_lvalue_const())
+                        .as_pointer()
                 )
             )
             .read())

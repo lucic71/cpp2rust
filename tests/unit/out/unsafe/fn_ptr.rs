@@ -19,8 +19,7 @@ pub unsafe fn foo_1(
 pub unsafe fn twice_2(mut x: u64) -> u64 {
     return (x).wrapping_mul(2_u64);
 }
-pub unsafe fn twice_in_place_3(x: LvalueRef<u64>) -> u64 {
-    let x = (x.as_ptr() as *mut u64);
+pub unsafe fn twice_in_place_3(mut x: LvalueRef<u64>) -> u64 {
     (*x) = (*x).wrapping_mul(2_u64);
     return (*x);
 }
@@ -46,7 +45,6 @@ impl HashHolder_unsigned_long__ptr__bool__ {
         this: *mut Self,
         h: LvalueRef<Const<Option<unsafe fn(bool) -> u64>>>,
     ) {
-        let h = (h.as_ptr() as *const Option<unsafe fn(bool) -> u64>);
         (&raw mut (*this).h).write((*h));
     }
 }
@@ -54,18 +52,21 @@ pub static mut total_7: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| u
 pub unsafe fn add_to_total_8(mut x: i32) {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut total_7)) += x;
 }
-pub unsafe fn pair_sum_9(p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
-    let p = (p.as_ptr() as *mut CxxPair<i32, i32>);
+pub unsafe fn pair_sum_9(mut p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
     return (((*p).first) + ((*p).second));
 }
-pub unsafe fn string_size_10(s: ParameterObject<Vec<libc::c_char>>) -> usize {
-    let s = (s.as_ptr() as *mut Vec<libc::c_char>);
-    return ((&*(s).bind_lvalue_const().as_const_ptr()).len() - 1);
+pub unsafe fn string_size_10(mut s: ParameterObject<Vec<libc::c_char>>) -> usize {
+    return ((&*(s.as_ptr() as *mut Vec<libc::c_char>)
+        .bind_lvalue_const()
+        .as_const_ptr())
+        .len()
+        - 1);
 }
-pub unsafe fn vector_sum_11(v: ParameterObject<CxxVector<i32>>) -> i32 {
-    let v = (v.as_ptr() as *mut CxxVector<i32>);
-    return ((CxxVector::element((v).bind_lvalue(), (0_usize)).read())
-        + (CxxVector::element((v).bind_lvalue(), (1_usize)).read()));
+pub unsafe fn vector_sum_11(mut v: ParameterObject<CxxVector<i32>>) -> i32 {
+    return ((CxxVector::element((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(), (0_usize))
+        .read())
+        + (CxxVector::element((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(), (1_usize))
+            .read()));
 }
 pub unsafe fn is_less_12(mut o: libcc2rs::StrongOrdering) -> bool {
     return libcc2rs::is_lt((o));
@@ -93,7 +94,7 @@ unsafe fn main_0() -> i32 {
         (Some(twice_in_place_3 as unsafe fn(LvalueRef<u64>) -> u64));
     let mut m: usize = 21_usize;
     let mut q: usize =
-        ((ul_ref_fn).unwrap()(LvalueRef::bind(&mut *(&raw mut m).cast::<u64>())) as usize);
+        ((ul_ref_fn).unwrap()(<LvalueRef<u64>>::bind(&mut *(&raw mut m).cast::<u64>())) as usize);
     assert!(((q) == (42_usize)));
     assert!(((m) == (42_usize)));
     assert!(((call_fn_5(Some(ret_size_4 as unsafe fn(i32) -> usize), 3,)) == (8_usize)));
@@ -101,7 +102,7 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_0: Option<unsafe fn(bool ,) -> u64 > = ZeroInitialization::zero_init());
         HashHolder_unsigned_long__ptr__bool__::constructor_1(
             hh,
-            LvalueRef::bind(temporary!(
+            <LvalueRef<Const<Option<unsafe fn(bool) -> u64>>>>::bind(temporary!(
                 __tmp_0 = std::mem::transmute::<
                     Option<unsafe fn(bool) -> usize>,
                     Option<unsafe fn(bool) -> u64>,

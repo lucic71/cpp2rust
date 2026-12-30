@@ -17,7 +17,6 @@ impl MoveOnly {
         field!(this, v).write(v);
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<MoveOnly>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
     }
@@ -25,13 +24,12 @@ impl MoveOnly {
 impl MoveAssignable for MoveOnly {
     fn move_assign(this: LvalueRef<Self>, o: RvalueRef<MoveOnly>) -> LvalueRef<MoveOnly> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
-        if (this == (o)) {
-            return LvalueRef::bind((this).clone());
+        if (this == (o.as_pointer())) {
+            return <LvalueRef<MoveOnly>>::bind((this).clone());
         }
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(0);
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<MoveOnly>>::bind((this).clone());
     }
 }
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -49,18 +47,16 @@ impl ConstMoveAssign {
         o: RvalueRef<ConstMoveAssign>,
     ) -> LvalueRef<ConstMoveAssign> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 1));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<ConstMoveAssign>>::bind((this).clone());
     }
     pub fn operator_assign_3(
         this: LvalueRef<Self>,
         o: RvalueRef<Const<ConstMoveAssign>>,
     ) -> LvalueRef<ConstMoveAssign> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 10));
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<ConstMoveAssign>>::bind((this).clone());
     }
 }
 impl Default for ConstMoveAssign {
@@ -70,7 +66,10 @@ impl Default for ConstMoveAssign {
 }
 pub fn make_0(__return: Ptr<MoveOnly>, mut v: i32) {
     object!(m, MoveOnly::constructor_1(v));
-    MoveOnly::constructor_3(__return.clone(), RvalueRef::bind(m.as_pointer()));
+    MoveOnly::constructor_3(
+        __return.clone(),
+        <RvalueRef<MoveOnly>>::bind(m.as_pointer()),
+    );
     return;
 }
 pub fn main() {
@@ -142,11 +141,11 @@ fn main_0() -> i32 {
     let cm: Value<ConstMoveAssign> = Rc::new(RefCell::new(<ConstMoveAssign>::default()));
     ConstMoveAssign::operator_assign_2(
         LvalueRef::bind(m1.as_pointer()),
-        RvalueRef::bind(m.as_pointer()),
+        <RvalueRef<ConstMoveAssign>>::bind(m.as_pointer()),
     );
     ConstMoveAssign::operator_assign_3(
         LvalueRef::bind(m2.as_pointer()),
-        RvalueRef::bind(cm.as_pointer()),
+        <RvalueRef<Const<ConstMoveAssign>>>::bind(cm.as_pointer()),
     );
     assert!(({ (*m1.borrow()).mark } == 1));
     assert!(({ (*m2.borrow()).mark } == 10));
@@ -155,8 +154,10 @@ fn main_0() -> i32 {
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
-        MoveOnly::constructor_3(__return.clone(), RvalueRef::bind((args).clone()));
+        MoveOnly::constructor_3(
+            __return.clone(),
+            ((args.as_pointer()).clone()).bind_rvalue(),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {}

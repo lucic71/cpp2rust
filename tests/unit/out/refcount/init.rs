@@ -25,7 +25,7 @@ pub fn main() {
 fn main_0() -> i32 {
     let x: Value<i32> = Rc::new(RefCell::new(0_i32));
     let mut p: Ptr<i32> = Ptr::<i32>::null();
-    let g: Ptr<i32> = x.as_pointer();
+    let g: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     let mut q: Ptr<i32> = (x.as_pointer());
     let mut z: Ptr<i32> = (p).clone();
     let xx: Value<X> = Rc::new(RefCell::new(<X>::default()));

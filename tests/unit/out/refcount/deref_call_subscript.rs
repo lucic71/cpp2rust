@@ -22,7 +22,7 @@ thread_local!(
     };
 );
 pub fn get_1() -> LvalueRef<CxxVector<u8>> {
-    return LvalueRef::bind(g_0.with(|v| v.as_pointer()));
+    return <LvalueRef<CxxVector<u8>>>::bind(g_0.with(|v| v.as_pointer()));
 }
 pub fn main() {
     __cpp2rust_init_globals();

@@ -61,9 +61,9 @@ pub fn by_ref_6(t_0: i32, t_1: i32, t_2: i32) -> i32 {
     let t_2: Value<i32> = Rc::new(RefCell::new(t_2));
     let f: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
         {
-            let t_0: Ptr<i32> = t_0.as_pointer();
-            let t_1: Ptr<i32> = t_1.as_pointer();
-            let t_2: Ptr<i32> = t_2.as_pointer();
+            let t_0: LvalueRef<i32> = <LvalueRef<i32>>::bind(t_0.as_pointer());
+            let t_1: LvalueRef<i32> = <LvalueRef<i32>>::bind(t_1.as_pointer());
+            let t_2: LvalueRef<i32> = <LvalueRef<i32>>::bind(t_2.as_pointer());
         },
         || {
             {

@@ -20,7 +20,6 @@ pub struct POD {
     pub x3: i32,
 }
 pub fn PODIncrement_0(pod: LvalueRef<POD>) {
-    let pod = pod.as_pointer();
     {
         field!(pod, x1).with_mut(|__v| *__v = *__v + 1)
     };
@@ -46,7 +45,7 @@ fn main_0() -> i32 {
         x2: p1.x2,
         x3: p1.x3,
     }));
-    ({ PODIncrement_0(LvalueRef::bind(p2.as_pointer())) });
+    ({ PODIncrement_0(<LvalueRef<POD>>::bind(p2.as_pointer())) });
     assert!(((({ (*p2.borrow()).x1 } + { (*p2.borrow()).x2 }) + { (*p2.borrow()).x3 }) == 39));
     return 0;
 }

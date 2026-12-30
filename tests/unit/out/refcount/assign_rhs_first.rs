@@ -26,7 +26,6 @@ pub struct S {
     pub ptr: Ptr<i32>,
 }
 pub fn by_ref_2(r: LvalueRef<Ptr<i32>>) {
-    let r = r.as_pointer();
     let __rhs = ({ advance_1() });
     {
         elem!((r.read()), 1).with_mut(|__v| *__v = *__v + __rhs)
@@ -81,7 +80,7 @@ fn main_0() -> i32 {
             }) && ((*a.borrow())[(5) as usize] == 10)
         })
     );
-    ({ by_ref_2(LvalueRef::bind(q.as_pointer())) });
+    ({ by_ref_2(<LvalueRef<Ptr<i32>>>::bind(q.as_pointer())) });
     assert!(
         ({
             ({ (*q.borrow()).clone() } == {

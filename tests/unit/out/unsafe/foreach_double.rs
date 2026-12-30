@@ -55,9 +55,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let e1: *mut i32 =
+            let mut e1: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut i32));
+                    as *mut i32)),
+            );
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2)
                     .write(CxxVector::begin((&mut v).bind_lvalue())));
@@ -67,10 +68,10 @@ unsafe fn main_0() -> i32 {
                     (&mut __begin2).bind_lvalue(),
                     (&mut __end2).bind_lvalue_const(),
                 ) {
-                    let e2: *const i32 = &(*((Indirection::indirection(
-                        (&mut __begin2).bind_lvalue_const(),
-                    ))
-                    .as_ptr() as *mut i32));
+                    let e2: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+                        &(*((Indirection::indirection((&mut __begin2).bind_lvalue_const())).as_ptr()
+                            as *mut i32)),
+                    );
                     square += ((*e1) * (*e2));
                 }
             }
@@ -85,8 +86,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let e1: *const i32 = &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const()))
-                .as_ptr() as *mut i32));
+            let e1: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+                &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
+                    as *mut i32)),
+            );
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2)
                     .write(CxxVector::begin((&mut v).bind_lvalue())));
@@ -96,9 +99,10 @@ unsafe fn main_0() -> i32 {
                     (&mut __begin2).bind_lvalue(),
                     (&mut __end2).bind_lvalue_const(),
                 ) {
-                    let e2: *mut i32 =
+                    let mut e2: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                         &mut (*((Indirection::indirection((&mut __begin2).bind_lvalue_const()))
-                            .as_ptr() as *mut i32));
+                            .as_ptr() as *mut i32)),
+                    );
                     square += ((*e1) * (*e2));
                 }
             }
@@ -113,9 +117,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let e1: *mut i32 =
+            let mut e1: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut i32));
+                    as *mut i32)),
+            );
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2)
                     .write(CxxVector::begin((&mut v).bind_lvalue())));
@@ -125,9 +130,10 @@ unsafe fn main_0() -> i32 {
                     (&mut __begin2).bind_lvalue(),
                     (&mut __end2).bind_lvalue_const(),
                 ) {
-                    let e2: *mut i32 =
+                    let mut e2: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                         &mut (*((Indirection::indirection((&mut __begin2).bind_lvalue_const()))
-                            .as_ptr() as *mut i32));
+                            .as_ptr() as *mut i32)),
+                    );
                     square += ((*e1) * (*e2));
                 }
             }
@@ -156,21 +162,27 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let row: *mut CxxVector<i32> =
+            let mut row: LvalueRef<CxxVector<i32>> = <LvalueRef<CxxVector<i32>>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut CxxVector<i32>));
+                    as *mut CxxVector<i32>)),
+            );
             {
                 object!(__begin2, (RandomAccessIterator<i32>), |__begin2| (__begin2)
-                    .write(CxxVector::begin((row).bind_lvalue())));
+                    .write(CxxVector::begin(
+                        (row.as_ptr() as *mut CxxVector<i32>).bind_lvalue()
+                    )));
                 object!(__end2, (RandomAccessIterator<i32>), |__end2| (__end2)
-                    .write(CxxVector::end((row).bind_lvalue())));
+                    .write(CxxVector::end(
+                        (row.as_ptr() as *mut CxxVector<i32>).bind_lvalue()
+                    )));
                 'loop_: for _ in Iterator::new(
                     (&mut __begin2).bind_lvalue(),
                     (&mut __end2).bind_lvalue_const(),
                 ) {
-                    let col: *mut i32 =
+                    let mut col: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                         &mut (*((Indirection::indirection((&mut __begin2).bind_lvalue_const()))
-                            .as_ptr() as *mut i32));
+                            .as_ptr() as *mut i32)),
+                    );
                     square += (*col);
                 }
             }

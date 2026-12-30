@@ -172,6 +172,11 @@ public:
   virtual std::string GetReferredObjectPointer(std::string_view reference,
                                                clang::QualType type);
 
+  // The pointer to the object that the reference that name names refers to.
+  virtual std::string GetReferredObjectName(const clang::ValueDecl *decl,
+                                            std::string_view name,
+                                            clang::QualType type);
+
   virtual void ConvertFunctionBody(clang::FunctionDecl *decl);
 
   void ConvertGotoBlock(clang::CompoundStmt *body);
@@ -476,8 +481,8 @@ public:
     bool binds_reference;
 
     bool needs_materialization() const {
-      return materialize_ctx && materialize_idx >= 0 &&
-             binds_reference && !is_cpp_ptr;
+      return materialize_ctx && materialize_idx >= 0 && binds_reference &&
+             !is_cpp_ptr;
     }
 
     bool needs_pointer_receiver() const {
@@ -964,6 +969,19 @@ protected:
 
   virtual void ConvertVarInit(clang::QualType qual_type, clang::Expr *expr);
 
+  // The initializer of a variable or member of type: a reference is bound to
+  // the pointer to its object.
+  void ConvertInitializer(clang::QualType type, clang::Expr *expr);
+
+  // Whether a reference of type binds to the reference that init is, as is.
+  // A cast converts the pointer to the object.
+  bool BindsToReference(clang::QualType type, const clang::Expr *init) const;
+
+  // The reference of type bound to object, which init converts to: the
+  // pointer to an object, or a reference.
+  std::string BindReference(clang::QualType type, const clang::Expr *init,
+                            std::string object);
+
   // The initial value of a field of a struct: `init`, or the default value
   // if null.
   virtual void ConvertFieldInit(const clang::FieldDecl *field,
@@ -1354,6 +1372,9 @@ protected:
 
   enum class ExprKind : uint8_t {
     AddrOf,
+    // The object that a reference binds to: a reference to it as is, or the
+    // pointer to it.
+    Binding,
     Callee,
     FreshRValue,
     LValue,

@@ -34,7 +34,6 @@ impl Buffer {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)).prefix_inc();
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<Buffer>>) {
-        let o = (o.as_ptr() as *const Buffer);
         (&raw mut (*this).data).write([0_i32; 4]);
         (&raw mut (*this).size).write((*o).size);
         {
@@ -49,8 +48,7 @@ impl Buffer {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)).prefix_inc();
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)).prefix_inc();
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<Buffer>) {
-        let o = (o.as_ptr() as *mut Buffer);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<Buffer>) {
         (&raw mut (*this).data).write([0_i32; 4]);
         (&raw mut (*this).size).write((*o).size);
         {
@@ -77,9 +75,8 @@ impl Destructible for Buffer {
 impl CopyAssignable for Buffer {
     unsafe fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<Buffer>>) -> LvalueRef<Buffer> {
         let this = (this.as_ptr() as *mut Buffer);
-        let o = (o.as_ptr() as *const Buffer);
-        if (((this).cast_const()) == (o)) {
-            return LvalueRef::bind(&mut (*this));
+        if (((this).cast_const()) == (o.as_ptr() as *const Buffer)) {
+            return <LvalueRef<Buffer>>::bind(&mut (*this));
         }
         (*this).size = (*o).size;
         {
@@ -92,15 +89,14 @@ impl CopyAssignable for Buffer {
             }
         }
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)).prefix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<Buffer>>::bind(&mut (*this));
     }
 }
 impl MoveAssignable for Buffer {
-    unsafe fn move_assign(this: LvalueRef<Self>, o: RvalueRef<Buffer>) -> LvalueRef<Buffer> {
+    unsafe fn move_assign(this: LvalueRef<Self>, mut o: RvalueRef<Buffer>) -> LvalueRef<Buffer> {
         let this = (this.as_ptr() as *mut Buffer);
-        let o = (o.as_ptr() as *mut Buffer);
-        if ((this) == (o)) {
-            return LvalueRef::bind(&mut (*this));
+        if ((this) == (o.as_ptr() as *mut Buffer)) {
+            return <LvalueRef<Buffer>>::bind(&mut (*this));
         }
         (*this).size = (*o).size;
         {
@@ -115,12 +111,12 @@ impl MoveAssignable for Buffer {
         }
         (*o).size = 0;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)).prefix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<Buffer>>::bind(&mut (*this));
     }
 }
 pub unsafe fn make_3(__return: *mut Buffer, mut size: i32) {
     object!(b, Buffer::constructor_1(size));
-    Buffer::constructor_3(__return, RvalueRef::bind(&mut b));
+    Buffer::constructor_3(__return, <RvalueRef<Buffer>>::bind(&mut b));
     return;
 }
 pub fn main() {
@@ -132,7 +128,10 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     {
         object!(a, Buffer::constructor_1(4));
-        object!(b, Buffer::constructor_2(LvalueRef::bind(&a)));
+        object!(
+            b,
+            Buffer::constructor_2(<LvalueRef<Const<Buffer>>>::bind(&a))
+        );
         assert!(
             ((((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (2))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (1)))
@@ -140,7 +139,7 @@ unsafe fn main_0() -> i32 {
         );
         b.data[(0) as usize] = 100;
         assert!(((a.data[(0) as usize]) == (0)));
-        object!(c, Buffer::constructor_3(RvalueRef::bind(&mut a)));
+        object!(c, Buffer::constructor_3(<RvalueRef<Buffer>>::bind(&mut a)));
         assert!(
             (((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (3))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (1)))
@@ -163,7 +162,7 @@ unsafe fn main_0() -> i32 {
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (3)))
         );
         ({
-            let _o: *mut Buffer = &mut d;
+            let mut _o: RvalueRef<Buffer> = <RvalueRef<Buffer>>::bind(&mut d);
             assign!(d = RvalueRef(*_o))
         });
         assert!(

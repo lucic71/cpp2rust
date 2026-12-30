@@ -84,7 +84,6 @@ impl p1_copy_constructible_NonConstCopy {
         field!(this, value).write(v);
     }
     pub fn constructor_2(this: Ptr<Self>, other: LvalueRef<p1_copy_constructible_NonConstCopy>) {
-        let other = other.as_pointer();
         field!(this, value).write((other.with(|__s| __s.value) + 1));
     }
 }
@@ -104,7 +103,9 @@ pub fn test_1() {
     );
     object!(
         copy,
-        p1_copy_constructible_NonConstCopy::constructor_2(LvalueRef::bind(original.as_pointer()))
+        p1_copy_constructible_NonConstCopy::constructor_2(<LvalueRef<
+            p1_copy_constructible_NonConstCopy,
+        >>::bind(original.as_pointer()))
     );
     assert!(({ (*copy.borrow()).value } == 2));
 }
@@ -120,14 +121,12 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         p1_constructible_from_Meters::constructor_1(__return.clone(), (args.read()));
     }
 }
 impl ConversionFunction<i32> for p1_constructible_from_Ratio {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_i32(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_i32(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 pub fn __cpp2rust_init_globals() {}

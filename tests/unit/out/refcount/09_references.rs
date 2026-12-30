@@ -21,34 +21,36 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let h: Value<i32> = Rc::new(RefCell::new(15));
-    let h_ref1: Ptr<i32> = h.as_pointer();
+    let h_ref1: LvalueRef<i32> = <LvalueRef<i32>>::bind(h.as_pointer());
     h_ref1.write(16);
-    let mut h_ptr: Ptr<i32> = (h_ref1).clone();
-    let h_ref2: Ptr<i32> = (h_ptr).clone();
+    let mut h_ptr: Ptr<i32> = (h_ref1.as_pointer()).clone();
+    let h_ref2: LvalueRef<i32> = <LvalueRef<i32>>::bind((h_ptr).clone());
     h_ref2.write(17);
     assert!((({ (h_ref1.read()) } + { (h_ref2.read()) }) == 34));
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let b: Value<i32> = Rc::new(RefCell::new(2));
-    let r: Ptr<i32> = if ((*a.borrow()) < (*b.borrow())) {
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(if ((*a.borrow()) < (*b.borrow())) {
         (a.as_pointer())
     } else {
         (b.as_pointer())
-    };
+    });
     r.write(10);
     assert!(({ ((*a.borrow()) == 10) }));
-    let cr: Ptr<i32> = if ((*a.borrow()) > (*b.borrow())) {
-        (a.as_pointer())
-    } else {
-        (b.as_pointer())
-    };
+    let cr: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(if ((*a.borrow()) > (*b.borrow())) {
+            (a.as_pointer())
+        } else {
+            (b.as_pointer())
+        });
     assert!(((cr.read()) == 10));
     let x: Value<i32> = Rc::new(RefCell::new(1));
     let y: Value<i32> = Rc::new(RefCell::new(2));
-    let cx: Ptr<i32> = if ((*x.borrow()) < (*y.borrow())) {
-        (x.as_pointer())
-    } else {
-        (y.as_pointer())
-    };
+    let cx: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(if ((*x.borrow()) < (*y.borrow())) {
+            (x.as_pointer())
+        } else {
+            (y.as_pointer())
+        });
     assert!(((cx.read()) == 1));
     let mut cp: Ptr<i32> = if ((*a.borrow()) > (*b.borrow())) {
         (a.as_pointer())

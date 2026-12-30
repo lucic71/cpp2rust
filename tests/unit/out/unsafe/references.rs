@@ -42,20 +42,27 @@ pub unsafe fn note_3(mut v: i32) {
 }
 pub unsafe fn extended_temporaries_4(mut c: bool, mut v: i32) {
     temporary!(__tmp_0: Pair = ZeroInitialization::zero_init());
-    let field: *const i32 = &(*(temporary!(__tmp_0 = make_pair_1()))).y;
+    let field: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(&(*(temporary!(__tmp_0 = make_pair_1()))).y);
     temporary!(__tmp_1: Nested = ZeroInitialization::zero_init());
-    let nested: *const i32 = &(*(temporary!(__tmp_1 = make_nested_2()))).p.x;
+    let nested: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(&(*(temporary!(__tmp_1 = make_nested_2()))).p.x);
     temporary!(__tmp_2: Pair = ZeroInitialization::zero_init());
-    let element: *const i32 = &(*(temporary!(__tmp_2 = make_pair_1()))).arr[(1) as usize];
+    let element: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(&(*(temporary!(__tmp_2 = make_pair_1()))).arr[(1) as usize]);
     temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
-    let chosen: *const i32 = temporary!(__tmp_3 = if c { make_pair_1().x } else { v });
+    let chosen: LvalueRef<Const<i32>> =
+        <LvalueRef<Const<i32>>>::bind(temporary!(__tmp_3 = if c { make_pair_1().x } else { v }));
     temporary!(__tmp_4: Pair = ZeroInitialization::zero_init());
-    let comma: *const i32 = &(*({
-        note_3(10);
-        &mut (*temporary!(__tmp_4 = make_pair_1())).x
-    }));
+    let comma: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+        &(*({
+            note_3(10);
+            &mut (*temporary!(__tmp_4 = make_pair_1())).x
+        })),
+    );
     temporary!(__tmp_5: Pair = ZeroInitialization::zero_init());
-    let rvalue: *const i32 = &(*(temporary!(__tmp_5 = make_pair_1()))).y;
+    let rvalue: RvalueRef<Const<i32>> =
+        <RvalueRef<Const<i32>>>::bind(&(*(temporary!(__tmp_5 = make_pair_1()))).y);
     assert!(((*field) == (2)));
     assert!(((*nested) == (1)));
     assert!(((*element) == (4)));
@@ -67,14 +74,19 @@ pub unsafe fn extended_temporaries_4(mut c: bool, mut v: i32) {
 }
 static mut __tmp_6: std::cell::LazyCell<Pair> =
     std::cell::LazyCell::new(|| unsafe { make_pair_1() });
-static mut once_5: std::cell::LazyCell<*const i32> = std::cell::LazyCell::new(|| unsafe {
-    &(*(std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_6))).arr[(0) as usize]
-});
+static mut once_5: std::cell::LazyCell<LvalueRef<Const<i32>>> =
+    std::cell::LazyCell::new(|| unsafe {
+        <LvalueRef<Const<i32>>>::bind(
+            &(*(std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_6))).arr[(0) as usize],
+        )
+    });
 static mut __tmp_7: std::cell::LazyCell<Pair> =
     std::cell::LazyCell::new(|| unsafe { make_pair_1() });
-pub static mut global_field_6: std::cell::LazyCell<*const i32> =
+pub static mut global_field_6: std::cell::LazyCell<LvalueRef<Const<i32>>> =
     std::cell::LazyCell::new(|| unsafe {
-        &(*(std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_7))).x
+        <LvalueRef<Const<i32>>>::bind(
+            &(*(std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_7))).x,
+        )
     });
 pub fn main() {
     unsafe {
@@ -84,7 +96,7 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     let mut x: i32 = 1;
-    let r: *mut i32 = &mut x;
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
     (*r) = 5;
     assert!(((x) == (5)));
     extended_temporaries_4(true, 7);

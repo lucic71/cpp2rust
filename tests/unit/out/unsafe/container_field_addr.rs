@@ -18,8 +18,7 @@ pub struct S {
     pub v: CxxVector<i32>,
 }
 impl S {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<S>) {
-        let _a0 = (_a0.as_ptr() as *mut S);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<S>) {
         (&raw mut (*this).tag).write((*_a0).tag);
         Constructor::construct((&raw mut (*this).v), ((&mut (*_a0).v).bind_rvalue(),));
     }

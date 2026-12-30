@@ -27,7 +27,7 @@ pub struct Y {
 impl Y {
     pub unsafe fn foo(this: LvalueRef<Self>) -> LvalueRef<X> {
         let this = (this.as_ptr() as *mut Y);
-        return LvalueRef::bind(&mut (*this).x);
+        return <LvalueRef<X>>::bind(&mut (*this).x);
     }
     pub unsafe fn ptr(this: LvalueRef<Self>) -> *mut X {
         let this = (this.as_ptr() as *mut Y);
@@ -55,12 +55,12 @@ unsafe fn main_0() -> i32 {
     (*p1) = (((x1) + (x4)) + (1));
     let mut x5: i32 = (*p1);
     let mut x6: i32 = (((*p1) + (x3)) + (5));
-    let r: *mut i32 = &mut x1;
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x1);
     (*r) = 5;
     (*r) = ((*p1) + (5));
     let mut x7: i32 = (*r);
     let mut x8: i32 = (((*r) + (x1)) + (5));
-    let mut p2: *mut i32 = (r);
+    let mut p2: *mut i32 = (r.as_ptr() as *mut i32);
     let mut x: X = X { x: 1 };
     let mut y: Y = Y {
         x: X { x: 0 },

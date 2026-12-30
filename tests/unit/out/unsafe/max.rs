@@ -15,7 +15,7 @@ pub unsafe fn size_of_2(mut i: i32) -> usize {
 }
 pub unsafe fn pick_3(mut i: i32) -> LvalueRef<i32> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)).prefix_inc();
-    return LvalueRef::bind(
+    return <LvalueRef<i32>>::bind(
         &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut xs_1))[(i) as usize],
     );
 }
@@ -32,14 +32,11 @@ impl Bag {
         (&raw mut (*this).n).write(n);
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<Bag>>) {
-        let o = (o.as_ptr() as *const Bag);
         (&raw mut (*this).n).write((*o).n);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)).prefix_inc();
     }
 }
 pub unsafe fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
-    let a = (a.as_ptr() as *const Bag);
-    let b = (b.as_ptr() as *const Bag);
     return (((*a).n) < ((*b).n));
 }
 pub unsafe fn make_5(__return: *mut Bag, mut n: i32) {
@@ -195,13 +192,21 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_11: Bag = ZeroInitialization::zero_init());
         assert!(
             ((((*((match (
-                (temporary!(__tmp_5, make_5(&raw mut __tmp_5, 1,)) as *const Bag),
-                (temporary!(__tmp_7, make_5(&raw mut __tmp_7, 2,)) as *const Bag),
+                <LvalueRef<Const<Bag>>>::bind(
+                    (temporary!(__tmp_5, make_5(&raw mut __tmp_5, 1,)) as *const Bag)
+                ),
+                <LvalueRef<Const<Bag>>>::bind(
+                    (temporary!(__tmp_7, make_5(&raw mut __tmp_7, 2,)) as *const Bag)
+                ),
             ) {
                 (__tmp_4, __tmp_6) => {
                     {
-                        let __a = (__tmp_4).bind_lvalue_const().as_const_ptr();
-                        let __b = (__tmp_6).bind_lvalue_const().as_const_ptr();
+                        let __a = (__tmp_4.as_ptr() as *const Bag)
+                            .bind_lvalue_const()
+                            .as_const_ptr();
+                        let __b = (__tmp_6.as_ptr() as *const Bag)
+                            .bind_lvalue_const()
+                            .as_const_ptr();
                         if LessThanComparable::is_less(
                             __a.bind_lvalue_const(),
                             __b.bind_lvalue_const(),
@@ -217,13 +222,21 @@ unsafe fn main_0() -> i32 {
                 .n)
                 == (2))
                 && (((*((match (
-                    (temporary!(__tmp_9, make_5(&raw mut __tmp_9, 1,)) as *const Bag),
-                    (temporary!(__tmp_11, make_5(&raw mut __tmp_11, 2,)) as *const Bag),
+                    <LvalueRef<Const<Bag>>>::bind(
+                        (temporary!(__tmp_9, make_5(&raw mut __tmp_9, 1,)) as *const Bag)
+                    ),
+                    <LvalueRef<Const<Bag>>>::bind(
+                        (temporary!(__tmp_11, make_5(&raw mut __tmp_11, 2,)) as *const Bag)
+                    ),
                 ) {
                     (__tmp_8, __tmp_10) => {
                         {
-                            let __a = (__tmp_8).bind_lvalue_const().as_const_ptr();
-                            let __b = (__tmp_10).bind_lvalue_const().as_const_ptr();
+                            let __a = (__tmp_8.as_ptr() as *const Bag)
+                                .bind_lvalue_const()
+                                .as_const_ptr();
+                            let __b = (__tmp_10.as_ptr() as *const Bag)
+                                .bind_lvalue_const()
+                                .as_const_ptr();
                             if LessThanComparable::is_less(
                                 __b.bind_lvalue_const(),
                                 __a.bind_lvalue_const(),
@@ -251,10 +264,15 @@ unsafe fn main_0() -> i32 {
                     temporary!(__tmp_14: u64 = ZeroInitialization::zero_init());
                     largest = ((*{
                         temporary!(__tmp_14 = (largest as u64));
-                        ((match ((temporary!(__tmp_13 = (size_of_2(i,) as u64)) as *const u64),) {
+                        ((match (<LvalueRef<Const<u64>>>::bind(
+                            (temporary!(__tmp_13 = (size_of_2(i,) as u64)) as *const u64),
+                        ),)
+                        {
                             (__tmp_12,) => {
                                 let __a = (&mut __tmp_14).bind_lvalue_const().as_const_ptr();
-                                let __b = (__tmp_12).bind_lvalue_const().as_const_ptr();
+                                let __b = (__tmp_12.as_ptr() as *const u64)
+                                    .bind_lvalue_const()
+                                    .as_const_ptr();
                                 if LessThanComparable::is_less(
                                     __a.bind_lvalue_const(),
                                     __b.bind_lvalue_const(),
@@ -281,12 +299,10 @@ unsafe fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Bag {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(
             ({
-                let _a: *const Self = a;
-                operator_lt_4(LvalueRef::bind(_a), LvalueRef::bind(b))
+                let _a: LvalueRef<Const<Self>> = (a).bind_lvalue_const();
+                operator_lt_4(_a, (b).bind_lvalue_const())
             }),
         );
     }

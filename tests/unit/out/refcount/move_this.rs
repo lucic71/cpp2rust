@@ -19,11 +19,9 @@ impl Chain {
         field!(this, v).write(v);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Chain>>) {
-        let o = o.as_pointer();
         field!(this, v).write((o.with(|__s| __s.v) + 100));
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Chain>) {
-        let o = o.as_pointer();
         field!(this, v).write((o.with(|__s| __s.v) + 1));
         field!(o, v).write(0);
     }
@@ -32,32 +30,34 @@ impl Chain {
         {
             field!(this, v).with_mut(|__v| *__v = *__v + n)
         };
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Chain>>::bind((this).clone());
     }
     pub fn add_5(this: RvalueRef<Self>, mut n: i32) -> RvalueRef<Chain> {
         let this = this.as_pointer();
         {
             field!(this, v).with_mut(|__v| *__v = *__v + n)
         };
-        return RvalueRef::bind((this).clone());
+        return <RvalueRef<Chain>>::bind((this).clone());
     }
     pub fn take(this: RvalueRef<Self>, __return: Ptr<Chain>) {
         let this = this.as_pointer();
-        Chain::constructor_3(__return.clone(), RvalueRef::bind((this).clone()));
+        Chain::constructor_3(__return.clone(), <RvalueRef<Chain>>::bind((this).clone()));
         return;
     }
     pub fn copy(this: LvalueRef<Const<Self>>, __return: Ptr<Chain>) {
         let this = this.as_pointer();
-        Chain::constructor_2(__return.clone(), LvalueRef::bind((this).clone()));
+        Chain::constructor_2(
+            __return.clone(),
+            <LvalueRef<Const<Chain>>>::bind((this).clone()),
+        );
         return;
     }
     pub fn self_(this: RvalueRef<Self>) -> RvalueRef<Chain> {
         let this = this.as_pointer();
-        return RvalueRef::bind((this).clone());
+        return <RvalueRef<Chain>>::bind((this).clone());
     }
 }
 pub fn consume_0(c: ParameterObject<Chain>) -> i32 {
-    let c = c.as_pointer();
     return c.with(|__s| __s.v);
 }
 pub fn main() {
@@ -76,8 +76,8 @@ fn main_0() -> i32 {
     object!(b0, Chain::constructor_1(5));
     object!(
         b,
-        Chain::constructor_3(RvalueRef::bind(
-            ({
+        Chain::constructor_3(
+            (({
                 Chain::add_5(
                     RvalueRef::bind(
                         ({ Chain::add_5(RvalueRef::bind(b0.as_pointer()), 1) }).as_pointer(),
@@ -85,8 +85,9 @@ fn main_0() -> i32 {
                     1,
                 )
             })
-            .as_pointer()
-        ))
+            .clone())
+            .bind_rvalue()
+        )
     );
     assert!((({ (*b.borrow()).v } == 8) && ({ (*b0.borrow()).v } == 0)));
     object!(c, (Chain), |c| {
@@ -115,9 +116,8 @@ fn main_0() -> i32 {
                     __tmp_1,
                     Chain::constructor_3(
                         __tmp_1.as_pointer(),
-                        RvalueRef::bind(
-                            ({ Chain::self_(RvalueRef::bind(g.as_pointer()),) }).as_pointer()
-                        )
+                        (({ Chain::self_(RvalueRef::bind(g.as_pointer()),) }).clone())
+                            .bind_rvalue()
                     )
                 );
                 consume_0(ParameterObject::bind(__tmp_1.as_pointer()))

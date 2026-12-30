@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn foo_0(v: RvalueRef<i32>) -> i32 {
-    let v = v.as_pointer();
     return (v.read());
 }
 pub fn main() {
@@ -16,9 +15,9 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    let i2: Ptr<i32> = temporary!(__tmp_0 = Rc::new(RefCell::new(5)));
+    let i2: RvalueRef<i32> = <RvalueRef<i32>>::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5))));
     assert!(((i2.read()) == 5));
-    let mut i3: i32 = ({ foo_0(RvalueRef::bind((i2).clone())) });
+    let mut i3: i32 = ({ foo_0(((i2).clone()).bind_rvalue()) });
     assert!((i3 == 5));
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

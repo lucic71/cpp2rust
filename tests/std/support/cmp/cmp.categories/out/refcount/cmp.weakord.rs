@@ -7,10 +7,18 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn test_0() {
-    let less: Ptr<libcc2rs::WeakOrdering> = (libcc2rs::weak_ordering_less()).as_pointer();
-    let greater: Ptr<libcc2rs::WeakOrdering> = (libcc2rs::weak_ordering_greater()).as_pointer();
-    assert!(({ (less).clone() } == { ((libcc2rs::weak_ordering_less()).as_pointer()) }));
-    assert!(({ (less).clone() } != { (greater).clone() }));
+    let less: LvalueRef<Const<libcc2rs::WeakOrdering>> =
+        <LvalueRef<Const<libcc2rs::WeakOrdering>>>::bind(
+            (libcc2rs::weak_ordering_less()).as_pointer(),
+        );
+    let greater: LvalueRef<Const<libcc2rs::WeakOrdering>> =
+        <LvalueRef<Const<libcc2rs::WeakOrdering>>>::bind(
+            (libcc2rs::weak_ordering_greater()).as_pointer(),
+        );
+    assert!(
+        ({ (less.as_pointer()).clone() } == { ((libcc2rs::weak_ordering_less()).as_pointer()) })
+    );
+    assert!(({ (less.as_pointer()).clone() } != { (greater.as_pointer()).clone() }));
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(

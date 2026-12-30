@@ -143,18 +143,19 @@ pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) {
     }
 }
 pub fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
-    let v = v.as_pointer();
     let mut s: i32 = 0;
     {
-        object!(it, (RandomAccessIterator<i32>), |it| (it.clone())
-            .write(CxxVector::begin(((v).clone()).bind_lvalue())));
+        object!(it, (RandomAccessIterator<i32>), |it| (it.clone()).write(
+            CxxVector::begin(((v.as_pointer()).clone()).bind_lvalue())
+        ));
         'loop_: while {
             temporary!(__tmp_4: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             NotEqualComparable::is_not_equal(
                 (it.as_pointer()).bind_lvalue_const(),
                 (temporary!(
                     __tmp_4,
-                    (__tmp_4.as_pointer()).write(CxxVector::end(((v).clone()).bind_lvalue()))
+                    (__tmp_4.as_pointer())
+                        .write(CxxVector::end(((v.as_pointer()).clone()).bind_lvalue()))
                 ))
                 .bind_lvalue_const(),
             )
@@ -210,7 +211,7 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    assert!((({ sum_4(LvalueRef::bind(v.as_pointer()),) }) == 6));
+    assert!((({ sum_4(<LvalueRef<CxxVector<i32>>>::bind(v.as_pointer()),) }) == 6));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

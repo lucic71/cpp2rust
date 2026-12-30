@@ -55,7 +55,6 @@ impl Custom {
         o: LvalueRef<Const<Custom>>,
     ) -> Result {
         let this = (this.as_ptr() as *const Custom);
-        let o = (o.as_ptr() as *const Custom);
         return Result {
             r: (((*this).v) - ((*o).v)),
         };
@@ -72,19 +71,16 @@ pub struct Mixed {
 impl Mixed {
     pub unsafe fn operator_cmp(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> Result {
         let this = (this.as_ptr() as *const Mixed);
-        let o = (o.as_ptr() as *const Mixed);
         return Result {
             r: (((*this).v) - ((*o).v)),
         };
     }
     pub unsafe fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> i32 {
         let this = (this.as_ptr() as *const Mixed);
-        let o = (o.as_ptr() as *const Mixed);
         return if (((*this).v) < ((*o).v)) { 8 } else { 0 };
     }
     pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Mixed>>) -> i32 {
         let this = (this.as_ptr() as *const Mixed);
-        let o = (o.as_ptr() as *const Mixed);
         return if (((*this).v) == ((*o).v)) { 9 } else { 0 };
     }
 }
@@ -166,8 +162,9 @@ impl RefInt {
         _a0: LvalueRef<Const<RefInt>>,
     ) -> LvalueRef<RefBool> {
         let this = (this.as_ptr() as *const RefInt);
-        let _a0 = (_a0.as_ptr() as *const RefInt);
-        return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut ref_true_8)));
+        return <LvalueRef<RefBool>>::bind(
+            &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut ref_true_8)),
+        );
     }
 }
 pub fn main() {
@@ -273,13 +270,25 @@ unsafe fn main_0() -> i32 {
     );
     let mut p: Custom = Custom { v: 5 };
     let mut q: Custom = Custom { v: 2 };
-    let mut r: Result = Custom::operator_cmp(LvalueRef::bind(&raw const p), LvalueRef::bind(&q));
+    let mut r: Result = Custom::operator_cmp(
+        LvalueRef::bind(&raw const p),
+        <LvalueRef<Const<Custom>>>::bind(&q),
+    );
     assert!(((r.r) == (3)));
     let mut m: Mixed = Mixed { v: 4 };
     let mut n: Mixed = Mixed { v: 4 };
-    assert!(((Mixed::operator_eq(LvalueRef::bind(&raw const m), LvalueRef::bind(&n),)) == (9)));
     assert!(
-        (((Mixed::operator_cmp(LvalueRef::bind(&raw const m), LvalueRef::bind(&n),)).r) == (0))
+        ((Mixed::operator_eq(
+            LvalueRef::bind(&raw const m),
+            <LvalueRef<Const<Mixed>>>::bind(&n),
+        )) == (9))
+    );
+    assert!(
+        (((Mixed::operator_cmp(
+            LvalueRef::bind(&raw const m),
+            <LvalueRef<Const<Mixed>>>::bind(&n),
+        ))
+        .r) == (0))
     );
     let mut ms: [Mixed; 3] = [Mixed { v: 6 }, Mixed { v: 4 }, Mixed { v: 5 }];
     {
@@ -332,11 +341,8 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         (({
-            let _o: *const Mixed = &ms[(1) as usize];
-            Mixed::operator_lt(
-                LvalueRef::bind(&raw const ms[(0) as usize]),
-                LvalueRef::bind(_o),
-            )
+            let _o: LvalueRef<Const<Mixed>> = <LvalueRef<Const<Mixed>>>::bind(&ms[(1) as usize]);
+            Mixed::operator_lt(LvalueRef::bind(&raw const ms[(0) as usize]), _o)
         }) == (8))
     );
     let mut b1: Boolish = Boolish { v: 1 };
@@ -427,7 +433,7 @@ unsafe fn main_0() -> i32 {
         (RefBool::to_bool(LvalueRef::bind(
             &raw const (*((RefInt::operator_eq(
                 LvalueRef::bind(&raw const ri1),
-                LvalueRef::bind(&ri2),
+                <LvalueRef<Const<RefInt>>>::bind(&ri2),
             ))
             .as_ptr() as *mut RefBool))
         ),))
@@ -463,8 +469,6 @@ unsafe fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for X {
     type Result = i32;
     unsafe fn less(__return: *mut i32, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(
             ({
                 let _a: Self = (*a);
@@ -476,19 +480,15 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Mixed {
     type Result = i32;
     unsafe fn less(__return: *mut i32, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(Self::operator_lt(
             LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
+            (b).bind_lvalue_const(),
         ));
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Boolish {
     type Result = MyBool;
     unsafe fn less(__return: *mut MyBool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(
             ({
                 let _a: Self = (*a);
@@ -501,26 +501,22 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for 
     type EqualResult = LvalueRef<RefBool>;
     unsafe fn equal(
         __return: *mut LvalueRef<RefBool>,
-        a: LvalueRef<Self>,
+        mut a: LvalueRef<Self>,
         b: LvalueRef<Const<Self>>,
     ) {
-        let a = (a.as_ptr() as *mut Self);
-        let b = (b.as_ptr() as *const Self);
-        __return.write(LvalueRef::bind(
-            &mut (*((Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b)))
+        __return.write(<LvalueRef<RefBool>>::bind(
+            &mut (*((Self::operator_eq(LvalueRef::bind(&raw const (*a)), (b).bind_lvalue_const()))
                 .as_ptr() as *mut RefBool)),
         ));
     }
 }
 impl ConvertibleTo<bool> for MyBool {
-    unsafe fn convert(__return: *mut bool, from: RvalueRef<Self>) {
-        let from = (from.as_ptr() as *mut Self);
+    unsafe fn convert(__return: *mut bool, mut from: RvalueRef<Self>) {
         __return.write(Self::to_bool(LvalueRef::bind(&(*from))));
     }
 }
 impl ConvertibleTo<bool> for RefBool {
-    unsafe fn convert(__return: *mut bool, from: RvalueRef<Self>) {
-        let from = (from.as_ptr() as *mut Self);
+    unsafe fn convert(__return: *mut bool, mut from: RvalueRef<Self>) {
         __return.write(Self::to_bool(LvalueRef::bind(&(*from))));
     }
 }

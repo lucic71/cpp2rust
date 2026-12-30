@@ -56,6 +56,37 @@ macro_rules! reference {
             }
         }
 
+        // The object is accessed through the pointer to it.
+        impl<T: Cv> std::ops::Deref for $name<T> {
+            type Target = Ptr<T::Object>;
+
+            #[inline]
+            fn deref(&self) -> &Ptr<T::Object> {
+                &self.0
+            }
+        }
+
+        impl<T: Cv> Default for $name<T> {
+            #[inline]
+            fn default() -> Self {
+                Self(Ptr::null())
+            }
+        }
+
+        impl<T: Cv> crate::Place for $name<T> {
+            type Target = T::Object;
+
+            #[inline]
+            fn with<R>(&self, f: impl FnOnce(&T::Object) -> R) -> R {
+                self.0.with(f)
+            }
+
+            #[inline]
+            fn with_mut<R>(&self, f: impl FnOnce(&mut T::Object) -> R) -> R {
+                self.0.with_mut(f)
+            }
+        }
+
         // TODO: remove, with the copy of a pair by Clone (constructor.rs).
         impl<T: Cv> Clone for $name<T> {
             #[inline]
@@ -339,6 +370,22 @@ macro_rules! reference_unsafe {
                         self.0.cast(),
                     )
                 }
+            }
+        }
+
+        impl<T: CvUnsafe> std::ops::Deref for $name<T> {
+            type Target = T::Object;
+
+            #[inline]
+            fn deref(&self) -> &T::Object {
+                unsafe { &*self.0.cast() }
+            }
+        }
+
+        impl<T: CvUnsafe> std::ops::DerefMut for $name<T> {
+            #[inline]
+            fn deref_mut(&mut self) -> &mut T::Object {
+                unsafe { &mut *self.0.cast() }
             }
         }
 
@@ -682,6 +729,29 @@ impl<T: ByteRepr> ParameterObject<T> {
     }
 }
 
+impl<T: ByteRepr> std::ops::Deref for ParameterObject<T> {
+    type Target = Ptr<T>;
+
+    #[inline]
+    fn deref(&self) -> &Ptr<T> {
+        &self.0
+    }
+}
+
+impl<T: ByteRepr> crate::Place for ParameterObject<T> {
+    type Target = T;
+
+    #[inline]
+    fn with<R>(&self, f: impl FnOnce(&T) -> R) -> R {
+        self.0.with(f)
+    }
+
+    #[inline]
+    fn with_mut<R>(&self, f: impl FnOnce(&mut T) -> R) -> R {
+        self.0.with_mut(f)
+    }
+}
+
 impl<T: ByteRepr> crate::ZeroInitialization for ParameterObject<T> {
     #[inline]
     fn zero_init() -> Self {
@@ -731,6 +801,22 @@ impl<T> ParameterObjectUnsafe<T> {
     }
 }
 
+impl<T> std::ops::Deref for ParameterObjectUnsafe<T> {
+    type Target = T;
+
+    #[inline]
+    fn deref(&self) -> &T {
+        unsafe { &*self.0 }
+    }
+}
+
+impl<T> std::ops::DerefMut for ParameterObjectUnsafe<T> {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut T {
+        unsafe { &mut *self.0 }
+    }
+}
+
 impl<T> Clone for ParameterObjectUnsafe<T> {
     #[inline]
     fn clone(&self) -> Self {
@@ -739,6 +825,37 @@ impl<T> Clone for ParameterObjectUnsafe<T> {
 }
 
 impl<T> Copy for ParameterObjectUnsafe<T> {}
+
+// [dcl.init.ref]: binding a reference to a parameter.
+impl<T> ReferenceBinding for ParameterObjectUnsafe<T> {
+    type Lvalue = LvalueRefUnsafe<T>;
+    type Rvalue = RvalueRefUnsafe<T>;
+
+    #[inline]
+    fn bind_lvalue(self) -> LvalueRefUnsafe<T> {
+        LvalueRefUnsafe::bind(self.0)
+    }
+
+    #[inline]
+    fn bind_rvalue(self) -> RvalueRefUnsafe<T> {
+        RvalueRefUnsafe::bind(self.0)
+    }
+}
+
+impl<T> ConstReferenceBinding for ParameterObjectUnsafe<T> {
+    type LvalueConst = LvalueRefUnsafe<Const<T>>;
+    type RvalueConst = RvalueRefUnsafe<Const<T>>;
+
+    #[inline]
+    fn bind_lvalue_const(self) -> LvalueRefUnsafe<Const<T>> {
+        LvalueRefUnsafe::bind(self.0)
+    }
+
+    #[inline]
+    fn bind_rvalue_const(self) -> RvalueRefUnsafe<Const<T>> {
+        RvalueRefUnsafe::bind(self.0)
+    }
+}
 
 impl<T> ParameterObjectBinding for *const T {
     type ParameterObject = ParameterObjectUnsafe<T>;
@@ -913,6 +1030,70 @@ impl<T: CvUnsafe> RemoveCvref for RvalueRefUnsafe<T> {
 impl<T> RemoveCvref for ParameterObjectUnsafe<T> {
     type Type = T;
 }
+
+// [dcl.init.ref]: binding a reference to the object that another one refers
+// to.
+macro_rules! reference_rebinding {
+    ($($name:ident, $lvalue:ident, $rvalue:ident, |$r:ident| $object:expr);* $(;)?) => {$(
+        impl<T: ByteRepr> ReferenceBinding for $name<T> {
+            type Lvalue = $lvalue<T>;
+            type Rvalue = $rvalue<T>;
+
+            #[inline]
+            fn bind_lvalue(self) -> $lvalue<T> {
+                let $r = self;
+                $lvalue::bind($object)
+            }
+
+            #[inline]
+            fn bind_rvalue(self) -> $rvalue<T> {
+                let $r = self;
+                $rvalue::bind($object)
+            }
+        }
+
+        impl<T: ByteRepr> ConstReferenceBinding for $name<T> {
+            type LvalueConst = $lvalue<Const<T>>;
+            type RvalueConst = $rvalue<Const<T>>;
+
+            #[inline]
+            fn bind_lvalue_const(self) -> $lvalue<Const<T>> {
+                let $r = self;
+                $lvalue::bind($object)
+            }
+
+            #[inline]
+            fn bind_rvalue_const(self) -> $rvalue<Const<T>> {
+                let $r = self;
+                $rvalue::bind($object)
+            }
+        }
+
+        impl<T: ByteRepr> ConstReferenceBinding for $name<Const<T>> {
+            type LvalueConst = $lvalue<Const<T>>;
+            type RvalueConst = $rvalue<Const<T>>;
+
+            #[inline]
+            fn bind_lvalue_const(self) -> $lvalue<Const<T>> {
+                let $r = self;
+                $lvalue::bind($object)
+            }
+
+            #[inline]
+            fn bind_rvalue_const(self) -> $rvalue<Const<T>> {
+                let $r = self;
+                $rvalue::bind($object)
+            }
+        }
+    )*};
+}
+
+reference_rebinding!(
+    LvalueRef, LvalueRef, RvalueRef, |r| r.0;
+    RvalueRef, LvalueRef, RvalueRef, |r| r.0;
+    LvalueRefUnsafe, LvalueRefUnsafe, RvalueRefUnsafe, |r| r.0.cast::<T>();
+    RvalueRefUnsafe, LvalueRefUnsafe, RvalueRefUnsafe, |r| r.0.cast::<T>();
+);
 
 impl<T: Cv> AddLvalueReference for LvalueRef<T> {
     type Type = LvalueRef<T>;

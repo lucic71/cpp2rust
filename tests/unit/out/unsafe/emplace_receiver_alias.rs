@@ -93,14 +93,11 @@ impl
     > for CxxVector<i32>
 {
     unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<CxxVector<i32>>>,
-        p: *mut CxxVector<i32>,
+        mut a: LvalueRef<CxxAllocator<CxxVector<i32>>>,
+        mut p: *mut CxxVector<i32>,
         __args: (RvalueRef<*mut i32>, RvalueRef<*mut i32>),
     ) {
-        let (args_2, args_3) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<CxxVector<i32>>);
-        let args_2 = (args_2.as_ptr() as *mut *mut i32);
-        let args_3 = (args_3.as_ptr() as *mut *mut i32);
+        let (mut args_2, mut args_3) = __args;
         &({
             let __p: *mut CxxVector<i32> = (p as *mut ::libc::c_void).cast();
             {

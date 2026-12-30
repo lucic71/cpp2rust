@@ -30,13 +30,11 @@ impl Tracked {
         field!(this, moves).write(0);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Tracked>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(this, copies).write((o.with(|__s| __s.copies) + 1));
         field!(this, moves).write(o.with(|__s| __s.moves));
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Tracked>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(this, copies).write(o.with(|__s| __s.copies));
         field!(this, moves).write((o.with(|__s| __s.moves) + 1));
@@ -44,19 +42,15 @@ impl Tracked {
     }
 }
 pub fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kLvalueOverload;
 }
 pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kRvalueOverload;
 }
 pub fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kIntLvalueOverload;
 }
 pub fn chosen_overload_3(_a0: RvalueRef<i32>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kIntRvalueOverload;
 }
 pub fn forward_pack_4() -> i32 {
@@ -65,17 +59,16 @@ pub fn forward_pack_4() -> i32 {
     return digits;
 }
 pub fn forward_pack_5(args: LvalueRef<Tracked>) -> i32 {
-    let args = args.as_pointer();
     let mut digits: i32 = 0;
-    digits =
-        ({ (digits * 10) } + { (({ chosen_overload_0(LvalueRef::bind((args).clone())) }) as i32) });
+    digits = ({ (digits * 10) } + {
+        (({ chosen_overload_0(((args).clone()).bind_lvalue_const()) }) as i32)
+    });
     return digits;
 }
 pub fn forward_pack_6(args: RvalueRef<Tracked>) -> i32 {
-    let args = args.as_pointer();
     let mut digits: i32 = 0;
     digits =
-        ({ (digits * 10) } + { (({ chosen_overload_1(RvalueRef::bind((args).clone())) }) as i32) });
+        ({ (digits * 10) } + { (({ chosen_overload_1(((args).clone()).bind_rvalue()) }) as i32) });
     return digits;
 }
 pub fn forward_pack_7(
@@ -84,25 +77,21 @@ pub fn forward_pack_7(
     args_2: LvalueRef<i32>,
     args_3: RvalueRef<i32>,
 ) -> i32 {
-    let args_0 = args_0.as_pointer();
-    let args_1 = args_1.as_pointer();
-    let args_2 = args_2.as_pointer();
-    let args_3 = args_3.as_pointer();
     let mut digits: i32 = 0;
     {
         digits = ({ (digits * 10) } + {
-            (({ chosen_overload_0(LvalueRef::bind((args_0).clone())) }) as i32)
+            (({ chosen_overload_0(((args_0).clone()).bind_lvalue_const()) }) as i32)
         });
         {
             digits = ({ (digits * 10) } + {
-                (({ chosen_overload_1(RvalueRef::bind((args_1).clone())) }) as i32)
+                (({ chosen_overload_1(((args_1).clone()).bind_rvalue()) }) as i32)
             });
             {
                 digits = ({ (digits * 10) } + {
-                    (({ chosen_overload_2(LvalueRef::bind((args_2).clone())) }) as i32)
+                    (({ chosen_overload_2(((args_2).clone()).bind_lvalue_const()) }) as i32)
                 });
                 digits = ({ (digits * 10) } + {
-                    (({ chosen_overload_3(RvalueRef::bind((args_3).clone())) }) as i32)
+                    (({ chosen_overload_3(((args_3).clone()).bind_rvalue()) }) as i32)
                 })
             }
         }
@@ -111,10 +100,8 @@ pub fn forward_pack_7(
 }
 impl Pair {
     pub fn constructor_1_1(this: Ptr<Self>, x: LvalueRef<Tracked>, y: RvalueRef<Tracked>) {
-        let x = x.as_pointer();
-        let y = y.as_pointer();
-        Tracked::constructor_2(field_ptr!(this, a), LvalueRef::bind((x).clone()));
-        Tracked::constructor_3(field_ptr!(this, b), RvalueRef::bind((y).clone()));
+        Tracked::constructor_2(field_ptr!(this, a), ((x).clone()).bind_lvalue_const());
+        Tracked::constructor_3(field_ptr!(this, b), ((y).clone()).bind_rvalue());
     }
 }
 #[derive(TypeTraits)]
@@ -131,14 +118,24 @@ pub struct Pair {
 }
 impl Pair {
     pub fn constructor_3(this: Ptr<Self>, _a0: LvalueRef<Const<Pair>>) {
-        let _a0 = _a0.as_pointer();
-        Tracked::constructor_2(field_ptr!(this, a), LvalueRef::bind(field_ptr!(_a0, a)));
-        Tracked::constructor_2(field_ptr!(this, b), LvalueRef::bind(field_ptr!(_a0, b)));
+        Tracked::constructor_2(
+            field_ptr!(this, a),
+            <LvalueRef<Const<Tracked>>>::bind(field_ptr!(_a0.as_pointer(), a)),
+        );
+        Tracked::constructor_2(
+            field_ptr!(this, b),
+            <LvalueRef<Const<Tracked>>>::bind(field_ptr!(_a0.as_pointer(), b)),
+        );
     }
     pub fn constructor_4(this: Ptr<Self>, _a0: RvalueRef<Pair>) {
-        let _a0 = _a0.as_pointer();
-        Tracked::constructor_3(field_ptr!(this, a), RvalueRef::bind(field_ptr!(_a0, a)));
-        Tracked::constructor_3(field_ptr!(this, b), RvalueRef::bind(field_ptr!(_a0, b)));
+        Tracked::constructor_3(
+            field_ptr!(this, a),
+            <RvalueRef<Tracked>>::bind(field_ptr!(_a0.as_pointer(), a)),
+        );
+        Tracked::constructor_3(
+            field_ptr!(this, b),
+            <RvalueRef<Tracked>>::bind(field_ptr!(_a0.as_pointer(), b)),
+        );
     }
 }
 pub fn forward_pack_into_ctor_8(
@@ -146,12 +143,10 @@ pub fn forward_pack_into_ctor_8(
     args_0: LvalueRef<Tracked>,
     args_1: RvalueRef<Tracked>,
 ) {
-    let args_0 = args_0.as_pointer();
-    let args_1 = args_1.as_pointer();
     Pair::constructor_1_1(
         __return.clone(),
-        LvalueRef::bind((args_0).clone()),
-        RvalueRef::bind((args_1).clone()),
+        ((args_0).clone()).bind_lvalue(),
+        ((args_1).clone()).bind_rvalue(),
     );
     return;
 }
@@ -163,7 +158,7 @@ fn main_0() -> i32 {
     assert!((({ forward_pack_4() }) == 0));
     object!(a, Tracked::constructor_1(1));
     assert!(
-        (({ forward_pack_5(LvalueRef::bind(a.as_pointer()),) })
+        (({ forward_pack_5(<LvalueRef<Tracked>>::bind(a.as_pointer()),) })
             == (Overload_kLvalueOverload as i32))
     );
     assert!(({ (*a.borrow()).v } == 1));
@@ -185,9 +180,9 @@ fn main_0() -> i32 {
                 temporary!(__tmp_1, Tracked::constructor_1(__tmp_1.as_pointer(), 4));
                 temporary!(__tmp_2 = Rc::new(RefCell::new(5)));
                 forward_pack_7(
-                    LvalueRef::bind(a.as_pointer()),
+                    <LvalueRef<Tracked>>::bind(a.as_pointer()),
                     RvalueRef::bind(__tmp_1.as_pointer()),
-                    LvalueRef::bind(i.as_pointer()),
+                    <LvalueRef<i32>>::bind(i.as_pointer()),
                     RvalueRef::bind(__tmp_2.as_pointer()),
                 )
             }) == 1234)
@@ -202,7 +197,7 @@ fn main_0() -> i32 {
             temporary!(__tmp_3, Tracked::constructor_1(__tmp_3.as_pointer(), 7));
             forward_pack_into_ctor_8(
                 p.clone(),
-                LvalueRef::bind(lhs.as_pointer()),
+                <LvalueRef<Tracked>>::bind(lhs.as_pointer()),
                 RvalueRef::bind(__tmp_3.as_pointer()),
             )
         })

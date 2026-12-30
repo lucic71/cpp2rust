@@ -6,9 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn f_0(list: ParameterObject<CxxInitializerList<i32>>) {
-    let list = list.as_pointer();
-}
+pub fn f_0(list: ParameterObject<CxxInitializerList<i32>>) {}
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
@@ -33,16 +31,14 @@ pub struct Holder {
 impl Holder {
     pub fn operator_assign_1(this: LvalueRef<Self>, o: RvalueRef<Pair>) -> LvalueRef<Holder> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         field!(this, p).write(o.read());
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Holder>>::bind((this).clone());
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, p).write(Pair { a: 0, b: 0 });
     }
 }
 pub fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
-    let p = p.as_pointer();
     return ({ p.with(|__s| __s.a) } + { p.with(|__s| __s.b) });
 }
 #[derive(TypeTraits)]
@@ -116,10 +112,10 @@ fn main_0() -> i32 {
     object!(h, Holder::constructor_1());
     Holder::operator_assign_1(
         LvalueRef::bind(h.as_pointer()),
-        RvalueRef::bind(p.as_pointer()),
+        <RvalueRef<Pair>>::bind(p.as_pointer()),
     );
     assert!((({ (*h.borrow()).p.a } == 1) && ({ (*h.borrow()).p.b } == 2)));
-    assert!((({ sum_1(LvalueRef::bind(p.as_pointer()),) }) == 3));
+    assert!((({ sum_1(<LvalueRef<Const<Pair>>>::bind(p.as_pointer()),) }) == 3));
     let mut sevens: [Seven; 4] = [Seven { v: 7 }; 4];
     {
         let mut i: i32 = 0;

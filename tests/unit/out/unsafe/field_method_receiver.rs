@@ -54,8 +54,7 @@ impl S {
             Counter::add(LvalueRef::bind(&raw mut (*this).c), _k)
         });
     }
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<S>) {
-        let _a0 = (_a0.as_ptr() as *mut S);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<S>) {
         (&raw mut (*this).tag).write((*_a0).tag);
         (&raw mut (*this).c).write((*_a0).c);
         (&raw mut (*this).arr).write(std::array::from_fn::<_, 2, _>(|__i: usize| {

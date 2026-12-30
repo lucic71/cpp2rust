@@ -23,7 +23,6 @@ impl Counted {
         (&raw mut (*this).y).write(y);
     }
     pub unsafe fn constructor_2(this: *mut Self, other: LvalueRef<Const<Counted>>) {
-        let other = (other.as_ptr() as *const Counted);
         (&raw mut (*this).x).write((((*other).x) * (2)));
         (&raw mut (*this).y).write((((*other).y) * (2)));
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)).prefix_inc();
@@ -41,15 +40,18 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(s, Counted::constructor_1(1, 2));
-    object!(__decomp_2, Counted::constructor_2(LvalueRef::bind(&s)));
+    object!(
+        __decomp_2,
+        Counted::constructor_2(<LvalueRef<Const<Counted>>>::bind(&s))
+    );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (1)));
     assert!(((__decomp_2.x) == (2)));
     assert!(((__decomp_2.y) == (4)));
-    let __decomp_3: *mut Counted = &mut s;
+    let mut __decomp_3: LvalueRef<Counted> = <LvalueRef<Counted>>::bind(&mut s);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (1)));
     assert!((((*__decomp_3).x) == (1)));
     assert!((((*__decomp_3).y) == (2)));
-    let __decomp_4: *const Counted = &s;
+    let __decomp_4: LvalueRef<Const<Counted>> = <LvalueRef<Const<Counted>>>::bind(&s);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (1)));
     assert!((((*__decomp_4).x) == (1)));
     object!(__decomp_5, (Counted), |__decomp_5| make_counted_1(

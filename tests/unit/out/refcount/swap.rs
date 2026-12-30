@@ -15,8 +15,6 @@ pub fn swap_by_ptr_1(mut a: Ptr<i32>, mut b: Ptr<i32>) {
     b.write(tmp);
 }
 pub fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     let mut tmp: i32 = (a.read());
     a.write((b.read()));
     b.write(tmp);
@@ -36,8 +34,8 @@ fn main_0() -> i32 {
     ({ swap_by_ptr_1((p).clone(), (b.as_pointer())) });
     ({
         swap_by_ref_2(
-            LvalueRef::bind(a.as_pointer()),
-            LvalueRef::bind(c.as_pointer()),
+            <LvalueRef<i32>>::bind(a.as_pointer()),
+            <LvalueRef<i32>>::bind(c.as_pointer()),
         )
     });
     assert!(({ ((*c.borrow()) == 2) }));

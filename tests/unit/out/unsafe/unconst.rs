@@ -7,13 +7,11 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn set_0(r: LvalueRef<i32>) {
-    let r = (r.as_ptr() as *mut i32);
+pub unsafe fn set_0(mut r: LvalueRef<i32>) {
     (*r) = 7;
 }
 pub unsafe fn set_through_1(v: LvalueRef<Const<i32>>) {
-    let v = (v.as_ptr() as *const i32);
-    set_0(LvalueRef::bind((&raw const (*v) as *mut i32)));
+    set_0((&raw const (*v) as *mut i32).bind_lvalue());
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -25,23 +23,22 @@ pub struct Object {
     pub a: [i32; 2],
 }
 pub unsafe fn set_eleven_2(r: LvalueRef<Const<i32>>) {
-    let r = (r.as_ptr() as *const i32);
     (*(&raw const (*r) as *mut i32)) = 11;
 }
 pub unsafe fn test_writes_through_const_3() {
     let mut x: i32 = 1;
-    let c: *const i32 = &x;
-    let m: *mut i32 = (&raw const (*c) as *mut i32);
+    let c: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(&x);
+    let mut m: LvalueRef<i32> = (&raw const (*c) as *mut i32).bind_lvalue();
     (*m) = 2;
     assert!((((*c) == (2)) && ((x) == (2))));
-    let u: *mut u32 = (&raw const (*c) as *mut u32);
+    let mut u: LvalueRef<u32> = (&raw const (*c) as *mut u32).bind_lvalue();
     (*u) = 3_u32;
     assert!(((x) == (3)));
-    set_eleven_2(LvalueRef::bind(&x));
+    set_eleven_2(<LvalueRef<Const<i32>>>::bind(&x));
     assert!(((x) == (11)));
     let mut s: Object = Object { f: 1, a: [2, 3] };
-    let cs: *const Object = &s;
-    let ms: *mut Object = (&raw const (*cs) as *mut Object);
+    let cs: LvalueRef<Const<Object>> = <LvalueRef<Const<Object>>>::bind(&s);
+    let mut ms: LvalueRef<Object> = (&raw const (*cs) as *mut Object).bind_lvalue();
     (*ms).f = 4;
     (*(&raw const (*cs).a[(1) as usize] as *mut i32)) = 5;
     assert!((((s.f) == (4)) && ((s.a[(1) as usize]) == (5))));
@@ -50,9 +47,9 @@ pub unsafe fn test_writes_through_const_3() {
     (*ma)[(0) as usize] = 6;
     assert!(((s.a[(0) as usize]) == (6)));
     let mut p: *mut i32 = (&mut x as *mut i32);
-    let d: *const i32 = &(*p);
+    let d: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(&(*p));
     (*(&raw const (*d) as *mut i32)) = 12;
-    let mut q: *const i32 = (c);
+    let mut q: *const i32 = (c.as_ptr() as *const i32);
     (*(q).cast_mut()) = 13;
     let mut w: *mut i32 = (q).cast_mut();
     (*w) += 1;
@@ -72,11 +69,11 @@ unsafe fn main_0() -> i32 {
         (((((p) as *const ::libc::c_void) as usize) as *mut ::libc::c_void) as *mut i32);
     assert!(((p) == ((q).cast_const())));
     let mut v: i32 = 1;
-    let cr: *const i32 = &v;
-    set_0(LvalueRef::bind((&raw const (*cr) as *mut i32)));
+    let cr: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(&v);
+    set_0((&raw const (*cr) as *mut i32).bind_lvalue());
     assert!(((v) == (7)));
     v = 0;
-    set_through_1(LvalueRef::bind(&v));
+    set_through_1(<LvalueRef<Const<i32>>>::bind(&v));
     assert!(((v) == (7)));
     test_writes_through_const_3();
     return 0;

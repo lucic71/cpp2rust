@@ -7,33 +7,68 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn fn_0(v: LvalueRef<CxxVector<i32>>, v3: ParameterObject<CxxVector<i32>>) {
-    let v3 = (v3.as_ptr() as *mut CxxVector<i32>);
-    let v = (v.as_ptr() as *mut CxxVector<i32>);
-    CxxVector::push_back_rvalue((v).bind_lvalue(), (&mut (20)).bind_rvalue());
+pub unsafe fn fn_0(mut v: LvalueRef<CxxVector<i32>>, mut v3: ParameterObject<CxxVector<i32>>) {
+    CxxVector::push_back_rvalue(
+        (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+        (&mut (20)).bind_rvalue(),
+    );
     let mut x: i32 = 0_i32;
     object!(v2, (CxxVector<i32>), |v2| Constructor::construct((v2), ()));
-    let mut v4: *mut CxxVector<i32> = (v3);
+    let mut v4: *mut CxxVector<i32> = (v3.as_ptr() as *mut CxxVector<i32>);
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (0)).bind_rvalue());
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (1)).bind_rvalue());
     CxxVector::push_back_rvalue((&mut v2).bind_lvalue(), (&mut (3)).bind_rvalue());
-    x = (CxxVector::element((v).bind_lvalue(), (2_usize)).read());
+    x = (CxxVector::element((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(), (2_usize)).read());
     (*((CxxVector::element((&mut v2).bind_lvalue(), (0_usize))).as_ptr() as *mut i32)) = 1;
-    (*((CxxVector::element((if true { (v3) } else { (v) }).bind_lvalue(), (0_usize))).as_ptr()
-        as *mut i32)) = 7;
-    CopyAssignable::copy_assign((&mut v2).bind_lvalue(), (v).bind_lvalue_const());
+    (*((CxxVector::element(
+        (if true {
+            (v3.as_ptr() as *mut CxxVector<i32>)
+        } else {
+            (v.as_ptr() as *mut CxxVector<i32>)
+        })
+        .bind_lvalue(),
+        (0_usize),
+    ))
+    .as_ptr() as *mut i32)) = 7;
+    CopyAssignable::copy_assign(
+        (&mut v2).bind_lvalue(),
+        (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue_const(),
+    );
     (*((CxxVector::element((v4).bind_lvalue(), (1_usize))).as_ptr() as *mut i32)) = 13;
     assert!(((x) == (6)));
-    assert!(((CxxVector::front((v).bind_lvalue()).read()) == (4)));
-    assert!(((CxxVector::element((v).bind_lvalue(), (1_usize)).read()) == (5)));
-    assert!(((CxxVector::element((v).bind_lvalue(), (2_usize)).read()) == (6)));
-    assert!(((CxxVector::back((v).bind_lvalue()).read()) == (20)));
+    assert!(((CxxVector::front((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue()).read()) == (4)));
+    assert!(
+        ((CxxVector::element((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(), (1_usize)).read())
+            == (5))
+    );
+    assert!(
+        ((CxxVector::element((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(), (2_usize)).read())
+            == (6))
+    );
+    assert!(((CxxVector::back((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue()).read()) == (20)));
     assert!(((CxxVector::element((&mut v2).bind_lvalue(), (0_usize)).read()) == (4)));
     assert!(((CxxVector::element((&mut v2).bind_lvalue(), (1_usize)).read()) == (5)));
     assert!(((CxxVector::element((&mut v2).bind_lvalue(), (2_usize)).read()) == (6)));
-    assert!(((CxxVector::element((v3).bind_lvalue(), (0_usize)).read()) == (7)));
-    assert!(((CxxVector::element((v3).bind_lvalue(), (1_usize)).read()) == (13)));
-    CxxVector::push_back_rvalue((v).bind_lvalue(), (&mut (20)).bind_rvalue());
+    assert!(
+        ((CxxVector::element(
+            (v3.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+            (0_usize)
+        )
+        .read())
+            == (7))
+    );
+    assert!(
+        ((CxxVector::element(
+            (v3.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+            (1_usize)
+        )
+        .read())
+            == (13))
+    );
+    CxxVector::push_back_rvalue(
+        (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+        (&mut (20)).bind_rvalue(),
+    );
 }
 pub fn main() {
     unsafe {
@@ -56,7 +91,10 @@ unsafe fn main_0() -> i32 {
                 __tmp_0,
                 Constructor::construct((&raw mut __tmp_0), ((&mut v2).bind_lvalue_const(),))
             );
-            fn_0(LvalueRef::bind(&mut v), ParameterObject::bind(&mut __tmp_0))
+            fn_0(
+                <LvalueRef<CxxVector<i32>>>::bind(&mut v),
+                ParameterObject::bind(&mut __tmp_0),
+            )
         })
     };
     return 0;

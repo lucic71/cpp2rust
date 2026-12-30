@@ -22,9 +22,10 @@ fn main_0() -> i32 {
         (TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
             .bind_lvalue()
             .read());
-    let ref_: Ptr<i32> = (TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
-        .bind_lvalue())
-    .as_pointer();
+    let ref_: LvalueRef<i32> =
+        ((TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer()).bind_lvalue())
+            .clone())
+        .bind_lvalue();
     ref_.write(7);
     assert!((first == 1.5_f64));
     assert!((second == 2));

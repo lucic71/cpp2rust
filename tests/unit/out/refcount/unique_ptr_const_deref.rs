@@ -18,9 +18,8 @@ pub struct Holder {
 }
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, val)).write(
-            (field_ptr!(_a0, val))
+            (field_ptr!(_a0.as_pointer(), val))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),

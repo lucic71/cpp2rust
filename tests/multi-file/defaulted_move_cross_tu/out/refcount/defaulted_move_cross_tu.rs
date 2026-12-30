@@ -33,8 +33,10 @@ impl S {
         field!(this, n).write(Box::<[_]>::from([(*x.borrow()), ((*x.borrow()) + 1)]));
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<S>) {
-        let _a0 = _a0.as_pointer();
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
         field!(this, n).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
             |__i: usize| (*_a0.upgrade().deref()).n[(__i) as usize],
         )));
@@ -57,20 +59,21 @@ impl T {
         return ((CxxVector::size((field_ptr!(this, v)).bind_lvalue_const())) as i32);
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<T>) {
-        let _a0 = _a0.as_pointer();
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, v)), ());
     }
 }
 pub fn sum_0(s: LvalueRef<Const<S>>) -> i32 {
-    let s = s.as_pointer();
     return ({
-        ({ ((CxxVector::size((field_ptr!(s, v)).bind_lvalue_const())) as i32) } + {
-            (array_elem!(s, n, 0).read())
+        ({ ((CxxVector::size((field_ptr!(s.as_pointer(), v)).bind_lvalue_const())) as i32) } + {
+            (array_elem!(s.as_pointer(), n, 0).read())
         })
-    } + { (array_elem!(s, n, 1).read()) });
+    } + { (array_elem!(s.as_pointer(), n, 1).read()) });
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -78,7 +81,7 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     object!(s, S::constructor_1(2));
-    assert!((({ sum_0(LvalueRef::bind(s.as_pointer()),) }) == 7));
+    assert!((({ sum_0(<LvalueRef<Const<S>>>::bind(s.as_pointer()),) }) == 7));
     assert!((({ shuffle_1(3,) }) == 10));
     object!(t, (T), |t| {
         Constructor::construct(
@@ -99,7 +102,7 @@ fn main_0() -> i32 {
 }
 pub fn shuffle_1(mut x: i32) -> i32 {
     object!(a, S::constructor_1(x));
-    object!(b, S::constructor_3(RvalueRef::bind(a.as_pointer())));
+    object!(b, S::constructor_3(<RvalueRef<S>>::bind(a.as_pointer())));
     assert!((CxxVector::empty((field_ptr!(a.as_pointer(), v)).bind_lvalue_const())));
     object!(c, S::constructor_1(1));
     assign!(c = RvalueRef(b));
@@ -118,7 +121,7 @@ pub fn shuffle_1(mut x: i32) -> i32 {
             .bind_parameter_object(),),
         );
     });
-    object!(u, T::constructor_3(RvalueRef::bind(t.as_pointer())));
+    object!(u, T::constructor_3(<RvalueRef<T>>::bind(t.as_pointer())));
     object!(w, T::constructor_1());
     assign!(w = RvalueRef(u));
     assert!(
@@ -126,6 +129,6 @@ pub fn shuffle_1(mut x: i32) -> i32 {
             && (({ T::size(LvalueRef::bind(u.as_pointer()),) }) == 0))
             && (({ T::size(LvalueRef::bind(w.as_pointer()),) }) == 1))
     );
-    return ({ sum_0(LvalueRef::bind(c.as_pointer())) });
+    return ({ sum_0(<LvalueRef<Const<S>>>::bind(c.as_pointer())) });
 }
 pub fn __cpp2rust_init_globals() {}

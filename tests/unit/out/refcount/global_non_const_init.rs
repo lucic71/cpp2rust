@@ -128,7 +128,7 @@ impl Singleton {
         this.write(<Self as Default>::default());
     }
     pub fn instance() -> LvalueRef<Singleton> {
-        return LvalueRef::bind(s_15.with(|v| v.as_pointer()));
+        return <LvalueRef<Singleton>>::bind(s_15.with(|v| v.as_pointer()));
     }
 }
 impl Default for Singleton {

@@ -16,40 +16,31 @@ pub struct S {
     pub v: u32,
 }
 pub fn operator_bitnot_0(a: LvalueRef<Const<S>>) -> S {
-    let a = a.as_pointer();
     return S {
         v: !a.with(|__s| __s.v),
     };
 }
 pub fn operator_bitand_1(a: LvalueRef<Const<S>>, b: LvalueRef<Const<S>>) -> S {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return S {
         v: ({ a.with(|__s| __s.v) } & { b.with(|__s| __s.v) }),
     };
 }
 pub fn operator_bitor_2(a: LvalueRef<Const<S>>, b: LvalueRef<Const<S>>) -> S {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return S {
         v: ({ a.with(|__s| __s.v) } | { b.with(|__s| __s.v) }),
     };
 }
 pub fn operator_bitxor_3(a: LvalueRef<Const<S>>, b: LvalueRef<Const<S>>) -> S {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return S {
         v: ({ a.with(|__s| __s.v) } ^ { b.with(|__s| __s.v) }),
     };
 }
 pub fn operator_shl_4(a: LvalueRef<Const<S>>, mut n: i32) -> S {
-    let a = a.as_pointer();
     return S {
         v: ({ a.with(|__s| __s.v) } << { n }),
     };
 }
 pub fn operator_shr_5(a: LvalueRef<Const<S>>, mut n: i32) -> S {
-    let a = a.as_pointer();
     return S {
         v: ({ a.with(|__s| __s.v) } >> { n }),
     };
@@ -61,13 +52,15 @@ pub fn main() {
 fn main_0() -> i32 {
     let a: Value<S> = Rc::new(RefCell::new(S { v: 12_u32 }));
     let b: Value<S> = Rc::new(RefCell::new(S { v: 10_u32 }));
-    assert!(({ ({ operator_bitnot_0(LvalueRef::bind(a.as_pointer()),) }).v } == !12_u32));
+    assert!(
+        ({ ({ operator_bitnot_0(<LvalueRef<Const<S>>>::bind(a.as_pointer()),) }).v } == !12_u32)
+    );
     assert!(
         ({
             ({
                 operator_bitand_1(
-                    LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(a.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -77,8 +70,8 @@ fn main_0() -> i32 {
         ({
             ({
                 operator_bitor_2(
-                    LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(a.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -88,15 +81,17 @@ fn main_0() -> i32 {
         ({
             ({
                 operator_bitxor_3(
-                    LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(a.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
         } == 6_u32)
     );
-    assert!(({ ({ operator_shl_4(LvalueRef::bind(a.as_pointer()), 2,) }).v } == 48_u32));
-    assert!(({ ({ operator_shr_5(LvalueRef::bind(a.as_pointer()), 2,) }).v } == 3_u32));
+    assert!(
+        ({ ({ operator_shl_4(<LvalueRef<Const<S>>>::bind(a.as_pointer()), 2,) }).v } == 48_u32)
+    );
+    assert!(({ ({ operator_shr_5(<LvalueRef<Const<S>>>::bind(a.as_pointer()), 2,) }).v } == 3_u32));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

@@ -14,32 +14,28 @@ use std::rc::{Rc, Weak};
 pub struct Pair {
     #[offset(0)]
     #[byte_size(8)]
-    pub x1: Ptr<i32>,
+    pub x1: LvalueRef<i32>,
     #[offset(8)]
     #[byte_size(8)]
-    pub x2: Ptr<i32>,
+    pub x2: LvalueRef<i32>,
 }
 pub fn mkPair_0(x1: LvalueRef<i32>, x2: LvalueRef<i32>) -> Pair {
-    let x1 = x1.as_pointer();
-    let x2 = x2.as_pointer();
     return Pair {
-        x1: (x1).clone(),
-        x2: (x2).clone(),
+        x1: ((x1).clone()).bind_lvalue(),
+        x2: ((x2).clone()).bind_lvalue(),
     };
 }
 pub fn fill_1(arr: LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>, n1: LvalueRef<i32>) {
-    let arr = arr.as_pointer();
-    let n1 = n1.as_pointer();
     let n2: Value<i32> = Rc::new(RefCell::new((n1.read())));
     let pair: Value<Pair> = Rc::new(RefCell::new(
         ({
             mkPair_0(
-                LvalueRef::bind((n1).clone()),
-                LvalueRef::bind(n2.as_pointer()),
+                ((n1).clone()).bind_lvalue(),
+                <LvalueRef<i32>>::bind(n2.as_pointer()),
             )
         }),
     ));
-    (((arr).clone())
+    (((arr.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[Ptr<i32>]>>>| match __p {
@@ -49,8 +45,8 @@ pub fn fill_1(arr: LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>, n1: LvalueRef<i32>
         .offset((0_usize))
         .bind_lvalue())
     .as_pointer()
-    .write(({ (*pair.borrow()).x1.clone() }).clone());
-    (((arr).clone())
+    .write(({ (*pair.borrow()).x1.as_pointer() }).clone());
+    (((arr.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[Ptr<i32>]>>>| match __p {
@@ -60,18 +56,16 @@ pub fn fill_1(arr: LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>, n1: LvalueRef<i32>
         .offset((1_usize))
         .bind_lvalue())
     .as_pointer()
-    .write(({ (*pair.borrow()).x2.clone() }).clone());
+    .write(({ (*pair.borrow()).x2.as_pointer() }).clone());
 }
 pub fn any_2(arr: LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>, n1: LvalueRef<i32>) -> bool {
-    let arr = arr.as_pointer();
-    let n1 = n1.as_pointer();
     let mut out: bool = false;
     {
         let mut i: i32 = 0;
         'loop_: while ({ i } < { (n1.read()) }) {
             'for_body: {
                 out = (out)
-                    || (((((arr).clone())
+                    || (((((arr.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Ptr<i32>]>>>| match __p {
@@ -103,14 +97,14 @@ fn main_0() -> i32 {
         )))));
     ({
         fill_1(
-            LvalueRef::bind(arr.as_pointer()),
-            LvalueRef::bind(n.as_pointer()),
+            <LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>>::bind(arr.as_pointer()),
+            <LvalueRef<i32>>::bind(n.as_pointer()),
         )
     });
     return (({
         any_2(
-            LvalueRef::bind(arr.as_pointer()),
-            LvalueRef::bind(n.as_pointer()),
+            <LvalueRef<Option<Value<Box<[Ptr<i32>]>>>>>::bind(arr.as_pointer()),
+            <LvalueRef<i32>>::bind(n.as_pointer()),
         )
     }) as i32);
 }

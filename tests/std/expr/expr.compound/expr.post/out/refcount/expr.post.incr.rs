@@ -30,7 +30,7 @@ pub fn test_2() {
     assert!(({ (old == 0) && ((*x.borrow()) == 1) }));
     (*x.borrow_mut()).postfix_inc();
     assert!(({ ((*x.borrow()) == 2) }));
-    let r: Ptr<i32> = x.as_pointer();
+    let r: LvalueRef<i32> = <LvalueRef<i32>>::bind(x.as_pointer());
     let mut via_ref: i32 = r.with_mut(|__v| __v.postfix_inc());
     assert!(({ (via_ref == 2) && ((*x.borrow()) == 3) }));
     let mut px: Ptr<i32> = (x.as_pointer());

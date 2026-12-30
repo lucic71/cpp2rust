@@ -11,10 +11,8 @@ pub fn print_moved_from_0(
     from: LvalueRef<Const<Vec<i8>>>,
     to: LvalueRef<Const<Vec<i8>>>,
 ) {
-    let from = from.as_pointer();
-    let to = to.as_pointer();
     object!(sub, (Vec<i8>), |sub| (sub.clone()).write(
-        ((from).clone())
+        ((from.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__s: &Vec<i8>| {
@@ -28,7 +26,7 @@ pub fn print_moved_from_0(
     printf!(
         b"%s: %zu %zu %d %zu %d [%s]\n",
         (label).clone(),
-        ((from).clone())
+        ((from.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__v| __v.len() - 1),
@@ -36,8 +34,15 @@ pub fn print_moved_from_0(
             .bind_lvalue_const()
             .as_pointer()
             .with(|__v| __v.len() - 1),
-        ((elem!(((from).clone()).bind_lvalue_const().as_pointer().decay(), 0).read()) as i32),
-        ((to).clone())
+        ((elem!(
+            ((from.as_pointer()).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .decay(),
+            0
+        )
+        .read()) as i32),
+        ((to.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__v| __v.len() - 1),
@@ -46,7 +51,10 @@ pub fn print_moved_from_0(
             0
         )
         .read()) as i32),
-        ((to).clone()).bind_lvalue_const().as_pointer().decay()
+        ((to.as_pointer()).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
     );
 }
 pub fn return_local_1(__return: Ptr<Vec<i8>>) {
@@ -67,9 +75,8 @@ pub fn return_local_1(__return: Ptr<Vec<i8>>) {
     return;
 }
 pub fn return_parameter_2(__return: Ptr<Vec<i8>>, word: ParameterObject<Vec<i8>>) {
-    let word = word.as_pointer();
     (__return.clone()).write(
-        ((word).clone())
+        ((word.as_pointer()).clone())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -77,9 +84,8 @@ pub fn return_parameter_2(__return: Ptr<Vec<i8>>, word: ParameterObject<Vec<i8>>
     return;
 }
 pub fn return_reference_3(__return: Ptr<Vec<i8>>, word: LvalueRef<Vec<i8>>) {
-    let word = word.as_pointer();
     (__return.clone()).write(
-        ((word).clone())
+        ((word.as_pointer()).clone())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -87,9 +93,8 @@ pub fn return_reference_3(__return: Ptr<Vec<i8>>, word: LvalueRef<Vec<i8>>) {
     return;
 }
 pub fn return_rvalue_reference_4(__return: Ptr<Vec<i8>>, word: RvalueRef<Vec<i8>>) {
-    let word = word.as_pointer();
     (__return.clone()).write(
-        ((word).clone())
+        ((word.as_pointer()).clone())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -114,8 +119,8 @@ fn main_0() -> i32 {
             decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"construct empty").bind_lvalue_const(),
             ),
-            LvalueRef::bind(empty.as_pointer()),
-            LvalueRef::bind(from_empty.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(empty.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(from_empty.as_pointer()),
         )
     });
     object!(word, (Vec<i8>), |word| {
@@ -136,8 +141,8 @@ fn main_0() -> i32 {
             decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"construct word").bind_lvalue_const(),
             ),
-            LvalueRef::bind(word.as_pointer()),
-            LvalueRef::bind(from_word.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(word.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(from_word.as_pointer()),
         )
     });
     object!(long_word, (Vec<i8>), |long_word| {
@@ -168,8 +173,8 @@ fn main_0() -> i32 {
     ({
         print_moved_from_0(
             decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"assign long").bind_lvalue_const()),
-            LvalueRef::bind(long_word.as_pointer()),
-            LvalueRef::bind(assigned.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(long_word.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(assigned.as_pointer()),
         )
     });
     object!(short_word, (Vec<i8>), |short_word| {
@@ -194,8 +199,8 @@ fn main_0() -> i32 {
     ({
         print_moved_from_0(
             decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"assign short").bind_lvalue_const()),
-            LvalueRef::bind(short_word.as_pointer()),
-            LvalueRef::bind(assigned_short.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(short_word.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(assigned_short.as_pointer()),
         )
     });
     {
@@ -259,15 +264,18 @@ fn main_0() -> i32 {
         (source.clone()).write(__bytes)
     });
     object!(reference, (Vec<i8>), |reference| ({
-        return_reference_3(reference.clone(), LvalueRef::bind(source.as_pointer()))
+        return_reference_3(
+            reference.clone(),
+            <LvalueRef<Vec<i8>>>::bind(source.as_pointer()),
+        )
     }));
     ({
         print_moved_from_0(
             decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"return reference").bind_lvalue_const(),
             ),
-            LvalueRef::bind(source.as_pointer()),
-            LvalueRef::bind(reference.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(source.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(reference.as_pointer()),
         )
     });
     {
@@ -286,7 +294,7 @@ fn main_0() -> i32 {
     object!(rvalue_reference, (Vec<i8>), |rvalue_reference| ({
         return_rvalue_reference_4(
             rvalue_reference.clone(),
-            RvalueRef::bind(source.as_pointer()),
+            <RvalueRef<Vec<i8>>>::bind(source.as_pointer()),
         )
     }));
     ({
@@ -295,8 +303,8 @@ fn main_0() -> i32 {
                 Ptr::<Box<[i8]>>::from_string_literal(b"return rvalue reference")
                     .bind_lvalue_const(),
             ),
-            LvalueRef::bind(source.as_pointer()),
-            LvalueRef::bind(rvalue_reference.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(source.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(rvalue_reference.as_pointer()),
         )
     });
     return 0;

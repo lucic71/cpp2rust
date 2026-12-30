@@ -4,7 +4,7 @@
 #![forbid(unsafe_code)]
 
 use crate::{
-    ByteRepr, CopyConstructible, DefaultConstructible, MoveConstructible, Ptr, Record, Swappable,
+    ByteRepr, CopyConstructible, DefaultConstructible, MoveConstructible, Record, Swappable,
     TriviallyCopyable, TriviallyDefaultConstructible, ZeroInitialization,
 };
 

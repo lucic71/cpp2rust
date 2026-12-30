@@ -3,9 +3,6 @@
 
 #![allow(clippy::missing_safety_doc)]
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use crate::fn_ptr::{FnPtr, FnSig};
 use crate::member_ptr::DataMemberPointer;
 use crate::rc::{AsPointer, Ptr, Value};
@@ -905,9 +902,7 @@ impl_trivial_copy_move!(
 );
 
 // TODO: remove Clone from LvalueRef and RvalueRef.
-impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable
-    for CxxPair<A, B>
-{
+impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable for CxxPair<A, B> {
     fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
         let (a, b) = pair_members(&this.as_pointer());
         let (src_a, src_b) = pair_members(&src.as_pointer());
@@ -917,9 +912,7 @@ impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable
     }
 }
 
-impl<A: MoveAssignable + ByteRepr, B: MoveAssignable + ByteRepr> MoveAssignable
-    for CxxPair<A, B>
-{
+impl<A: MoveAssignable + ByteRepr, B: MoveAssignable + ByteRepr> MoveAssignable for CxxPair<A, B> {
     fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self> {
         let (a, b) = pair_members(&this.as_pointer());
         let (src_a, src_b) = pair_members(&src.as_pointer());
@@ -945,7 +938,9 @@ fn pair_members<A: ByteRepr, B: ByteRepr>(pair: &Ptr<CxxPair<A, B>>) -> (Ptr<A>,
     )
 }
 
-impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe for CxxPairUnsafe<A, B> {
+impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     unsafe fn copy_assign(
         this: LvalueRefUnsafe<Self>,
         src: LvalueRefUnsafe<Const<Self>>,
@@ -965,7 +960,9 @@ impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe for 
     }
 }
 
-impl<A: MoveAssignableUnsafe, B: MoveAssignableUnsafe> MoveAssignableUnsafe for CxxPairUnsafe<A, B> {
+impl<A: MoveAssignableUnsafe, B: MoveAssignableUnsafe> MoveAssignableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     unsafe fn move_assign(
         this: LvalueRefUnsafe<Self>,
         src: RvalueRefUnsafe<Self>,

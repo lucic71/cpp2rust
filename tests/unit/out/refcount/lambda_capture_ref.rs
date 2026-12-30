@@ -25,7 +25,7 @@ fn main_0() -> i32 {
     let base: Value<i32> = Rc::new(RefCell::new(10));
     let add_base: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let base: Ptr<i32> = base.as_pointer();
+            let base: LvalueRef<i32> = <LvalueRef<i32>>::bind(base.as_pointer());
         },
         |mut x: i32| -> i32 {
             return (x + (base.read()));
@@ -37,7 +37,7 @@ fn main_0() -> i32 {
     let s: Value<S> = Rc::new(RefCell::new(S { x: 1, y: 2 }));
     let sum: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let s: Ptr<S> = s.as_pointer();
+            let s: LvalueRef<S> = <LvalueRef<S>>::bind(s.as_pointer());
         },
         || -> i32 {
             return (s.with(|__s| __s.x) + s.with(|__s| __s.y));
@@ -49,7 +49,7 @@ fn main_0() -> i32 {
     let counter: Value<i32> = Rc::new(RefCell::new(0));
     let bump: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
         {
-            let counter: Ptr<i32> = counter.as_pointer();
+            let counter: LvalueRef<i32> = <LvalueRef<i32>>::bind(counter.as_pointer());
         },
         || {
             counter.with_mut(|__v| __v.postfix_inc());
@@ -77,7 +77,7 @@ fn main_0() -> i32 {
     let total: Value<i32> = Rc::new(RefCell::new(0));
     let add: Value<FnPtr<fn(i32)>> = Rc::new(RefCell::new(lambda!(
         {
-            let t: Ptr<i32> = total.as_pointer();
+            let t: LvalueRef<i32> = <LvalueRef<i32>>::bind(total.as_pointer());
         },
         |mut x: i32| {
             {
@@ -90,7 +90,7 @@ fn main_0() -> i32 {
     assert!(({ ((*total.borrow()) == 5) }));
     let set_y: Value<FnPtr<fn(i32)>> = Rc::new(RefCell::new(lambda!(
         {
-            let y: Ptr<i32> = field_ptr!(s.as_pointer(), y);
+            let y: LvalueRef<i32> = <LvalueRef<i32>>::bind(field_ptr!(s.as_pointer(), y));
         },
         |mut v: i32| {
             y.write(v);

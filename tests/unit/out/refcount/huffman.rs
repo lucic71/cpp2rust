@@ -31,8 +31,6 @@ impl MinHeapNode {
     }
 }
 pub fn Swap_0(a: LvalueRef<MinHeapNode>, b: LvalueRef<MinHeapNode>) {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     let mut t: MinHeapNode = MinHeapNode {
         data: a.with(|__s| __s.data),
         freq: a.with(|__s| __s.freq),
@@ -161,7 +159,7 @@ impl MinHeap {
         if (smallest != idx) {
             ({
                 Swap_0(
-                    LvalueRef::bind(
+                    <LvalueRef<MinHeapNode>>::bind(
                         ((field_ptr!(this, arr))
                             .bind_lvalue_const()
                             .as_pointer()
@@ -173,7 +171,7 @@ impl MinHeap {
                             .bind_lvalue()
                             .read()),
                     ),
-                    LvalueRef::bind(
+                    <LvalueRef<MinHeapNode>>::bind(
                         ((field_ptr!(this, arr))
                             .bind_lvalue_const()
                             .as_pointer()
@@ -294,8 +292,6 @@ impl MinHeap {
         mut n: i32,
     ) {
         let this = this.as_pointer();
-        let data = data.as_pointer();
-        let freq = freq.as_pointer();
         {
             let mut i: i32 = 0;
             'loop_: while (i < n) {
@@ -303,7 +299,7 @@ impl MinHeap {
                     let __rhs = ({
                         MinHeap::Alloc(
                             LvalueRef::bind(this.clone()),
-                            (((data).clone())
+                            (((data.as_pointer()).clone())
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[i8]>>>| match __p {
@@ -313,7 +309,7 @@ impl MinHeap {
                                 .offset((i as usize))
                                 .bind_lvalue()
                                 .read()),
-                            (((freq).clone())
+                            (((freq.as_pointer()).clone())
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -351,18 +347,17 @@ impl MinHeap {
         }
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MinHeap>) {
-        let _a0 = _a0.as_pointer();
         field!(this, size).write({ (*_a0.upgrade().deref()).size });
         field!(this, capacity).write({ (*_a0.upgrade().deref()).capacity });
         (field_ptr!(this, arr)).write(
-            (field_ptr!(_a0, arr))
+            (field_ptr!(_a0.as_pointer(), arr))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
         );
         field!(this, next).write({ (*_a0.upgrade().deref()).next });
         (field_ptr!(this, alloc)).write(
-            (field_ptr!(_a0, alloc))
+            (field_ptr!(_a0.as_pointer(), alloc))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -411,8 +406,6 @@ pub fn Huffman_2(
     freq: LvalueRef<Option<Value<Box<[i32]>>>>,
     mut size: i32,
 ) {
-    let data = data.as_pointer();
-    let freq = freq.as_pointer();
     object!(minHeap, (Option<Value<MinHeap>>), |minHeap| ({
         AllocMinHeap_1(minHeap.clone(), size)
     }));
@@ -426,8 +419,8 @@ pub fn Huffman_2(
                     .bind_lvalue())
                 .as_pointer()),
             ),
-            LvalueRef::bind((data).clone()),
-            LvalueRef::bind((freq).clone()),
+            ((data).clone()).bind_lvalue(),
+            ((freq).clone()).bind_lvalue(),
             size,
         )
     });
@@ -504,10 +497,7 @@ pub fn CollectCode_3(
     out: LvalueRef<Option<Value<Box<[i32]>>>>,
     next: LvalueRef<i32>,
 ) {
-    let arr = arr.as_pointer();
-    let out = out.as_pointer();
-    let next = next.as_pointer();
-    (((out).clone())
+    (((out.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -522,7 +512,7 @@ pub fn CollectCode_3(
         let mut i: i32 = 0;
         'loop_: while (i < top) {
             'for_body: {
-                (((out).clone())
+                (((out.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -533,7 +523,7 @@ pub fn CollectCode_3(
                     .bind_lvalue())
                 .as_pointer()
                 .write(
-                    ((((out).clone())
+                    ((((out.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -545,7 +535,7 @@ pub fn CollectCode_3(
                         .read())
                         * 10),
                 );
-                (((out).clone())
+                (((out.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -557,7 +547,7 @@ pub fn CollectCode_3(
                 .as_pointer()
                 .write(
                     ({
-                        (((out).clone())
+                        (((out.as_pointer()).clone())
                             .bind_lvalue_const()
                             .as_pointer()
                             .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -568,7 +558,7 @@ pub fn CollectCode_3(
                             .bind_lvalue()
                             .read())
                     } + {
-                        (((arr).clone())
+                        (((arr.as_pointer()).clone())
                             .bind_lvalue_const()
                             .as_pointer()
                             .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -595,11 +585,8 @@ pub fn CollectCodes_4(
     out: LvalueRef<Option<Value<Box<[i32]>>>>,
     next: LvalueRef<i32>,
 ) {
-    let arr = arr.as_pointer();
-    let out = out.as_pointer();
-    let next = next.as_pointer();
     if !((root.with(|__s| __s.left.clone())).is_null()) {
-        (((arr).clone())
+        (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -613,15 +600,15 @@ pub fn CollectCodes_4(
         ({
             CollectCodes_4(
                 root.with(|__s| __s.left.clone()),
-                LvalueRef::bind((arr).clone()),
+                ((arr).clone()).bind_lvalue(),
                 (top + 1),
-                LvalueRef::bind((out).clone()),
-                LvalueRef::bind((next).clone()),
+                ((out).clone()).bind_lvalue(),
+                ((next).clone()).bind_lvalue(),
             )
         });
     }
     if !((root.with(|__s| __s.right.clone())).is_null()) {
-        (((arr).clone())
+        (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[i32]>>>| match __p {
@@ -635,20 +622,20 @@ pub fn CollectCodes_4(
         ({
             CollectCodes_4(
                 root.with(|__s| __s.right.clone()),
-                LvalueRef::bind((arr).clone()),
+                ((arr).clone()).bind_lvalue(),
                 (top + 1),
-                LvalueRef::bind((out).clone()),
-                LvalueRef::bind((next).clone()),
+                ((out).clone()).bind_lvalue(),
+                ((next).clone()).bind_lvalue(),
             )
         });
     }
     if ({ MinHeapNode::IsLeaf(LvalueRef::bind((root).clone())) }) {
         ({
             CollectCode_3(
-                LvalueRef::bind((arr).clone()),
+                ((arr).clone()).bind_lvalue(),
                 top,
-                LvalueRef::bind((out).clone()),
-                LvalueRef::bind((next).clone()),
+                ((out).clone()).bind_lvalue(),
+                ((next).clone()).bind_lvalue(),
             )
         });
     }
@@ -659,13 +646,11 @@ pub fn HuffmanCodes_5(
     freq: LvalueRef<Option<Value<Box<[i32]>>>>,
     mut size: i32,
 ) {
-    let data = data.as_pointer();
-    let freq = freq.as_pointer();
     object!(minHeap, (Option<Value<MinHeap>>), |minHeap| ({
         Huffman_2(
             minHeap.clone(),
-            LvalueRef::bind((data).clone()),
-            LvalueRef::bind((freq).clone()),
+            ((data).clone()).bind_lvalue(),
+            ((freq).clone()).bind_lvalue(),
             size,
         )
     }));
@@ -694,10 +679,10 @@ pub fn HuffmanCodes_5(
     ({
         CollectCodes_4(
             (root).clone(),
-            LvalueRef::bind(arr.as_pointer()),
+            <LvalueRef<Option<Value<Box<[i32]>>>>>::bind(arr.as_pointer()),
             top,
-            LvalueRef::bind(out.as_pointer()),
-            LvalueRef::bind(next.as_pointer()),
+            <LvalueRef<Option<Value<Box<[i32]>>>>>::bind(out.as_pointer()),
+            <LvalueRef<i32>>::bind(next.as_pointer()),
         )
     });
     (__return.clone()).write(
@@ -764,8 +749,8 @@ fn main_0() -> i32 {
     object!(out, (Option<Value<Box<[i32]>>>), |out| ({
         HuffmanCodes_5(
             out.clone(),
-            LvalueRef::bind(data.as_pointer()),
-            LvalueRef::bind(freq.as_pointer()),
+            <LvalueRef<Option<Value<Box<[i8]>>>>>::bind(data.as_pointer()),
+            <LvalueRef<Option<Value<Box<[i32]>>>>>::bind(freq.as_pointer()),
             size,
         )
     }));
@@ -841,12 +826,11 @@ fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for MinHeap {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct_from(mut p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            MinHeap::constructor_3(__p.clone(), RvalueRef::bind((args).clone()));
+            MinHeap::constructor_3(__p.clone(), ((args.as_pointer()).clone()).bind_rvalue());
             __p
         });
     }

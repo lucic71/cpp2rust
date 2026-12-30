@@ -7,8 +7,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn counted_string_0(__return: *mut Vec<libc::c_char>, calls: LvalueRef<i32>) {
-    let calls = (calls.as_ptr() as *mut i32);
+pub unsafe fn counted_string_0(__return: *mut Vec<libc::c_char>, mut calls: LvalueRef<i32>) {
     (*calls).prefix_inc();
     (__return).write(
         std::slice::from_raw_parts(
@@ -23,13 +22,11 @@ pub unsafe fn counted_string_0(__return: *mut Vec<libc::c_char>, calls: LvalueRe
     return;
 }
 pub unsafe fn counted_ref_1(
-    s: LvalueRef<Vec<libc::c_char>>,
-    calls: LvalueRef<i32>,
+    mut s: LvalueRef<Vec<libc::c_char>>,
+    mut calls: LvalueRef<i32>,
 ) -> LvalueRef<Vec<libc::c_char>> {
-    let s = (s.as_ptr() as *mut Vec<libc::c_char>);
-    let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
-    return LvalueRef::bind(s);
+    return (s).bind_lvalue();
 }
 pub fn main() {
     unsafe {
@@ -921,18 +918,24 @@ unsafe fn main_0() -> i32 {
     let mut substr_count: usize = 2_usize;
     {
         temporary!(__tmp_2: Vec<libc::c_char> = ZeroInitialization::zero_init());
-        match ((temporary!(__tmp_2, {
-            let __s = &*(&mut s1).bind_lvalue_const().as_const_ptr();
-            let __range =
-                (1_usize)..::std::cmp::min((1_usize) + (substr_count.postfix_inc()), __s.len() - 1);
-            let mut __tmp1 = __s[__range].to_vec();
-            __tmp1.push(0);
-            (&raw mut __tmp_2).write(__tmp1)
-        }) as *mut Vec<libc::c_char>),)
+        match (<LvalueRef<Vec<libc::c_char>>>::bind(
+            (temporary!(__tmp_2, {
+                let __s = &*(&mut s1).bind_lvalue_const().as_const_ptr();
+                let __range = (1_usize)
+                    ..::std::cmp::min((1_usize) + (substr_count.postfix_inc()), __s.len() - 1);
+                let mut __tmp1 = __s[__range].to_vec();
+                __tmp1.push(0);
+                (&raw mut __tmp_2).write(__tmp1)
+            }) as *mut Vec<libc::c_char>),
+        ),)
         {
             (__tmp_1,) => {
-                let __value: Vec<libc::c_char> =
-                    std::mem::replace(&mut *(__tmp_1).bind_rvalue().as_ptr(), vec![0]);
+                let __value: Vec<libc::c_char> = std::mem::replace(
+                    &mut *(__tmp_1.as_ptr() as *mut Vec<libc::c_char>)
+                        .bind_rvalue()
+                        .as_ptr(),
+                    vec![0],
+                );
                 let __this = (&mut once).bind_lvalue().as_ptr();
                 *__this = __value;
                 __this.bind_lvalue()
@@ -948,22 +951,31 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_5: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_4: Vec<libc::c_char> = ZeroInitialization::zero_init());
-        match ((temporary!(__tmp_4, {
-            let __s = &*(temporary!(
-                __tmp_5,
-                counted_string_0(&raw mut __tmp_5, LvalueRef::bind(&mut receiver_calls),)
-            ))
-            .bind_lvalue_const()
-            .as_const_ptr();
-            let __range = (1_usize)..::std::cmp::min((1_usize) + (2_usize), __s.len() - 1);
-            let mut __tmp1 = __s[__range].to_vec();
-            __tmp1.push(0);
-            (&raw mut __tmp_4).write(__tmp1)
-        }) as *mut Vec<libc::c_char>),)
+        match (<LvalueRef<Vec<libc::c_char>>>::bind(
+            (temporary!(__tmp_4, {
+                let __s = &*(temporary!(
+                    __tmp_5,
+                    counted_string_0(
+                        &raw mut __tmp_5,
+                        <LvalueRef<i32>>::bind(&mut receiver_calls),
+                    )
+                ))
+                .bind_lvalue_const()
+                .as_const_ptr();
+                let __range = (1_usize)..::std::cmp::min((1_usize) + (2_usize), __s.len() - 1);
+                let mut __tmp1 = __s[__range].to_vec();
+                __tmp1.push(0);
+                (&raw mut __tmp_4).write(__tmp1)
+            }) as *mut Vec<libc::c_char>),
+        ),)
         {
             (__tmp_3,) => {
-                let __value: Vec<libc::c_char> =
-                    std::mem::replace(&mut *(__tmp_3).bind_rvalue().as_ptr(), vec![0]);
+                let __value: Vec<libc::c_char> = std::mem::replace(
+                    &mut *(__tmp_3.as_ptr() as *mut Vec<libc::c_char>)
+                        .bind_rvalue()
+                        .as_ptr(),
+                    vec![0],
+                );
                 let __this = (&mut once).bind_lvalue().as_ptr();
                 *__this = __value;
                 __this.bind_lvalue()
@@ -985,8 +997,8 @@ unsafe fn main_0() -> i32 {
     ));
     {
         let __s = &mut *((counted_ref_1(
-            LvalueRef::bind(&mut target),
-            LvalueRef::bind(&mut ref_calls),
+            <LvalueRef<Vec<libc::c_char>>>::bind(&mut target),
+            <LvalueRef<i32>>::bind(&mut ref_calls),
         ))
         .as_ptr() as *mut Vec<libc::c_char>)
             .bind_lvalue()
@@ -997,8 +1009,8 @@ unsafe fn main_0() -> i32 {
     };
     (*(({
         let __s = &mut *((counted_ref_1(
-            LvalueRef::bind(&mut target),
-            LvalueRef::bind(&mut ref_calls),
+            <LvalueRef<Vec<libc::c_char>>>::bind(&mut target),
+            <LvalueRef<i32>>::bind(&mut ref_calls),
         ))
         .as_ptr() as *mut Vec<libc::c_char>)
             .bind_lvalue()
@@ -1212,7 +1224,7 @@ unsafe fn main_0() -> i32 {
         );
         (&raw mut *__s).bind_lvalue()
     };
-    let self_ref: *mut Vec<libc::c_char> = (({
+    let mut self_ref: LvalueRef<Vec<libc::c_char>> = ({
         let __s = &mut *(&mut self_).bind_lvalue().as_ptr();
         __s.splice(
             __s.len() - 1..__s.len() - 1,
@@ -1220,9 +1232,11 @@ unsafe fn main_0() -> i32 {
         );
         (&raw mut *__s).bind_lvalue()
     })
-    .as_ptr() as *mut Vec<libc::c_char>);
+    .bind_lvalue();
     {
-        let __s = &mut *(self_ref).bind_lvalue().as_ptr();
+        let __s = &mut *(self_ref.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue()
+            .as_ptr();
         __s.splice(
             __s.len() - 1..__s.len() - 1,
             ::std::vec::from_elem(('f' as libc::c_char), (1_usize) as usize),
@@ -1335,9 +1349,12 @@ unsafe fn main_0() -> i32 {
         );
         __s.push(0)
     };
-    let pushed_ref: *mut Vec<libc::c_char> = &mut pushed;
+    let mut pushed_ref: LvalueRef<Vec<libc::c_char>> =
+        <LvalueRef<Vec<libc::c_char>>>::bind(&mut pushed);
     {
-        let __s = &mut *(pushed_ref).bind_lvalue().as_ptr();
+        let __s = &mut *(pushed_ref.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue()
+            .as_ptr();
         __s.pop();
         __s.push(('d' as libc::c_char));
         __s.push(0)
@@ -1369,29 +1386,34 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_8: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_8,
-                (&raw mut __tmp_8).write(
-                    (-42_i32)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_8,
+                    (&raw mut __tmp_8).write(
+                        (-42_i32)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_7,) => {
-                    *(__tmp_7).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"-42".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"-42".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_7.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"-42".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| *(c"-42".as_ptr()).add(i) != 0)
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1399,29 +1421,36 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_10: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_10,
-                (&raw mut __tmp_10).write(
-                    ((-9223372036854775807_i64) - (1_i64))
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_10,
+                    (&raw mut __tmp_10).write(
+                        ((-9223372036854775807_i64) - (1_i64))
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_9,) => {
-                    *(__tmp_9).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"-9223372036854775808".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"-9223372036854775808".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_9.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"-9223372036854775808".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| {
+                                        *(c"-9223372036854775808".as_ptr()).add(i) != 0
+                                    })
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1429,29 +1458,34 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_12: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_12,
-                (&raw mut __tmp_12).write(
-                    ((1_i64) << (40))
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_12,
+                    (&raw mut __tmp_12).write(
+                        ((1_i64) << (40))
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_11,) => {
-                    *(__tmp_11).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"1099511627776".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"1099511627776".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_11.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"1099511627776".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| *(c"1099511627776".as_ptr()).add(i) != 0)
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1459,29 +1493,34 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_14: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_14,
-                (&raw mut __tmp_14).write(
-                    (4294967295_u32)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_14,
+                    (&raw mut __tmp_14).write(
+                        (4294967295_u32)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_13,) => {
-                    *(__tmp_13).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"4294967295".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"4294967295".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_13.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"4294967295".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| *(c"4294967295".as_ptr()).add(i) != 0)
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1489,29 +1528,36 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_16: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_16,
-                (&raw mut __tmp_16).write(
-                    (18446744073709551615_u64)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_16,
+                    (&raw mut __tmp_16).write(
+                        (18446744073709551615_u64)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_15,) => {
-                    *(__tmp_15).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"18446744073709551615".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"18446744073709551615".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_15.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"18446744073709551615".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| {
+                                        *(c"18446744073709551615".as_ptr()).add(i) != 0
+                                    })
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1519,26 +1565,31 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_18: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_18,
-                (&raw mut __tmp_18).write(
-                    (0_u64)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_18,
+                    (&raw mut __tmp_18).write(
+                        (0_u64)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_17,) => {
-                    *(__tmp_17).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"0".as_ptr()),
-                            (0..).take_while(|&i| *(c"0".as_ptr()).add(i) != 0).count() + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_17.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"0".as_ptr()),
+                                (0..).take_while(|&i| *(c"0".as_ptr()).add(i) != 0).count() + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1546,28 +1597,33 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_20: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_20,
-                (&raw mut __tmp_20).write(
-                    libcc2rs::format_c(b"%f", &[VaArg::Double((1.5_f32) as f64)])
-                        .into_iter()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_20,
+                    (&raw mut __tmp_20).write(
+                        libcc2rs::format_c(b"%f", &[VaArg::Double((1.5_f32) as f64)])
+                            .into_iter()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_19,) => {
-                    *(__tmp_19).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"1.500000".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"1.500000".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_19.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"1.500000".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| *(c"1.500000".as_ptr()).add(i) != 0)
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1575,28 +1631,33 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_22: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            (match ((temporary!(
-                __tmp_22,
-                (&raw mut __tmp_22).write(
-                    libcc2rs::format_c(b"%f", &[VaArg::Double((-0.25_f64) as f64)])
-                        .into_iter()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_22,
+                    (&raw mut __tmp_22).write(
+                        libcc2rs::format_c(b"%f", &[VaArg::Double((-0.25_f64) as f64)])
+                            .into_iter()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_21,) => {
-                    *(__tmp_21).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"-0.250000".as_ptr()),
-                            (0..)
-                                .take_while(|&i| *(c"-0.250000".as_ptr()).add(i) != 0)
-                                .count()
-                                + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_21.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"-0.250000".as_ptr()),
+                                (0..)
+                                    .take_while(|&i| *(c"-0.250000".as_ptr()).add(i) != 0)
+                                    .count()
+                                    + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             })
         )
@@ -1624,47 +1685,57 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_24: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_26: Vec<libc::c_char> = ZeroInitialization::zero_init());
         assert!(
-            ((match ((temporary!(
-                __tmp_24,
-                (&raw mut __tmp_24).write(
-                    (-five)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            ((match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_24,
+                    (&raw mut __tmp_24).write(
+                        (-five)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_23,) => {
-                    *(__tmp_23).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"-5".as_ptr()),
-                            (0..).take_while(|&i| *(c"-5".as_ptr()).add(i) != 0).count() + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_23.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"-5".as_ptr()),
+                                (0..).take_while(|&i| *(c"-5".as_ptr()).add(i) != 0).count() + 1,
+                            )
+                            .to_vec()
+                        }
                 }
-            }) && (match ((temporary!(
-                __tmp_26,
-                (&raw mut __tmp_26).write(
-                    (!bits)
-                        .format_into(&mut std::fmt::NumBuffer::new())
-                        .bytes()
-                        .map(|__b| __b as libc::c_char)
-                        .chain([0])
-                        .collect::<Vec<_>>(),
-                )
-            ) as *const Vec<libc::c_char>),)
+            }) && (match (<LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+                (temporary!(
+                    __tmp_26,
+                    (&raw mut __tmp_26).write(
+                        (!bits)
+                            .format_into(&mut std::fmt::NumBuffer::new())
+                            .bytes()
+                            .map(|__b| __b as libc::c_char)
+                            .chain([0])
+                            .collect::<Vec<_>>(),
+                    )
+                ) as *const Vec<libc::c_char>)
+            ),)
             {
                 (__tmp_25,) => {
-                    *(__tmp_25).bind_lvalue_const().as_const_ptr() == {
-                        std::slice::from_raw_parts(
-                            (c"15".as_ptr()),
-                            (0..).take_while(|&i| *(c"15".as_ptr()).add(i) != 0).count() + 1,
-                        )
-                        .to_vec()
-                    }
+                    *(__tmp_25.as_ptr() as *const Vec<libc::c_char>)
+                        .bind_lvalue_const()
+                        .as_const_ptr()
+                        == {
+                            std::slice::from_raw_parts(
+                                (c"15".as_ptr()),
+                                (0..).take_while(|&i| *(c"15".as_ptr()).add(i) != 0).count() + 1,
+                            )
+                            .to_vec()
+                        }
                 }
             }))
         )

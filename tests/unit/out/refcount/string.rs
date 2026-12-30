@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn counted_string_0(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
-    let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
@@ -21,12 +20,10 @@ pub fn counted_string_0(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
     return;
 }
 pub fn counted_ref_1(s: LvalueRef<Vec<i8>>, calls: LvalueRef<i32>) -> LvalueRef<Vec<i8>> {
-    let s = s.as_pointer();
-    let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return LvalueRef::bind((s).clone());
+    return ((s).clone()).bind_lvalue();
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -1215,7 +1212,7 @@ fn main_0() -> i32 {
     let mut substr_count: usize = 2_usize;
     {
         temporary!(__tmp_3: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_3, {
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(__tmp_3, {
             let mut __tmp_4 = { substr_count.postfix_inc() };
             (__tmp_3.as_pointer()).write((s1.as_pointer()).bind_lvalue_const().as_pointer().with(
                 |__s: &Vec<i8>| {
@@ -1226,10 +1223,10 @@ fn main_0() -> i32 {
                     __tmp1
                 },
             ))
-        }),)
+        })),)
         {
             (__tmp_2,) => {
-                let __value: Vec<i8> = ((__tmp_2).clone())
+                let __value: Vec<i8> = ((__tmp_2.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -1248,7 +1245,7 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_7: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_6: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(
+        match (<LvalueRef<Vec<i8>>>::bind(temporary!(
             __tmp_6,
             (__tmp_6.as_pointer()).write(
                 (temporary!(
@@ -1256,7 +1253,7 @@ fn main_0() -> i32 {
                     ({
                         counted_string_0(
                             __tmp_7.as_pointer(),
-                            LvalueRef::bind(receiver_calls.as_pointer()),
+                            <LvalueRef<i32>>::bind(receiver_calls.as_pointer()),
                         )
                     })
                 ))
@@ -1270,10 +1267,10 @@ fn main_0() -> i32 {
                     __tmp1
                 })
             )
-        ),)
+        )),)
         {
             (__tmp_5,) => {
-                let __value: Vec<i8> = ((__tmp_5).clone())
+                let __value: Vec<i8> = ((__tmp_5.as_pointer()).clone())
                     .bind_rvalue()
                     .as_pointer()
                     .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -1300,8 +1297,8 @@ fn main_0() -> i32 {
         let __n: usize = (1_usize);
         (({
             counted_ref_1(
-                LvalueRef::bind(target.as_pointer()),
-                LvalueRef::bind(ref_calls.as_pointer()),
+                <LvalueRef<Vec<i8>>>::bind(target.as_pointer()),
+                <LvalueRef<i32>>::bind(ref_calls.as_pointer()),
             )
         })
         .as_pointer())
@@ -1317,8 +1314,8 @@ fn main_0() -> i32 {
         let __n: usize = (0_usize);
         let __this = (({
             counted_ref_1(
-                LvalueRef::bind(target.as_pointer()),
-                LvalueRef::bind(ref_calls.as_pointer()),
+                <LvalueRef<Vec<i8>>>::bind(target.as_pointer()),
+                <LvalueRef<i32>>::bind(ref_calls.as_pointer()),
             )
         })
         .as_pointer())
@@ -1560,7 +1557,7 @@ fn main_0() -> i32 {
         });
         __this.bind_lvalue()
     };
-    let self_ref: Ptr<Vec<i8>> = ({
+    let self_ref: LvalueRef<Vec<i8>> = (({
         let __count: usize = (1_usize);
         let __c: i8 = ('e' as i8);
         let __this = (self_.as_pointer()).bind_lvalue().as_pointer();
@@ -1571,11 +1568,12 @@ fn main_0() -> i32 {
         });
         __this.bind_lvalue()
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     {
         let __count: usize = (1_usize);
         let __c: i8 = ('f' as i8);
-        let __this = ((self_ref).clone()).bind_lvalue().as_pointer();
+        let __this = ((self_ref.as_pointer()).clone()).bind_lvalue().as_pointer();
         __this.with_mut(|__v| {
             __v.pop();
             __v.resize(__v.len() + __count, __c);
@@ -1711,10 +1709,10 @@ fn main_0() -> i32 {
                 __v.push(0)
             })
     };
-    let pushed_ref: Ptr<Vec<i8>> = pushed.as_pointer();
+    let pushed_ref: LvalueRef<Vec<i8>> = <LvalueRef<Vec<i8>>>::bind(pushed.as_pointer());
     {
         let __c: i8 = ('d' as i8);
-        ((pushed_ref).clone())
+        ((pushed_ref.as_pointer()).clone())
             .bind_lvalue()
             .as_pointer()
             .with_mut(|__v| {

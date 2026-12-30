@@ -17,23 +17,23 @@ pub struct p1_result_is_updated_operand_Counter {
 }
 pub unsafe fn test_0() {
     let mut x: i32 = 0;
-    let r: *mut i32 = &mut (*x.prefix_inc());
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut (*x.prefix_inc()));
     (*r) = 5;
     assert!(((x) == (5)));
-    assert!(((r) == (&mut x as *mut i32)));
+    assert!(((r.as_ptr() as *mut i32) == (&mut x as *mut i32)));
     (*x.prefix_inc()) = 7;
     assert!(((x) == (7)));
     let mut y: i32 = (*x.prefix_inc());
     assert!((((y) == (8)) && ((x) == (8))));
-    let s: *mut i32 = r;
+    let mut s: LvalueRef<i32> = (r).bind_lvalue();
     (*(*s).prefix_inc()) = 1;
     assert!(((x) == (1)));
     let mut t: i32 = (*(*s).prefix_inc());
     assert!((((t) == (2)) && ((x) == (2))));
     let mut a: [i32; 3] = [1, 2, 3];
     let mut p: *mut i32 = a.as_mut_ptr();
-    let q: *mut *mut i32 = &mut (*p.prefix_inc());
-    assert!(((q) == (&mut p as *mut *mut i32)));
+    let mut q: LvalueRef<*mut i32> = <LvalueRef<*mut i32>>::bind(&mut (*p.prefix_inc()));
+    assert!(((q.as_ptr() as *mut *mut i32) == (&mut p as *mut *mut i32)));
     assert!(((*(*q)) == (2)));
     assert!(((*(*p.prefix_inc())) == (3)));
     let mut c: p1_result_is_updated_operand_Counter = p1_result_is_updated_operand_Counter { n: 0 };
@@ -57,10 +57,12 @@ pub unsafe fn test_0() {
 }
 pub unsafe fn test_1() {
     let mut counter: u32 = 0_u32;
-    let pre: *mut u32 = &mut (*counter.prefix_dec());
-    assert!((((pre) == (&mut counter as *mut u32)) && ((counter) == (!0_u32))));
+    let mut pre: LvalueRef<u32> = <LvalueRef<u32>>::bind(&mut (*counter.prefix_dec()));
+    assert!(
+        (((pre.as_ptr() as *mut u32) == (&mut counter as *mut u32)) && ((counter) == (!0_u32)))
+    );
     let mut x: i32 = 5;
-    let r: *mut i32 = &mut x;
+    let mut r: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut x);
     (*r).prefix_dec();
     assert!(((x) == (4)));
     (*(*r).prefix_dec()) = 9;

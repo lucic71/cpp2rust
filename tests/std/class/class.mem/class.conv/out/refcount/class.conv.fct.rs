@@ -134,7 +134,6 @@ impl p2_conversion_function_to_class_Celsius {
         this: Ptr<Self>,
         other: LvalueRef<Const<p2_conversion_function_to_class_Celsius>>,
     ) {
-        let other = other.as_pointer();
         field!(this, degrees).write((other.with(|__s| __s.degrees) + 100));
     }
 }
@@ -187,9 +186,9 @@ pub struct p1_conversion_function_to_reference_Holder {
     pub value: i32,
 }
 impl p1_conversion_function_to_reference_Holder {
-    pub fn to_pmuti32(this: LvalueRef<Self>) -> LvalueRef<i32> {
+    pub fn to_LvalueRefi32(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, value));
+        return <LvalueRef<i32>>::bind(field_ptr!(this, value));
     }
 }
 pub fn test_4() {
@@ -197,10 +196,13 @@ pub fn test_4() {
         Rc::new(RefCell::new(p1_conversion_function_to_reference_Holder {
             value: 1,
         }));
-    let ref_: Ptr<i32> = ({
-        p1_conversion_function_to_reference_Holder::to_pmuti32(LvalueRef::bind(holder.as_pointer()))
+    let ref_: LvalueRef<i32> = (({
+        p1_conversion_function_to_reference_Holder::to_LvalueRefi32(LvalueRef::bind(
+            holder.as_pointer(),
+        ))
     })
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     ref_.write(5);
     assert!(({ (*holder.borrow()).value } == 5));
 }
@@ -218,14 +220,12 @@ fn main_0() -> i32 {
 }
 impl ConversionFunction<i32> for p2_implicit_conversion_function_Ratio {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write(({ Self::to_i32(LvalueRef::bind((from).clone())) }));
+        __return.write(({ Self::to_i32(LvalueRef::bind((from.as_pointer()).clone())) }));
     }
 }
 impl ConversionFunction<i64> for p2_implicit_conversion_function_Ratio {
     fn convert(__return: Ptr<i64>, from: RvalueRef<Self>) {
-        let from = from.as_pointer();
-        __return.write((({ Self::to_i32(LvalueRef::bind((from).clone())) }) as i64));
+        __return.write((({ Self::to_i32(LvalueRef::bind((from.as_pointer()).clone())) }) as i64));
     }
 }
 pub fn __cpp2rust_init_globals() {}

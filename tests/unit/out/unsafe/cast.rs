@@ -49,8 +49,7 @@ pub struct Bag {
     pub items: CxxVector<i32>,
 }
 impl Bag {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Bag>) {
-        let _a0 = (_a0.as_ptr() as *mut Bag);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Bag>) {
         (&raw mut (*this).n).write((*_a0).n);
         Constructor::construct(
             (&raw mut (*this).items),

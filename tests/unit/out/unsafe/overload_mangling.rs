@@ -33,14 +33,12 @@ impl Access_S_ {
         let this = (this.as_ptr() as *mut Access_S_);
         return (((*p).base) + (1));
     }
-    pub unsafe fn ref_3(this: LvalueRef<Self>, r: LvalueRef<S>) -> i32 {
+    pub unsafe fn ref_3(this: LvalueRef<Self>, mut r: LvalueRef<S>) -> i32 {
         let this = (this.as_ptr() as *mut Access_S_);
-        let r = (r.as_ptr() as *mut S);
         return (((*r).base) + (2));
     }
     pub unsafe fn ref_4(this: LvalueRef<Self>, r: LvalueRef<Const<S>>) -> i32 {
         let this = (this.as_ptr() as *mut Access_S_);
-        let r = (r.as_ptr() as *const S);
         return (((*r).base) + (3));
     }
 }
@@ -61,29 +59,25 @@ impl S {
         let this = (this.as_ptr() as *const S);
         return ((((*this).base) + (x as i32)) + (1));
     }
-    pub unsafe fn take_6(this: LvalueRef<Const<Self>>, x: LvalueRef<i32>) -> i32 {
+    pub unsafe fn take_6(this: LvalueRef<Const<Self>>, mut x: LvalueRef<i32>) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let x = (x.as_ptr() as *mut i32);
         return ((((*this).base) + (*x)) + (1));
     }
-    pub unsafe fn take_7(this: LvalueRef<Const<Self>>, x: RvalueRef<i32>) -> i32 {
+    pub unsafe fn take_7(this: LvalueRef<Const<Self>>, mut x: RvalueRef<i32>) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let x = (x.as_ptr() as *mut i32);
         return ((((*this).base) + (*x)) + (2));
     }
     pub unsafe fn pick_8(
         this: LvalueRef<Const<Self>>,
-        p: ParameterObject<CxxPair<i32, i32>>,
+        mut p: ParameterObject<CxxPair<i32, i32>>,
     ) -> i32 {
-        let p = (p.as_ptr() as *mut CxxPair<i32, i32>);
         let this = (this.as_ptr() as *const S);
         return (((*this).base) + ((*p).first));
     }
     pub unsafe fn pick_9(
         this: LvalueRef<Const<Self>>,
-        p: ParameterObject<CxxPair<i32, i64>>,
+        mut p: ParameterObject<CxxPair<i32, i64>>,
     ) -> i32 {
-        let p = (p.as_ptr() as *mut CxxPair<i32, i64>);
         let this = (this.as_ptr() as *const S);
         return (((*this).base) + ((*p).second as i32));
     }
@@ -121,7 +115,6 @@ impl S {
         mut n: u64,
     ) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let p = (p.as_ptr() as *const CxxPair<i32, i64>);
         return (((((*this).base) + ((*p).second as i32)) + ((f).unwrap()((*q)))) + (n as i32));
     }
     pub unsafe fn combine_14(
@@ -132,7 +125,6 @@ impl S {
         mut n: u64,
     ) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let p = (p.as_ptr() as *const CxxPair<i32, i32>);
         (f).unwrap()(q, (n as i32));
         return ((((*this).base) + ((*p).first)) + (*q));
     }
@@ -186,7 +178,12 @@ unsafe fn main_0() -> i32 {
     assert!(((S::plain_4(LvalueRef::bind(&raw const s), 1,)) == (101)));
     assert!(((S::plain_5(LvalueRef::bind(&raw const s), 1_i64,)) == (102)));
     let mut y: i32 = 1;
-    assert!(((S::take_6(LvalueRef::bind(&raw const s), LvalueRef::bind(&mut y),)) == (102)));
+    assert!(
+        ((S::take_6(
+            LvalueRef::bind(&raw const s),
+            <LvalueRef<i32>>::bind(&mut y),
+        )) == (102))
+    );
     {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         assert!(
@@ -312,11 +309,13 @@ unsafe fn main_0() -> i32 {
     assert!(((z) == (6)));
     let mut a: Access_S_ = <Access_S_>::default();
     let mut cs: *const S = (&mut s as *mut S).cast_const();
-    let cr: *const S = &s;
+    let cr: LvalueRef<Const<S>> = <LvalueRef<Const<S>>>::bind(&s);
     assert!(((Access_S_::get_1(LvalueRef::bind(&raw mut a), (&mut s as *mut S),)) == (100)));
     assert!(((Access_S_::get_2(LvalueRef::bind(&raw mut a), cs,)) == (101)));
-    assert!(((Access_S_::ref_3(LvalueRef::bind(&raw mut a), LvalueRef::bind(&mut s),)) == (102)));
-    assert!(((Access_S_::ref_4(LvalueRef::bind(&raw mut a), LvalueRef::bind(cr),)) == (103)));
+    assert!(
+        ((Access_S_::ref_3(LvalueRef::bind(&raw mut a), <LvalueRef<S>>::bind(&mut s),)) == (102))
+    );
+    assert!(((Access_S_::ref_4(LvalueRef::bind(&raw mut a), (cr).bind_lvalue_const(),)) == (103)));
     let mut b: Box_ = Box_ { v: 4 };
     assert!(((b.v) == (4)));
     return 0;

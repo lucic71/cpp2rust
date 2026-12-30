@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::ir::{
-    BodyFragment, Bound, BoundArg, DefaultedType, FileIr, FnIr, GenericCallInner,
-    MethodCallInner, Model, PlaceholderInner, RuleIr, RulesIR, TypeInfo, TypeIr,
+    BodyFragment, Bound, BoundArg, DefaultedType, FileIr, FnIr, GenericCallInner, MethodCallInner,
+    Model, PlaceholderInner, RuleIr, RulesIR, TypeInfo, TypeIr,
 };
 
 fn path_segment(ty: &ast::Type) -> Option<(String, ast::PathSegment)> {

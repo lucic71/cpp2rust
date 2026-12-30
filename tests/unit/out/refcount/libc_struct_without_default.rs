@@ -23,16 +23,18 @@ pub struct UserDefined {
 }
 impl UserDefined {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<UserDefined>) {
-        let _a0 = _a0.as_pointer();
         {
             (field_ptr!(this, a)).write((0..1).map(|_| ZeroInitialization::zero_init()).collect());
             let __p: Ptr<i32> = decay_copy((field_ptr!(this, a)).bind_lvalue());
-            let __from: Ptr<i32> = decay_copy((field_ptr!(_a0, a)).bind_rvalue());
+            let __from: Ptr<i32> = decay_copy((field_ptr!(_a0.as_pointer(), a)).bind_rvalue());
             for __i in 0..1 {
                 Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
             }
         };
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         {

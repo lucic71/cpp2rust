@@ -30,13 +30,11 @@ impl Tracked {
         field!(this, moves).write(0);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Tracked>>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(this, copies).write((o.with(|__s| __s.copies) + 1));
         field!(this, moves).write(o.with(|__s| __s.moves));
     }
     pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Tracked>) {
-        let o = o.as_pointer();
         field!(this, v).write(o.with(|__s| __s.v));
         field!(this, copies).write(o.with(|__s| __s.copies));
         field!(this, moves).write((o.with(|__s| __s.moves) + 1));
@@ -44,24 +42,19 @@ impl Tracked {
     }
 }
 pub fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kLvalueOverload;
 }
 pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kRvalueOverload;
 }
 pub fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kIntLvalueOverload;
 }
 pub fn chosen_overload_3(_a0: RvalueRef<i32>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kIntRvalueOverload;
 }
 pub fn copy_or_move_into_param_4(__return: Ptr<Tracked>, t: ParameterObject<Tracked>) {
-    let t = t.as_pointer();
-    Tracked::constructor_3(__return.clone(), RvalueRef::bind((t).clone()));
+    Tracked::constructor_3(__return.clone(), ((t).clone()).bind_rvalue());
     return;
 }
 pub fn main() {
@@ -71,12 +64,12 @@ pub fn main() {
 fn main_0() -> i32 {
     object!(a, Tracked::constructor_1(5));
     assert!(
-        ((({ chosen_overload_0(LvalueRef::bind(a.as_pointer()),) }) as i32)
+        ((({ chosen_overload_0(<LvalueRef<Const<Tracked>>>::bind(a.as_pointer()),) }) as i32)
             == (Overload_kLvalueOverload as i32))
     );
     assert!(({ (*a.borrow()).v } == 5));
     assert!(
-        ((({ chosen_overload_1(RvalueRef::bind(a.as_pointer()),) }) as i32)
+        ((({ chosen_overload_1(<RvalueRef<Tracked>>::bind(a.as_pointer()),) }) as i32)
             == (Overload_kRvalueOverload as i32))
     );
     assert!(({ (*a.borrow()).v } == 5));
@@ -86,7 +79,10 @@ fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_0,
-                Tracked::constructor_3(__tmp_0.as_pointer(), RvalueRef::bind(b.as_pointer()))
+                Tracked::constructor_3(
+                    __tmp_0.as_pointer(),
+                    <RvalueRef<Tracked>>::bind(b.as_pointer())
+                )
             );
             copy_or_move_into_param_4(moved.clone(), ParameterObject::bind(__tmp_0.as_pointer()))
         })
@@ -101,7 +97,10 @@ fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_1,
-                Tracked::constructor_2(__tmp_1.as_pointer(), LvalueRef::bind(c.as_pointer()))
+                Tracked::constructor_2(
+                    __tmp_1.as_pointer(),
+                    <LvalueRef<Const<Tracked>>>::bind(c.as_pointer())
+                )
             );
             copy_or_move_into_param_4(copied.clone(), ParameterObject::bind(__tmp_1.as_pointer()))
         })
@@ -112,15 +111,15 @@ fn main_0() -> i32 {
     assert!(({ (*c.borrow()).v } == 7));
     let i: Value<i32> = Rc::new(RefCell::new(8));
     assert!(
-        ((({ chosen_overload_2(LvalueRef::bind(i.as_pointer()),) }) as i32)
+        ((({ chosen_overload_2(<LvalueRef<Const<i32>>>::bind(i.as_pointer()),) }) as i32)
             == (Overload_kIntLvalueOverload as i32))
     );
     assert!(
-        ((({ chosen_overload_3(RvalueRef::bind(i.as_pointer()),) }) as i32)
+        ((({ chosen_overload_3(<RvalueRef<i32>>::bind(i.as_pointer()),) }) as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(
-        ((({ chosen_overload_3(RvalueRef::bind(i.as_pointer()),) }) as i32)
+        ((({ chosen_overload_3(<RvalueRef<i32>>::bind(i.as_pointer()),) }) as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(({ ((*i.borrow()) == 8) }));

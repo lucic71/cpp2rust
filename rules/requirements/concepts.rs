@@ -44,6 +44,13 @@ impl<T: DestructibleUnsafe> ConstructibleFromUnsafe<T, ()> for T {
     }
 }
 
+// [dcl.init.ref]: a reference to const binds to an object that is not const.
+impl<T> ConstructibleFromUnsafe<LvalueRefUnsafe<T>, ()> for LvalueRefUnsafe<Const<T>> {
+    unsafe fn construct_from(p: *mut Self, reference: LvalueRefUnsafe<T>) {
+        unsafe { p.write(LvalueRefUnsafe::bind(reference.as_ptr())) }
+    }
+}
+
 // [concept.assignable]: `{ lhs = std::forward<Rhs>(rhs) } -> same_as<T &>`.
 // `T::assign_from(this, rhs)` assigns `rhs` to the object that `this` refers
 // to, and returns `this`.

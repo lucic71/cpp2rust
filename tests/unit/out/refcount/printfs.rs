@@ -7,9 +7,8 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn fn_0(__return: Ptr<Vec<i8>>, v: ParameterObject<Vec<i8>>) {
-    let v = v.as_pointer();
     {
-        let mut r = ((v).clone())
+        let mut r = ((v.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__v| __v.clone());
@@ -22,8 +21,7 @@ pub fn fn_0(__return: Ptr<Vec<i8>>, v: ParameterObject<Vec<i8>>) {
     return;
 }
 pub fn fn2_1(v: LvalueRef<Const<Vec<i8>>>) -> LvalueRef<Const<Vec<i8>>> {
-    let v = v.as_pointer();
-    return LvalueRef::bind((v).clone());
+    return ((v).clone()).bind_lvalue_const();
 }
 pub fn log_to_2(mut out: Ptr<CFile>, mut fmt: Ptr<i8>, mut args_2: Ptr<i8>, mut args_3: i32) {
     libcc2rs::fprintf(
@@ -47,9 +45,8 @@ pub fn log_fmt_4(mut fmt: Ptr<i8>, mut v: i32) {
     );
 }
 pub fn put_5(out: LvalueRef<CFile>, mut s: Ptr<i8>) {
-    let out = out.as_pointer();
     {
-        let mut __tmp_0 = { (out).clone() };
+        let mut __tmp_0 = { (out.as_pointer()).clone() };
         match ((s).clone()).with_c_bytes(|__bytes| {
             ((__tmp_0).clone()).with_mut(|__f| __f.write(__bytes)) == __bytes.len()
         }) {
@@ -137,7 +134,7 @@ fn main_0() -> i32 {
     };
     printf!(
         b"%s\n",
-        (({ fn2_1(LvalueRef::bind(s.as_pointer()),) }).as_pointer())
+        (({ fn2_1(<LvalueRef<Const<Vec<i8>>>>::bind(s.as_pointer()),) }).as_pointer())
             .bind_lvalue_const()
             .as_pointer()
             .decay()
@@ -179,7 +176,7 @@ fn main_0() -> i32 {
     .read());
     ({
         put_5(
-            LvalueRef::bind((fp).clone()),
+            <LvalueRef<CFile>>::bind((fp).clone()),
             decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"value\n").bind_lvalue_const()),
         )
     });
@@ -204,7 +201,7 @@ fn main_0() -> i32 {
     printf!(b"no newline, ");
     ({
         put_5(
-            LvalueRef::bind((fp).clone()),
+            <LvalueRef<CFile>>::bind((fp).clone()),
             decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"then fputs\n").bind_lvalue_const()),
         )
     });

@@ -17,7 +17,8 @@ fn main_0() -> i32 {
     let mut arr2_ptr: Ptr<i32> = decay_copy(arr2.as_pointer().bind_lvalue());
     elem!(arr2_ptr, 0).write(5);
     elem!(arr2_ptr, 1).write(6);
-    let arr2_ref1: Ptr<i32> = decay_copy(arr2.as_pointer().bind_lvalue()).offset(1);
+    let arr2_ref1: LvalueRef<i32> =
+        <LvalueRef<i32>>::bind(decay_copy(arr2.as_pointer().bind_lvalue()).offset(1));
     arr2_ref1.write(7);
     assert!(({ (((*arr2.borrow())[(0) as usize] + (*arr2.borrow())[(1) as usize]) == 12) }));
     return 0;

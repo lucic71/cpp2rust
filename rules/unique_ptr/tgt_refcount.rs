@@ -89,10 +89,7 @@ fn f12<T1: ByteRepr>(ret: Ptr<Option<Value<T1>>>, a0: RvalueRef<Option<Value<T1>
     ret.write(a0.as_pointer().with_mut(Option::take))
 }
 
-fn f13<T1: ByteRepr>(
-    ret: Ptr<Option<Value<Box<[T1]>>>>,
-    a0: RvalueRef<Option<Value<Box<[T1]>>>>,
-) {
+fn f13<T1: ByteRepr>(ret: Ptr<Option<Value<Box<[T1]>>>>, a0: RvalueRef<Option<Value<Box<[T1]>>>>) {
     ret.write(a0.as_pointer().with_mut(Option::take))
 }
 

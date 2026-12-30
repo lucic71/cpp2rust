@@ -40,14 +40,13 @@ impl Buffer {
         (*alive_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Buffer>>) {
-        let o = o.as_pointer();
         field!(this, data).write((0..4).map(|_| 0_i32).collect::<Box<[i32]>>());
         field!(this, size).write(o.with(|__s| __s.size));
         {
             let mut i: i32 = 0;
             'loop_: while (i < 4) {
                 'for_body: {
-                    array_elem!(this, data, i).write((array_elem!(o, data, i).read()));
+                    array_elem!(this, data, i).write((array_elem!(o.as_pointer(), data, i).read()));
                 }
                 i.prefix_inc();
             }
@@ -65,32 +64,30 @@ impl Destructible for Buffer {
 impl CopyAssignable for Buffer {
     fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<Buffer>>) -> LvalueRef<Buffer> {
         let this = this.as_pointer();
-        let o = o.as_pointer();
-        if (this == (o)) {
-            return LvalueRef::bind((this).clone());
+        if (this == (o.as_pointer())) {
+            return <LvalueRef<Buffer>>::bind((this).clone());
         }
         field!(this, size).write(o.with(|__s| __s.size));
         {
             let mut i: i32 = 0;
             'loop_: while (i < 4) {
                 'for_body: {
-                    array_elem!(this, data, i).write((array_elem!(o, data, i).read()));
+                    array_elem!(this, data, i).write((array_elem!(o.as_pointer(), data, i).read()));
                 }
                 i.prefix_inc();
             }
         }
         (*copies_1.with(Value::clone).borrow_mut()).prefix_inc();
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<Buffer>>::bind((this).clone());
     }
 }
 pub fn sum_2(b: LvalueRef<Const<Buffer>>) -> i32 {
-    let b = b.as_pointer();
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
         'loop_: while ({ i } < { b.with(|__s| __s.size) }) {
             'for_body: {
-                s += (array_elem!(b, data, i).read());
+                s += (array_elem!(b.as_pointer(), data, i).read());
             }
             i.prefix_inc();
         }
@@ -104,7 +101,10 @@ pub fn main() {
 fn main_0() -> i32 {
     {
         object!(a, Buffer::constructor_1(4));
-        object!(b, Buffer::constructor_2(LvalueRef::bind(a.as_pointer())));
+        object!(
+            b,
+            Buffer::constructor_2(<LvalueRef<Const<Buffer>>>::bind(a.as_pointer()))
+        );
         assert!(
             ((alive_0.with(|rc| *rc.borrow()) == 2) && (copies_1.with(|rc| *rc.borrow()) == 1))
         );
@@ -120,9 +120,12 @@ fn main_0() -> i32 {
         );
         assign!(c = c);
         assert!((copies_1.with(|rc| *rc.borrow()) == 2));
-        assert!((({ sum_2(LvalueRef::bind(a.as_pointer()),) }) == 6));
-        assert!((({ sum_2(LvalueRef::bind(b.as_pointer()),) }) == 106));
-        object!(d, Buffer::constructor_2(LvalueRef::bind(a.as_pointer())));
+        assert!((({ sum_2(<LvalueRef<Const<Buffer>>>::bind(a.as_pointer()),) }) == 6));
+        assert!((({ sum_2(<LvalueRef<Const<Buffer>>>::bind(b.as_pointer()),) }) == 106));
+        object!(
+            d,
+            Buffer::constructor_2(<LvalueRef<Const<Buffer>>>::bind(a.as_pointer()))
+        );
         assert!(
             ((alive_0.with(|rc| *rc.borrow()) == 4) && (copies_1.with(|rc| *rc.borrow()) == 3))
         );

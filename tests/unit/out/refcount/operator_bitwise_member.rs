@@ -24,21 +24,18 @@ impl S {
     }
     pub fn operator_bitand(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } & { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_bitor(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } | { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_bitxor(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } ^ { o.with(|__s| __s.v) }),
         };
@@ -69,7 +66,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_bitand(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -80,7 +77,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_bitor(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -91,7 +88,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_bitxor(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v

@@ -24,8 +24,7 @@ pub fn partition_0(
     mut start: i32,
     mut end: i32,
 ) -> i32 {
-    let arr = arr.as_pointer();
-    let pivot: Ptr<Edge> = (((arr).clone())
+    let pivot: LvalueRef<Edge> = ((((arr.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -34,14 +33,15 @@ pub fn partition_0(
         })
         .offset((start as usize))
         .bind_lvalue())
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     let mut count: i32 = 0;
     {
         let mut i: i32 = (start + 1);
         'loop_: while (i <= end) {
             'for_body: {
                 if ({
-                    (((arr).clone())
+                    (((arr.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -62,7 +62,7 @@ pub fn partition_0(
     }
     let mut pidx: i32 = (start + count);
     let mut tmp: Edge = Edge {
-        u: (((arr).clone())
+        u: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -73,7 +73,7 @@ pub fn partition_0(
             .bind_lvalue())
         .as_pointer()
         .with(|__s| __s.u),
-        v: (((arr).clone())
+        v: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -84,7 +84,7 @@ pub fn partition_0(
             .bind_lvalue())
         .as_pointer()
         .with(|__s| __s.v),
-        weight: (((arr).clone())
+        weight: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -96,7 +96,7 @@ pub fn partition_0(
         .as_pointer()
         .with(|__s| __s.weight),
     };
-    (((arr).clone())
+    (((arr.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -107,7 +107,7 @@ pub fn partition_0(
         .bind_lvalue())
     .as_pointer()
     .write(Edge {
-        u: (((arr).clone())
+        u: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -118,7 +118,7 @@ pub fn partition_0(
             .bind_lvalue())
         .as_pointer()
         .with(|__s| __s.u),
-        v: (((arr).clone())
+        v: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -129,7 +129,7 @@ pub fn partition_0(
             .bind_lvalue())
         .as_pointer()
         .with(|__s| __s.v),
-        weight: (((arr).clone())
+        weight: (((arr.as_pointer()).clone())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -141,7 +141,7 @@ pub fn partition_0(
         .as_pointer()
         .with(|__s| __s.weight),
     });
-    (((arr).clone())
+    (((arr.as_pointer()).clone())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -160,7 +160,7 @@ pub fn partition_0(
     let mut j: i32 = end;
     'loop_: while (i < pidx) && (j > pidx) {
         'loop_: while ({
-            (((arr).clone())
+            (((arr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -176,7 +176,7 @@ pub fn partition_0(
             i.prefix_inc();
         }
         'loop_: while ({
-            (((arr).clone())
+            (((arr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -193,7 +193,7 @@ pub fn partition_0(
         }
         if (i < pidx) && (j > pidx) {
             tmp = Edge {
-                u: (((arr).clone())
+                u: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -204,7 +204,7 @@ pub fn partition_0(
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.u),
-                v: (((arr).clone())
+                v: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -215,7 +215,7 @@ pub fn partition_0(
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.v),
-                weight: (((arr).clone())
+                weight: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -227,7 +227,7 @@ pub fn partition_0(
                 .as_pointer()
                 .with(|__s| __s.weight),
             };
-            (((arr).clone())
+            (((arr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -238,7 +238,7 @@ pub fn partition_0(
                 .bind_lvalue())
             .as_pointer()
             .write(Edge {
-                u: (((arr).clone())
+                u: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -249,7 +249,7 @@ pub fn partition_0(
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.u),
-                v: (((arr).clone())
+                v: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -260,7 +260,7 @@ pub fn partition_0(
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.v),
-                weight: (((arr).clone())
+                weight: (((arr.as_pointer()).clone())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -272,7 +272,7 @@ pub fn partition_0(
                 .as_pointer()
                 .with(|__s| __s.weight),
             });
-            (((arr).clone())
+            (((arr.as_pointer()).clone())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -294,13 +294,12 @@ pub fn partition_0(
     return pidx;
 }
 pub fn quicksort_1(arr: LvalueRef<Option<Value<Box<[Edge]>>>>, mut start: i32, mut end: i32) {
-    let arr = arr.as_pointer();
     if (start >= end) {
         return;
     }
-    let mut p: i32 = ({ partition_0(LvalueRef::bind((arr).clone()), start, end) });
-    ({ quicksort_1(LvalueRef::bind((arr).clone()), start, (p - 1)) });
-    ({ quicksort_1(LvalueRef::bind((arr).clone()), (p + 1), end) });
+    let mut p: i32 = ({ partition_0(((arr).clone()).bind_lvalue(), start, end) });
+    ({ quicksort_1(((arr).clone()).bind_lvalue(), start, (p - 1)) });
+    ({ quicksort_1(((arr).clone()).bind_lvalue(), (p + 1), end) });
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -512,15 +511,14 @@ impl DisjointSet {
         }
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<DisjointSet>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, rank)).write(
-            (field_ptr!(_a0, rank))
+            (field_ptr!(_a0.as_pointer(), rank))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
         );
         (field_ptr!(this, parent)).write(
-            (field_ptr!(_a0, parent))
+            (field_ptr!(_a0.as_pointer(), parent))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -549,9 +547,8 @@ pub struct Graph {
 }
 impl Graph {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Graph>) {
-        let _a0 = _a0.as_pointer();
         (field_ptr!(this, edges)).write(
-            (field_ptr!(_a0, edges))
+            (field_ptr!(_a0.as_pointer(), edges))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(Option::take),
@@ -566,10 +563,9 @@ impl Graph {
     }
 }
 pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
-    let graph = graph.as_pointer();
     ({
         quicksort_1(
-            LvalueRef::bind(field_ptr!(graph, edges)),
+            <LvalueRef<Option<Value<Box<[Edge]>>>>>::bind(field_ptr!(graph.as_pointer(), edges)),
             0,
             (graph.with(|__s| __s.E) - 1),
         )
@@ -593,7 +589,7 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
         let mut i: i32 = 0;
         'loop_: while ({ i } < { graph.with(|__s| __s.E) }) {
             'for_body: {
-                let mut x: i32 = ((field_ptr!(graph, edges))
+                let mut x: i32 = ((field_ptr!(graph.as_pointer(), edges))
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -604,7 +600,7 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.u);
-                let mut y: i32 = ((field_ptr!(graph, edges))
+                let mut y: i32 = ((field_ptr!(graph.as_pointer(), edges))
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -615,7 +611,7 @@ pub fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                     .bind_lvalue())
                 .as_pointer()
                 .with(|__s| __s.v);
-                let mut w: f64 = ((field_ptr!(graph, edges))
+                let mut w: f64 = ((field_ptr!(graph.as_pointer(), edges))
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Edge]>>>| match __p {
@@ -729,7 +725,7 @@ fn main_0() -> i32 {
         v: 3,
         weight: 5_f64,
     });
-    let mut total_weight: f64 = ({ MSTKruskal_2(LvalueRef::bind(graph.as_pointer())) });
+    let mut total_weight: f64 = ({ MSTKruskal_2(<LvalueRef<Graph>>::bind(graph.as_pointer())) });
     assert!((total_weight == 19_f64));
     return 0;
 }

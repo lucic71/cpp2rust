@@ -50,8 +50,7 @@ impl MoveOnly {
     pub unsafe fn constructor_1(this: *mut Self, mut data: i32) {
         (&raw mut (*this).data_).write(data);
     }
-    pub unsafe fn constructor_2(this: *mut Self, x: RvalueRef<MoveOnly>) {
-        let x = (x.as_ptr() as *mut MoveOnly);
+    pub unsafe fn constructor_2(this: *mut Self, mut x: RvalueRef<MoveOnly>) {
         (&raw mut (*this).data_).write((*x).data_);
         (*x).data_ = 0;
     }
@@ -64,8 +63,7 @@ pub unsafe fn make_move_only_2(__return: *mut MoveOnly) {
     MoveOnly::constructor_1(__return, 4);
     return;
 }
-pub unsafe fn scale_move_only_3(__return: *mut MoveOnly, x: ParameterObject<MoveOnly>) {
-    let x = (x.as_ptr() as *mut MoveOnly);
+pub unsafe fn scale_move_only_3(__return: *mut MoveOnly, mut x: ParameterObject<MoveOnly>) {
     MoveOnly::constructor_1(
         __return,
         ((MoveOnly::get(LvalueRef::bind(&raw const (*x)))) * (10)),
@@ -114,7 +112,7 @@ unsafe fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_0,
-                MoveOnly::constructor_2(&raw mut __tmp_0, RvalueRef::bind(&mut m))
+                MoveOnly::constructor_2(&raw mut __tmp_0, <RvalueRef<MoveOnly>>::bind(&mut m))
             );
             (sc).unwrap()(n, ParameterObject::bind(&mut __tmp_0))
         })

@@ -432,7 +432,8 @@ BuildRulesEpilogue(const std::unordered_set<std::string> &keys,
   std::string out;
   if (loaded_rules.insert("common").second) {
     if (is_cxx) {
-      includes += "#include <new>\n#include <type_traits>\n#include <utility>\n";
+      includes +=
+          "#include <new>\n#include <type_traits>\n#include <utility>\n";
       if (standard >= 20) {
         includes += "#include <compare>\n";
       }
@@ -561,6 +562,10 @@ private:
       }
       if (bound.self.kind != TranslationRule::BoundArg::Kind::kGeneric &&
           !(HasType(bound.self) && llvm::all_of(bound.types, HasType))) {
+        continue;
+      }
+      // A reference is bound to an object, and is not one.
+      if (Type(bound.self)->isReferenceType()) {
         continue;
       }
       std::vector<clang::QualType> types{Type(bound.self)};

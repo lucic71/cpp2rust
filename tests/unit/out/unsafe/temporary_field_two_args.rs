@@ -17,8 +17,7 @@ pub struct Inner {
     pub values: CxxVector<i32>,
 }
 impl Inner {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Inner>) {
-        let _a0 = (_a0.as_ptr() as *mut Inner);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Inner>) {
         Constructor::construct(
             (&raw mut (*this).values),
             ((&mut (*_a0).values).bind_rvalue(),),
@@ -39,13 +38,15 @@ pub struct Outer {
     pub inner: Inner,
 }
 impl Outer {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
-        let _a0 = (_a0.as_ptr() as *mut Outer);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         Constructor::construct(
             (&raw mut (*this).values),
             ((&mut (*_a0).values).bind_rvalue(),),
         );
-        Inner::constructor_3(&raw mut (*this).inner, RvalueRef::bind(&mut (*_a0).inner));
+        Inner::constructor_3(
+            &raw mut (*this).inner,
+            <RvalueRef<Inner>>::bind(&mut (*_a0).inner),
+        );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         Constructor::construct((&raw mut (*this).values), ());
@@ -85,10 +86,16 @@ pub unsafe fn two_1(
     a: LvalueRef<Const<CxxVector<i32>>>,
     b: LvalueRef<Const<CxxVector<i32>>>,
 ) -> i32 {
-    let a = (a.as_ptr() as *const CxxVector<i32>);
-    let b = (b.as_ptr() as *const CxxVector<i32>);
-    return ((CxxVector::element_const((a).bind_lvalue_const(), (0_usize)).read())
-        + (CxxVector::element_const((b).bind_lvalue_const(), (2_usize)).read()));
+    return ((CxxVector::element_const(
+        (a.as_ptr() as *const CxxVector<i32>).bind_lvalue_const(),
+        (0_usize),
+    )
+    .read())
+        + (CxxVector::element_const(
+            (b.as_ptr() as *const CxxVector<i32>).bind_lvalue_const(),
+            (2_usize),
+        )
+        .read()));
 }
 pub fn main() {
     unsafe {
@@ -103,13 +110,15 @@ unsafe fn main_0() -> i32 {
         libc::printf(
             c"%d\n".as_ptr() as *const libc::c_char,
             ({
-                let _a: *const CxxVector<i32> =
-                    &(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values;
-                let _b: *const CxxVector<i32> =
+                let _a: LvalueRef<Const<CxxVector<i32>>> = <LvalueRef<Const<CxxVector<i32>>>>::bind(
+                    &(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values,
+                );
+                let _b: LvalueRef<Const<CxxVector<i32>>> = <LvalueRef<Const<CxxVector<i32>>>>::bind(
                     &(*(temporary!(__tmp_1, make_0(&raw mut __tmp_1,))))
                         .inner
-                        .values;
-                two_1(LvalueRef::bind(_a), LvalueRef::bind(_b))
+                        .values,
+                );
+                two_1(_a, _b)
             }),
         )
     };

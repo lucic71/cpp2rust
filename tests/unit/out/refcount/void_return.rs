@@ -10,8 +10,6 @@ pub fn f1_0(
     first: ParameterObject<RandomAccessIterator<i32>>,
     last: ParameterObject<RandomAccessIterator<i32>>,
 ) {
-    let first = first.as_pointer();
-    let last = last.as_pointer();
     {
         temporary!(__tmp_0: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -20,7 +18,7 @@ pub fn f1_0(
                 __tmp_0,
                 Constructor::construct(
                     (__tmp_0.as_pointer()),
-                    (((first).clone()).bind_lvalue_const(),)
+                    (((first.as_pointer()).clone()).bind_lvalue_const(),)
                 )
             ))
             .bind_parameter_object();
@@ -28,7 +26,7 @@ pub fn f1_0(
                 __tmp_1,
                 Constructor::construct(
                     (__tmp_1.as_pointer()),
-                    (((last).clone()).bind_lvalue_const(),)
+                    (((last.as_pointer()).clone()).bind_lvalue_const(),)
                 )
             ))
             .bind_parameter_object();

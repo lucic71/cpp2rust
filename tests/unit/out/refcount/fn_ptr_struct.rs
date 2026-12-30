@@ -52,7 +52,6 @@ impl MoveOnly {
         field!(this, data_).write(data);
     }
     pub fn constructor_2(this: Ptr<Self>, x: RvalueRef<MoveOnly>) {
-        let x = x.as_pointer();
         field!(this, data_).write(x.with(|__s| __s.data_));
         field!(x, data_).write(0);
     }
@@ -66,10 +65,9 @@ pub fn make_move_only_2(__return: Ptr<MoveOnly>) {
     return;
 }
 pub fn scale_move_only_3(__return: Ptr<MoveOnly>, x: ParameterObject<MoveOnly>) {
-    let x = x.as_pointer();
     MoveOnly::constructor_1(
         __return.clone(),
-        (({ MoveOnly::get(LvalueRef::bind((x).clone())) }) * 10),
+        (({ MoveOnly::get(LvalueRef::bind((x.as_pointer()).clone())) }) * 10),
     );
     return;
 }
@@ -112,7 +110,10 @@ fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_0,
-                MoveOnly::constructor_2(__tmp_0.as_pointer(), RvalueRef::bind(m.as_pointer()))
+                MoveOnly::constructor_2(
+                    __tmp_0.as_pointer(),
+                    <RvalueRef<MoveOnly>>::bind(m.as_pointer())
+                )
             );
             sc.call(n.clone(), ParameterObject::bind(__tmp_0.as_pointer()))
         })

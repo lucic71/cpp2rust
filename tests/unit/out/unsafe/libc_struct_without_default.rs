@@ -18,8 +18,7 @@ pub struct UserDefined {
     pub v: CxxVector<i32>,
 }
 impl UserDefined {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<UserDefined>) {
-        let _a0 = (_a0.as_ptr() as *mut UserDefined);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<UserDefined>) {
         {
             let __from = (&mut (*_a0).a).bind_rvalue().as_ptr();
             for __i in 0..1 {

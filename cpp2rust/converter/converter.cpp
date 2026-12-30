@@ -447,6 +447,10 @@ bool Converter::VisitReferenceType(clang::ReferenceType *type) {
   if (pointee_type->isFunctionType()) {
     return Convert(ctx_.getPointerType(pointee_type));
   }
+  if (IsReferredObjectType(pointee_type)) {
+    StrCat(GetReferenceMarkerAsString(clang::QualType(type, 0)));
+    return false;
+  }
   StrCat(pointee_type.isConstQualified() ? "*const" : "*mut");
   return Convert(pointee_type);
 }
@@ -745,6 +749,10 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
     return IsReferenceToObject(type) ? GetReferenceMarkerAsString(type)
                                      : ToString(type);
   };
+  auto name_param = [&](const clang::ParmVarDecl *param) {
+    auto name = GetNamedDeclAsString(param);
+    return NeedsMut(param, param->getType(), name) ? "mut " + name : name;
+  };
   StrCat(keyword_unsafe_, keyword::kFn, method->getName().str());
   {
     PushParen paren(*this);
@@ -756,8 +764,7 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
       StrCat(GetReturnSlotParam(result));
     }
     for (auto *param : params.take_front(fixed)) {
-      StrCat(std::format("{}: {},", GetNamedDeclAsString(param),
-                         spell_param(param)));
+      StrCat(std::format("{}: {},", name_param(param), spell_param(param)));
     }
     if (has_pack) {
       std::string tuple = "__args: (";
@@ -774,19 +781,12 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
   if (has_pack) {
     std::string names;
     for (auto *param : params.drop_front(fixed)) {
-      names += GetNamedDeclAsString(param) + ',';
+      names += name_param(param) + ',';
     }
     if (!overload_tag.empty()) {
       names += "_,";
     }
     StrCat(std::format("let ({}) = __args;", names));
-  }
-  for (auto *param : params) {
-    if (IsReferenceToObject(param->getType())) {
-      auto name = GetNamedDeclAsString(param);
-      StrCat(std::format("let {} = {};", name,
-                         GetReferredObjectPointer(name, param->getType())));
-    }
   }
   PushExprKind push(*this, ExprKind::Void);
   ConvertFullExpression([&] {
@@ -800,13 +800,7 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
       StrCat(token::kSemiColon);
       return;
     }
-    if (result->isReferenceType()) {
-      StrCat(GetReferenceMarker(result->isRValueReferenceType()), "::bind");
-      PushParen bind(*this);
-      ConvertVarInit(result, expr);
-      return;
-    }
-    ConvertVarInit(result, expr);
+    ConvertInitializer(result, expr);
   });
 }
 
@@ -956,7 +950,9 @@ bool Converter::NeedsMut(const clang::VarDecl *decl, clang::QualType type,
       curr_function_ ? clang::dyn_cast<clang::CXXMethodDecl>(curr_function_)
                      : nullptr;
   return ((hoisted_decls_.contains(decl) || NeedsScopedDestructor(decl) ||
-           (!type.isConstQualified() && !type->isReferenceType())) &&
+           (!type.isConstQualified() && !type->isReferenceType()) ||
+           (IsReferenceToObject(type) &&
+            !type->getPointeeType().isConstQualified())) &&
           ((method_or_null == nullptr) || !method_or_null->isVirtual()) &&
           !IsGlobalVar(decl));
 }
@@ -1026,7 +1022,7 @@ void Converter::ConvertVarDeclInitializer(clang::VarDecl *decl) {
   if (decl->hasInit()) {
     ScopedValue constant(constant_evaluated_,
                          HasConstantEvaluatedInit(ctx_, decl));
-    ConvertVarInit(decl->getType(), decl->getInit());
+    ConvertInitializer(decl->getType(), decl->getInit());
   } else if (!clang::isa<clang::ParmVarDecl>(decl)) {
     StrCat(ConvertVarDefaultInit(decl));
   }
@@ -1050,7 +1046,7 @@ void Converter::EmitHoistedInArmAssignment(clang::VarDecl *decl) {
   ScopedValue constant(constant_evaluated_,
                        HasConstantEvaluatedInit(ctx_, decl));
   ConvertFullExpression(
-      [&] { ConvertVarInit(decl->getType(), decl->getInit()); });
+      [&] { ConvertInitializer(decl->getType(), decl->getInit()); });
   StrCat(token::kSemiColon);
 }
 
@@ -1980,13 +1976,7 @@ bool Converter::VisitReturnStmt(clang::ReturnStmt *stmt) {
   if (!return_type->isVoidType()) {
     HoistMaterializedTempBindings hoist_temps(*this);
     StrCat(keyword::kReturn);
-    bool bind = IsReferenceToObject(return_type);
-    if (bind) {
-      StrCat(GetReferenceMarker(return_type->isRValueReferenceType()),
-             "::bind");
-    }
-    PushParen paren(*this, bind);
-    ConvertVarInit(return_type, stmt->getRetValue());
+    ConvertInitializer(return_type, stmt->getRetValue());
   } else {
     Convert(stmt->getRetValue());
     StrCat(token::kSemiColon, keyword::kReturn, token::kSemiColon);
@@ -2004,11 +1994,7 @@ void Converter::InitializeReturnSlot(clang::QualType type, clang::Expr *value) {
   StrCat(slot, ".write");
   {
     PushParen paren(*this);
-    if (type->isReferenceType()) {
-      StrCat(GetReferenceMarker(type->isRValueReferenceType()), "::bind");
-    }
-    PushParen bind(*this, type->isReferenceType());
-    ConvertVarInit(type, value);
+    ConvertInitializer(type, value);
   }
   StrCat(token::kSemiColon);
 }
@@ -2540,7 +2526,7 @@ void Converter::ConvertVAArgCall(clang::CallExpr *expr) {
 
 bool Converter::VisitCallExpr(clang::CallExpr *expr) {
   bool as_reference = isReference();
-  PushExprKind push(*this, ExprKind::RValue, as_reference);
+  PushExprKind push(*this, ExprKind::RValue, as_reference && !isAddrOf());
   if (BuildsInStorage(expr) && ConvertInBlockStorage(expr)) {
     return false;
   }
@@ -2850,9 +2836,18 @@ void Converter::EmitHoistedArgs(CallInfo &info) {
   for (auto &ca : info.args) {
     switch (ca.kind) {
     case Kind::Hoisted:
-      StrCat(
-          std::format("let {}: {} =", ca.param_name, ToString(ca.param_type)));
-      ConvertParamTy(ca.param_type, ca.expr);
+      StrCat(std::format(
+          "let {}{}: {} =",
+          IsReferenceToObject(ca.param_type) &&
+                  !ca.param_type->getPointeeType().isConstQualified()
+              ? "mut "
+              : "",
+          ca.param_name, ToString(ca.param_type)));
+      if (IsReferenceToObject(ca.param_type)) {
+        ConvertInitializer(ca.param_type, ca.expr);
+      } else {
+        ConvertParamTy(ca.param_type, ca.expr);
+      }
       StrCat(';');
       break;
     case Kind::Materialized: {
@@ -2909,7 +2904,9 @@ void Converter::EmitArgList(const CallInfo &info) {
 
   for (unsigned i = 0; i < info.args.size(); i++) {
     const auto &ca = info.args[i];
-    bool bind = IsReferenceToObject(ca.param_type);
+    // A hoisted argument is the reference, and so is an inline one.
+    bool reference = IsReferenceToObject(ca.param_type);
+    bool bind = reference && ca.kind == Kind::Materialized;
     if (bind) {
       StrCat(GetReferenceMarker(ca.param_type->isRValueReferenceType()),
              "::bind");
@@ -2929,8 +2926,13 @@ void Converter::EmitArgList(const CallInfo &info) {
         }
         break;
       case Kind::Inline: {
-        StrCat(ConvertArg(info.expr,
-                          [&] { ConvertParamTy(ca.param_type, ca.expr); }));
+        StrCat(ConvertArg(info.expr, [&] {
+          if (reference) {
+            ConvertInitializer(ca.param_type, ca.expr);
+          } else {
+            ConvertParamTy(ca.param_type, ca.expr);
+          }
+        }));
 
         if (info.is_libc_passthrough) {
           StrCat(
@@ -3506,9 +3508,11 @@ bool Converter::VisitImplicitCastExpr(clang::ImplicitCastExpr *expr) {
   }
   case clang::CastKind::CK_ConstructorConversion:
   case clang::CastKind::CK_DerivedToBase:
-  case clang::CastKind::CK_UncheckedDerivedToBase:
+  case clang::CastKind::CK_UncheckedDerivedToBase: {
+    PushExprKind push(*this, ExprKind::AddrOf, isReference());
     Convert(sub_expr);
     break;
+  }
   case clang::CastKind::CK_IntegralToBoolean:
   case clang::CastKind::CK_FloatingToBoolean:
     ConvertIntegralToBooleanCast(expr);
@@ -4402,13 +4406,25 @@ std::string Converter::ConvertDeclRef(clang::Expr *expr,
     return name;
   }
 
+  auto name = GetNamedDeclAsString(decl);
   if (auto *var = clang::dyn_cast<clang::VarDecl>(decl);
       var && IsGlobalVar(var) && LazyStaticInit()) {
-    return std::format("(*std::cell::LazyCell::force_mut(&mut *&raw mut {}))",
-                       GetNamedDeclAsString(decl));
+    name = std::format("(*std::cell::LazyCell::force_mut(&mut *&raw mut {}))",
+                       name);
   }
+  // The address of the object that a reference refers to is the pointer that
+  // the reference holds, and the object is accessed through the reference.
+  if (auto type = GetDeclRefType(curr_function_, expr, decl);
+      isAddrOf() && !isReference() && IsReferenceToObject(type)) {
+    return GetReferredObjectName(decl, name, type);
+  }
+  return name;
+}
 
-  return GetNamedDeclAsString(decl);
+std::string Converter::GetReferredObjectName(const clang::ValueDecl *,
+                                             std::string_view name,
+                                             clang::QualType type) {
+  return GetReferredObjectPointer(name, type);
 }
 
 bool Converter::VisitDeclRefExpr(clang::DeclRefExpr *expr) {
@@ -4637,6 +4653,12 @@ bool Converter::VisitMemberExpr(clang::MemberExpr *expr) {
       }
       str = std::format("(*(&raw const {}).cast_mut())", str);
     }
+  }
+
+  if (auto *field = clang::dyn_cast<clang::FieldDecl>(member);
+      field && isAddrOf() && !isReference() &&
+      IsReferenceToObject(field->getType())) {
+    str = GetReferredObjectPointer(str, field->getType());
   }
 
   if (isAddrOf()) {
@@ -5280,15 +5302,9 @@ void Converter::ConvertCXXConstructExprArgs(clang::CXXConstructExpr *expr) {
         StrCat(std::format("{}::bind({})", GetParameterObjectMarker(),
                            CreateTemporary(arg, type).Expression()));
       } else {
-        ConvertVarInit(type, arg);
+        ConvertInitializer(type, arg);
       }
     });
-    if (auto type = ctor->getParamDecl(i)->getType();
-        IsReferenceToObject(type)) {
-      converted = std::format("{}::bind({})",
-                              GetReferenceMarker(type->isRValueReferenceType()),
-                              converted);
-    }
     args += std::format("{}{}", i ? ", " : "", converted);
   }
   if (in_place_.object_tail && hoist_temps.empty() &&
@@ -5362,7 +5378,7 @@ void Converter::BuildOrWriteIntoStorage(clang::QualType type, clang::Expr *expr,
 
 void Converter::ConvertStoredValue(clang::QualType type, clang::Expr *expr) {
   PushExprKind push(*this, ExprKind::RValue);
-  ConvertVarInit(type, expr);
+  ConvertInitializer(type, expr);
 }
 
 void Converter::ConvertInitListIntoStorage(const clang::InitListExpr *list,
@@ -5800,7 +5816,7 @@ void Converter::ConvertLambdaCapture(const clang::FieldDecl *field,
   StrCat(keyword::kLet, GetNamedDeclAsString(field), token::kColon);
   Convert(field->getType());
   StrCat(token::kAssign);
-  ConvertVarInit(field->getType(), init);
+  ConvertInitializer(field->getType(), init);
   StrCat(token::kSemiColon);
 }
 
@@ -6186,6 +6202,39 @@ std::string Converter::GetUnsafeTypeAsString(clang::QualType qual_type) const {
   return std::string(Trim(type_as_string));
 }
 
+void Converter::ConvertInitializer(clang::QualType type, clang::Expr *expr) {
+  if (!IsReferenceToObject(type)) {
+    ConvertVarInit(type, expr);
+    return;
+  }
+  std::string object;
+  {
+    Buffer buf(*this);
+    ConvertVarInit(type, expr);
+    object = std::move(buf).str();
+  }
+  StrCat(BindReference(type, expr, std::move(object)));
+}
+
+bool Converter::BindsToReference(clang::QualType type,
+                                 const clang::Expr *init) const {
+  return IsReferenceToObject(type) && IsReferenceType(init) &&
+         !clang::isa<clang::ExplicitCastExpr>(init->IgnoreParenImpCasts());
+}
+
+std::string Converter::BindReference(clang::QualType type,
+                                     const clang::Expr *init,
+                                     std::string object) {
+  if (!IsReferenceType(init)) {
+    return std::format("<{}>::bind({})", GetReferenceMarkerAsString(type),
+                       object);
+  }
+  bool is_const = type->getPointeeType().isConstQualified();
+  return std::format("({}).bind_{}{}()", object,
+                     type->isRValueReferenceType() ? "rvalue" : "lvalue",
+                     is_const ? "_const" : "");
+}
+
 void Converter::ConvertVarInit(clang::QualType qual_type, clang::Expr *expr) {
   // The temporaries of the initializer of a reference end after the
   // reference is made to the object, which outlives them.
@@ -6230,11 +6279,13 @@ void Converter::ConvertVarInit(clang::QualType qual_type, clang::Expr *expr) {
       StrCat(keyword_mut_);
     }
   }
-  PushExprKind push(*this,
-                    IsReferenceType(expr) || qual_type->isFunctionPointerType()
-                        ? ExprKind::AddrOf
-                    : qual_type->isReferenceType() ? ExprKind::LValue
-                                                   : ExprKind::FreshRValue);
+  // A reference binds to a reference as is, and to the pointer to an object.
+  PushExprKind push(
+      *this, BindsToReference(qual_type, expr) ? ExprKind::Binding
+             : IsReferenceType(expr) || qual_type->isFunctionPointerType()
+                 ? ExprKind::AddrOf
+             : qual_type->isReferenceType() ? ExprKind::LValue
+                                            : ExprKind::FreshRValue);
   ScopedPush init_type(curr_init_type_, qual_type);
   Convert(expr, qual_type);
 }
@@ -6379,14 +6430,6 @@ void Converter::ConvertFunctionParameters(clang::FunctionDecl *decl) {
 }
 
 void Converter::EmitFunctionPreamble(clang::FunctionDecl *decl) {
-  for (auto *param : DefinitionParameters(decl)) {
-    if (UsesReturnSlot(param->getType())) {
-      auto name = GetNamedDeclAsString(param);
-      StrCat(std::format(
-          "let {} = {};", name,
-          GetReferredObjectPointer(name, GetConvertedVarType(param))));
-    }
-  }
   if (auto *method = clang::dyn_cast<clang::CXXMethodDecl>(decl);
       method && TakesReferenceReceiver(method)) {
     clang::QualType object = ctx_.getCanonicalTagType(method->getParent());
@@ -6396,15 +6439,6 @@ void Converter::EmitFunctionPreamble(clang::FunctionDecl *decl) {
     StrCat(std::format(
         "let this = {};",
         GetReferredObjectPointer("this", ctx_.getLValueReferenceType(object))));
-  }
-  for (auto *param : DefinitionParameters(decl)) {
-    auto type = param->getType();
-    if (!IsReferenceToObject(type)) {
-      continue;
-    }
-    auto name = GetNamedDeclAsString(param);
-    StrCat(std::format("let {} = {};", name,
-                       GetReferredObjectPointer(name, type)));
   }
 }
 
@@ -6418,11 +6452,6 @@ void Converter::ConvertParamList(llvm::ArrayRef<clang::ParmVarDecl *> params,
                                  bool is_variadic) {
   ScopedValue in_formals(in_function_formals_, true);
   for (auto *param : params) {
-    if (IsReferenceToObject(param->getType())) {
-      StrCat(std::format("{}: {},", GetNamedDeclAsString(param),
-                         GetReferenceMarkerAsString(param->getType())));
-      continue;
-    }
     ConvertVarDeclSkipInit(param);
     StrCat(token::kComma);
   }
@@ -6642,7 +6671,7 @@ Converter::GetTrueTypeTraits(const clang::RecordDecl *decl) {
 void Converter::ConvertFieldInit(const clang::FieldDecl *field,
                                  clang::Expr *init) {
   if (init) {
-    ConvertVarInit(field->getType(), init);
+    ConvertInitializer(field->getType(), init);
   } else {
     StrCat(GetDefaultAsString(field->getType()));
   }
@@ -7127,6 +7156,10 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
         PushExprKind push(*this, ExprKind::AddrOf);
         ptr = ConvertPointeeCast(std::move(ptr), arg, var_type);
       }
+      // The variable is a reference to the object.
+      if (IsReferenceToObject(var_type)) {
+        ptr = std::format("<{}>::bind({})", ToString(var_type), ptr);
+      }
       values.push_back(std::move(ptr));
     }
 
@@ -7448,13 +7481,9 @@ std::string Converter::ConvertForwardedArgs(
         StrCat(ConvertPointerReceiver(
             all_args[i], GetRequirementArgAsString(type), std::nullopt));
       } else {
-        ConvertVarInit(type, all_args[i]);
+        ConvertInitializer(type, all_args[i]);
       }
     });
-    if (IsReferenceToObject(type)) {
-      arg =
-          std::format("<{}>::bind({})", GetReferenceMarkerAsString(type), arg);
-    }
     tuple += arg + ',';
   }
   return tuple + GetOverloadTag(*impl) + ')';
@@ -7501,7 +7530,8 @@ bool Converter::isXValue() const {
 bool Converter::isAddrOf() const {
   return !curr_expr_kind_.empty() &&
          (curr_expr_kind_.back() == ExprKind::AddrOf ||
-          curr_expr_kind_.back() == ExprKind::Object);
+          curr_expr_kind_.back() == ExprKind::Object ||
+          curr_expr_kind_.back() == ExprKind::Binding);
 }
 
 bool Converter::isObject() const {
@@ -7518,7 +7548,8 @@ bool Converter::isCallee() const {
 
 bool Converter::isReference() const {
   return !curr_expr_kind_.empty() &&
-         curr_expr_kind_.back() == ExprKind::Reference;
+         (curr_expr_kind_.back() == ExprKind::Reference ||
+          curr_expr_kind_.back() == ExprKind::Binding);
 }
 
 bool Converter::ShouldReplaceWithMappedBody(
@@ -7548,8 +7579,8 @@ Converter::PushExprKind::PushExprKind(Converter &c, ExprKind k, bool enabled,
 
   // In the order of ExprKind.
   static constexpr const char *kNames[] = {
-      "AddrOf",    "Callee", "FreshRValue", "LValue", "Object",
-      "Reference", "RValue", "Void",        "XValue",
+      "AddrOf", "Binding",   "Callee", "FreshRValue", "LValue",
+      "Object", "Reference", "RValue", "Void",        "XValue",
   };
   log() << "PushExprKind " << file << ':' << line << " [";
   for (auto kind : c.curr_expr_kind_) {

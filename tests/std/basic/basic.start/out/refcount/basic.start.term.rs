@@ -93,7 +93,7 @@ thread_local!(
     };
 );
 pub fn local_static_during_global_init_4() -> LvalueRef<Const<Tracker>> {
-    return LvalueRef::bind(during_init_5.with(|v| v.as_pointer()));
+    return <LvalueRef<Const<Tracker>>>::bind(during_init_5.with(|v| v.as_pointer()));
 }
 thread_local!(
     pub static before_6: Value<Tracker> = {

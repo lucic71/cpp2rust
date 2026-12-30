@@ -10,9 +10,8 @@ use std::rc::Rc;
 pub unsafe fn bar_0() -> i32 {
     return 1;
 }
-pub unsafe fn foo_1(x: LvalueRef<i32>) -> LvalueRef<i32> {
-    let x = (x.as_ptr() as *mut i32);
-    return LvalueRef::bind(x);
+pub unsafe fn foo_1(mut x: LvalueRef<i32>) -> LvalueRef<i32> {
+    return (x).bind_lvalue();
 }
 pub fn main() {
     unsafe {
@@ -22,11 +21,12 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     let mut x: i32 = 5;
-    let mut y: i32 = (foo_1(LvalueRef::bind(&mut x)).read());
-    let z: *mut i32 = ((foo_1(LvalueRef::bind(&mut x))).as_ptr() as *mut i32);
+    let mut y: i32 = (foo_1(<LvalueRef<i32>>::bind(&mut x)).read());
+    let mut z: LvalueRef<i32> = (foo_1(<LvalueRef<i32>>::bind(&mut x))).bind_lvalue();
     assert!(
-        (((((foo_1(LvalueRef::bind(&mut x),).read()) + (foo_1(LvalueRef::bind(&mut y),).read()))
-            + (foo_1(LvalueRef::bind(z),).read()))
+        (((((foo_1(<LvalueRef<i32>>::bind(&mut x),).read())
+            + (foo_1(<LvalueRef<i32>>::bind(&mut y),).read()))
+            + (foo_1((z).bind_lvalue(),).read()))
             + (bar_0()))
             == (16))
     );

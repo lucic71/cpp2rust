@@ -25,8 +25,7 @@ pub struct Outer {
     pub inner: Option<Box<Inner>>,
 }
 impl Outer {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
-        let _a0 = (_a0.as_ptr() as *mut Outer);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         (&raw mut (*this).inner).write((*(&mut (*_a0).inner).bind_rvalue().as_ptr()).take());
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -107,12 +106,11 @@ unsafe fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for Outer {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+    unsafe fn construct_from(mut p: *mut Self, __args: (RvalueRef<Self>,)) {
+        let (mut args,) = __args;
         &({
             let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            Outer::constructor_3(__p, RvalueRef::bind(args));
+            Outer::constructor_3(__p, (args.as_ptr() as *mut Self).bind_rvalue());
             __p
         });
     }

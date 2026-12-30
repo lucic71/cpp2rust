@@ -18,32 +18,26 @@ pub struct S {
 impl S {
     pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
     }
     pub fn operator_ne(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } != { o.with(|__s| __s.v) });
     }
     pub fn operator_lt_3(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) });
     }
     pub fn operator_gt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } > { o.with(|__s| __s.v) });
     }
     pub fn operator_le(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } <= { o.with(|__s| __s.v) });
     }
     pub fn operator_ge(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.v) } >= { o.with(|__s| __s.v) });
     }
     pub fn operator_lt_7(this: LvalueRef<Const<Self>>, mut o: i32) -> bool {
@@ -63,7 +57,7 @@ fn main_0() -> i32 {
         ({
             S::operator_eq(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(c.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(c.as_pointer()),
             )
         })
     );
@@ -71,7 +65,7 @@ fn main_0() -> i32 {
         ({
             S::operator_ne(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(b.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(b.as_pointer()),
             )
         })
     );
@@ -79,7 +73,7 @@ fn main_0() -> i32 {
         ({
             S::operator_lt_3(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(b.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(b.as_pointer()),
             )
         })
     );
@@ -87,7 +81,7 @@ fn main_0() -> i32 {
         ({
             S::operator_gt(
                 LvalueRef::bind(b.as_pointer()),
-                LvalueRef::bind(a.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(a.as_pointer()),
             )
         })
     );
@@ -95,7 +89,7 @@ fn main_0() -> i32 {
         ({
             S::operator_le(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(c.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(c.as_pointer()),
             )
         })
     );
@@ -103,7 +97,7 @@ fn main_0() -> i32 {
         ({
             S::operator_ge(
                 LvalueRef::bind(a.as_pointer()),
-                LvalueRef::bind(c.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(c.as_pointer()),
             )
         })
     );
@@ -111,7 +105,7 @@ fn main_0() -> i32 {
         (!({
             S::operator_lt_3(
                 LvalueRef::bind(b.as_pointer()),
-                LvalueRef::bind(a.as_pointer()),
+                <LvalueRef<Const<S>>>::bind(a.as_pointer()),
             )
         }))
     );

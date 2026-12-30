@@ -7,7 +7,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn take_0(p: RvalueRef<Ptr<i8>>) -> i8 {
-    let p = p.as_pointer();
     elem!((p.read()), 0).write(9_i8);
     let mut c: i8 = (elem!((p.read()), 0).read());
     (p.read()).delete();

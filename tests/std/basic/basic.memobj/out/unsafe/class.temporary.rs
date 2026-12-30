@@ -106,16 +106,12 @@ pub unsafe fn operator_lt_5(
     left: LvalueRef<Const<Tracked>>,
     right: LvalueRef<Const<Tracked>>,
 ) -> bool {
-    let left = (left.as_ptr() as *const Tracked);
-    let right = (right.as_ptr() as *const Tracked);
     return (((*left).id) < ((*right).id));
 }
 pub unsafe fn operator_add_6(
     left: LvalueRef<Const<Tracked>>,
     right: LvalueRef<Const<Tracked>>,
 ) -> i32 {
-    let left = (left.as_ptr() as *const Tracked);
-    let right = (right.as_ptr() as *const Tracked);
     return (((*left).id) + ((*right).id));
 }
 pub unsafe fn make_7(__return: *mut Tracked, mut id: i32) {
@@ -134,20 +130,16 @@ pub unsafe fn make_nested_9(__return: *mut Nested, mut id: i32) {
     return;
 }
 pub unsafe fn plain_id_of_10(plain: LvalueRef<Const<Plain>>) -> i32 {
-    let plain = (plain.as_ptr() as *const Plain);
     return (*plain).id;
 }
 pub unsafe fn id_of_11(tracked: LvalueRef<Const<Tracked>>) -> i32 {
-    let tracked = (tracked.as_ptr() as *const Tracked);
     return (*tracked).id;
 }
 pub unsafe fn identity_12(tracked: LvalueRef<Const<Tracked>>) -> LvalueRef<Const<Tracked>> {
-    let tracked = (tracked.as_ptr() as *const Tracked);
-    return LvalueRef::bind(tracked);
+    return (tracked).bind_lvalue_const();
 }
 pub unsafe fn same_13(value: LvalueRef<Const<i32>>) -> LvalueRef<Const<i32>> {
-    let value = (value.as_ptr() as *const i32);
-    return LvalueRef::bind(value);
+    return (value).bind_lvalue_const();
 }
 pub unsafe fn test_14() {
     reset_3();
@@ -286,17 +278,21 @@ pub unsafe fn test_16() {
                 == (3)))
     );
 }
-pub unsafe fn sum_of_17(list: ParameterObject<CxxInitializerList<Tracked>>) -> i32 {
-    let list = (list.as_ptr() as *mut CxxInitializerList<Tracked>);
+pub unsafe fn sum_of_17(mut list: ParameterObject<CxxInitializerList<Tracked>>) -> i32 {
     let mut sum: i32 = 0;
     {
-        let mut __begin1: *const Tracked = CxxInitializerList::begin((list).bind_lvalue_const());
-        let mut __end1: *const Tracked = CxxInitializerList::end((list).bind_lvalue_const());
+        let mut __begin1: *const Tracked = CxxInitializerList::begin(
+            (list.as_ptr() as *mut CxxInitializerList<Tracked>).bind_lvalue_const(),
+        );
+        let mut __end1: *const Tracked = CxxInitializerList::end(
+            (list.as_ptr() as *mut CxxInitializerList<Tracked>).bind_lvalue_const(),
+        );
         'loop_: for _ in Iterator::new(
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let tracked: *const Tracked = &(*__begin1);
+            let tracked: LvalueRef<Const<Tracked>> =
+                <LvalueRef<Const<Tracked>>>::bind(&(*__begin1));
             sum += (*tracked).id;
         }
     }
@@ -393,8 +389,7 @@ pub unsafe fn test_20() {
                 == (5)))
     );
 }
-pub unsafe fn by_value_21(tracked: ParameterObject<Tracked>) -> i32 {
-    let tracked = (tracked.as_ptr() as *mut Tracked);
+pub unsafe fn by_value_21(mut tracked: ParameterObject<Tracked>) -> i32 {
     return (*tracked).id;
 }
 pub unsafe fn test_22() {
@@ -451,9 +446,8 @@ impl p4_pointer_into_argument_temporary_Text {
     }
     pub unsafe fn constructor_4(
         this: *mut Self,
-        _a0: RvalueRef<p4_pointer_into_argument_temporary_Text>,
+        mut _a0: RvalueRef<p4_pointer_into_argument_temporary_Text>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p4_pointer_into_argument_temporary_Text);
         Constructor::construct(
             (&raw mut (*this).chars),
             ((&mut (*_a0).chars).bind_rvalue(),),
@@ -463,7 +457,6 @@ impl p4_pointer_into_argument_temporary_Text {
 pub unsafe fn data_of_23(
     text: LvalueRef<Const<p4_pointer_into_argument_temporary_Text>>,
 ) -> *const libc::c_char {
-    let text = (text.as_ptr() as *const p4_pointer_into_argument_temporary_Text);
     return p4_pointer_into_argument_temporary_Text::data(LvalueRef::bind(&raw const (*text)));
 }
 pub unsafe fn make_24(__return: *mut p4_pointer_into_argument_temporary_Text) {
@@ -536,7 +529,6 @@ impl Destructible for p4_pointer_into_conditional_temporary_Text {
 pub unsafe fn data_of_27(
     text: LvalueRef<Const<p4_pointer_into_conditional_temporary_Text>>,
 ) -> *const libc::c_char {
-    let text = (text.as_ptr() as *const p4_pointer_into_conditional_temporary_Text);
     return p4_pointer_into_conditional_temporary_Text::data(LvalueRef::bind(&raw const (*text)));
 }
 pub unsafe fn make_28(
@@ -731,7 +723,6 @@ pub unsafe fn test_38() {
     assert!(((count_4()) == (1)));
 }
 pub unsafe fn seen_by_39(tracked: LvalueRef<Const<Tracked>>) -> i32 {
-    let tracked = (tracked.as_ptr() as *const Tracked);
     return count_4();
 }
 pub unsafe fn test_40() {
@@ -929,7 +920,6 @@ pub struct p4_array_initializer_default_arguments_Element {
 }
 impl p4_array_initializer_default_arguments_Element {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).seen).write(count_4());
     }
 }
@@ -943,14 +933,14 @@ pub unsafe fn test_46() {
         {
             p4_array_initializer_default_arguments_Element::constructor_1(
                 &raw mut (*&raw mut elements)[0],
-                LvalueRef::bind(temporary!(
+                <LvalueRef<Const<Tracked>>>::bind(temporary!(
                     __tmp_48,
                     Tracked::constructor_1(&raw mut __tmp_48, 1)
                 )),
             );
             p4_array_initializer_default_arguments_Element::constructor_1(
                 &raw mut (*&raw mut elements)[1],
-                LvalueRef::bind(temporary!(
+                <LvalueRef<Const<Tracked>>>::bind(temporary!(
                     __tmp_49,
                     Tracked::constructor_1(&raw mut __tmp_49, 1)
                 )),
@@ -973,7 +963,6 @@ pub struct p4_constructor_argument_Wrapper {
 }
 impl p4_constructor_argument_Wrapper {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).id).write((*tracked).id);
         (&raw mut (*this).seen).write(count_4());
     }
@@ -984,7 +973,7 @@ pub unsafe fn test_47() {
         temporary!(__tmp_50: Tracked = ZeroInitialization::zero_init());
         p4_constructor_argument_Wrapper::constructor_1(
             direct,
-            LvalueRef::bind(temporary!(
+            <LvalueRef<Const<Tracked>>>::bind(temporary!(
                 __tmp_50,
                 Tracked::constructor_1(&raw mut __tmp_50, 1)
             )),
@@ -995,7 +984,7 @@ pub unsafe fn test_47() {
         temporary!(__tmp_51: Tracked = ZeroInitialization::zero_init());
         p4_constructor_argument_Wrapper::constructor_1(
             copied,
-            LvalueRef::bind(temporary!(
+            <LvalueRef<Const<Tracked>>>::bind(temporary!(
                 __tmp_51,
                 Tracked::constructor_1(&raw mut __tmp_51, 2)
             )),
@@ -1026,7 +1015,6 @@ pub unsafe fn test_49() {
         FnPtr::<fn(LvalueRef<Const<Tracked>>) -> i32>::new(
             |tracked: LvalueRef<Const<Tracked>>| -> i32 {
                 unsafe {
-                    let tracked = (tracked.as_ptr() as *const Tracked);
                     return (*tracked).id;
                 }
             },
@@ -1062,12 +1050,22 @@ pub unsafe fn test_50() {
         temporary!(__tmp_57: Tracked = ZeroInitialization::zero_init());
         temporary!(__tmp_59: Tracked = ZeroInitialization::zero_init());
         (((*((match (
-            (temporary!(__tmp_57, Tracked::constructor_1(&raw mut __tmp_57, 1)) as *const Tracked),
-            (temporary!(__tmp_59, Tracked::constructor_1(&raw mut __tmp_59, 2)) as *const Tracked),
+            <LvalueRef<Const<Tracked>>>::bind(
+                (temporary!(__tmp_57, Tracked::constructor_1(&raw mut __tmp_57, 1))
+                    as *const Tracked),
+            ),
+            <LvalueRef<Const<Tracked>>>::bind(
+                (temporary!(__tmp_59, Tracked::constructor_1(&raw mut __tmp_59, 2))
+                    as *const Tracked),
+            ),
         ) {
             (__tmp_56, __tmp_58) => {
-                let __a = (__tmp_56).bind_lvalue_const().as_const_ptr();
-                let __b = (__tmp_58).bind_lvalue_const().as_const_ptr();
+                let __a = (__tmp_56.as_ptr() as *const Tracked)
+                    .bind_lvalue_const()
+                    .as_const_ptr();
+                let __b = (__tmp_58.as_ptr() as *const Tracked)
+                    .bind_lvalue_const()
+                    .as_const_ptr();
                 if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
                     __b.bind_lvalue_const()
                 } else {
@@ -1188,7 +1186,6 @@ pub struct p4_member_function_and_pointer_arguments_Receiver {
 impl p4_member_function_and_pointer_arguments_Receiver {
     pub unsafe fn id_of(this: LvalueRef<Const<Self>>, tracked: LvalueRef<Const<Tracked>>) -> i32 {
         let this = (this.as_ptr() as *const p4_member_function_and_pointer_arguments_Receiver);
-        let tracked = (tracked.as_ptr() as *const Tracked);
         return (*tracked).id;
     }
 }
@@ -1230,7 +1227,6 @@ pub struct p4_new_expression_argument_Wrapper {
 }
 impl p4_new_expression_argument_Wrapper {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).seen).write(count_4());
     }
 }
@@ -1243,7 +1239,7 @@ pub unsafe fn test_54() {
             temporary!(__tmp_67: Tracked = ZeroInitialization::zero_init());
             p4_new_expression_argument_Wrapper::constructor_1(
                 __p,
-                LvalueRef::bind(temporary!(
+                <LvalueRef<Const<Tracked>>>::bind(temporary!(
                     __tmp_67,
                     Tracked::constructor_1(&raw mut __tmp_67, 1)
                 )),
@@ -1373,7 +1369,6 @@ pub struct p4_return_order_Snapshot {
 }
 impl p4_return_order_Snapshot {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).seen).write(count_4());
     }
 }
@@ -1385,7 +1380,7 @@ pub unsafe fn build_63() -> p4_return_order_Snapshot {
             let mut __v: p4_return_order_Snapshot = ZeroInitialization::zero_init();
             p4_return_order_Snapshot::constructor_1(
                 &raw mut __v,
-                LvalueRef::bind(temporary!(
+                <LvalueRef<Const<Tracked>>>::bind(temporary!(
                     __tmp_75,
                     Tracked::constructor_1(&raw mut __tmp_75, 2)
                 )),
@@ -1490,7 +1485,6 @@ pub struct p5_default_argument_of_array_element_Element {
 }
 impl p5_default_argument_of_array_element_Element {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).seen).write(count_4());
     }
 }
@@ -1503,7 +1497,7 @@ pub unsafe fn test_67() {
         for __tmp_79 in 0..2 {
             p5_default_argument_of_array_element_Element::constructor_1(
                 &raw mut (*&raw mut elements)[__tmp_79],
-                LvalueRef::bind(temporary!(
+                <LvalueRef<Const<Tracked>>>::bind(temporary!(
                     __tmp_80,
                     Tracked::constructor_1(&raw mut __tmp_80, 1)
                 )),
@@ -1525,7 +1519,6 @@ pub struct p5_default_argument_of_new_array_Element {
 }
 impl p5_default_argument_of_new_array_Element {
     pub unsafe fn constructor_1(this: *mut Self, tracked: LvalueRef<Const<Tracked>>) {
-        let tracked = (tracked.as_ptr() as *const Tracked);
         (&raw mut (*this).seen).write(count_4());
     }
 }
@@ -1543,7 +1536,7 @@ pub unsafe fn test_68() {
                 temporary!(__tmp_81: Tracked = ZeroInitialization::zero_init());
                 p5_default_argument_of_new_array_Element::constructor_1(
                     &raw mut __p[__i],
-                    LvalueRef::bind(temporary!(
+                    <LvalueRef<Const<Tracked>>>::bind(temporary!(
                         __tmp_81,
                         Tracked::constructor_1(&raw mut __tmp_81, 1)
                     )),
@@ -1573,8 +1566,10 @@ pub unsafe fn test_69() {
     reset_3();
     {
         temporary!(__tmp_82: Tracked = ZeroInitialization::zero_init());
-        let bound: *const Tracked =
-            temporary!(__tmp_82, Tracked::constructor_1(&raw mut __tmp_82, 1));
+        let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_82,
+            Tracked::constructor_1(&raw mut __tmp_82, 1)
+        ));
         assert!((((count_4()) == (0)) && (((*bound).id) == (1))));
     }
     assert!(
@@ -1587,17 +1582,21 @@ pub unsafe fn test_70() {
     reset_3();
     {
         temporary!(__tmp_83: Tracked = ZeroInitialization::zero_init());
-        let constant: *const Tracked =
-            &(*(temporary!(__tmp_83, Tracked::constructor_1(&raw mut __tmp_83, 1))));
+        let constant: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_83, Tracked::constructor_1(&raw mut __tmp_83, 1)))),
+        );
         temporary!(__tmp_84: Tracked = ZeroInitialization::zero_init());
-        let dynamic: *const Tracked =
-            &(*(temporary!(__tmp_84, Tracked::constructor_1(&raw mut __tmp_84, 2))));
+        let dynamic: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_84, Tracked::constructor_1(&raw mut __tmp_84, 2)))),
+        );
         temporary!(__tmp_85: Tracked = ZeroInitialization::zero_init());
-        let reinterpreted: *const Tracked =
-            &(*(temporary!(__tmp_85, Tracked::constructor_1(&raw mut __tmp_85, 3))));
+        let reinterpreted: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_85, Tracked::constructor_1(&raw mut __tmp_85, 3)))),
+        );
         temporary!(__tmp_86: Tracked = ZeroInitialization::zero_init());
-        let explicit_conversion: *const Tracked =
-            &(*(temporary!(__tmp_86, Tracked::constructor_1(&raw mut __tmp_86, 4))));
+        let explicit_conversion: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_86, Tracked::constructor_1(&raw mut __tmp_86, 4)))),
+        );
         assert!(((count_4()) == (0)));
         assert!(((((*constant).id) == (1)) && (((*dynamic).id) == (2))));
         assert!(((((*reinterpreted).id) == (3)) && (((*explicit_conversion).id) == (4))));
@@ -1648,8 +1647,9 @@ pub unsafe fn test_72() {
         'loop_: while ((i) < (2)) {
             'for_body: {
                 temporary!(__tmp_88: Tracked = ZeroInitialization::zero_init());
-                let bound: *const Tracked =
-                    temporary!(__tmp_88, Tracked::constructor_1(&raw mut __tmp_88, i));
+                let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+                    temporary!(__tmp_88, Tracked::constructor_1(&raw mut __tmp_88, i)),
+                );
                 assert!((((count_4()) == (i)) && (((*bound).id) == (i))));
             }
             i.prefix_inc();
@@ -1659,7 +1659,10 @@ pub unsafe fn test_72() {
 }
 pub unsafe fn leave_early_73() -> i32 {
     temporary!(__tmp_89: Tracked = ZeroInitialization::zero_init());
-    let bound: *const Tracked = temporary!(__tmp_89, Tracked::constructor_1(&raw mut __tmp_89, 2));
+    let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+        __tmp_89,
+        Tracked::constructor_1(&raw mut __tmp_89, 2)
+    ));
     if (((*bound).id) == (2)) {
         return count_4();
     }
@@ -1671,8 +1674,9 @@ pub unsafe fn test_74() {
             reset_3();
             'loop_: while true {
                 temporary!(__tmp_90: Tracked = ZeroInitialization::zero_init());
-                let bound: *const Tracked =
-                    temporary!(__tmp_90, Tracked::constructor_1(&raw mut __tmp_90, 1));
+                let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+                    temporary!(__tmp_90, Tracked::constructor_1(&raw mut __tmp_90, 1)),
+                );
                 if (((*bound).id) == (1)) {
                     break;
                 };
@@ -1681,8 +1685,9 @@ pub unsafe fn test_74() {
             assert!((((leave_early_73()) == (1)) && ((count_4()) == (2))));
             {
                 temporary!(__tmp_91: Tracked = ZeroInitialization::zero_init());
-                let bound: *const Tracked =
-                    temporary!(__tmp_91, Tracked::constructor_1(&raw mut __tmp_91, 3));
+                let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+                    temporary!(__tmp_91, Tracked::constructor_1(&raw mut __tmp_91, 3)),
+                );
                 if (((*bound).id) == (3)) {
                     goto!('out);
                 }
@@ -1702,8 +1707,10 @@ pub unsafe fn test_75() {
     reset_3();
     {
         temporary!(__tmp_92: Tracked = ZeroInitialization::zero_init());
-        let bound: *const Tracked =
-            temporary!(__tmp_92, Tracked::constructor_1(&raw mut __tmp_92, 1));
+        let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_92,
+            Tracked::constructor_1(&raw mut __tmp_92, 1)
+        ));
         if (((*bound).id) == (1)) {
             assert!(((count_4()) == (0)));
         }
@@ -1722,7 +1729,7 @@ pub unsafe fn test_76() {
     reset_3();
     {
         temporary!(__tmp_93: Tracked = ZeroInitialization::zero_init());
-        let converted: *const Tracked = {
+        let converted: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind({
             temporary!(__tmp_94: Source = ZeroInitialization::zero_init());
             temporary!(
                 __tmp_93,
@@ -1731,7 +1738,7 @@ pub unsafe fn test_76() {
                     &raw mut __tmp_93,
                 )
             )
-        };
+        });
         assert!(
             ((((count_4()) == (1))
                 && (((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0))
@@ -1740,21 +1747,28 @@ pub unsafe fn test_76() {
                 && (((*converted).id) == (1)))
         );
         temporary!(__tmp_95: Tracked = ZeroInitialization::zero_init());
-        let constructed: *const Tracked =
-            temporary!(__tmp_95, Tracked::constructor_1(&raw mut __tmp_95, 2));
+        let constructed: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_95,
+            Tracked::constructor_1(&raw mut __tmp_95, 2)
+        ));
         temporary!(__tmp_96: Tracked = ZeroInitialization::zero_init());
-        let listed: *const Tracked =
-            temporary!(__tmp_96, Tracked::constructor_1(&raw mut __tmp_96, 3));
+        let listed: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_96,
+            Tracked::constructor_1(&raw mut __tmp_96, 3)
+        ));
         temporary!(__tmp_97: f64 = ZeroInitialization::zero_init());
-        let widened: *const f64 = temporary!(__tmp_97 = 4_f64);
+        let widened: LvalueRef<Const<f64>> =
+            <LvalueRef<Const<f64>>>::bind(temporary!(__tmp_97 = 4_f64));
         let mut narrow: i32 = 5;
         temporary!(__tmp_98: i64 = ZeroInitialization::zero_init());
-        let copied: *const i64 = temporary!(__tmp_98 = (narrow as i64));
+        let copied: LvalueRef<Const<i64>> =
+            <LvalueRef<Const<i64>>>::bind(temporary!(__tmp_98 = (narrow as i64)));
         narrow = 6;
         let mut bits: p6_1_converted_initializer_Bits =
             p6_1_converted_initializer_Bits { field: 7 };
         temporary!(__tmp_99: i32 = ZeroInitialization::zero_init());
-        let field: *const i32 = temporary!(__tmp_99 = bits.field);
+        let field: LvalueRef<Const<i32>> =
+            <LvalueRef<Const<i32>>>::bind(temporary!(__tmp_99 = bits.field));
         bits.field = 1;
         assert!(
             ((((count_4()) == (1)) && (((*constructed).id) == (2))) && (((*listed).id) == (3)))
@@ -1774,7 +1788,10 @@ pub unsafe fn test_77() {
     reset_3();
     {
         temporary!(__tmp_100: Tracked = ZeroInitialization::zero_init());
-        let __decomp_78: *const Tracked = temporary!(__tmp_100, make_7(&raw mut __tmp_100, 1,));
+        let __decomp_78: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_100,
+            make_7(&raw mut __tmp_100, 1,)
+        ));
         object!(
             __decomp_79,
             (Tracked),
@@ -1796,8 +1813,9 @@ pub unsafe fn test_80() {
     reset_3();
     {
         temporary!(__tmp_101: Tracked = ZeroInitialization::zero_init());
-        let id: *const i32 =
-            &(*(temporary!(__tmp_101, Tracked::constructor_1(&raw mut __tmp_101, 1)))).id;
+        let id: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+            &(*(temporary!(__tmp_101, Tracked::constructor_1(&raw mut __tmp_101, 1)))).id,
+        );
         assert!((((count_4()) == (0)) && ((*id) == (1))));
     }
     assert!(
@@ -1810,37 +1828,48 @@ pub unsafe fn test_81(mut flag: bool) {
     reset_3();
     {
         temporary!(__tmp_102: Tracked = ZeroInitialization::zero_init());
-        let parenthesized: *const Tracked =
-            temporary!(__tmp_102, Tracked::constructor_1(&raw mut __tmp_102, 1));
+        let parenthesized: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            temporary!(__tmp_102, Tracked::constructor_1(&raw mut __tmp_102, 1)),
+        );
         temporary!(__tmp_103: [ Tracked ; 2] = ZeroInitialization::zero_init());
-        let element: *const Tracked = &(*(temporary!(__tmp_103, {
-            Tracked::constructor_1(&raw mut (*&raw mut __tmp_103)[0], 2);
-            Tracked::constructor_1(&raw mut (*&raw mut __tmp_103)[1], 3);
-        })))[(0) as usize];
+        let element: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_103, {
+                Tracked::constructor_1(&raw mut (*&raw mut __tmp_103)[0], 2);
+                Tracked::constructor_1(&raw mut (*&raw mut __tmp_103)[1], 3);
+            })))[(0) as usize],
+        );
         temporary!(__tmp_104: Tracked = ZeroInitialization::zero_init());
-        let member: *const i32 =
+        let member: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
             &(*(&mut (*(temporary!(__tmp_104, Tracked::constructor_1(&raw mut __tmp_104, 4))))
                 as *mut Tracked)
                 .wrapping_byte_offset(
                     (DataMemberPointer::from_offset(::std::mem::offset_of!(Tracked, id) as isize))
                         .offset(),
                 )
-                .cast::<i32>());
+                .cast::<i32>()),
+        );
         temporary!(__tmp_105: Tracked = ZeroInitialization::zero_init());
-        let cast: *const Tracked =
-            &(*(temporary!(__tmp_105, Tracked::constructor_1(&raw mut __tmp_105, 5))));
+        let cast: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(
+            &(*(temporary!(__tmp_105, Tracked::constructor_1(&raw mut __tmp_105, 5)))),
+        );
         temporary!(__tmp_106: Tracked = ZeroInitialization::zero_init());
         temporary!(__tmp_107: Tracked = ZeroInitialization::zero_init());
-        let chosen: *mut Tracked = &mut (*if flag {
-            (temporary!(__tmp_106, Tracked::constructor_1(&raw mut __tmp_106, 6)) as *mut Tracked)
-        } else {
-            (temporary!(__tmp_107, Tracked::constructor_1(&raw mut __tmp_107, 7)) as *mut Tracked)
-        });
+        let mut chosen: RvalueRef<Tracked> = <RvalueRef<Tracked>>::bind(
+            &mut (*if flag {
+                (temporary!(__tmp_106, Tracked::constructor_1(&raw mut __tmp_106, 6))
+                    as *mut Tracked)
+            } else {
+                (temporary!(__tmp_107, Tracked::constructor_1(&raw mut __tmp_107, 7))
+                    as *mut Tracked)
+            }),
+        );
         temporary!(__tmp_108: Tracked = ZeroInitialization::zero_init());
-        let last: *mut Tracked = &mut (*({
-            0;
-            temporary!(__tmp_108, Tracked::constructor_1(&raw mut __tmp_108, 8))
-        }));
+        let mut last: RvalueRef<Tracked> = <RvalueRef<Tracked>>::bind(
+            &mut (*({
+                0;
+                temporary!(__tmp_108, Tracked::constructor_1(&raw mut __tmp_108, 8))
+            })),
+        );
         assert!(((count_4()) == (0)));
         assert!(
             (((((*parenthesized).id) == (1)) && (((*element).id) == (2))) && ((*member) == (4)))
@@ -1870,18 +1899,22 @@ pub unsafe fn test_81(mut flag: bool) {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_recursive_extension_Holder {
-    pub tracked: *const Tracked,
+    pub tracked: LvalueRef<Const<Tracked>>,
 }
 pub unsafe fn test_82() {
     reset_3();
     {
         temporary!(__tmp_110: Tracked = ZeroInitialization::zero_init());
         temporary!(__tmp_109: p6_recursive_extension_Holder = ZeroInitialization::zero_init());
-        let holder: *const p6_recursive_extension_Holder = temporary!(
-            __tmp_109 = p6_recursive_extension_Holder {
-                tracked: temporary!(__tmp_110, Tracked::constructor_1(&raw mut __tmp_110, 1)),
-            }
-        );
+        let holder: LvalueRef<Const<p6_recursive_extension_Holder>> =
+            <LvalueRef<Const<p6_recursive_extension_Holder>>>::bind(temporary!(
+                __tmp_109 = p6_recursive_extension_Holder {
+                    tracked: <LvalueRef<Const<Tracked>>>::bind(temporary!(
+                        __tmp_110,
+                        Tracked::constructor_1(&raw mut __tmp_110, 1)
+                    )),
+                }
+            ));
         assert!((((count_4()) == (0)) && (((*(*holder).tracked).id) == (1))));
     }
     assert!(((count_4()) == (1)));
@@ -1906,8 +1939,7 @@ pub unsafe fn test_83() {
                 == (1)))
     );
 }
-pub unsafe fn take_84(tracked: RvalueRef<Tracked>) -> i32 {
-    let tracked = (tracked.as_ptr() as *mut Tracked);
+pub unsafe fn take_84(mut tracked: RvalueRef<Tracked>) -> i32 {
     return (*tracked).id;
 }
 pub unsafe fn test_85() {
@@ -1923,7 +1955,7 @@ pub unsafe fn test_85() {
     assert!(((alive) && ((count_4()) == (1))));
     {
         temporary!(__tmp_113: Tracked = ZeroInitialization::zero_init());
-        alive = ((take_84(RvalueRef::bind(
+        alive = ((take_84(<RvalueRef<Tracked>>::bind(
             &mut (*(temporary!(__tmp_113, Tracked::constructor_1(&raw mut __tmp_113, 2)))),
         ))) == (2))
             && ((count_4()) == (1))
@@ -1936,20 +1968,24 @@ pub unsafe fn test_85() {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_10_parenthesized_aggregate_Holder {
-    pub tracked: *const Tracked,
+    pub tracked: LvalueRef<Const<Tracked>>,
 }
 pub unsafe fn test_86() {
     reset_3();
     {
         temporary!(__tmp_114: p6_10_parenthesized_aggregate_Holder = ZeroInitialization::zero_init());
-        let holder: *const p6_10_parenthesized_aggregate_Holder = {
-            temporary!(__tmp_115: Tracked = ZeroInitialization::zero_init());
-            temporary!(
-                __tmp_114 = p6_10_parenthesized_aggregate_Holder {
-                    tracked: temporary!(__tmp_115, Tracked::constructor_1(&raw mut __tmp_115, 1)),
-                }
-            )
-        };
+        let holder: LvalueRef<Const<p6_10_parenthesized_aggregate_Holder>> =
+            <LvalueRef<Const<p6_10_parenthesized_aggregate_Holder>>>::bind({
+                temporary!(__tmp_115: Tracked = ZeroInitialization::zero_init());
+                temporary!(
+                    __tmp_114 = p6_10_parenthesized_aggregate_Holder {
+                        tracked: <LvalueRef<Const<Tracked>>>::bind(temporary!(
+                            __tmp_115,
+                            Tracked::constructor_1(&raw mut __tmp_115, 1)
+                        )),
+                    }
+                )
+            });
         assert!(((count_4()) == (1)));
     }
     assert!(((count_4()) == (1)));
@@ -1961,7 +1997,7 @@ pub unsafe fn test_86() {
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_12_new_initializer_Holder {
     pub id: i32,
-    pub tracked: *const Tracked,
+    pub tracked: LvalueRef<Const<Tracked>>,
 }
 pub unsafe fn test_87() {
     reset_3();
@@ -1969,7 +2005,10 @@ pub unsafe fn test_87() {
         temporary!(__tmp_116: Tracked = ZeroInitialization::zero_init());
         (Box::leak(Box::new(p6_12_new_initializer_Holder {
             id: 1,
-            tracked: temporary!(__tmp_116, Tracked::constructor_1(&raw mut __tmp_116, 2)),
+            tracked: <LvalueRef<Const<Tracked>>>::bind(temporary!(
+                __tmp_116,
+                Tracked::constructor_1(&raw mut __tmp_116, 2)
+            )),
         })) as *mut p6_12_new_initializer_Holder)
     };
     assert!((((count_4()) == (1)) && (((*holder).id) == (1))));
@@ -1995,7 +2034,7 @@ impl p7_range_initializer_Holder {
         this: LvalueRef<Const<Self>>,
     ) -> LvalueRef<Const<p7_range_initializer_Holder>> {
         let this = (this.as_ptr() as *const p7_range_initializer_Holder);
-        return LvalueRef::bind(&(*this));
+        return <LvalueRef<Const<p7_range_initializer_Holder>>>::bind(&(*this));
     }
 }
 pub unsafe fn test_88() {
@@ -2042,7 +2081,6 @@ pub struct p7_reference_argument_extended_Holder {
 pub unsafe fn values_in_89(
     holder: LvalueRef<Const<p7_reference_argument_extended_Holder>>,
 ) -> *const [i32; 2] {
-    let holder = (holder.as_ptr() as *const p7_reference_argument_extended_Holder);
     return &(*holder).values;
 }
 pub unsafe fn test_90() {
@@ -2076,26 +2114,31 @@ pub unsafe fn test_91() {
     {
         temporary!(__tmp_120: [ Tracked ; 2] = ZeroInitialization::zero_init());
         temporary!(__tmp_119: CxxInitializerList<Tracked> = ZeroInitialization::zero_init());
-        let __range1: *mut CxxInitializerList<Tracked> = temporary!(
-            __tmp_119 = CxxInitializerList::new(
-                (temporary!(__tmp_120, {
-                    Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[0], 1);
-                    Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[1], 2);
-                }))
-                .bind_lvalue_const()
-                .as_const_ptr()
-                .cast::<Tracked>(),
-                2
-            )
+        let mut __range1: RvalueRef<CxxInitializerList<Tracked>> =
+            <RvalueRef<CxxInitializerList<Tracked>>>::bind(temporary!(
+                __tmp_119 = CxxInitializerList::new(
+                    (temporary!(__tmp_120, {
+                        Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[0], 1);
+                        Tracked::constructor_1(&raw mut (*&raw mut __tmp_120)[1], 2);
+                    }))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
+                    .cast::<Tracked>(),
+                    2
+                )
+            ));
+        let mut __begin1: *const Tracked = CxxInitializerList::begin(
+            (__range1.as_ptr() as *mut CxxInitializerList<Tracked>).bind_lvalue_const(),
         );
-        let mut __begin1: *const Tracked =
-            CxxInitializerList::begin((__range1).bind_lvalue_const());
-        let mut __end1: *const Tracked = CxxInitializerList::end((__range1).bind_lvalue_const());
+        let mut __end1: *const Tracked = CxxInitializerList::end(
+            (__range1.as_ptr() as *mut CxxInitializerList<Tracked>).bind_lvalue_const(),
+        );
         'loop_: for _ in Iterator::new(
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let tracked: *const Tracked = &(*__begin1);
+            let tracked: LvalueRef<Const<Tracked>> =
+                <LvalueRef<Const<Tracked>>>::bind(&(*__begin1));
             assert!(((count_4()) == (0)));
             sum += (*tracked).id;
         }
@@ -2112,9 +2155,8 @@ pub struct p7_parameter_object_not_extended_Holder {
     pub tracked: Tracked,
 }
 pub unsafe fn values_of_92(
-    holder: ParameterObject<p7_parameter_object_not_extended_Holder>,
+    mut holder: ParameterObject<p7_parameter_object_not_extended_Holder>,
 ) -> *const [i32; 2] {
-    let holder = (holder.as_ptr() as *mut p7_parameter_object_not_extended_Holder);
     return &(*std::cell::LazyCell::force_mut(&mut *&raw mut values_93));
 }
 pub unsafe fn test_94() {
@@ -2201,8 +2243,10 @@ pub unsafe fn test_97() {
     {
         object!(first, Tracked::constructor_1(1));
         temporary!(__tmp_126: Tracked = ZeroInitialization::zero_init());
-        let bound: *const Tracked =
-            temporary!(__tmp_126, Tracked::constructor_1(&raw mut __tmp_126, 2));
+        let bound: LvalueRef<Const<Tracked>> = <LvalueRef<Const<Tracked>>>::bind(temporary!(
+            __tmp_126,
+            Tracked::constructor_1(&raw mut __tmp_126, 2)
+        ));
         object!(last, Tracked::constructor_1(3));
         assert!((((*bound).id) == (2)));
     }
@@ -2288,10 +2332,13 @@ static mut __tmp_127: std::cell::LazyCell<p8_extended_order_with_statics_Static>
             __static
         }
     });
-pub static mut bound_101: std::cell::LazyCell<*const p8_extended_order_with_statics_Static> =
-    std::cell::LazyCell::new(|| unsafe {
-        std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_127)
-    });
+pub static mut bound_101: std::cell::LazyCell<
+    LvalueRef<Const<p8_extended_order_with_statics_Static>>,
+> = std::cell::LazyCell::new(|| unsafe {
+    <LvalueRef<Const<p8_extended_order_with_statics_Static>>>::bind(std::cell::LazyCell::force_mut(
+        &mut *&raw mut __tmp_127,
+    ))
+});
 pub static mut last_102: std::cell::LazyCell<p8_extended_order_with_statics_Static> =
     std::cell::LazyCell::new(|| unsafe {
         {
@@ -2338,9 +2385,11 @@ static mut __tmp_128: std::cell::LazyCell<p8_extended_order_with_statics_Static>
             __static
         }
     });
-static mut local_104: std::cell::LazyCell<*const p8_extended_order_with_statics_Static> =
+static mut local_104: std::cell::LazyCell<LvalueRef<Const<p8_extended_order_with_statics_Static>>> =
     std::cell::LazyCell::new(|| unsafe {
-        std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_128)
+        <LvalueRef<Const<p8_extended_order_with_statics_Static>>>::bind(
+            std::cell::LazyCell::force_mut(&mut *&raw mut __tmp_128),
+        )
     });
 pub fn main() {
     unsafe {
@@ -2419,20 +2468,17 @@ unsafe fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Tracked {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(
             ({
-                let _left: *const Self = a;
-                operator_lt_5(LvalueRef::bind(_left), LvalueRef::bind(b))
+                let _left: LvalueRef<Const<Self>> = (a).bind_lvalue_const();
+                operator_lt_5(_left, (b).bind_lvalue_const())
             }),
         );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Tracked {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args).clone());
     }
 }

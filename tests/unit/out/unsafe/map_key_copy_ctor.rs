@@ -22,18 +22,15 @@ impl Key {
         (&raw mut (*this).k).write(k);
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<Key>>) {
-        let o = (o.as_ptr() as *const Key);
         (&raw mut (*this).k).write((*o).k);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)).prefix_inc();
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<Key>) {
-        let o = (o.as_ptr() as *mut Key);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<Key>) {
         (&raw mut (*this).k).write((*o).k);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)).prefix_inc();
     }
     pub unsafe fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Key>>) -> bool {
         let this = (this.as_ptr() as *const Key);
-        let o = (o.as_ptr() as *const Key);
         return (((*this).k) < ((*o).k));
     }
 }
@@ -330,9 +327,11 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let entry: *const CxxPair<Key, i32> =
-                &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut CxxPair<Key, i32>));
+            let entry: LvalueRef<Const<CxxPair<Key, i32>>> =
+                <LvalueRef<Const<CxxPair<Key, i32>>>>::bind(
+                    &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
+                        as *mut CxxPair<Key, i32>)),
+                );
             sum += (((*entry).first.k) * ((*entry).second));
         }
     }
@@ -353,26 +352,22 @@ unsafe fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = (a.as_ptr() as *const Self);
-        let b = (b.as_ptr() as *const Self);
         __return.write(Self::operator_lt(
             LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
+            (b).bind_lvalue_const(),
         ));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
-        Key::constructor_2(__return, LvalueRef::bind(args));
+        Key::constructor_2(__return, (args.as_ptr() as *const Self).bind_lvalue_const());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Key {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        Key::constructor_3(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        Key::constructor_3(__return, (args.as_ptr() as *mut Self).bind_rvalue());
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {

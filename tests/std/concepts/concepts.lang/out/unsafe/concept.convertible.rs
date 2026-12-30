@@ -135,14 +135,12 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<i32>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         p1_convertible_to_Meters::constructor_1(__return, (*args));
     }
 }
 impl ConversionFunction<i32> for p1_convertible_to_Ratio {
-    unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
-        let from = (from.as_ptr() as *mut Self);
+    unsafe fn convert(__return: *mut i32, mut from: RvalueRef<Self>) {
         __return.write(Self::to_i32(LvalueRef::bind(&(*from))));
     }
 }

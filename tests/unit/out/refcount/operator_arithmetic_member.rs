@@ -18,35 +18,30 @@ pub struct S {
 impl S {
     pub fn operator_add_1(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } + { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_sub_2(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } - { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_mul(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } * { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_div(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } / { o.with(|__s| __s.v) }),
         };
     }
     pub fn operator_rem(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return S {
             v: ({ this.with(|__s| __s.v) } % { o.with(|__s| __s.v) }),
         };
@@ -68,7 +63,7 @@ impl S {
         field!(this, v).with_mut(|__v| {
             __v.prefix_inc();
         });
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<S>>::bind((this).clone());
     }
     pub fn operator_post_inc_9(this: LvalueRef<Self>, mut _a0: i32) -> S {
         let this = this.as_pointer();
@@ -83,7 +78,7 @@ impl S {
         field!(this, v).with_mut(|__v| {
             __v.prefix_dec();
         });
-        return LvalueRef::bind((this).clone());
+        return <LvalueRef<S>>::bind((this).clone());
     }
     pub fn operator_post_dec_11(this: LvalueRef<Self>, mut _a0: i32) -> S {
         let this = this.as_pointer();
@@ -106,7 +101,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_add_1(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -117,7 +112,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_sub_2(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -128,7 +123,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_mul(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -139,7 +134,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_div(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v
@@ -150,7 +145,7 @@ fn main_0() -> i32 {
             ({
                 S::operator_rem(
                     LvalueRef::bind(a.as_pointer()),
-                    LvalueRef::bind(b.as_pointer()),
+                    <LvalueRef<Const<S>>>::bind(b.as_pointer()),
                 )
             })
             .v

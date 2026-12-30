@@ -33,8 +33,7 @@ pub struct Holder {
     pub items: CxxVector<Counted>,
 }
 impl Holder {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
-        let _a0 = (_a0.as_ptr() as *mut Holder);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (&raw mut (*this).items),
             ((&mut (*_a0).items).bind_rvalue(),),
@@ -91,7 +90,6 @@ unsafe fn main_0() -> i32 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args).clone());
     }
 }
@@ -103,8 +101,7 @@ impl Constructor<()> for Counted {
 }
 impl Constructor<(RvalueRef<Self>,)> for Counted {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args).clone());
     }
 }

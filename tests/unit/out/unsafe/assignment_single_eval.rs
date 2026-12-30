@@ -503,7 +503,14 @@ pub unsafe fn test_comma_4() {
 pub unsafe fn test_reference_members_5() {
     let mut index: u32 = 0_u32;
     let mut other: u32 = 77_u32;
-    let mut a: [Slot_6; 2] = [Slot_6 { value: &mut index }, Slot_6 { value: &mut other }];
+    let mut a: [Slot_6; 2] = [
+        Slot_6 {
+            value: <LvalueRef<u32>>::bind(&mut index),
+        },
+        Slot_6 {
+            value: <LvalueRef<u32>>::bind(&mut other),
+        },
+    ];
     (*a[(index) as usize].value) = (*a[(index) as usize].value).wrapping_add(1_u32);
     libc::printf(
         c"reference void %d %d\n".as_ptr() as *const libc::c_char,
@@ -581,7 +588,14 @@ pub unsafe fn test_reference_members_5() {
 pub unsafe fn test_reference_members_7() {
     let mut index: i16 = 0_i16;
     let mut other: i16 = 77_i16;
-    let mut a: [Slot_8; 2] = [Slot_8 { value: &mut index }, Slot_8 { value: &mut other }];
+    let mut a: [Slot_8; 2] = [
+        Slot_8 {
+            value: <LvalueRef<i16>>::bind(&mut index),
+        },
+        Slot_8 {
+            value: <LvalueRef<i16>>::bind(&mut other),
+        },
+    ];
     (*a[(index) as usize].value) = (((*a[(index) as usize].value) as i32) + 1) as i16;
     libc::printf(
         c"reference void %d %d\n".as_ptr() as *const libc::c_char,
@@ -659,7 +673,14 @@ pub unsafe fn test_reference_members_7() {
 pub unsafe fn test_reference_members_9() {
     let mut index: i32 = 0;
     let mut other: i32 = 77;
-    let mut a: [Slot_10; 2] = [Slot_10 { value: &mut index }, Slot_10 { value: &mut other }];
+    let mut a: [Slot_10; 2] = [
+        Slot_10 {
+            value: <LvalueRef<i32>>::bind(&mut index),
+        },
+        Slot_10 {
+            value: <LvalueRef<i32>>::bind(&mut other),
+        },
+    ];
     (*a[(index) as usize].value) += 1;
     libc::printf(
         c"reference void %d %d\n".as_ptr() as *const libc::c_char,
@@ -740,7 +761,7 @@ pub unsafe fn test_reference_members_9() {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Slot_6 {
-    pub value: *mut u32,
+    pub value: LvalueRef<u32>,
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -748,7 +769,7 @@ pub struct Slot_6 {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Slot_8 {
-    pub value: *mut i16,
+    pub value: LvalueRef<i16>,
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -756,7 +777,7 @@ pub struct Slot_8 {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Slot_10 {
-    pub value: *mut i32,
+    pub value: LvalueRef<i32>,
 }
 pub unsafe fn test_pointer_elements_11() {
     let mut index: i32 = 0;
@@ -807,8 +828,12 @@ pub struct Holder_12 {
 pub unsafe fn test_reference_pointer_13() {
     let mut p: *mut Node_14 = std::ptr::null_mut();
     let mut q: *mut Node_14 = std::ptr::null_mut();
-    let mut first: Node_14 = Node_14 { link: &mut p };
-    let mut second: Node_14 = Node_14 { link: &mut q };
+    let mut first: Node_14 = Node_14 {
+        link: <LvalueRef<*mut Node_14>>::bind(&mut p),
+    };
+    let mut second: Node_14 = Node_14 {
+        link: <LvalueRef<*mut Node_14>>::bind(&mut q),
+    };
     p = (&mut first as *mut Node_14);
     q = (&mut first as *mut Node_14);
     let mut result: *mut Node_14 = (match ({ (&mut second as *mut Node_14) }, &mut (*(*p).link)) {
@@ -829,12 +854,19 @@ pub unsafe fn test_reference_pointer_13() {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Node_14 {
-    pub link: *mut *mut Node_14,
+    pub link: LvalueRef<*mut Node_14>,
 }
 pub unsafe fn test_reference_subfields_15() {
     let mut index: Index_16 = Index_16 { value: 0_u32 };
     let mut other: Index_16 = Index_16 { value: 77_u32 };
-    let mut a: [Slot_17; 2] = [Slot_17 { ref_: &mut index }, Slot_17 { ref_: &mut other }];
+    let mut a: [Slot_17; 2] = [
+        Slot_17 {
+            ref_: <LvalueRef<Index_16>>::bind(&mut index),
+        },
+        Slot_17 {
+            ref_: <LvalueRef<Index_16>>::bind(&mut other),
+        },
+    ];
     let mut result: u32 = (match ({ 1_u32 }, &mut ((*a[(index.value) as usize].ref_).value)) {
         (__tmp_82, __tmp_83) => {
             (*__tmp_83) = (*__tmp_83).wrapping_add(__tmp_82);
@@ -864,7 +896,14 @@ pub unsafe fn test_reference_subfields_15() {
 pub unsafe fn test_reference_subfields_18() {
     let mut index: Index_19 = Index_19 { value: 0_i16 };
     let mut other: Index_19 = Index_19 { value: 77_i16 };
-    let mut a: [Slot_20; 2] = [Slot_20 { ref_: &mut index }, Slot_20 { ref_: &mut other }];
+    let mut a: [Slot_20; 2] = [
+        Slot_20 {
+            ref_: <LvalueRef<Index_19>>::bind(&mut index),
+        },
+        Slot_20 {
+            ref_: <LvalueRef<Index_19>>::bind(&mut other),
+        },
+    ];
     let mut result: i16 = (match ({ 1 }, &mut ((*a[(index.value) as usize].ref_).value)) {
         (__tmp_86, __tmp_87) => {
             (*__tmp_87) = (((*__tmp_87) as i32) + __tmp_86) as i16;
@@ -905,7 +944,7 @@ pub struct Index_16 {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Slot_17 {
-    pub ref_: *mut Index_16,
+    pub ref_: LvalueRef<Index_16>,
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -921,15 +960,15 @@ pub struct Index_19 {
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Slot_20 {
-    pub ref_: *mut Index_19,
+    pub ref_: LvalueRef<Index_19>,
 }
 pub unsafe fn test_captured_alias_21() {
     let mut x: i16 = 10_i16;
     let mut p: *mut i16 = (&mut x as *mut i16);
     let mut f: FnPtr<fn() -> i16> = lambda!(
         {
-            let x: *mut i16 = &mut x;
-            let p: *mut *mut i16 = &mut p;
+            let x: LvalueRef<i16> = <LvalueRef<i16>>::bind(&mut x);
+            let p: LvalueRef<*mut i16> = <LvalueRef<*mut i16>>::bind(&mut p);
         },
         || -> i16 {
             return ({
@@ -1148,7 +1187,7 @@ pub unsafe fn test_borrows_29() {
     let mut second: Link_33 = Link_33 {
         next: (&mut first as *mut Link_33),
     };
-    let selector: *mut *mut Link_33 = &mut first.next;
+    let mut selector: LvalueRef<*mut Link_33> = <LvalueRef<*mut Link_33>>::bind(&mut first.next);
     let mut selected: *mut Link_33 = (match (
         { (&mut second as *mut Link_33) },
         &mut ((*(*selector)).next),
@@ -1239,7 +1278,7 @@ pub struct IndexedBinding {
 impl IndexedBinding {
     pub unsafe fn get_1_0(this: LvalueRef<Self>) -> LvalueRef<u32> {
         let this = (this.as_ptr() as *mut IndexedBinding);
-        return LvalueRef::bind(
+        return <LvalueRef<u32>>::bind(
             &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut selected_values_34))
                 [((*std::cell::LazyCell::force_mut(&mut *&raw mut selected_values_34))
                     [(0) as usize]) as usize],
@@ -1248,9 +1287,9 @@ impl IndexedBinding {
 }
 pub unsafe fn test_binding_35() {
     let mut owner: IndexedBinding = <IndexedBinding>::default();
-    let __decomp_36: *mut IndexedBinding = &mut owner;
-    let value: *mut u32 =
-        ((IndexedBinding::get_1_0(LvalueRef::bind(&raw mut (*__decomp_36)))).as_ptr() as *mut u32);
+    let mut __decomp_36: LvalueRef<IndexedBinding> = <LvalueRef<IndexedBinding>>::bind(&mut owner);
+    let mut value: LvalueRef<u32> =
+        (IndexedBinding::get_1_0(LvalueRef::bind(&raw mut (*__decomp_36)))).bind_lvalue();
     let mut result: u32 = (match (
         { 1_u32 },
         &mut (*((IndexedBinding::get_1_0(LvalueRef::bind(&raw mut (*__decomp_36)))).as_ptr()
@@ -1301,7 +1340,7 @@ pub unsafe fn test_alias_scopes_40(mut parameter: i16) {
     let mut local: i16 = 10_i16;
     let mut mutate: FnPtr<fn() -> f64> = lambda!(
         {
-            let local: *mut i16 = &mut local;
+            let local: LvalueRef<i16> = <LvalueRef<i16>>::bind(&mut local);
         },
         || -> f64 {
             (*local) = (-1_i32 as i16);
@@ -1820,10 +1859,14 @@ pub unsafe fn test_stable_containers_58() {
             ((2_usize), (&mut (10_u32)).bind_lvalue_const()),
         )
     });
-    let vr: *mut CxxVector<u32> = &mut vector_values;
+    let mut vr: LvalueRef<CxxVector<u32>> = <LvalueRef<CxxVector<u32>>>::bind(&mut vector_values);
     match (
         { 1_u32 },
-        &mut (*((CxxVector::element((vr).bind_lvalue(), (k as usize))).as_ptr() as *mut u32)),
+        &mut (*((CxxVector::element(
+            (vr.as_ptr() as *mut CxxVector<u32>).bind_lvalue(),
+            (k as usize),
+        ))
+        .as_ptr() as *mut u32)),
     ) {
         (__tmp_145, __tmp_146) => {
             (*__tmp_146) = (*__tmp_146).wrapping_add(__tmp_145);
@@ -1928,7 +1971,11 @@ pub unsafe fn test_stable_containers_58() {
             .bind_lvalue()
             .read()) as i32),
         (CxxVector::element((&mut owner.counts).bind_lvalue(), (k as usize)).read()),
-        (CxxVector::element((vr).bind_lvalue(), (k as usize)).read()),
+        (CxxVector::element(
+            (vr.as_ptr() as *mut CxxVector<u32>).bind_lvalue(),
+            (k as usize),
+        )
+        .read()),
         ((*((CxxVector::element((&mut ps).bind_lvalue(), (k as usize))).as_ptr() as *mut Pair_60))
             .u),
         (compound),
@@ -1979,8 +2026,7 @@ pub struct Counts_59 {
     pub counts: CxxVector<u32>,
 }
 impl Counts_59 {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Counts_59>) {
-        let _a0 = (_a0.as_ptr() as *mut Counts_59);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Counts_59>) {
         Constructor::construct(
             (&raw mut (*this).counts),
             ((&mut (*_a0).counts).bind_rvalue(),),
@@ -2053,7 +2099,7 @@ unsafe fn main_0() -> i32 {
         (a[(1) as usize]),
         (row_value),
     );
-    let alias: *mut i32 = &mut a[(0) as usize];
+    let mut alias: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut a[(0) as usize]);
     (*alias) = 0;
     value = (match ({ 1 }, &mut (a[(*alias) as usize])) {
         (__tmp_162, __tmp_163) => {
@@ -2166,8 +2212,9 @@ unsafe fn main_0() -> i32 {
     let mut captured_pointer: *mut i32 = (&mut captured_index as *mut i32);
     let mut assign_captured: FnPtr<fn() -> i32> = lambda!(
         {
-            let captured_pointer: *mut *mut i32 = &mut captured_pointer;
-            let captured_index: *mut i32 = &mut captured_index;
+            let captured_pointer: LvalueRef<*mut i32> =
+                <LvalueRef<*mut i32>>::bind(&mut captured_pointer);
+            let captured_index: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut captured_index);
         },
         || -> i32 {
             return (match (
@@ -2289,14 +2336,12 @@ pub struct Owner_63 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Pair_60 {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Pair_60 {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

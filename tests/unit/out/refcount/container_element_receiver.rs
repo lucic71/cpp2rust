@@ -14,18 +14,18 @@ use std::rc::{Rc, Weak};
 pub struct Holder {
     #[offset(0)]
     #[byte_size(8)]
-    pub ref_: Ptr<CxxVector<i32>>,
+    pub ref_: LvalueRef<CxxVector<i32>>,
     #[offset(8)]
     #[byte_size(24)]
     pub vec_: CxxVector<i32>,
 }
 impl Holder {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
-        let _a0 = _a0.as_pointer();
-        field!(this, ref_).write(({ (*_a0.upgrade().deref()).ref_.clone() }).clone());
+        field!(this, ref_)
+            .write((({ (*_a0.upgrade().deref()).ref_.clone() }).clone()).bind_lvalue());
         Constructor::construct(
             (field_ptr!(this, vec_)),
-            ((field_ptr!(_a0, vec_)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_rvalue(),),
         );
     }
 }
@@ -34,16 +34,17 @@ pub fn pick_0(
     b: LvalueRef<CxxVector<i32>>,
     mut first: bool,
 ) -> LvalueRef<CxxVector<i32>> {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
-    return LvalueRef::bind(if first { (a).clone() } else { (b).clone() });
+    return <LvalueRef<CxxVector<i32>>>::bind(if first {
+        (a.as_pointer()).clone()
+    } else {
+        (b.as_pointer()).clone()
+    });
 }
 pub fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
-    let v = v.as_pointer();
     let mut total: i32 = 0;
     {
         object!(it, (RandomAccessIterator<i32>), |it| (it.clone()).write(
-            CxxVector::begin_const(((v).clone()).bind_lvalue_const())
+            CxxVector::begin_const(((v.as_pointer()).clone()).bind_lvalue_const())
         ));
         'loop_: while {
             temporary!(__tmp_0: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -51,8 +52,9 @@ pub fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
                 (it.as_pointer()).bind_lvalue_const(),
                 (temporary!(
                     __tmp_0,
-                    (__tmp_0.as_pointer())
-                        .write(CxxVector::end_const(((v).clone()).bind_lvalue_const()))
+                    (__tmp_0.as_pointer()).write(CxxVector::end_const(
+                        ((v.as_pointer()).clone()).bind_lvalue_const()
+                    ))
                 ))
                 .bind_lvalue_const(),
             )
@@ -64,7 +66,7 @@ pub fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
         }
     }
     return ({ total } + {
-        (CxxVector::at_const(((v).clone()).bind_lvalue_const(), (0_usize)).read())
+        (CxxVector::at_const(((v.as_pointer()).clone()).bind_lvalue_const(), (0_usize)).read())
     });
 }
 pub fn main() {
@@ -85,7 +87,7 @@ fn main_0() -> i32 {
         .bind_parameter_object(),)
     ));
     object!(h, (Holder), |h| {
-        (field_ptr!(h.clone(), ref_)).write(v.as_pointer());
+        (field_ptr!(h.clone(), ref_)).write(<LvalueRef<CxxVector<i32>>>::bind(v.as_pointer()));
         Constructor::construct(
             (field_ptr!(h.clone(), vec_)),
             (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -100,13 +102,14 @@ fn main_0() -> i32 {
         );
     });
     assert!(
-        ((CxxVector::data((({ (*h.borrow()).ref_.clone() }).clone()).bind_lvalue()).read()) == 1)
+        ((CxxVector::data((({ (*h.borrow()).ref_.as_pointer() }).clone()).bind_lvalue()).read())
+            == 1)
     );
-    (CxxVector::front((({ (*h.borrow()).ref_.clone() }).clone()).bind_lvalue()))
+    (CxxVector::front((({ (*h.borrow()).ref_.as_pointer() }).clone()).bind_lvalue()))
         .as_pointer()
         .write(9);
     assert!(((CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)).read()) == 9));
-    (CxxVector::front((({ (*h.borrow()).ref_.clone() }).clone()).bind_lvalue()))
+    (CxxVector::front((({ (*h.borrow()).ref_.as_pointer() }).clone()).bind_lvalue()))
         .as_pointer()
         .write(1);
     assert!(((CxxVector::back((field_ptr!(h.as_pointer(), vec_)).bind_lvalue()).read()) == 5));
@@ -115,8 +118,8 @@ fn main_0() -> i32 {
     (CxxVector::front(
         (({
             pick_0(
-                LvalueRef::bind(v.as_pointer()),
-                LvalueRef::bind(field_ptr!(h.as_pointer(), vec_)),
+                <LvalueRef<CxxVector<i32>>>::bind(v.as_pointer()),
+                <LvalueRef<CxxVector<i32>>>::bind(field_ptr!(h.as_pointer(), vec_)),
                 false,
             )
         })
@@ -175,9 +178,13 @@ fn main_0() -> i32 {
                 == 8)
         )
     };
-    let c: Ptr<CxxVector<i32>> = v.as_pointer();
-    assert!(((CxxVector::at_const(((c).clone()).bind_lvalue_const(), (2_usize)).read()) == 3));
-    assert!((({ sum_1(LvalueRef::bind(v.as_pointer()),) }) == 7));
+    let c: LvalueRef<Const<CxxVector<i32>>> =
+        <LvalueRef<Const<CxxVector<i32>>>>::bind(v.as_pointer());
+    assert!(
+        ((CxxVector::at_const(((c.as_pointer()).clone()).bind_lvalue_const(), (2_usize)).read())
+            == 3)
+    );
+    assert!((({ sum_1(<LvalueRef<Const<CxxVector<i32>>>>::bind(v.as_pointer()),) }) == 7));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

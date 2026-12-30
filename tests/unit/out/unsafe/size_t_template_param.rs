@@ -34,7 +34,6 @@ pub struct RefCtor_unsigned_long_ {
 }
 impl RefCtor_unsigned_long_ {
     pub unsafe fn constructor_1(this: *mut Self, x: LvalueRef<Const<u64>>) {
-        let x = (x.as_ptr() as *const u64);
         (&raw mut (*this).v).write((*x).wrapping_add(1_u64));
     }
 }
@@ -68,7 +67,9 @@ unsafe fn main_0() -> i32 {
     let mut v1: usize = 6_usize;
     object!(
         rc,
-        RefCtor_unsigned_long_::constructor_1(LvalueRef::bind(&*(&raw const v1).cast::<u64>()))
+        RefCtor_unsigned_long_::constructor_1(<LvalueRef<Const<u64>>>::bind(
+            &*(&raw const v1).cast::<u64>()
+        ))
     );
     assert!(((rc.v) == (7_u64)));
     assert!(((neg_ll_1()) == (-9000000_i32 as i64)));

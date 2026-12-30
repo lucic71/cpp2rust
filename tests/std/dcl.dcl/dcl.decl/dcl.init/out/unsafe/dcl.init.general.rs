@@ -140,7 +140,6 @@ pub struct p6_2_zero_initialized_class_Outer {
 pub static mut static_outer_13: std::cell::LazyCell<p6_2_zero_initialized_class_Outer> =
     std::cell::LazyCell::new(|| unsafe { <p6_2_zero_initialized_class_Outer>::default() });
 pub unsafe fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
-    let outer = (outer.as_ptr() as *const p6_2_zero_initialized_class_Outer);
     assert!((((*outer).letter as i32) == (('\0' as libc::c_char) as i32)));
     assert!((((*outer).inner.number) == (0)));
     assert!((((*outer).inner.real) == (0_f64)));
@@ -167,16 +166,20 @@ pub unsafe fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>
     }
 }
 pub unsafe fn test_15() {
-    check_14(LvalueRef::bind(
+    check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
         &(*std::cell::LazyCell::force_mut(&mut *&raw mut static_outer_13)),
     ));
     let mut value_outer: p6_2_zero_initialized_class_Outer =
         <p6_2_zero_initialized_class_Outer>::default();
-    check_14(LvalueRef::bind(&value_outer));
+    check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
+        &value_outer,
+    ));
     let mut heap_outer: *mut p6_2_zero_initialized_class_Outer =
         (Box::leak(Box::new(<p6_2_zero_initialized_class_Outer>::default()))
             as *mut p6_2_zero_initialized_class_Outer);
-    check_14(LvalueRef::bind(&(*heap_outer)));
+    check_14(<LvalueRef<Const<p6_2_zero_initialized_class_Outer>>>::bind(
+        &(*heap_outer),
+    ));
     {
         let __p = heap_outer;
         if !__p.is_null() {
@@ -312,7 +315,6 @@ impl p7_2_default_initialized_array_S {
         this: *mut Self,
         other: LvalueRef<Const<p7_2_default_initialized_array_S>>,
     ) {
-        let other = (other.as_ptr() as *const p7_2_default_initialized_array_S);
         (&raw mut (*this).value).write((((*other).value) + (100)));
         (*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_22)).prefix_inc();
     }
@@ -330,23 +332,25 @@ impl p7_2_default_initialized_array_WithArray {
         this: *mut Self,
         _a0: LvalueRef<Const<p7_2_default_initialized_array_WithArray>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p7_2_default_initialized_array_WithArray);
         for __tmp_0 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
                 &raw mut (*&raw mut (*this).items)[__tmp_0],
-                LvalueRef::bind(&(*_a0).items[(__tmp_0)]),
+                <LvalueRef<Const<p7_2_default_initialized_array_S>>>::bind(
+                    &(*_a0).items[(__tmp_0)],
+                ),
             );
         }
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p7_2_default_initialized_array_WithArray>,
+        mut _a0: RvalueRef<p7_2_default_initialized_array_WithArray>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p7_2_default_initialized_array_WithArray);
         for __tmp_1 in 0..2 {
             p7_2_default_initialized_array_S::constructor_2(
                 &raw mut (*&raw mut (*this).items)[__tmp_1],
-                LvalueRef::bind(&(*_a0).items[(__tmp_1)]),
+                <LvalueRef<Const<p7_2_default_initialized_array_S>>>::bind(
+                    &(*_a0).items[(__tmp_1)],
+                ),
             );
         }
     }

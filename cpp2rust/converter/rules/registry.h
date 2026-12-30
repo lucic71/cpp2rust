@@ -110,5 +110,4 @@ clang::Expr *BuildParamConversion(clang::ASTContext &ctx,
                                   const clang::Expr *expr, unsigned index,
                                   clang::Expr *arg);
 
-
 } // namespace cpp2rust::RuleRegistry

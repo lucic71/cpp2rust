@@ -16,19 +16,17 @@ impl NoCopy {
     pub unsafe fn constructor_1(this: *mut Self, mut v: i32) {
         (&raw mut (*this).v).write(v);
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<NoCopy>) {
-        let o = (o.as_ptr() as *mut NoCopy);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<NoCopy>) {
         (&raw mut (*this).v).write((*o).v);
         (*o).v = 0;
     }
 }
 impl MoveAssignable for NoCopy {
-    unsafe fn move_assign(this: LvalueRef<Self>, o: RvalueRef<NoCopy>) -> LvalueRef<NoCopy> {
+    unsafe fn move_assign(this: LvalueRef<Self>, mut o: RvalueRef<NoCopy>) -> LvalueRef<NoCopy> {
         let this = (this.as_ptr() as *mut NoCopy);
-        let o = (o.as_ptr() as *mut NoCopy);
         (*this).v = (*o).v;
         (*o).v = 0;
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<NoCopy>>::bind(&mut (*this));
     }
 }
 #[repr(C)]
@@ -40,8 +38,7 @@ impl PrivateCopy {
     pub unsafe fn constructor_2(this: *mut Self) {
         this.write(<Self as Default>::default());
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<PrivateCopy>) {
-        let o = (o.as_ptr() as *mut PrivateCopy);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<PrivateCopy>) {
         (&raw mut (*this).v).write((*o).v);
         (*o).v = 0;
     }
@@ -49,13 +46,12 @@ impl PrivateCopy {
 impl MoveAssignable for PrivateCopy {
     unsafe fn move_assign(
         this: LvalueRef<Self>,
-        o: RvalueRef<PrivateCopy>,
+        mut o: RvalueRef<PrivateCopy>,
     ) -> LvalueRef<PrivateCopy> {
         let this = (this.as_ptr() as *mut PrivateCopy);
-        let o = (o.as_ptr() as *mut PrivateCopy);
         (*this).v = (*o).v;
         (*o).v = 0;
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<PrivateCopy>>::bind(&mut (*this));
     }
 }
 impl Default for PrivateCopy {
@@ -86,9 +82,11 @@ pub struct Container {
     pub tag: i32,
 }
 impl Container {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Container>) {
-        let _a0 = (_a0.as_ptr() as *mut Container);
-        NoCopy::constructor_3(&raw mut (*this).inner, RvalueRef::bind(&mut (*_a0).inner));
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Container>) {
+        NoCopy::constructor_3(
+            &raw mut (*this).inner,
+            <RvalueRef<NoCopy>>::bind(&mut (*_a0).inner),
+        );
         (&raw mut (*this).tag).write((*_a0).tag);
     }
 }
@@ -101,8 +99,7 @@ pub struct VecHolder {
     pub items: CxxVector<NoCopy>,
 }
 impl VecHolder {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<VecHolder>) {
-        let _a0 = (_a0.as_ptr() as *mut VecHolder);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<VecHolder>) {
         Constructor::construct(
             (&raw mut (*this).items),
             ((&mut (*_a0).items).bind_rvalue(),),
@@ -115,8 +112,7 @@ impl VecHolder {
 pub unsafe fn bump_0(mut p: *mut NoCopy) {
     (*p).v.postfix_inc();
 }
-pub unsafe fn bump_ref_1(r: LvalueRef<Immovable>) {
-    let r = (r.as_ptr() as *mut Immovable);
+pub unsafe fn bump_ref_1(mut r: LvalueRef<Immovable>) {
     (*r).v.postfix_inc();
 }
 pub fn main() {
@@ -127,7 +123,7 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(a, NoCopy::constructor_1(1));
-    object!(b, NoCopy::constructor_3(RvalueRef::bind(&mut a)));
+    object!(b, NoCopy::constructor_3(<RvalueRef<NoCopy>>::bind(&mut a)));
     assert!((((b.v) == (1)) && ((a.v) == (0))));
     assign!(a = RvalueRef(b));
     assert!((((a.v) == (1)) && ((b.v) == (0))));
@@ -135,23 +131,32 @@ unsafe fn main_0() -> i32 {
     assert!(((a.v) == (2)));
     let mut p: PrivateCopy = <PrivateCopy>::default();
     p.v = 3;
-    object!(q, PrivateCopy::constructor_3(RvalueRef::bind(&mut p)));
+    object!(
+        q,
+        PrivateCopy::constructor_3(<RvalueRef<PrivateCopy>>::bind(&mut p))
+    );
     assert!((((q.v) == (3)) && ((p.v) == (0))));
     assign!(p = RvalueRef(q));
     assert!((((p.v) == (3)) && ((q.v) == (0))));
     let mut im: Immovable = <Immovable>::default();
     im.v = 4;
-    bump_ref_1(LvalueRef::bind(&mut im));
+    bump_ref_1(<LvalueRef<Immovable>>::bind(&mut im));
     let mut pim: *mut Immovable = (&mut im as *mut Immovable);
     assert!((((*pim).v) == (5)));
     object!(c, (Container), |c| {
         NoCopy::constructor_1(&raw mut (*c).inner, 6);
         (&raw mut (*c).tag).write(7);
     });
-    object!(d, Container::constructor_3(RvalueRef::bind(&mut c)));
+    object!(
+        d,
+        Container::constructor_3(<RvalueRef<Container>>::bind(&mut c))
+    );
     assert!(((((d.inner.v) == (6)) && ((d.tag) == (7))) && ((c.inner.v) == (0))));
     object!(h, VecHolder::constructor_1());
-    object!(h2, VecHolder::constructor_3(RvalueRef::bind(&mut h)));
+    object!(
+        h2,
+        VecHolder::constructor_3(<RvalueRef<VecHolder>>::bind(&mut h))
+    );
     assert!(((CxxVector::size((&mut h2.items).bind_lvalue_const())) == (0_usize)));
     return 0;
 }

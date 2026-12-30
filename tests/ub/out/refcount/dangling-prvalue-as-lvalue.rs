@@ -7,8 +7,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn foo_0(a: LvalueRef<Const<i32>>) -> LvalueRef<Const<i32>> {
-    let a = a.as_pointer();
-    return LvalueRef::bind((a).clone());
+    return ((a).clone()).bind_lvalue_const();
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -27,23 +26,7 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let b: Ptr<i32> = {
-        temporary!(__tmp_0: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        ({
-            foo_0(LvalueRef::bind(
-                (Indirection::indirection(
-                    (temporary!(
-                        __tmp_0,
-                        (__tmp_0.as_pointer())
-                            .write(CxxVector::begin((v.as_pointer()).bind_lvalue()))
-                    ))
-                    .bind_lvalue_const(),
-                ))
-                .as_pointer(),
-            ))
-        })
-        .as_pointer()
-    };
+    let b : LvalueRef<Const<i32 >> = (({ temporary!(__tmp_0: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));( { foo_0 ( ((Indirection::indirection((temporary!(__tmp_0, (__tmp_0.as_pointer()).write(CxxVector::begin((v .as_pointer() ).bind_lvalue())) )).bind_lvalue_const()) ).clone() ).bind_lvalue_const() , ) } ) } ).clone() ).bind_lvalue_const() ;
     CxxVector::clear((v.as_pointer()).bind_lvalue());
     return (b.read());
 }

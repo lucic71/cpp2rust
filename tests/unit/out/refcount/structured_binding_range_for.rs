@@ -46,7 +46,7 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let __decomp_0: Ptr<Pair> = (*__begin1.borrow()).clone();
+            let __decomp_0: LvalueRef<Pair> = <LvalueRef<Pair>>::bind((*__begin1.borrow()).clone());
             {
                 let __rhs = __decomp_0.with(|__s| __s.second);
                 field!(__decomp_0, first).with_mut(|__v| *__v = *__v + __rhs)
@@ -84,7 +84,8 @@ fn main_0() -> i32 {
             (__begin1.as_pointer()).bind_lvalue(),
             (__end1.as_pointer()).bind_lvalue_const(),
         ) {
-            let __decomp_2: Ptr<Pair> = (*__begin1.borrow()).clone();
+            let __decomp_2: LvalueRef<Const<Pair>> =
+                <LvalueRef<Const<Pair>>>::bind((*__begin1.borrow()).clone());
             sum += (__decomp_2.with(|__s| __s.first) * __decomp_2.with(|__s| __s.second));
         }
     }

@@ -54,9 +54,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let x: *mut i32 =
+            let mut x: LvalueRef<i32> = <LvalueRef<i32>>::bind(
                 &mut (*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
-                    as *mut i32));
+                    as *mut i32)),
+            );
             (*x) += 10;
         }
     }
@@ -69,8 +70,10 @@ unsafe fn main_0() -> i32 {
             (&mut __begin1).bind_lvalue(),
             (&mut __end1).bind_lvalue_const(),
         ) {
-            let x: *const i32 = &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const()))
-                .as_ptr() as *mut i32));
+            let x: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(
+                &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
+                    as *mut i32)),
+            );
             sum += (*x);
         }
     }

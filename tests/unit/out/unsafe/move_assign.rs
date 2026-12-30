@@ -16,22 +16,23 @@ impl MoveOnly {
     pub unsafe fn constructor_1(this: *mut Self, mut v: i32) {
         (&raw mut (*this).v).write(v);
     }
-    pub unsafe fn constructor_3(this: *mut Self, o: RvalueRef<MoveOnly>) {
-        let o = (o.as_ptr() as *mut MoveOnly);
+    pub unsafe fn constructor_3(this: *mut Self, mut o: RvalueRef<MoveOnly>) {
         (&raw mut (*this).v).write((*o).v);
         (*o).v = 0;
     }
 }
 impl MoveAssignable for MoveOnly {
-    unsafe fn move_assign(this: LvalueRef<Self>, o: RvalueRef<MoveOnly>) -> LvalueRef<MoveOnly> {
+    unsafe fn move_assign(
+        this: LvalueRef<Self>,
+        mut o: RvalueRef<MoveOnly>,
+    ) -> LvalueRef<MoveOnly> {
         let this = (this.as_ptr() as *mut MoveOnly);
-        let o = (o.as_ptr() as *mut MoveOnly);
-        if ((this) == (o)) {
-            return LvalueRef::bind(&mut (*this));
+        if ((this) == (o.as_ptr() as *mut MoveOnly)) {
+            return <LvalueRef<MoveOnly>>::bind(&mut (*this));
         }
         (*this).v = (*o).v;
         (*o).v = 0;
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<MoveOnly>>::bind(&mut (*this));
     }
 }
 #[repr(C)]
@@ -45,21 +46,19 @@ impl ConstMoveAssign {
     }
     pub unsafe fn operator_assign_2(
         this: LvalueRef<Self>,
-        o: RvalueRef<ConstMoveAssign>,
+        mut o: RvalueRef<ConstMoveAssign>,
     ) -> LvalueRef<ConstMoveAssign> {
         let this = (this.as_ptr() as *mut ConstMoveAssign);
-        let o = (o.as_ptr() as *mut ConstMoveAssign);
         (*this).mark = (((*o).mark) + (1));
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<ConstMoveAssign>>::bind(&mut (*this));
     }
     pub unsafe fn operator_assign_3(
         this: LvalueRef<Self>,
         o: RvalueRef<Const<ConstMoveAssign>>,
     ) -> LvalueRef<ConstMoveAssign> {
         let this = (this.as_ptr() as *mut ConstMoveAssign);
-        let o = (o.as_ptr() as *const ConstMoveAssign);
         (*this).mark = (((*o).mark) + (10));
-        return LvalueRef::bind(&mut (*this));
+        return <LvalueRef<ConstMoveAssign>>::bind(&mut (*this));
     }
 }
 impl Default for ConstMoveAssign {
@@ -69,7 +68,7 @@ impl Default for ConstMoveAssign {
 }
 pub unsafe fn make_0(__return: *mut MoveOnly, mut v: i32) {
     object!(m, MoveOnly::constructor_1(v));
-    MoveOnly::constructor_3(__return, RvalueRef::bind(&mut m));
+    MoveOnly::constructor_3(__return, <RvalueRef<MoveOnly>>::bind(&mut m));
     return;
 }
 pub fn main() {
@@ -111,7 +110,7 @@ unsafe fn main_0() -> i32 {
     };
     assert!(((a.v) == (6)));
     ({
-        let _o: *mut MoveOnly = &mut a;
+        let mut _o: RvalueRef<MoveOnly> = <RvalueRef<MoveOnly>>::bind(&mut a);
         assign!(a = RvalueRef(*_o))
     });
     assert!(((a.v) == (6)));
@@ -142,17 +141,22 @@ unsafe fn main_0() -> i32 {
     let mut m1: ConstMoveAssign = <ConstMoveAssign>::default();
     let mut m2: ConstMoveAssign = <ConstMoveAssign>::default();
     let cm: ConstMoveAssign = <ConstMoveAssign>::default();
-    ConstMoveAssign::operator_assign_2(LvalueRef::bind(&raw mut m1), RvalueRef::bind(&mut m));
-    ConstMoveAssign::operator_assign_3(LvalueRef::bind(&raw mut m2), RvalueRef::bind(&cm));
+    ConstMoveAssign::operator_assign_2(
+        LvalueRef::bind(&raw mut m1),
+        <RvalueRef<ConstMoveAssign>>::bind(&mut m),
+    );
+    ConstMoveAssign::operator_assign_3(
+        LvalueRef::bind(&raw mut m2),
+        <RvalueRef<Const<ConstMoveAssign>>>::bind(&cm),
+    );
     assert!(((m1.mark) == (1)));
     assert!(((m2.mark) == (10)));
     return 0;
 }
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        MoveOnly::constructor_3(__return, RvalueRef::bind(args));
+        let (mut args,) = __args;
+        MoveOnly::constructor_3(__return, (args.as_ptr() as *mut Self).bind_rvalue());
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

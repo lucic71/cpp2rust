@@ -15,8 +15,10 @@ fn f5<T1: ByteRepr>(a0: RvalueRef<T1>) -> RvalueRef<T1> {
     a0
 }
 
-fn f6<T1: ByteRepr>(a0: LvalueRef<T1>) -> LvalueRef<Const<T1>> {
-    a0.as_pointer().bind_lvalue_const()
+fn f6<T1: ByteRepr + IsNothrowMoveConstructible + IsCopyConstructible>(
+    a0: LvalueRef<T1>,
+) -> MoveIfNoexceptType<T1> {
+    move_if_noexcept(a0)
 }
 
 fn f7<T1, T2: ByteRepr>(a0: RvalueRef<T2>) -> RvalueRef<T2> {

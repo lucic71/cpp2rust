@@ -29,19 +29,17 @@ impl S {
     }
     pub unsafe fn value_ref_3(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = (this.as_ptr() as *mut S);
-        return LvalueRef::bind(&mut (*this).v);
+        return <LvalueRef<i32>>::bind(&mut (*this).v);
     }
     pub unsafe fn value_ref_4(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
         let this = (this.as_ptr() as *const S);
-        return LvalueRef::bind(&(*this).v);
+        return <LvalueRef<Const<i32>>>::bind(&(*this).v);
     }
 }
-pub unsafe fn g_0(_a0: LvalueRef<S>) -> Overload {
-    let _a0 = (_a0.as_ptr() as *mut S);
+pub unsafe fn g_0(mut _a0: LvalueRef<S>) -> Overload {
     return Overload_kMutableOverload;
 }
 pub unsafe fn g_1(_a0: LvalueRef<Const<S>>) -> Overload {
-    let _a0 = (_a0.as_ptr() as *const S);
     return Overload_kConstOverload;
 }
 pub fn main() {
@@ -60,11 +58,9 @@ unsafe fn main_0() -> i32 {
         ),) as i32)
             == (Overload_kConstOverload as i32))
     );
-    assert!(((g_0(LvalueRef::bind(&mut s),) as i32) == (Overload_kMutableOverload as i32)));
+    assert!(((g_0(<LvalueRef<S>>::bind(&mut s),) as i32) == (Overload_kMutableOverload as i32)));
     assert!(
-        ((g_1(LvalueRef::bind(
-            (((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const S)
-        ),) as i32)
+        ((g_1(((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).bind_lvalue_const(),) as i32)
             == (Overload_kConstOverload as i32))
     );
     (*((S::value_ref_3(LvalueRef::bind(&raw mut s))).as_ptr() as *mut i32)) = 9;
@@ -77,7 +73,8 @@ unsafe fn main_0() -> i32 {
         .read())
             == (9))
     );
-    let cs: *const S = (((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).as_ptr() as *const S);
+    let cs: LvalueRef<Const<S>> =
+        ((&mut s).bind_lvalue().as_ptr().bind_lvalue_const()).bind_lvalue_const();
     assert!(
         ((S::f_2(LvalueRef::bind(&raw const (*cs)),) as i32) == (Overload_kConstOverload as i32))
     );

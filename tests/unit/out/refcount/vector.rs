@@ -15,9 +15,7 @@ pub struct S {
     #[offset(0)]
     pub x: i32,
 }
-pub fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) {
-    let copy_vector = copy_vector.as_pointer();
-}
+pub fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) {}
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
@@ -34,9 +32,14 @@ pub struct Foo {
 }
 impl Foo {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Foo>) {
-        let _a0 = _a0.as_pointer();
-        Constructor::construct((field_ptr!(this, a)), ((field_ptr!(_a0, a)).bind_rvalue(),));
-        Constructor::construct((field_ptr!(this, b)), ((field_ptr!(_a0, b)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, a)),
+            ((field_ptr!(_a0.as_pointer(), a)).bind_rvalue(),),
+        );
+        Constructor::construct(
+            (field_ptr!(this, b)),
+            ((field_ptr!(_a0.as_pointer(), b)).bind_rvalue(),),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, a)), ());
@@ -58,9 +61,10 @@ impl Wrapped {
     }
 }
 pub fn exchange_1(x: LvalueRef<CxxVector<i32>>, y: LvalueRef<CxxVector<i32>>) {
-    let x = x.as_pointer();
-    let y = y.as_pointer();
-    Swappable::swap(((x).clone()).bind_lvalue(), ((y).clone()).bind_lvalue());
+    Swappable::swap(
+        ((x.as_pointer()).clone()).bind_lvalue(),
+        ((y.as_pointer()).clone()).bind_lvalue(),
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();
@@ -575,7 +579,8 @@ fn main_0() -> i32 {
     assert!(((CxxVector::back((v4.as_pointer()).bind_lvalue()).read()).is_null()));
     assert!(((CxxVector::back((v5.as_pointer()).bind_lvalue()).read()).is_null()));
     assert!(((CxxVector::back((v6.as_pointer()).bind_lvalue()).read()) == 2_f64));
-    let ref0: Ptr<f64> = (CxxVector::back((v6.as_pointer()).bind_lvalue())).as_pointer();
+    let ref0: LvalueRef<f64> =
+        ((CxxVector::back((v6.as_pointer()).bind_lvalue())).clone()).bind_lvalue();
     ref0.write(5_f64);
     assert!(((CxxVector::back((v6.as_pointer()).bind_lvalue()).read()) == 5_f64));
     let mut x0: f64 = (CxxVector::back((v6.as_pointer()).bind_lvalue()).read());
@@ -592,11 +597,12 @@ fn main_0() -> i32 {
         .read())
             == 5_f64)
     );
-    let ref1: Ptr<f64> = (CxxVector::at(
+    let ref1: LvalueRef<f64> = ((CxxVector::at(
         (v6.as_pointer()).bind_lvalue(),
         ((s2).wrapping_sub(1_usize)),
     ))
-    .as_pointer();
+    .clone())
+    .bind_lvalue();
     {
         ref1.with_mut(|__v| *__v = *__v + 1.5_f64)
     };
@@ -718,8 +724,8 @@ fn main_0() -> i32 {
     );
     ({
         exchange_1(
-            LvalueRef::bind(field_ptr!(foo.as_pointer(), a)),
-            LvalueRef::bind(v10.as_pointer()),
+            <LvalueRef<CxxVector<i32>>>::bind(field_ptr!(foo.as_pointer(), a)),
+            <LvalueRef<CxxVector<i32>>>::bind(v10.as_pointer()),
         )
     });
     assert!(
@@ -798,7 +804,8 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let front: Ptr<i32> = (CxxVector::front((v15.as_pointer()).bind_lvalue())).as_pointer();
+    let front: LvalueRef<i32> =
+        ((CxxVector::front((v15.as_pointer()).bind_lvalue())).clone()).bind_lvalue();
     {
         front.with_mut(|__v| *__v = *__v + 1)
     };
@@ -1174,14 +1181,12 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<i32>,)> for Wrapped {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         Wrapped::constructor_1(__return.clone(), (args.read()));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Wrapped {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

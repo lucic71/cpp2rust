@@ -83,9 +83,12 @@ fn main_0() -> i32 {
     assert!((({ S::get(LvalueRef::bind(s.as_pointer()),) }) == 4));
     assert!((({ S::add(LvalueRef::bind(s.as_pointer()), 2,) }) == 6));
     object!(m, M::constructor_1(2));
-    object!(n, M::constructor_2(RvalueRef::bind(m.as_pointer())));
+    object!(n, M::constructor_2(<RvalueRef<M>>::bind(m.as_pointer())));
     assert!(({ (*n.borrow()).v } == 2));
-    object!(c, M::constructor_3(LvalueRef::bind(n.as_pointer())));
+    object!(
+        c,
+        M::constructor_3(<LvalueRef<Const<M>>>::bind(n.as_pointer()))
+    );
     assert!(({ (*c.borrow()).v } == 3));
     assert!((({ move_m_1(5,) }) == 5));
     object!(d, D::constructor_1());
@@ -111,11 +114,9 @@ impl M {
         field!(this, v).write(x);
     }
     pub fn constructor_2(this: Ptr<Self>, _a0: RvalueRef<M>) {
-        let _a0 = _a0.as_pointer();
         field!(this, v).write({ (*_a0.upgrade().deref()).v });
     }
     pub fn constructor_3(this: Ptr<Self>, o: LvalueRef<Const<M>>) {
-        let o = o.as_pointer();
         field!(this, v).write((o.with(|__s| __s.v) + 1));
     }
 }
@@ -162,7 +163,7 @@ impl Destructible for D {
 }
 pub fn move_m_1(mut x: i32) -> i32 {
     object!(m, M::constructor_1(x));
-    object!(n, M::constructor_2(RvalueRef::bind(m.as_pointer())));
+    object!(n, M::constructor_2(<RvalueRef<M>>::bind(m.as_pointer())));
     return { (*n.borrow()).v };
 }
 impl Derived {}

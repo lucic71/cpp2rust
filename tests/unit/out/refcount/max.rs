@@ -18,7 +18,9 @@ pub fn size_of_2(mut i: i32) -> usize {
 }
 pub fn pick_3(mut i: i32) -> LvalueRef<i32> {
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind(decay_copy(xs_1.with(|v| v.as_pointer()).bind_lvalue()).offset(i));
+    return <LvalueRef<i32>>::bind(
+        decay_copy(xs_1.with(|v| v.as_pointer()).bind_lvalue()).offset(i),
+    );
 }
 #[derive(TypeTraits)]
 #[is_copy_constructible]
@@ -34,14 +36,11 @@ impl Bag {
         field!(this, n).write(n);
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Bag>>) {
-        let o = o.as_pointer();
         field!(this, n).write(o.with(|__s| __s.n));
         (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
 pub fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.n) } < { b.with(|__s| __s.n) });
 }
 pub fn make_5(__return: Ptr<Bag>, mut n: i32) {
@@ -234,13 +233,23 @@ fn main_0() -> i32 {
         temporary!(__tmp_11: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (((match (
-                temporary!(__tmp_5, ({ make_5(__tmp_5.as_pointer(), 1,) })),
-                temporary!(__tmp_7, ({ make_5(__tmp_7.as_pointer(), 2,) })),
+                <LvalueRef<Const<Bag>>>::bind(temporary!(
+                    __tmp_5,
+                    ({ make_5(__tmp_5.as_pointer(), 1,) })
+                )),
+                <LvalueRef<Const<Bag>>>::bind(temporary!(
+                    __tmp_7,
+                    ({ make_5(__tmp_7.as_pointer(), 2,) })
+                )),
             ) {
                 (__tmp_4, __tmp_6) => {
                     {
-                        let __a = ((__tmp_4).clone()).bind_lvalue_const().as_pointer();
-                        let __b = ((__tmp_6).clone()).bind_lvalue_const().as_pointer();
+                        let __a = ((__tmp_4.as_pointer()).clone())
+                            .bind_lvalue_const()
+                            .as_pointer();
+                        let __b = ((__tmp_6.as_pointer()).clone())
+                            .bind_lvalue_const()
+                            .as_pointer();
                         if LessThanComparable::is_less(
                             __a.clone().bind_lvalue_const(),
                             __b.clone().bind_lvalue_const(),
@@ -256,13 +265,23 @@ fn main_0() -> i32 {
             .with(|__s| __s.n)
                 == 2)
                 && ((match (
-                    temporary!(__tmp_9, ({ make_5(__tmp_9.as_pointer(), 1,) })),
-                    temporary!(__tmp_11, ({ make_5(__tmp_11.as_pointer(), 2,) })),
+                    <LvalueRef<Const<Bag>>>::bind(temporary!(
+                        __tmp_9,
+                        ({ make_5(__tmp_9.as_pointer(), 1,) })
+                    )),
+                    <LvalueRef<Const<Bag>>>::bind(temporary!(
+                        __tmp_11,
+                        ({ make_5(__tmp_11.as_pointer(), 2,) })
+                    )),
                 ) {
                     (__tmp_8, __tmp_10) => {
                         {
-                            let __a = ((__tmp_8).clone()).bind_lvalue_const().as_pointer();
-                            let __b = ((__tmp_10).clone()).bind_lvalue_const().as_pointer();
+                            let __a = ((__tmp_8.as_pointer()).clone())
+                                .bind_lvalue_const()
+                                .as_pointer();
+                            let __b = ((__tmp_10.as_pointer()).clone())
+                                .bind_lvalue_const()
+                                .as_pointer();
                             if LessThanComparable::is_less(
                                 __b.clone().bind_lvalue_const(),
                                 __a.clone().bind_lvalue_const(),
@@ -290,13 +309,15 @@ fn main_0() -> i32 {
                     temporary!(__tmp_14: Value<u64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     largest = (({
                         temporary!(__tmp_14 = Rc::new(RefCell::new((largest as u64))));
-                        ((match (temporary!(
+                        ((match (<LvalueRef<Const<u64>>>::bind(temporary!(
                             __tmp_13 = Rc::new(RefCell::new((({ size_of_2(i,) }) as u64)))
-                        ),)
+                        )),)
                         {
                             (__tmp_12,) => {
                                 let __a = (__tmp_14.as_pointer()).bind_lvalue_const().as_pointer();
-                                let __b = ((__tmp_12).clone()).bind_lvalue_const().as_pointer();
+                                let __b = ((__tmp_12.as_pointer()).clone())
+                                    .bind_lvalue_const()
+                                    .as_pointer();
                                 if LessThanComparable::is_less(
                                     __a.clone().bind_lvalue_const(),
                                     __b.clone().bind_lvalue_const(),
@@ -321,10 +342,14 @@ fn main_0() -> i32 {
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Bag {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(
+                    ((a).clone()).bind_lvalue_const(),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {

@@ -18,7 +18,6 @@ pub struct P {
 impl P {
     pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<P>>) -> bool {
         let this = this.as_pointer();
-        let o = o.as_pointer();
         return ({ this.with(|__s| __s.x) } == { o.with(|__s| __s.x) });
     }
 }
@@ -52,7 +51,10 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_2: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        match (temporary!(__tmp_1 = Rc::new(RefCell::new(2))),) {
+        match (<LvalueRef<Const<i32>>>::bind(temporary!(
+            __tmp_1 = Rc::new(RefCell::new(2))
+        )),)
+        {
             (__tmp_0,) => {
                 let __it = (temporary!(
                     __tmp_2,
@@ -75,7 +77,7 @@ fn main_0() -> i32 {
                     __last.as_pointer().bind_lvalue_const(),
                 ) && !Cpp17EqualityComparable::is_equal(
                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                    ((__tmp_0).clone())
+                    ((__tmp_0.as_pointer()).clone())
                         .bind_lvalue_const()
                         .as_pointer()
                         .bind_lvalue_const(),
@@ -160,7 +162,10 @@ fn main_0() -> i32 {
                 && (Cpp17EqualityComparable::is_equal(
                     (temporary!(
                         __tmp_8,
-                        match ((Rc::new(RefCell::new(2))).as_pointer(),) {
+                        match (<LvalueRef<Const<i32>>>::bind(
+                            (Rc::new(RefCell::new(2))).as_pointer()
+                        ),)
+                        {
                             (__tmp_9,) => {
                                 {
                                     let __it = (temporary!(
@@ -184,7 +189,7 @@ fn main_0() -> i32 {
                                         Indirection::indirection(
                                             __it.as_pointer().bind_lvalue_const(),
                                         ),
-                                        ((__tmp_9).clone())
+                                        ((__tmp_9.as_pointer()).clone())
                                             .bind_lvalue_const()
                                             .as_pointer()
                                             .bind_lvalue_const(),
@@ -234,7 +239,10 @@ fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_13,
-                    match ((Rc::new(RefCell::new(4))).as_pointer(),) {
+                    match (<LvalueRef<Const<i32>>>::bind(
+                        (Rc::new(RefCell::new(4))).as_pointer()
+                    ),)
+                    {
                         (__tmp_14,) => {
                             {
                                 let __it = (temporary!(__tmp_15, {
@@ -263,7 +271,7 @@ fn main_0() -> i32 {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_14).clone())
+                                    ((__tmp_14.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -308,7 +316,10 @@ fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_20,
-                    match ((Rc::new(RefCell::new(1))).as_pointer(),) {
+                    match (<LvalueRef<Const<i32>>>::bind(
+                        (Rc::new(RefCell::new(1))).as_pointer()
+                    ),)
+                    {
                         (__tmp_21,) => {
                             {
                                 let __it = (temporary!(__tmp_22, {
@@ -337,7 +348,7 @@ fn main_0() -> i32 {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_21).clone())
+                                    ((__tmp_21.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -375,7 +386,10 @@ fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_26,
-                    match ((Rc::new(RefCell::new(5))).as_pointer(),) {
+                    match (<LvalueRef<Const<i32>>>::bind(
+                        (Rc::new(RefCell::new(5))).as_pointer()
+                    ),)
+                    {
                         (__tmp_27,) => {
                             {
                                 let __it = (temporary!(__tmp_28, {
@@ -413,7 +427,7 @@ fn main_0() -> i32 {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_27).clone())
+                                    ((__tmp_27.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -475,7 +489,10 @@ fn main_0() -> i32 {
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(
                     __tmp_34,
-                    match ((Rc::new(RefCell::new(P { x: 1 }))).as_pointer(),) {
+                    match (<LvalueRef<Const<P>>>::bind(
+                        (Rc::new(RefCell::new(P { x: 1 }))).as_pointer()
+                    ),)
+                    {
                         (__tmp_35,) => {
                             {
                                 let __it = (temporary!(
@@ -495,7 +512,7 @@ fn main_0() -> i32 {
                                     __last.as_pointer().bind_lvalue_const(),
                                 ) && !Cpp17EqualityComparable::is_equal(
                                     Indirection::indirection(__it.as_pointer().bind_lvalue_const()),
-                                    ((__tmp_35).clone())
+                                    ((__tmp_35.as_pointer()).clone())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .bind_lvalue_const(),
@@ -535,24 +552,25 @@ fn main_0() -> i32 {
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for P {
     type EqualResult = bool;
     fn equal(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(
+                    LvalueRef::bind((a.as_pointer()).clone()),
+                    ((b).clone()).bind_lvalue_const(),
+                )
+            }),
         );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for P {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for P {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

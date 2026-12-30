@@ -70,13 +70,15 @@ impl S {
         });
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<S>) {
-        let _a0 = _a0.as_pointer();
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });
         field!(this, c).write({ (*_a0.upgrade().deref()).c });
         field!(this, arr).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
             |__i: usize| (*_a0.upgrade().deref()).arr[(__i) as usize],
         )));
-        Constructor::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_rvalue(),),
+        );
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, tag).write(0_i32);

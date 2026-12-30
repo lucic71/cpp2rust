@@ -15,9 +15,7 @@ use std::rc::Rc;
 pub struct S {
     pub x: i32,
 }
-pub unsafe fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) {
-    let copy_vector = (copy_vector.as_ptr() as *mut CxxVector<i32>);
-}
+pub unsafe fn copy_0(mut copy_vector: ParameterObject<CxxVector<i32>>) {}
 #[repr(C)]
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -29,8 +27,7 @@ pub struct Foo {
     pub b: CxxVector<i32>,
 }
 impl Foo {
-    pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Foo>) {
-        let _a0 = (_a0.as_ptr() as *mut Foo);
+    pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Foo>) {
         Constructor::construct((&raw mut (*this).a), ((&mut (*_a0).a).bind_rvalue(),));
         Constructor::construct((&raw mut (*this).b), ((&mut (*_a0).b).bind_rvalue(),));
     }
@@ -52,10 +49,11 @@ impl Wrapped {
         (&raw mut (*this).v).write(v);
     }
 }
-pub unsafe fn exchange_1(x: LvalueRef<CxxVector<i32>>, y: LvalueRef<CxxVector<i32>>) {
-    let x = (x.as_ptr() as *mut CxxVector<i32>);
-    let y = (y.as_ptr() as *mut CxxVector<i32>);
-    Swappable::swap((x).bind_lvalue(), (y).bind_lvalue());
+pub unsafe fn exchange_1(mut x: LvalueRef<CxxVector<i32>>, mut y: LvalueRef<CxxVector<i32>>) {
+    Swappable::swap(
+        (x.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+        (y.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
+    );
 }
 pub fn main() {
     unsafe {
@@ -510,7 +508,7 @@ unsafe fn main_0() -> i32 {
     assert!(((CxxVector::back((&mut v4).bind_lvalue()).read()).is_null()));
     assert!(((CxxVector::back((&mut v5).bind_lvalue()).read()).is_null()));
     assert!(((CxxVector::back((&mut v6).bind_lvalue()).read()) == (2_f64)));
-    let ref0: *mut f64 = ((CxxVector::back((&mut v6).bind_lvalue())).as_ptr() as *mut f64);
+    let mut ref0: LvalueRef<f64> = (CxxVector::back((&mut v6).bind_lvalue())).bind_lvalue();
     (*ref0) = 5_f64;
     assert!(((CxxVector::back((&mut v6).bind_lvalue()).read()) == (5_f64)));
     let mut x0: f64 = (CxxVector::back((&mut v6).bind_lvalue()).read());
@@ -522,8 +520,8 @@ unsafe fn main_0() -> i32 {
     assert!(
         ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))).read()) == (5_f64))
     );
-    let ref1: *mut f64 = ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))))
-        .as_ptr() as *mut f64);
+    let mut ref1: LvalueRef<f64> =
+        (CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize)))).bind_lvalue();
     (*ref1) += 1.5_f64;
     assert!(
         ((CxxVector::at((&mut v6).bind_lvalue(), ((s2).wrapping_sub(1_usize))).read())
@@ -601,7 +599,10 @@ unsafe fn main_0() -> i32 {
             && ((CxxVector::element((&mut foo.a).bind_lvalue(), (1_usize)).read()) == (7)))
             && ((CxxVector::element((&mut foo.b).bind_lvalue(), (0_usize)).read()) == (5)))
     );
-    exchange_1(LvalueRef::bind(&mut foo.a), LvalueRef::bind(&mut v10));
+    exchange_1(
+        <LvalueRef<CxxVector<i32>>>::bind(&mut foo.a),
+        <LvalueRef<CxxVector<i32>>>::bind(&mut v10),
+    );
     assert!(
         ((((CxxVector::size((&mut foo.a).bind_lvalue_const())) == (1_usize))
             && ((CxxVector::element((&mut foo.a).bind_lvalue(), (0_usize)).read()) == (4)))
@@ -658,7 +659,7 @@ unsafe fn main_0() -> i32 {
         )))
             .bind_parameter_object(),)
     ));
-    let front: *mut i32 = ((CxxVector::front((&mut v15).bind_lvalue())).as_ptr() as *mut i32);
+    let mut front: LvalueRef<i32> = (CxxVector::front((&mut v15).bind_lvalue())).bind_lvalue();
     (*front) += 1;
     let mut vp: *mut CxxVector<i32> = (&mut v15 as *mut CxxVector<i32>);
     (*((CxxVector::back((vp).bind_lvalue())).as_ptr() as *mut i32)) =
@@ -984,15 +985,13 @@ unsafe fn main_0() -> i32 {
 }
 impl Constructor<(LvalueRef<i32>,)> for Wrapped {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut i32);
+        let (mut args,) = __args;
         Wrapped::constructor_1(__return, (*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Wrapped {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

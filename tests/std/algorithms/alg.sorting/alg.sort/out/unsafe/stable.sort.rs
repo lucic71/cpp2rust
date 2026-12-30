@@ -20,8 +20,6 @@ pub unsafe fn by_key_0(
     a: LvalueRef<Const<p4_function_pointer_Item>>,
     b: LvalueRef<Const<p4_function_pointer_Item>>,
 ) -> bool {
-    let a = (a.as_ptr() as *const p4_function_pointer_Item);
-    let b = (b.as_ptr() as *const p4_function_pointer_Item);
     return (((*a).key) < ((*b).key));
 }
 pub unsafe fn test_1() {
@@ -134,8 +132,6 @@ impl p4_function_object_Descending {
         b: LvalueRef<Const<i32>>,
     ) -> bool {
         let this = (this.as_ptr() as *const p4_function_object_Descending);
-        let a = (a.as_ptr() as *const i32);
-        let b = (b.as_ptr() as *const i32);
         return ((*a) > (*b));
     }
 }
@@ -191,8 +187,6 @@ impl p4_int_result_ByRemainder {
         b: LvalueRef<Const<i32>>,
     ) -> i32 {
         let this = (this.as_ptr() as *const p4_int_result_ByRemainder);
-        let a = (a.as_ptr() as *const i32);
-        let b = (b.as_ptr() as *const i32);
         return ((((*a) % ((*this).divisor)) < ((*b) % ((*this).divisor))) as i32);
     }
 }
@@ -247,43 +241,35 @@ unsafe fn main_0() -> i32 {
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descending {
     type InvocableResult = bool;
-    unsafe fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
-        let (args_1, args_2) = __args;
-        let f = (f.as_ptr() as *mut Self);
-        let args_1 = (args_1.as_ptr() as *mut i32);
-        let args_2 = (args_2.as_ptr() as *mut i32);
+    unsafe fn invoke(mut f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
+        let (mut args_1, mut args_2) = __args;
         Self::operator_call(
             LvalueRef::bind(&raw const (*f)),
-            LvalueRef::bind(args_1),
-            LvalueRef::bind(args_2),
+            (args_1.as_ptr() as *mut i32).bind_lvalue_const(),
+            (args_2.as_ptr() as *mut i32).bind_lvalue_const(),
         )
     }
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     type InvocableResult = i32;
-    unsafe fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
-        let (args_1, args_2) = __args;
-        let f = (f.as_ptr() as *mut Self);
-        let args_1 = (args_1.as_ptr() as *mut i32);
-        let args_2 = (args_2.as_ptr() as *mut i32);
+    unsafe fn invoke(mut f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
+        let (mut args_1, mut args_2) = __args;
         Self::operator_call(
             LvalueRef::bind(&raw const (*f)),
-            LvalueRef::bind(args_1),
-            LvalueRef::bind(args_2),
+            (args_1.as_ptr() as *mut i32).bind_lvalue_const(),
+            (args_2.as_ptr() as *mut i32).bind_lvalue_const(),
         )
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const Self);
         __return.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p4_function_pointer_Item {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
+        let (mut args,) = __args;
         __return.write((*args));
     }
 }

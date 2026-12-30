@@ -18,7 +18,6 @@ pub struct S {
     pub y: i32,
 }
 pub fn read_0(v: LvalueRef<Const<i32>>) -> i32 {
-    let v = v.as_pointer();
     return (v.read());
 }
 pub fn main() {
@@ -86,7 +85,7 @@ fn main_0() -> i32 {
             let k: Value<i32> = Rc::new(RefCell::new((*k.borrow())));
         },
         |mut x: i32| -> i32 {
-            return (x + ({ read_0(LvalueRef::bind(k.as_pointer())) }));
+            return (x + ({ read_0(<LvalueRef<Const<i32>>>::bind(k.as_pointer())) }));
         }
     )));
     assert!(({ (({ (*by_copy_used.borrow()).call(1,) }) == 4) }));
@@ -95,13 +94,13 @@ fn main_0() -> i32 {
             let k: Value<i32> = Rc::new(RefCell::new((*k.borrow())));
         },
         |mut x: i32| -> i32 {
-            return (x + ({ read_0(LvalueRef::bind(k.as_pointer())) }));
+            return (x + ({ read_0(<LvalueRef<Const<i32>>>::bind(k.as_pointer())) }));
         }
     )));
     assert!(({ (({ (*implicit_used.borrow()).call(1,) }) == 4) }));
     let by_ref: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
         {
-            let k: Ptr<i32> = k.as_pointer();
+            let k: LvalueRef<Const<i32>> = <LvalueRef<Const<i32>>>::bind(k.as_pointer());
         },
         |mut x: i32| -> i32 {
             return (x + (3));

@@ -239,8 +239,6 @@ impl p9_not_part_of_the_type_Scale {
     }
 }
 pub fn descending_19(a: LvalueRef<Const<i32>>, b: LvalueRef<Const<i32>>) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ (a.read()) } > { (b.read()) });
 }
 pub fn test_20() {

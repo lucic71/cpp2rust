@@ -7,14 +7,23 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn test_0() {
-    let less: Ptr<libcc2rs::PartialOrdering> = (libcc2rs::partial_ordering_less()).as_pointer();
-    let unordered: Ptr<libcc2rs::PartialOrdering> =
-        (libcc2rs::partial_ordering_unordered()).as_pointer();
-    assert!(({ (less).clone() } == { ((libcc2rs::partial_ordering_less()).as_pointer()) }));
+    let less: LvalueRef<Const<libcc2rs::PartialOrdering>> =
+        <LvalueRef<Const<libcc2rs::PartialOrdering>>>::bind(
+            (libcc2rs::partial_ordering_less()).as_pointer(),
+        );
+    let unordered: LvalueRef<Const<libcc2rs::PartialOrdering>> =
+        <LvalueRef<Const<libcc2rs::PartialOrdering>>>::bind(
+            (libcc2rs::partial_ordering_unordered()).as_pointer(),
+        );
     assert!(
-        ({ (unordered).clone() } == { ((libcc2rs::partial_ordering_unordered()).as_pointer()) })
+        ({ (less.as_pointer()).clone() } == { ((libcc2rs::partial_ordering_less()).as_pointer()) })
     );
-    assert!(({ (less).clone() } != { (unordered).clone() }));
+    assert!(
+        ({ (unordered.as_pointer()).clone() } == {
+            ((libcc2rs::partial_ordering_unordered()).as_pointer())
+        })
+    );
+    assert!(({ (less.as_pointer()).clone() } != { (unordered.as_pointer()).clone() }));
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(

@@ -78,9 +78,9 @@ unsafe fn main_0() -> i32 {
     assert!(((S::get(LvalueRef::bind(&raw const s),)) == (4)));
     assert!(((S::add(LvalueRef::bind(&raw mut s), 2,)) == (6)));
     object!(m, M::constructor_1(2));
-    object!(n, M::constructor_2(RvalueRef::bind(&mut m)));
+    object!(n, M::constructor_2(<RvalueRef<M>>::bind(&mut m)));
     assert!(((n.v) == (2)));
-    object!(c, M::constructor_3(LvalueRef::bind(&n)));
+    object!(c, M::constructor_3(<LvalueRef<Const<M>>>::bind(&n)));
     assert!(((c.v) == (3)));
     assert!(((move_m_1(5,)) == (5)));
     object!(d, D::constructor_1());
@@ -105,12 +105,10 @@ impl M {
     pub unsafe fn constructor_1(this: *mut Self, mut x: i32) {
         (&raw mut (*this).v).write(x);
     }
-    pub unsafe fn constructor_2(this: *mut Self, _a0: RvalueRef<M>) {
-        let _a0 = (_a0.as_ptr() as *mut M);
+    pub unsafe fn constructor_2(this: *mut Self, mut _a0: RvalueRef<M>) {
         (&raw mut (*this).v).write((*_a0).v);
     }
     pub unsafe fn constructor_3(this: *mut Self, o: LvalueRef<Const<M>>) {
-        let o = (o.as_ptr() as *const M);
         (&raw mut (*this).v).write((((*o).v) + (1)));
     }
 }
@@ -155,7 +153,7 @@ impl Destructible for D {
 }
 pub unsafe fn move_m_1(mut x: i32) -> i32 {
     object!(m, M::constructor_1(x));
-    object!(n, M::constructor_2(RvalueRef::bind(&mut m)));
+    object!(n, M::constructor_2(<RvalueRef<M>>::bind(&mut m)));
     return n.v;
 }
 impl Derived {}

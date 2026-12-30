@@ -30,10 +30,9 @@ pub struct Outer {
 }
 impl Outer {
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
-        let _a0 = _a0.as_pointer();
         Constructor::construct(
             (field_ptr!(this, runs)),
-            ((field_ptr!(_a0, runs)).bind_rvalue(),),
+            ((field_ptr!(_a0.as_pointer(), runs)).bind_rvalue(),),
         );
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -71,14 +70,12 @@ fn main_0() -> i32 {
 impl Constructor<(LvalueRef<Const<Self>>,)> for Outer_RunInfo {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Outer_RunInfo {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

@@ -23,10 +23,7 @@ fn f8(a0: LvalueRef<Const<Option<Rc<dyn std::any::Any>>>>) -> bool {
         .with(|__a: &Option<Rc<dyn std::any::Any>>| __a.is_some())
 }
 
-fn f14<T1: Decay, T2>(
-    a0: LvalueRef<Option<Rc<dyn std::any::Any>>>,
-    a1: T2,
-) -> LvalueRef<DecayT<T1>>
+fn f14<T1: Decay, T2>(a0: LvalueRef<Option<Rc<dyn std::any::Any>>>, a1: T2) -> LvalueRef<DecayT<T1>>
 where
     <T1 as Decay>::Type: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization + ByteRepr,
 {

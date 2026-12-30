@@ -48,8 +48,6 @@ impl p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember {
         >,
         mut amount: i32,
     ) -> i32 {
-        let self_ = (self_.as_ptr()
-            as *const p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember);
         return (((*self_).base) + (amount));
     }
 }
@@ -72,9 +70,23 @@ pub unsafe fn test_3() {
     ));
     let mut object: p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember =
         p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember { base: 3 };
-    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 4,)) == (7)));
+    assert!(
+        (((function_pointer).unwrap()(
+            <LvalueRef<
+                Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
+            >>::bind(&object),
+            4,
+        )) == (7))
+    );
     object.base = 5;
-    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 1,)) == (6)));
+    assert!(
+        (((function_pointer).unwrap()(
+            <LvalueRef<
+                Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
+            >>::bind(&object),
+            1,
+        )) == (6))
+    );
 }
 #[repr(C)]
 #[derive(TypeTraits)]

@@ -24,7 +24,6 @@ impl HasConstexprCtor {
         (&raw mut (*this).m).write(v);
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<HasConstexprCtor>>) {
-        let o = (o.as_ptr() as *const HasConstexprCtor);
         (&raw mut (*this).m).write((*o).m);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_0)).prefix_inc();
     }
@@ -59,7 +58,6 @@ impl LifetimeTracked {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_1)).prefix_inc();
     }
     pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<LifetimeTracked>>) {
-        let _a0 = (_a0.as_ptr() as *const LifetimeTracked);
         (&raw mut (*this).uses).write(0);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_2)).prefix_inc();
     }
@@ -221,7 +219,9 @@ pub static mut global_12: std::cell::LazyCell<LifetimeTracked> =
     });
 pub unsafe fn test_13() {
     LifetimeTracked::reset();
-    let r: *mut LifetimeTracked = &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_12));
+    let mut r: LvalueRef<LifetimeTracked> = <LvalueRef<LifetimeTracked>>::bind(
+        &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_12)),
+    );
     let mut f: FnPtr<fn()> = FnPtr::<fn()>::new(|| unsafe {
         LifetimeTracked::use_(LvalueRef::bind(
             &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut global_12)),
@@ -236,13 +236,13 @@ pub unsafe fn test_13() {
 pub unsafe fn test_14() {
     LifetimeTracked::reset();
     object!(t, LifetimeTracked::constructor_1());
-    let r: *mut LifetimeTracked = &mut t;
+    let mut r: LvalueRef<LifetimeTracked> = <LvalueRef<LifetimeTracked>>::bind(&mut t);
     let mut f: FnPtr<fn()> = lambda!(
         {
             #[copy_constructor(LifetimeTracked::constructor_2)]
             let r: LifetimeTracked = {
                 let mut __v: LifetimeTracked = ZeroInitialization::zero_init();
-                LifetimeTracked::constructor_2(&raw mut __v, LvalueRef::bind(r));
+                LifetimeTracked::constructor_2(&raw mut __v, (r).bind_lvalue_const());
                 __v
             };
         },
@@ -278,12 +278,18 @@ pub unsafe fn test_16() {
             #[copy_constructor(HasConstexprCtor::constructor_2)]
             let k: HasConstexprCtor = {
                 let mut __v: HasConstexprCtor = ZeroInitialization::zero_init();
-                HasConstexprCtor::constructor_2(&raw mut __v, LvalueRef::bind(&k));
+                HasConstexprCtor::constructor_2(
+                    &raw mut __v,
+                    <LvalueRef<Const<HasConstexprCtor>>>::bind(&k),
+                );
                 __v
             };
         },
         || -> i32 {
-            object!(c, HasConstexprCtor::constructor_2(LvalueRef::bind(&k)));
+            object!(
+                c,
+                HasConstexprCtor::constructor_2(<LvalueRef<Const<HasConstexprCtor>>>::bind(&k))
+            );
             return c.m;
         }
     );
@@ -319,7 +325,6 @@ impl p5_2_mutable_subobject_is_odr_used_HasMutableMember {
         this: *mut Self,
         o: LvalueRef<Const<p5_2_mutable_subobject_is_odr_used_HasMutableMember>>,
     ) {
-        let o = (o.as_ptr() as *const p5_2_mutable_subobject_is_odr_used_HasMutableMember);
         (&raw mut (*this).value).write((*o).value);
         (&raw mut (*this).scratch).write((*o).scratch);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_18)).prefix_inc();
@@ -338,7 +343,9 @@ pub unsafe fn test_19() {
                     ZeroInitialization::zero_init();
                 p5_2_mutable_subobject_is_odr_used_HasMutableMember::constructor_2(
                     &raw mut __v,
-                    LvalueRef::bind(&k),
+                    <LvalueRef<Const<p5_2_mutable_subobject_is_odr_used_HasMutableMember>>>::bind(
+                        &k,
+                    ),
                 );
                 __v
             };
@@ -365,17 +372,27 @@ impl p6_unevaluated_binding_needs_no_capture_HasTwoMembers {
         this: *mut Self,
         _a0: LvalueRef<Const<p6_unevaluated_binding_needs_no_capture_HasTwoMembers>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p6_unevaluated_binding_needs_no_capture_HasTwoMembers);
-        LifetimeTracked::constructor_2(&raw mut (*this).a, LvalueRef::bind(&(*_a0).a));
-        LifetimeTracked::constructor_2(&raw mut (*this).b, LvalueRef::bind(&(*_a0).b));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).a,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).a),
+        );
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).b,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).b),
+        );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p6_unevaluated_binding_needs_no_capture_HasTwoMembers>,
+        mut _a0: RvalueRef<p6_unevaluated_binding_needs_no_capture_HasTwoMembers>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p6_unevaluated_binding_needs_no_capture_HasTwoMembers);
-        LifetimeTracked::constructor_2(&raw mut (*this).a, LvalueRef::bind(&(*_a0).a));
-        LifetimeTracked::constructor_2(&raw mut (*this).b, LvalueRef::bind(&(*_a0).b));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).a,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).a),
+        );
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).b,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).b),
+        );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         LifetimeTracked::constructor_1(&raw mut (*this).a);
@@ -392,7 +409,8 @@ pub unsafe fn test_20() {
             LifetimeTracked::constructor_1(&raw mut (*p).b);
         }
     );
-    let __decomp_21: *mut p6_unevaluated_binding_needs_no_capture_HasTwoMembers = &mut p;
+    let mut __decomp_21: LvalueRef<p6_unevaluated_binding_needs_no_capture_HasTwoMembers> =
+        <LvalueRef<p6_unevaluated_binding_needs_no_capture_HasTwoMembers>>::bind(&mut p);
     let mut f: FnPtr<fn() -> usize> = FnPtr::<fn() -> usize>::new(|| -> usize {
         unsafe {
             return ::std::mem::size_of::<LifetimeTracked>();
@@ -429,16 +447,20 @@ impl p7_member_access_captures_this_HasMemberUsedInLambda {
         this: *mut Self,
         _a0: LvalueRef<Const<p7_member_access_captures_this_HasMemberUsedInLambda>>,
     ) {
-        let _a0 = (_a0.as_ptr() as *const p7_member_access_captures_this_HasMemberUsedInLambda);
-        LifetimeTracked::constructor_2(&raw mut (*this).x, LvalueRef::bind(&(*_a0).x));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).x,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).x),
+        );
         (&raw mut (*this).n).write((*_a0).n);
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p7_member_access_captures_this_HasMemberUsedInLambda>,
+        mut _a0: RvalueRef<p7_member_access_captures_this_HasMemberUsedInLambda>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p7_member_access_captures_this_HasMemberUsedInLambda);
-        LifetimeTracked::constructor_2(&raw mut (*this).x, LvalueRef::bind(&(*_a0).x));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).x,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).x),
+        );
         (&raw mut (*this).n).write((*_a0).n);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -486,16 +508,19 @@ impl p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda {
         this: *mut Self,
         _a0: LvalueRef<Const<p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda>>,
     ) {
-        let _a0 =
-            (_a0.as_ptr() as *const p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda);
-        LifetimeTracked::constructor_2(&raw mut (*this).x, LvalueRef::bind(&(*_a0).x));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).x,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).x),
+        );
     }
     pub unsafe fn constructor_3(
         this: *mut Self,
-        _a0: RvalueRef<p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda>,
+        mut _a0: RvalueRef<p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda>,
     ) {
-        let _a0 = (_a0.as_ptr() as *mut p7_unevaluated_this_needs_no_capture_HasMemberUsedInLambda);
-        LifetimeTracked::constructor_2(&raw mut (*this).x, LvalueRef::bind(&(*_a0).x));
+        LifetimeTracked::constructor_2(
+            &raw mut (*this).x,
+            <LvalueRef<Const<LifetimeTracked>>>::bind(&(*_a0).x),
+        );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         LifetimeTracked::constructor_1(&raw mut (*this).x);
@@ -582,7 +607,6 @@ impl p9_unused_copy_constructor_HasUndefinedCopyCtor {
 pub unsafe fn read_30(
     object: LvalueRef<Const<p9_unused_copy_constructor_HasUndefinedCopyCtor>>,
 ) -> i32 {
-    let object = (object.as_ptr() as *const p9_unused_copy_constructor_HasUndefinedCopyCtor);
     return (*object).value;
 }
 pub unsafe fn test_31() {
@@ -590,7 +614,12 @@ pub unsafe fn test_31() {
         a,
         p9_unused_copy_constructor_HasUndefinedCopyCtor::constructor_1()
     );
-    assert!(((read_30(LvalueRef::bind(&a),)) == (3)));
+    assert!(
+        ((read_30(<LvalueRef<
+            Const<p9_unused_copy_constructor_HasUndefinedCopyCtor>,
+        >>::bind(&a),))
+            == (3))
+    );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctor_calls_29)) == (1)));
 }
 pub static mut m_ctors_32: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0_i32 });

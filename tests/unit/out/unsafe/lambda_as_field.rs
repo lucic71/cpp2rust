@@ -81,9 +81,8 @@ impl Moving__lambda_at_lambda_as_field_cpp_64_12__ {
     }
     pub unsafe fn constructor_2(
         this: *mut Self,
-        o: RvalueRef<Moving__lambda_at_lambda_as_field_cpp_64_12__>,
+        mut o: RvalueRef<Moving__lambda_at_lambda_as_field_cpp_64_12__>,
     ) {
-        let o = (o.as_ptr() as *mut Moving__lambda_at_lambda_as_field_cpp_64_12__);
         (&raw mut (*this).f).write((*o).f.move_from());
         (&raw mut (*this).moves).write((((*o).moves) + (1)));
     }
@@ -147,7 +146,7 @@ unsafe fn main_0() -> i32 {
             Guard__lambda_at_lambda_as_field_cpp_45_13__ {
                 f: lambda!(
                     {
-                        let cleaned: *mut i32 = &mut cleaned;
+                        let cleaned: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut cleaned);
                     },
                     || {
                         (*cleaned).postfix_inc();
@@ -205,7 +204,9 @@ unsafe fn main_0() -> i32 {
     );
     object!(
         m2,
-        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(RvalueRef::bind(&mut m))
+        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(<RvalueRef<
+            Moving__lambda_at_lambda_as_field_cpp_64_12__,
+        >>::bind(&mut m))
     );
     assert!(((m2.f.call(3,)) == (6)));
     assert!(((m2.moves) == (1)));

@@ -573,7 +573,9 @@ impl<T: LessThanComparableUnsafe, const N: usize> LessThanComparableUnsafe for [
     }
 }
 
-impl<A: LessThanComparableUnsafe, B: LessThanComparableUnsafe> LessThanComparableUnsafe for CxxPairUnsafe<A, B> {
+impl<A: LessThanComparableUnsafe, B: LessThanComparableUnsafe> LessThanComparableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     type Result = bool;
 
     unsafe fn less(
@@ -824,9 +826,7 @@ impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> Cpp17EqualityCompar
     }
 }
 
-impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> NotEqualComparable
-    for CxxPair<A, B>
-{
+impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> NotEqualComparable for CxxPair<A, B> {
     type NotEqualResult = bool;
 
     fn not_equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {

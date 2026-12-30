@@ -21,8 +21,6 @@ pub fn by_key_0(
     a: LvalueRef<Const<p4_function_pointer_Item>>,
     b: LvalueRef<Const<p4_function_pointer_Item>>,
 ) -> bool {
-    let a = a.as_pointer();
-    let b = b.as_pointer();
     return ({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) });
 }
 pub fn test_1() {
@@ -135,8 +133,6 @@ impl p4_function_object_Descending {
         b: LvalueRef<Const<i32>>,
     ) -> bool {
         let this = this.as_pointer();
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         return ({ (a.read()) } > { (b.read()) });
     }
 }
@@ -195,8 +191,6 @@ impl p4_int_result_ByRemainder {
         b: LvalueRef<Const<i32>>,
     ) -> i32 {
         let this = this.as_pointer();
-        let a = a.as_pointer();
-        let b = b.as_pointer();
         return (({ ({ (a.read()) } % { this.with(|__s| __s.divisor) }) } < {
             ({ (b.read()) } % { this.with(|__s| __s.divisor) })
         }) as i32);
@@ -255,14 +249,11 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descendi
     type InvocableResult = bool;
     fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
         let (args_1, args_2) = __args;
-        let f = f.as_pointer();
-        let args_1 = args_1.as_pointer();
-        let args_2 = args_2.as_pointer();
         ({
             Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args_1).clone()),
-                LvalueRef::bind((args_2).clone()),
+                LvalueRef::bind((f.as_pointer()).clone()),
+                ((args_1.as_pointer()).clone()).bind_lvalue_const(),
+                ((args_2.as_pointer()).clone()).bind_lvalue_const(),
             )
         })
     }
@@ -271,14 +262,11 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     type InvocableResult = i32;
     fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
         let (args_1, args_2) = __args;
-        let f = f.as_pointer();
-        let args_1 = args_1.as_pointer();
-        let args_2 = args_2.as_pointer();
         ({
             Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args_1).clone()),
-                LvalueRef::bind((args_2).clone()),
+                LvalueRef::bind((f.as_pointer()).clone()),
+                ((args_1.as_pointer()).clone()).bind_lvalue_const(),
+                ((args_2.as_pointer()).clone()).bind_lvalue_const(),
             )
         })
     }
@@ -286,14 +274,12 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p4_function_pointer_Item {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
-        let args = args.as_pointer();
         __return.write(args.read());
     }
 }

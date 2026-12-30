@@ -29,19 +29,17 @@ impl S {
     }
     pub fn value_ref_3(this: LvalueRef<Self>) -> LvalueRef<i32> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, v));
+        return <LvalueRef<i32>>::bind(field_ptr!(this, v));
     }
     pub fn value_ref_4(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, v));
+        return <LvalueRef<Const<i32>>>::bind(field_ptr!(this, v));
     }
 }
 pub fn g_0(_a0: LvalueRef<S>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kMutableOverload;
 }
 pub fn g_1(_a0: LvalueRef<Const<S>>) -> Overload {
-    let _a0 = _a0.as_pointer();
     return Overload_kConstOverload;
 }
 pub fn main() {
@@ -67,18 +65,17 @@ fn main_0() -> i32 {
             == (Overload_kConstOverload as i32))
     );
     assert!(
-        ((({ g_0(LvalueRef::bind(s.as_pointer()),) }) as i32)
+        ((({ g_0(<LvalueRef<S>>::bind(s.as_pointer()),) }) as i32)
             == (Overload_kMutableOverload as i32))
     );
     assert!(
         ((({
-            g_1(LvalueRef::bind(
-                ((s.as_pointer())
-                    .bind_lvalue()
-                    .as_pointer()
-                    .bind_lvalue_const())
-                .as_pointer(),
-            ))
+            g_1((((s.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .bind_lvalue_const())
+            .clone())
+            .bind_lvalue_const())
         }) as i32)
             == (Overload_kConstOverload as i32))
     );
@@ -99,13 +96,15 @@ fn main_0() -> i32 {
         .read())
             == 9)
     );
-    let cs: Ptr<S> = ((s.as_pointer())
+    let cs: LvalueRef<Const<S>> = (((s.as_pointer())
         .bind_lvalue()
         .as_pointer()
         .bind_lvalue_const())
-    .as_pointer();
+    .clone())
+    .bind_lvalue_const();
     assert!(
-        ((({ S::f_2(LvalueRef::bind((cs).clone()),) }) as i32) == (Overload_kConstOverload as i32))
+        ((({ S::f_2(LvalueRef::bind((cs.as_pointer()).clone()),) }) as i32)
+            == (Overload_kConstOverload as i32))
     );
     assert!((cs.with(|__s| __s.v) == 9));
     let mut p: Ptr<S> = (s.as_pointer());
