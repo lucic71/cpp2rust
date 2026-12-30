@@ -22,7 +22,7 @@ impl Destructible for Counted {
         (*destroyed_0.with(Value::clone).borrow_mut()).postfix_inc();
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct Holder {
@@ -31,6 +31,12 @@ pub struct Holder {
     pub items: CxxVector<Counted>,
 }
 impl Holder {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct(
+            (field_ptr!(this, items)),
+            ((field_ptr!(_a0.as_pointer(), items)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (field_ptr!(this, items)),

@@ -21,12 +21,18 @@ impl Destructible for Counted {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Holder {
     pub items: CxxVector<Counted>,
 }
 impl Holder {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct(
+            (&raw mut (*this).items),
+            ((&(*_a0).items).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (&raw mut (*this).items),

@@ -14,7 +14,9 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    let mut vec_: [i32; 3] = std::array::from_fn::<_, 3, _>(|_| 0_i32);
+    let mut vec_: CxxArray<i32, 3> = CxxArray {
+        elems: std::array::from_fn::<_, 3, _>(|_| 0_i32),
+    };
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

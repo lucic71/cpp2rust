@@ -2143,18 +2143,20 @@ pub fn test_stable_containers_58() {
             }),
         }
     };
-    let a: Value<Box<[u32]>> = {
+    let a: Value<CxxArray<u32, 2>> = {
         temporary!(__tmp_138: Value<Box<[ u32 ]> > = Rc::new(RefCell::new((0..2).map(|_| ZeroInitialization::zero_init()).collect())));
-        Rc::new(RefCell::new(
-            (temporary!(__tmp_138 = Rc::new(RefCell::new(Box::<[_]>::from([10_u32, 20_u32,])))))
-                .bind_rvalue()
-                .as_pointer()
-                .with_mut(std::mem::take),
-        ))
+        Rc::new(RefCell::new(CxxArray {
+            elems: (temporary!(
+                __tmp_138 = Rc::new(RefCell::new(Box::<[_]>::from([10_u32, 20_u32,])))
+            ))
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(std::mem::take),
+        }))
     };
     {
         match ({ 1_u32 }, {
-            (decay_copy((a.as_pointer()).bind_lvalue())
+            (CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
                 .offset(({ ((*k.borrow()) as usize) }))
                 .bind_lvalue())
             .as_pointer()
@@ -2371,7 +2373,7 @@ pub fn test_stable_containers_58() {
             ({ ((*k.borrow()) as usize) })
         )
         .read()) as u32),
-        (decay_copy((a.as_pointer()).bind_lvalue())
+        (CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
             .offset(({ ((*k.borrow()) as usize) }))
             .bind_lvalue()
             .read()),
@@ -2442,7 +2444,7 @@ pub fn test_stable_containers_58() {
     });
     printf!(b"nonflat values %u %u\n", iterator_value, mapped_value);
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct Counts_59 {
@@ -2451,6 +2453,12 @@ pub struct Counts_59 {
     pub counts: CxxVector<u32>,
 }
 impl Counts_59 {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Counts_59>>) {
+        Constructor::construct(
+            (field_ptr!(this, counts)),
+            ((field_ptr!(_a0.as_pointer(), counts)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Counts_59>) {
         Constructor::construct(
             (field_ptr!(this, counts)),

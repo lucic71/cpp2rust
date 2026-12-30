@@ -8,20 +8,24 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct UserDefined {
-    pub a: [i32; 1],
+    pub a: CxxArray<i32, 1>,
     pub v: CxxVector<i32>,
 }
 impl UserDefined {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<UserDefined>>) {
+        Constructor::construct((&raw mut (*this).a), ((&(*_a0).a).bind_lvalue_const(),));
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<UserDefined>) {
         {
             let __from = (&mut (*_a0).a).bind_rvalue().as_ptr();
             for __i in 0..1 {
                 Constructor::construct(
-                    &raw mut (*(&raw mut (*this).a))[__i],
-                    ((&raw mut (*__from)[__i]).bind_rvalue(),),
+                    &raw mut (*(&raw mut (*this).a)).elems[__i],
+                    ((&raw mut (*__from).elems[__i]).bind_rvalue(),),
                 );
             }
         };
@@ -65,10 +69,10 @@ unsafe fn main_0() -> i32 {
     st.st_size = (1024 as ::libc::off_t);
     assert!(((st.st_size) == (1024 as ::libc::off_t)));
     object!(ud, UserDefined::constructor_1());
-    (*(((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr())[(0_usize)]).bind_lvalue()).as_ptr()
+    (*(((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr()).elems[(0_usize)]).bind_lvalue()).as_ptr()
         as *mut i32)) = 3;
     assert!(
-        (((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr())[(0_usize)])
+        (((&raw mut (*(&mut ud.a).bind_lvalue().as_ptr()).elems[(0_usize)])
             .bind_lvalue()
             .read())
             == (3))

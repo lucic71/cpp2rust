@@ -8,13 +8,20 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct NonCopy {
     pub data: CxxVector<i32>,
     pub tag: i32,
 }
 impl NonCopy {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<NonCopy>>) {
+        Constructor::construct(
+            (&raw mut (*this).data),
+            ((&(*_a0).data).bind_lvalue_const(),),
+        );
+        (&raw mut (*this).tag).write((*_a0).tag);
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<NonCopy>) {
         Constructor::construct((&raw mut (*this).data), ((&mut (*_a0).data).bind_rvalue(),));
         (&raw mut (*this).tag).write((*_a0).tag);

@@ -24,7 +24,7 @@ pub struct Header {
     #[offset(4)]
     pub size: i16,
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(104)]
 pub struct Outer {
@@ -63,6 +63,21 @@ impl Outer {
             (field_ptr!(this, v)).bind_lvalue(),
             ((Rc::new(RefCell::new((k + this.with(|__s| __s.x))))).as_pointer()).bind_rvalue(),
         );
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Outer>>) {
+        field!(this, x).write(_a0.with(|__s| __s.x));
+        field!(this, inner).write(_a0.with(|__s| __s.inner.clone()));
+        field!(this, items).write(Box::<[_]>::from(std::array::from_fn::<_, 3, _>(
+            |__i: usize| ((*_a0.upgrade().deref()).items[(__i) as usize]).clone(),
+        )));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_lvalue_const(),),
+        );
+        field!(this, cursor).write(_a0.with(|__s| __s.cursor.clone()));
+        field!(this, buf).write(Box::<[_]>::from(std::array::from_fn::<_, 4, _>(
+            |__i: usize| (*_a0.upgrade().deref()).buf[(__i) as usize],
+        )));
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
         field!(this, x).write({ (*_a0.upgrade().deref()).x });

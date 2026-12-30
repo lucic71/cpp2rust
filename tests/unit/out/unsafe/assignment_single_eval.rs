@@ -1744,17 +1744,19 @@ pub unsafe fn test_stable_containers_58() {
             (*__tmp_137) = (((*__tmp_137) as i32) ^ __tmp_136) as u8;
         }
     };
-    let mut a: [u32; 2] = {
+    let mut a: CxxArray<u32, 2> = {
         temporary!(__tmp_138: [ u32 ; 2] = ZeroInitialization::zero_init());
-        (temporary!(__tmp_138 = [10_u32, 20_u32,]))
-            .bind_rvalue()
-            .as_ptr()
-            .read()
+        CxxArray {
+            elems: (temporary!(__tmp_138 = [10_u32, 20_u32,]))
+                .bind_rvalue()
+                .as_ptr()
+                .read(),
+        }
     };
     match (
         { 1_u32 },
-        &mut (*(((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(k as usize)]).bind_lvalue()).as_ptr()
-            as *mut u32)),
+        &mut (*(((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(k as usize)]).bind_lvalue())
+            .as_ptr() as *mut u32)),
     ) {
         (__tmp_139, __tmp_140) => {
             (*__tmp_140) = (*__tmp_140).wrapping_add(__tmp_139);
@@ -1914,7 +1916,7 @@ pub unsafe fn test_stable_containers_58() {
     libc::printf(
         c"containers %u %u %d %u %u %u %d %d %d %d %u\n".as_ptr() as *const libc::c_char,
         ((CxxVector::element((&mut buf).bind_lvalue(), (k as usize)).read()) as u32),
-        ((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(k as usize)])
+        ((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(k as usize)])
             .bind_lvalue()
             .read()),
         (((&mut *(&mut s).bind_lvalue().as_ptr())
@@ -1969,12 +1971,18 @@ pub unsafe fn test_stable_containers_58() {
     );
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Counts_59 {
     pub counts: CxxVector<u32>,
 }
 impl Counts_59 {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Counts_59>>) {
+        Constructor::construct(
+            (&raw mut (*this).counts),
+            ((&(*_a0).counts).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Counts_59>) {
         Constructor::construct(
             (&raw mut (*this).counts),

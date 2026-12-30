@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct S {
@@ -17,6 +17,13 @@ pub struct S {
     pub v: CxxVector<i32>,
 }
 impl S {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<S>>) {
+        field!(this, tag).write(_a0.with(|__s| __s.tag));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<S>) {
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });
         Constructor::construct(

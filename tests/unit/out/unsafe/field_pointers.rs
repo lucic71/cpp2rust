@@ -20,7 +20,7 @@ pub struct Header {
     pub size: i16,
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Outer {
     pub x: i32,
@@ -45,6 +45,18 @@ impl Outer {
             (&mut (*this).v).bind_lvalue(),
             (&mut ((k) + ((*this).x))).bind_rvalue(),
         );
+    }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Outer>>) {
+        (&raw mut (*this).x).write((*_a0).x);
+        (&raw mut (*this).inner).write((*_a0).inner);
+        (&raw mut (*this).items).write(std::array::from_fn::<_, 3, _>(|__i: usize| {
+            (*_a0).items[(__i)]
+        }));
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
+        (&raw mut (*this).cursor).write((*_a0).cursor);
+        (&raw mut (*this).buf).write(std::array::from_fn::<_, 4, _>(|__i: usize| {
+            (*_a0).buf[(__i)]
+        }));
     }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         (&raw mut (*this).x).write((*_a0).x);

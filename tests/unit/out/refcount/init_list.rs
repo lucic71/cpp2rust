@@ -60,14 +60,14 @@ fn main_0() -> i32 {
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
     let mut carr2: [i32; 3] = [1, 0_i32, 0_i32];
-    let arr: Value<Box<[i32]>> = {
+    let arr: Value<CxxArray<i32, 3>> = {
         temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
-        Rc::new(RefCell::new(
-            (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
+        Rc::new(RefCell::new(CxxArray {
+            elems: (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(std::mem::take),
-        ))
+        }))
     };
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_.clone()),

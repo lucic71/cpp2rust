@@ -470,7 +470,7 @@ pub fn test_22() {
     };
     assert!(((id == 3) && (({ count_4() }) == 1)));
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct p4_pointer_into_argument_temporary_Text {
@@ -502,6 +502,15 @@ impl p4_pointer_into_argument_temporary_Text {
     pub fn data(this: LvalueRef<Const<Self>>) -> Ptr<i8> {
         let this = this.as_pointer();
         return CxxVector::data_const((field_ptr!(this, chars)).bind_lvalue_const());
+    }
+    pub fn constructor_3(
+        this: Ptr<Self>,
+        _a0: LvalueRef<Const<p4_pointer_into_argument_temporary_Text>>,
+    ) {
+        Constructor::construct(
+            (field_ptr!(this, chars)),
+            ((field_ptr!(_a0.as_pointer(), chars)).bind_lvalue_const(),),
+        );
     }
     pub fn constructor_4(this: Ptr<Self>, _a0: RvalueRef<p4_pointer_into_argument_temporary_Text>) {
         Constructor::construct(

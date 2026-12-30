@@ -8,13 +8,17 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct S {
     pub tag: i32,
     pub v: CxxVector<i32>,
 }
 impl S {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<S>>) {
+        (&raw mut (*this).tag).write((*_a0).tag);
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<S>) {
         (&raw mut (*this).tag).write((*_a0).tag);
         Constructor::construct((&raw mut (*this).v), ((&mut (*_a0).v).bind_rvalue(),));

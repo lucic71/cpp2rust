@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct Inner {
@@ -15,6 +15,12 @@ pub struct Inner {
     pub values: CxxVector<i32>,
 }
 impl Inner {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Inner>>) {
+        Constructor::construct(
+            (field_ptr!(this, values)),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Inner>) {
         Constructor::construct(
             (field_ptr!(this, values)),
@@ -25,7 +31,7 @@ impl Inner {
         Constructor::construct((field_ptr!(this, values)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Outer {
@@ -37,6 +43,16 @@ pub struct Outer {
     pub inner: Inner,
 }
 impl Outer {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Outer>>) {
+        Constructor::construct(
+            (field_ptr!(this, values)),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_lvalue_const(),),
+        );
+        Inner::constructor_2(
+            field_ptr!(this, inner),
+            <LvalueRef<Const<Inner>>>::bind(field_ptr!(_a0.as_pointer(), inner)),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
         Constructor::construct(
             (field_ptr!(this, values)),

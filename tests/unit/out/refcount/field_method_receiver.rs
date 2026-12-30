@@ -36,7 +36,7 @@ impl Counter {
         field!(other, n).write(0);
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(40)]
 pub struct S {
@@ -62,6 +62,17 @@ impl S {
                 this.with(|__s| __s.tag),
             )
         });
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<S>>) {
+        field!(this, tag).write(_a0.with(|__s| __s.tag));
+        field!(this, c).write(_a0.with(|__s| __s.c));
+        field!(this, arr).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
+            |__i: usize| (*_a0.upgrade().deref()).arr[(__i) as usize],
+        )));
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_lvalue_const(),),
+        );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<S>) {
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });

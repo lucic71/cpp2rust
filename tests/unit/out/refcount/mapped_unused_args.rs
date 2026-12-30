@@ -12,7 +12,7 @@ pub fn bump_0(mut calls: Ptr<i32>, mut delta: i32) -> i32 {
     };
     return (calls.read());
 }
-pub fn pick_1(a: LvalueRef<Box<[i32]>>, mut calls: Ptr<i32>) -> LvalueRef<Box<[i32]>> {
+pub fn pick_1(a: LvalueRef<CxxArray<i32, 1>>, mut calls: Ptr<i32>) -> LvalueRef<CxxArray<i32, 1>> {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
@@ -22,20 +22,17 @@ thread_local!(
     pub static global_calls_2: Value<i32> = Rc::new(RefCell::new(0));
 );
 thread_local!(
-    pub static global_array_3: Value<Box<[i32]>> =
-        Rc::new(RefCell::new(Box::<[i32]>::from(std::array::from_fn::<
-            _,
-            1,
-            _,
-        >(|_| 0_i32))));
+    pub static global_array_3: Value<CxxArray<i32, 1>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(std::array::from_fn::<_, 1, _>(|_| 0_i32)),
+    }));
 );
-pub fn global_pick_4() -> LvalueRef<Box<[i32]>> {
+pub fn global_pick_4() -> LvalueRef<CxxArray<i32, 1>> {
     (*global_calls_2.with(Value::clone).borrow_mut()).prefix_inc();
-    return <LvalueRef<Box<[i32]>>>::bind(global_array_3.with(|v| v.as_pointer()));
+    return <LvalueRef<CxxArray<i32, 1>>>::bind(global_array_3.with(|v| v.as_pointer()));
 }
 thread_local!(
     pub static global_size_5: Value<usize> = Rc::new(RefCell::new(
-        match (<LvalueRef<Const<Box<[i32]>>>>::bind(
+        match (<LvalueRef<Const<CxxArray<i32, 1>>>>::bind(
             ({ global_pick_4() }).as_pointer(),
         ),)
         {
@@ -43,18 +40,18 @@ thread_local!(
         },
     ));
 );
-pub fn make_array_6(__return: Ptr<Box<[i32]>>, mut calls: Ptr<i32>) {
+pub fn make_array_6(__return: Ptr<CxxArray<i32, 3>>, mut calls: Ptr<i32>) {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
     {
         temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
-        __return.write(
-            (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
+        __return.write(CxxArray {
+            elems: (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(std::mem::take),
-        );
+        });
         return;
     };
 }
@@ -78,16 +75,14 @@ fn main_0() -> i32 {
         size,
         global_calls_2.with(|rc| *rc.borrow())
     );
-    let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(std::array::from_fn::<
-        _,
-        1,
-        _,
-    >(|_| 0_i32))));
+    let a: Value<CxxArray<i32, 1>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(std::array::from_fn::<_, 1, _>(|_| 0_i32)),
+    }));
     let calls: Value<i32> = Rc::new(RefCell::new(0));
-    let mut n: usize = match (<LvalueRef<Const<Box<[i32]>>>>::bind(
+    let mut n: usize = match (<LvalueRef<Const<CxxArray<i32, 1>>>>::bind(
         ({
             pick_1(
-                <LvalueRef<Box<[i32]>>>::bind(a.as_pointer()),
+                <LvalueRef<CxxArray<i32, 1>>>::bind(a.as_pointer()),
                 (calls.as_pointer()),
             )
         })
@@ -106,8 +101,8 @@ fn main_0() -> i32 {
     printf!(b"order value=%ld calls=%d\n", result, (*calls.borrow()));
     (*calls.borrow_mut()) = 0;
     {
-        temporary!(__tmp_6: Value<Box<[i32]> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        n = match (<LvalueRef<Const<Box<[i32]>>>>::bind(temporary!(
+        temporary!(__tmp_6: Value<CxxArray<i32, 3> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        n = match (<LvalueRef<Const<CxxArray<i32, 3>>>>::bind(temporary!(
             __tmp_6,
             ({ make_array_6(__tmp_6.as_pointer(), (calls.as_pointer()),) })
         )),)

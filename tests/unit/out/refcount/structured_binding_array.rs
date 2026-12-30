@@ -28,38 +28,51 @@ fn main_0() -> i32 {
     };
     assert!(({ ((*arr.borrow())[(0) as usize] == 7) }));
     assert!(({ ((*arr.borrow())[(2) as usize] == 5) }));
-    let std_arr: Value<Box<[i32]>> = {
+    let std_arr: Value<CxxArray<i32, 3>> = {
         temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
-        Rc::new(RefCell::new(
-            (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,])))))
+        Rc::new(RefCell::new(CxxArray {
+            elems: (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,])))))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(std::mem::take),
-        ))
+        }))
     };
-    let mut last: i32 = (decay_copy((std_arr.as_pointer()).bind_lvalue())
+    let mut last: i32 = (CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
         .offset(2)
         .bind_lvalue()
         .read());
-    (decay_copy((std_arr.as_pointer()).bind_lvalue())
+    (CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
         .offset(0)
         .bind_lvalue())
     .as_pointer()
     .write(8);
-    let __decomp_2: LvalueRef<Box<[i32]>> = <LvalueRef<Box<[i32]>>>::bind(std_arr.as_pointer());
-    let p: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
-        .offset(0)
-        .bind_lvalue())
+    let __decomp_2: LvalueRef<CxxArray<i32, 3>> =
+        <LvalueRef<CxxArray<i32, 3>>>::bind(std_arr.as_pointer());
+    let p: LvalueRef<i32> = ((CxxArray::data(
+        &((__decomp_2.as_pointer()).clone())
+            .bind_lvalue()
+            .as_pointer(),
+    )
+    .offset(0)
+    .bind_lvalue())
     .clone())
     .bind_lvalue();
-    let q: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
-        .offset(1)
-        .bind_lvalue())
+    let q: LvalueRef<i32> = ((CxxArray::data(
+        &((__decomp_2.as_pointer()).clone())
+            .bind_lvalue()
+            .as_pointer(),
+    )
+    .offset(1)
+    .bind_lvalue())
     .clone())
     .bind_lvalue();
-    let r: LvalueRef<i32> = ((decay_copy(((__decomp_2.as_pointer()).clone()).bind_lvalue())
-        .offset(2)
-        .bind_lvalue())
+    let r: LvalueRef<i32> = ((CxxArray::data(
+        &((__decomp_2.as_pointer()).clone())
+            .bind_lvalue()
+            .as_pointer(),
+    )
+    .offset(2)
+    .bind_lvalue())
     .clone())
     .bind_lvalue();
     {
@@ -67,14 +80,14 @@ fn main_0() -> i32 {
     };
     assert!((last == 6));
     assert!(
-        ((decay_copy((std_arr.as_pointer()).bind_lvalue())
+        ((CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
             .offset((0_usize))
             .bind_lvalue()
             .read())
             == 8)
     );
     assert!(
-        ((decay_copy((std_arr.as_pointer()).bind_lvalue())
+        ((CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
             .offset((1_usize))
             .bind_lvalue()
             .read())

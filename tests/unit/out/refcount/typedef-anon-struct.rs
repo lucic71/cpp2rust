@@ -14,7 +14,7 @@ pub struct Outer_RunInfo {
     #[offset(4)]
     pub num_extra_zero_runs: i32,
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct Outer {
@@ -23,6 +23,12 @@ pub struct Outer {
     pub runs: CxxVector<Outer_RunInfo>,
 }
 impl Outer {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Outer>>) {
+        Constructor::construct(
+            (field_ptr!(this, runs)),
+            ((field_ptr!(_a0.as_pointer(), runs)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
         Constructor::construct(
             (field_ptr!(this, runs)),

@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct NonCopy {
@@ -17,6 +17,13 @@ pub struct NonCopy {
     pub tag: i32,
 }
 impl NonCopy {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<NonCopy>>) {
+        Constructor::construct(
+            (field_ptr!(this, data)),
+            ((field_ptr!(_a0.as_pointer(), data)).bind_lvalue_const(),),
+        );
+        field!(this, tag).write(_a0.with(|__s| __s.tag));
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonCopy>) {
         Constructor::construct(
             (field_ptr!(this, data)),

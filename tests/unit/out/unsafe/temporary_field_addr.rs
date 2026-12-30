@@ -8,12 +8,18 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Inner {
     pub values: CxxVector<i32>,
 }
 impl Inner {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Inner>>) {
+        Constructor::construct(
+            (&raw mut (*this).values),
+            ((&(*_a0).values).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Inner>) {
         Constructor::construct(
             (&raw mut (*this).values),
@@ -25,7 +31,7 @@ impl Inner {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Outer {
     pub values: CxxVector<i32>,
@@ -33,6 +39,19 @@ pub struct Outer {
     pub name: [libc::c_char; 8],
 }
 impl Outer {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Outer>>) {
+        Constructor::construct(
+            (&raw mut (*this).values),
+            ((&(*_a0).values).bind_lvalue_const(),),
+        );
+        Inner::constructor_2(
+            &raw mut (*this).inner,
+            <LvalueRef<Const<Inner>>>::bind(&(*_a0).inner),
+        );
+        (&raw mut (*this).name).write(std::array::from_fn::<_, 8, _>(|__i: usize| {
+            (*_a0).name[(__i)]
+        }));
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Outer>) {
         Constructor::construct(
             (&raw mut (*this).values),

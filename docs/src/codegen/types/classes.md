@@ -88,7 +88,7 @@ The pieces, in the order they are emitted for a record:
    otherwise. In the refcount model each field has `#[offset(N)]` with its C++
    byte offset, `#[byte_size(N)]` unless its type is an integer, `float` or
    `double`, and `#[array_len(a, b, ...)]` with one length per dimension when
-   it is an array or a `std::array`.
+   it is an array.
 6. `impl Name { ... }` with constructors and non-virtual methods.
 7. One `impl Trait for Name` per special member that the class defines (see
    below).
@@ -99,13 +99,12 @@ The pieces, in the order they are emitted for a record:
    gives values to the fields (see
    [Default constructors](#default-constructors)).
 
-The field attributes of the refcount model, on a struct with arrays, a pointer
+The field attributes of the refcount model, on a struct with an array, a pointer
 and a union field:
 
 ```cpp
 struct Arr {
   int grid[2][3];
-  std::array<int, 4> arr;
   double d;
   int *p;
   U u;
@@ -117,22 +116,18 @@ struct alignas(32) Wide {
 
 ```rust
 #[derive(Clone, CppRecord, VaArg, Trivial)]
-#[byte_size(64)]
+#[byte_size(48)]
 pub struct Arr {
     #[offset(0)]
     #[byte_size(24)]
     #[array_len(2, 3)]
     pub grid: Box<[Box<[i32]>]>,
     #[offset(24)]
-    #[byte_size(16)]
-    #[array_len(4)]
-    pub arr: Box<[i32]>,
-    #[offset(40)]
     pub d: f64,
-    #[offset(48)]
+    #[offset(32)]
     #[byte_size(8)]
     pub p: Ptr<i32>,
-    #[offset(56)]
+    #[offset(40)]
     #[byte_size(4)]
     pub u: U,
 }

@@ -186,11 +186,14 @@ impl HasCopyCounted {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, MoveAssignable)]
+#[derive(CppRecord, Destructible, MoveAssignable)]
 pub struct ExplicitOperatorCall {
     pub w: CxxVector<i32>,
 }
 impl ExplicitOperatorCall {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<ExplicitOperatorCall>>) {
+        Constructor::construct((&raw mut (*this).w), ((&(*_a0).w).bind_lvalue_const(),));
+    }
     pub unsafe fn constructor_1(this: *mut Self) {
         Constructor::construct((&raw mut (*this).w), ());
     }

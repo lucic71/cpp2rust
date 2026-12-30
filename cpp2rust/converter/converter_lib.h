@@ -224,8 +224,9 @@ bool HasCallableCopyConstructor(const clang::RecordDecl *decl);
 bool HasDefaultedCopyConstructor(const clang::RecordDecl *decl);
 
 // Whether copying an object of decl runs a copy constructor that the user
-// wrote, of decl or of an object in it. Such a type has no Clone: it is copied
-// by its copy constructor.
+// wrote, of decl or of an object in it, or copies a field of a standard
+// library type. Such a type has no Clone: it is copied by its copy
+// constructor.
 bool HasUserCopyConstructor(const clang::RecordDecl *decl);
 
 bool IsTriviallyCopyable(const clang::RecordDecl *decl);

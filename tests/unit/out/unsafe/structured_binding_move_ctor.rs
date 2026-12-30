@@ -34,7 +34,7 @@ impl Movable {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Holder {
     pub xs: CxxVector<i32>,
@@ -54,6 +54,10 @@ impl Holder {
             );
         };
         return;
+    }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct((&raw mut (*this).xs), ((&(*_a0).xs).bind_lvalue_const(),));
+        Constructor::construct((&raw mut (*this).ys), ((&(*_a0).ys).bind_lvalue_const(),));
     }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct((&raw mut (*this).xs), ((&mut (*_a0).xs).bind_rvalue(),));

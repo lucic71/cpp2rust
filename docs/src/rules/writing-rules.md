@@ -87,7 +87,7 @@ matching type. Both models use the same names: `tgt_refcount.rs` starts with
 
 `T` in the right columns is the Rust type that `T` translates to in that model,
 e.g., `Vec<i8>` and `Vec<libc::c_char>` for `std::string`, `CxxVector<T1, T2>`
-for `std::vector<T1, T2>`, `Box<[T1]>` and `[T1; T2]` for `std::array<T1, T2>`.
+for `std::vector<T1, T2>`, `CxxArray<T1, T2>` for `std::array<T1, T2>`.
 The sections below explain each row.
 
 ## Free functions
@@ -1369,7 +1369,7 @@ const char *f6(const char *a0, int a1) { return strchr(a0, a1); }
 
   ```rust
   // rules/array/tgt_refcount.rs
-  fn f2<T1: ByteRepr, const T2: usize>(a0: LvalueRef<Const<Box<[T1]>>>) -> usize {
+  fn f2<T1: ByteRepr, const T2: usize>(a0: LvalueRef<Const<CxxArray<T1, T2>>>) -> usize {
       T2
   }
   ```
@@ -1389,20 +1389,14 @@ const char *f6(const char *a0, int a1) { return strchr(a0, a1); }
 
   ```rust
   // rules/array/tgt_refcount.rs
-  fn f9<const T1: usize, T2: ByteRepr>(a0: LvalueRef<Box<[T2]>>) -> LvalueRef<T2> {
-      decay_copy(a0).offset(T1).bind_lvalue()
+  fn f9<const T1: usize, T2: ByteRepr, const T3: usize>(
+      a0: LvalueRef<CxxArray<T2, T3>>,
+  ) -> LvalueRef<T2> {
+      CxxArray::data(&a0.as_pointer()).offset(T1).bind_lvalue()
   }
   ```
 
-  `std::get<1>(a) = 5;` becomes
-
-  ```rust
-  (decay_copy((a.as_pointer()).bind_lvalue())
-      .offset(1)
-      .bind_lvalue())
-  .as_pointer()
-  .write(5);
-  ```
+  In `std::get<1>(a)` the body is emitted with `1` for `T1`.
 
 - A template parameter with a default argument computes a type for the target:
   `typename T2 = typename std::iterator_traits<T1>::value_type` makes the

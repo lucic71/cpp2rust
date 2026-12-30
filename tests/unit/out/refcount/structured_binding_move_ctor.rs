@@ -38,7 +38,7 @@ impl Movable {
         (*moves_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Holder {
@@ -63,6 +63,16 @@ impl Holder {
             );
         };
         return;
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct(
+            (field_ptr!(this, xs)),
+            ((field_ptr!(_a0.as_pointer(), xs)).bind_lvalue_const(),),
+        );
+        Constructor::construct(
+            (field_ptr!(this, ys)),
+            ((field_ptr!(_a0.as_pointer(), ys)).bind_lvalue_const(),),
+        );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         Constructor::construct(

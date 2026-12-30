@@ -40,7 +40,7 @@ impl S {
         )));
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct T {
@@ -52,6 +52,12 @@ impl T {
     pub fn size(this: LvalueRef<Const<Self>>) -> i32 {
         let this = this.as_pointer();
         return ((CxxVector::size((field_ptr!(this, v)).bind_lvalue_const())) as i32);
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<T>>) {
+        Constructor::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0.as_pointer(), v)).bind_lvalue_const(),),
+        );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<T>) {
         Constructor::construct(

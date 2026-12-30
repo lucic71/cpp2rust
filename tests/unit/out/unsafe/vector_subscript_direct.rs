@@ -20,13 +20,23 @@ impl Point {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Holder {
     pub values: CxxVector<i32>,
     pub points: CxxVector<Point>,
 }
 impl Holder {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct(
+            (&raw mut (*this).values),
+            ((&(*_a0).values).bind_lvalue_const(),),
+        );
+        Constructor::construct(
+            (&raw mut (*this).points),
+            ((&(*_a0).points).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (&raw mut (*this).values),
@@ -276,22 +286,24 @@ unsafe fn main_0() -> i32 {
             .read())
                 == (8)))
     );
-    let mut a: [i32; 3] = {
+    let mut a: CxxArray<i32, 3> = {
         temporary!(__tmp_2: [ i32 ; 3] = ZeroInitialization::zero_init());
-        (temporary!(__tmp_2 = [4, 5, 6,]))
-            .bind_rvalue()
-            .as_ptr()
-            .read()
+        CxxArray {
+            elems: (temporary!(__tmp_2 = [4, 5, 6,]))
+                .bind_rvalue()
+                .as_ptr()
+                .read(),
+        }
     };
-    (*(((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(1_usize)]).bind_lvalue()).as_ptr()
-        as *mut i32)) = (((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(0_usize)])
+    (*(((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(1_usize)]).bind_lvalue()).as_ptr()
+        as *mut i32)) = (((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(0_usize)])
         .bind_lvalue()
         .read())
-        + ((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(2_usize)])
+        + ((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(2_usize)])
             .bind_lvalue()
             .read()));
     assert!(
-        (((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(1_usize)])
+        (((&raw mut (*(&mut a).bind_lvalue().as_ptr()).elems[(1_usize)])
             .bind_lvalue()
             .read())
             == (10))

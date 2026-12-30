@@ -20,7 +20,7 @@ impl Point {
         return (this.with(|__s| __s.x) + this.with(|__s| __s.y));
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Holder {
@@ -32,6 +32,16 @@ pub struct Holder {
     pub points: CxxVector<Point>,
 }
 impl Holder {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
+        Constructor::construct(
+            (field_ptr!(this, values)),
+            ((field_ptr!(_a0.as_pointer(), values)).bind_lvalue_const(),),
+        );
+        Constructor::construct(
+            (field_ptr!(this, points)),
+            ((field_ptr!(_a0.as_pointer(), points)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         Constructor::construct(
             (field_ptr!(this, values)),
@@ -343,30 +353,30 @@ fn main_0() -> i32 {
             .read())
                 == 8))
     );
-    let a: Value<Box<[i32]>> = {
+    let a: Value<CxxArray<i32, 3>> = {
         temporary!(__tmp_2: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
-        Rc::new(RefCell::new(
-            (temporary!(__tmp_2 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,])))))
+        Rc::new(RefCell::new(CxxArray {
+            elems: (temporary!(__tmp_2 = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6,])))))
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(std::mem::take),
-        ))
+        }))
     };
-    let __rhs = ((decay_copy((a.as_pointer()).bind_lvalue())
+    let __rhs = ((CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
         .offset((0_usize))
         .bind_lvalue()
         .read())
-        + (decay_copy((a.as_pointer()).bind_lvalue())
+        + (CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
             .offset((2_usize))
             .bind_lvalue()
             .read()));
-    (decay_copy((a.as_pointer()).bind_lvalue())
+    (CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
         .offset((1_usize))
         .bind_lvalue())
     .as_pointer()
     .write(__rhs);
     assert!(
-        ((decay_copy((a.as_pointer()).bind_lvalue())
+        ((CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
             .offset((1_usize))
             .bind_lvalue()
             .read())

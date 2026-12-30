@@ -14,13 +14,17 @@ pub struct S {
 }
 pub unsafe fn copy_0(mut copy_vector: ParameterObject<CxxVector<i32>>) {}
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Foo {
     pub a: CxxVector<i32>,
     pub b: CxxVector<i32>,
 }
 impl Foo {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Foo>>) {
+        Constructor::construct((&raw mut (*this).a), ((&(*_a0).a).bind_lvalue_const(),));
+        Constructor::construct((&raw mut (*this).b), ((&(*_a0).b).bind_lvalue_const(),));
+    }
     pub unsafe fn constructor_3(this: *mut Self, mut _a0: RvalueRef<Foo>) {
         Constructor::construct((&raw mut (*this).a), ((&mut (*_a0).a).bind_rvalue(),));
         Constructor::construct((&raw mut (*this).b), ((&mut (*_a0).b).bind_rvalue(),));

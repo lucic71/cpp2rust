@@ -26,44 +26,50 @@ unsafe fn main_0() -> i32 {
     (*__decomp_1)[(2) as usize] += (*__decomp_1)[(1) as usize];
     assert!(((arr[(0) as usize]) == (7)));
     assert!(((arr[(2) as usize]) == (5)));
-    let mut std_arr: [i32; 3] = {
+    let mut std_arr: CxxArray<i32, 3> = {
         temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
-        (temporary!(__tmp_0 = [4, 5, 6,]))
-            .bind_rvalue()
-            .as_ptr()
-            .read()
+        CxxArray {
+            elems: (temporary!(__tmp_0 = [4, 5, 6,]))
+                .bind_rvalue()
+                .as_ptr()
+                .read(),
+        }
     };
-    let mut last: i32 = ((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[2])
+    let mut last: i32 = ((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr()).elems[2])
         .bind_lvalue()
         .read());
-    (*(((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[0]).bind_lvalue()).as_ptr()
+    (*(((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr()).elems[0]).bind_lvalue()).as_ptr()
         as *mut i32)) = 8;
-    let mut __decomp_2: LvalueRef<[i32; 3]> = <LvalueRef<[i32; 3]>>::bind(&mut std_arr);
-    let mut p: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+    let mut __decomp_2: LvalueRef<CxxArray<i32, 3>> =
+        <LvalueRef<CxxArray<i32, 3>>>::bind(&mut std_arr);
+    let mut p: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut CxxArray<i32, 3>)
         .bind_lvalue()
-        .as_ptr())[0])
+        .as_ptr())
+    .elems[0])
         .bind_lvalue())
     .bind_lvalue();
-    let mut q: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+    let mut q: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut CxxArray<i32, 3>)
         .bind_lvalue()
-        .as_ptr())[1])
+        .as_ptr())
+    .elems[1])
         .bind_lvalue())
     .bind_lvalue();
-    let mut r: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut [i32; 3])
+    let mut r: LvalueRef<i32> = ((&raw mut (*(__decomp_2.as_ptr() as *mut CxxArray<i32, 3>)
         .bind_lvalue()
-        .as_ptr())[2])
+        .as_ptr())
+    .elems[2])
         .bind_lvalue())
     .bind_lvalue();
     (*q) += 10;
     assert!(((last) == (6)));
     assert!(
-        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[(0_usize)])
+        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr()).elems[(0_usize)])
             .bind_lvalue()
             .read())
             == (8))
     );
     assert!(
-        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr())[(1_usize)])
+        (((&raw mut (*(&mut std_arr).bind_lvalue().as_ptr()).elems[(1_usize)])
             .bind_lvalue()
             .read())
             == (15))

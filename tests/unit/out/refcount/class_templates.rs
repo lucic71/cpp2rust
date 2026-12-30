@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_int_ {
@@ -39,6 +39,12 @@ impl MyContainer_int_ {
             ((item.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_int_>>) {
+        Constructor::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_int_>) {
         Constructor::construct(
             (field_ptr!(this, vec_)),
@@ -49,7 +55,7 @@ impl MyContainer_int_ {
         Constructor::construct((field_ptr!(this, vec_)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_char_ {
@@ -82,6 +88,12 @@ impl MyContainer_char_ {
             ((item.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_char_>>) {
+        Constructor::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_char_>) {
         Constructor::construct(
             (field_ptr!(this, vec_)),
@@ -92,7 +104,7 @@ impl MyContainer_char_ {
         Constructor::construct((field_ptr!(this, vec_)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_float_ {
@@ -123,6 +135,12 @@ impl MyContainer_float_ {
         CxxVector::push_back(
             (field_ptr!(this, vec_)).bind_lvalue(),
             ((item.as_pointer()).clone()).bind_lvalue_const(),
+        );
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_float_>>) {
+        Constructor::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_lvalue_const(),),
         );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_float_>) {

@@ -210,7 +210,7 @@ impl HasCopyCounted {
         }
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, MoveAssignable)]
+#[derive(CppRecord, Destructible, MoveAssignable)]
 #[byte_size(24)]
 pub struct ExplicitOperatorCall {
     #[offset(0)]
@@ -218,6 +218,12 @@ pub struct ExplicitOperatorCall {
     pub w: CxxVector<i32>,
 }
 impl ExplicitOperatorCall {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<ExplicitOperatorCall>>) {
+        Constructor::construct(
+            (field_ptr!(this, w)),
+            ((field_ptr!(_a0.as_pointer(), w)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_1(this: Ptr<Self>) {
         Constructor::construct((field_ptr!(this, w)), ());
     }

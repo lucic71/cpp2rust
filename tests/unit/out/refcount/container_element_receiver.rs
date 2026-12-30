@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, CopyAssignable, MoveAssignable)]
+#[derive(CppRecord, Destructible)]
 #[byte_size(32)]
 pub struct Holder {
     #[offset(0)]
@@ -17,6 +17,13 @@ pub struct Holder {
     pub vec_: CxxVector<i32>,
 }
 impl Holder {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
+        field!(this, ref_).write(((_a0.with(|__s| __s.ref_.clone())).clone()).bind_lvalue());
+        Constructor::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0.as_pointer(), vec_)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         field!(this, ref_)
             .write((({ (*_a0.upgrade().deref()).ref_.clone() }).clone()).bind_lvalue());
