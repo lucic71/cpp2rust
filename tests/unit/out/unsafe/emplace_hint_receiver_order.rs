@@ -195,13 +195,24 @@ impl
             {
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).first,
-                    (args_2).bind_rvalue(),
+                    (*args_2),
                 );
                 <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
-                    (args_3).bind_lvalue(),
+                    (<LvalueRef<CxxVector<i32>>>::bind(args_3),),
                 )
             };
+            __p
+        });
+    }
+}
+impl ConstructibleFrom<(LvalueRef<CxxVector<i32>>,), OrphanRuleMarker> for CxxVector<i32> {
+    unsafe fn construct_from(p: *mut CxxVector<i32>, __args: (LvalueRef<CxxVector<i32>>,)) {
+        let (args,) = __args;
+        let args = (args.as_ptr() as *mut CxxVector<i32>);
+        &({
+            let __p: *mut CxxVector<i32> = ((p as *const ::libc::c_void).cast_mut()).cast();
+            Constructor::construct((__p), ((args).bind_lvalue_const(),));
             __p
         });
     }

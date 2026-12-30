@@ -3049,11 +3049,11 @@ impl
             {
                 <Option<Value<Noncopy>> as ConstructibleFrom<_, _>>::construct_from(
                     field_ptr!((__p.clone()), first),
-                    ((args_2).clone()).bind_rvalue(),
+                    (<RvalueRef<Option<Value<Noncopy>>>>::bind((args_2).clone()),),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     field_ptr!((__p.clone()), second),
-                    ((args_3).clone()).bind_rvalue(),
+                    (args_3.read()),
                 )
             };
             __p
@@ -3132,6 +3132,27 @@ impl Constructor<()> for Held {
     fn construct(__return: Ptr<Self>, __args: ()) {
         let () = __args;
         __return.write(<Self>::default());
+    }
+}
+impl ConstructibleFrom<(RvalueRef<Option<Value<Noncopy>>>,), OrphanRuleMarker>
+    for Option<Value<Noncopy>>
+{
+    fn construct_from(
+        p: Ptr<Option<Value<Noncopy>>>,
+        __args: (RvalueRef<Option<Value<Noncopy>>>,),
+    ) {
+        let (args,) = __args;
+        let args = args.as_pointer();
+        &({
+            let __p = ((p).to_any()).reinterpret_cast::<Option<Value<Noncopy>>>();
+            (__p.clone()).write(
+                ((args).clone())
+                    .bind_rvalue()
+                    .as_pointer()
+                    .with_mut(Option::take),
+            );
+            __p
+        });
     }
 }
 pub fn __cpp2rust_init_globals() {

@@ -27,18 +27,8 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(p, (CxxPair<f64, i32>), |p| {
-        temporary!(__tmp_0: f64 = ZeroInitialization::zero_init());
-        temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
-        {
-            <f64 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).first,
-                (temporary!(__tmp_0 = 1.5_f64)).bind_rvalue(),
-            );
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).second,
-                (temporary!(__tmp_1 = 2)).bind_rvalue(),
-            )
-        }
+        <f64 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).first, 1.5_f64);
+        <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).second, 2)
     });
     assert!(
         ((TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr())

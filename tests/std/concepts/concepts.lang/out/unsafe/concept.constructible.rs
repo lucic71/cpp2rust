@@ -43,24 +43,14 @@ pub unsafe fn test_0() {
         source,
         (CxxPair<i32, p1_constructible_from_Ratio>),
         |source| {
-            temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_1: p1_constructible_from_Ratio = ZeroInitialization::zero_init());
-            {
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).first,
-                    (temporary!(__tmp_0 = 2)).bind_rvalue(),
-                );
-                <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).second,
-                    (temporary!(
-                        __tmp_1 = p1_constructible_from_Ratio {
-                            numerator: 9,
-                            denominator: 3,
-                        }
-                    ))
-                    .bind_rvalue(),
-                )
-            }
+            <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(source)).first, 2);
+            <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(source)).second,
+                p1_constructible_from_Ratio {
+                    numerator: 9,
+                    denominator: 3,
+                },
+            )
         }
     );
     object!(
@@ -120,17 +110,6 @@ unsafe fn main_0() -> i32 {
     test_0();
     test_1();
     return 0;
-}
-impl ConstructibleFrom<(Self,)> for p1_constructible_from_Ratio {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        &({
-            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*args));
-            __p
-        });
-    }
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {

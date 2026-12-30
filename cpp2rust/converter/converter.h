@@ -1116,6 +1116,11 @@ protected:
   std::string ConvertVariadicTail(clang::Expr *expr,
                                   llvm::ArrayRef<clang::Expr *> all_args);
 
+  // The impl that the rule of expr forwards the arguments of param to, if it
+  // forwards them.
+  const RuleRegistry::RequirementImpl *GetForwardedTo(const clang::Expr *expr,
+                                                      unsigned param);
+
   std::string ConvertForwardedArgs(clang::Expr *expr,
                                    llvm::ArrayRef<clang::Expr *> all_args,
                                    unsigned first);

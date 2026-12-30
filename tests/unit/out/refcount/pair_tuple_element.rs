@@ -12,18 +12,8 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     object!(p, (CxxPair<f64, i32>), |p| {
-        temporary!(__tmp_0: Value<f64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        {
-            <f64 as ConstructibleFrom<_, _>>::construct_from(
-                field_ptr!((p.clone()), first),
-                (temporary!(__tmp_0 = Rc::new(RefCell::new(1.5_f64)))).bind_rvalue(),
-            );
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                field_ptr!((p.clone()), second),
-                (temporary!(__tmp_1 = Rc::new(RefCell::new(2)))).bind_rvalue(),
-            )
-        }
+        <f64 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((p.clone()), first), 1.5_f64);
+        <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((p.clone()), second), 2)
     });
     let mut first: f64 = (TupleElement::<0>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
         .bind_lvalue()

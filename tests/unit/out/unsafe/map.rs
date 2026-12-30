@@ -538,18 +538,8 @@ unsafe fn main_0() -> i32 {
     );
     assert!((((*(&mut other_map).bind_lvalue_const().as_const_ptr()).len()) == (0_usize)));
     object!(key0, (CxxPair<i32, i64>), |key0| {
-        temporary!(__tmp_26: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_27: i32 = ZeroInitialization::zero_init());
-        {
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(key0)).first,
-                (temporary!(__tmp_26 = 1)).bind_rvalue(),
-            );
-            <i64 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(key0)).second,
-                (temporary!(__tmp_27 = 1)).bind_rvalue(),
-            )
-        }
+        <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(key0)).first, 1);
+        <i64 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(key0)).second, (1 as i64))
     });
     let mut value: f64 = 2_f64;
     (*(((*(&mut other_map).bind_lvalue().as_ptr())
@@ -568,13 +558,13 @@ unsafe fn main_0() -> i32 {
     assert!((((*(&mut m).bind_lvalue_const().as_const_ptr()).len()) == (3_usize)));
     let mut k: i32 = 0;
     {
-        temporary!(__tmp_28: i16 = ZeroInitialization::zero_init());
+        temporary!(__tmp_26: i16 = ZeroInitialization::zero_init());
         assert!(
             ((*{
-                temporary!(__tmp_28 = (k as i16));
+                temporary!(__tmp_26 = (k as i16));
                 (({
                     let __entry = (*(&mut m).bind_lvalue().as_ptr())
-                        .get(&*(&mut __tmp_28).bind_lvalue_const().as_const_ptr())
+                        .get(&*(&mut __tmp_26).bind_lvalue_const().as_const_ptr())
                         .expect("out of range!");
                     (&raw mut (*__entry).second).bind_lvalue()
                 })
@@ -584,13 +574,13 @@ unsafe fn main_0() -> i32 {
     };
     k.prefix_inc();
     {
-        temporary!(__tmp_29: i16 = ZeroInitialization::zero_init());
+        temporary!(__tmp_27: i16 = ZeroInitialization::zero_init());
         assert!(
             ((*{
-                temporary!(__tmp_29 = (k as i16));
+                temporary!(__tmp_27 = (k as i16));
                 (({
                     let __entry = (*(&mut m).bind_lvalue().as_ptr())
-                        .get(&*(&mut __tmp_29).bind_lvalue_const().as_const_ptr())
+                        .get(&*(&mut __tmp_27).bind_lvalue_const().as_const_ptr())
                         .expect("out of range!");
                     (&raw mut (*__entry).second).bind_lvalue()
                 })
@@ -600,13 +590,13 @@ unsafe fn main_0() -> i32 {
     };
     k.prefix_inc();
     {
-        temporary!(__tmp_30: i16 = ZeroInitialization::zero_init());
+        temporary!(__tmp_28: i16 = ZeroInitialization::zero_init());
         assert!(
             ((*{
-                temporary!(__tmp_30 = (k as i16));
+                temporary!(__tmp_28 = (k as i16));
                 (({
                     let __entry = (*(&mut m).bind_lvalue().as_ptr())
-                        .get(&*(&mut __tmp_30).bind_lvalue_const().as_const_ptr())
+                        .get(&*(&mut __tmp_28).bind_lvalue_const().as_const_ptr())
                         .expect("out of range!");
                     (&raw mut (*__entry).second).bind_lvalue()
                 })
@@ -715,11 +705,11 @@ unsafe fn main_0() -> i32 {
     );
     assert!((inserted.second as bool));
     {
-        temporary!(__tmp_31: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_29: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((*(*temporary!(
-                __tmp_31,
-                (&raw mut __tmp_31).write(
+                __tmp_29,
+                (&raw mut __tmp_29).write(
                     Indirection::indirection((&mut inserted.first).bind_lvalue_const()).as_ptr()
                 )
             )))
@@ -739,11 +729,11 @@ unsafe fn main_0() -> i32 {
     );
     assert!((!(not_inserted.second)));
     {
-        temporary!(__tmp_32: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_30: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((*(*temporary!(
-                __tmp_32,
-                (&raw mut __tmp_32).write(
+                __tmp_30,
+                (&raw mut __tmp_30).write(
                     Indirection::indirection((&mut not_inserted.first).bind_lvalue_const())
                         .as_ptr()
                 )
@@ -753,22 +743,22 @@ unsafe fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_34: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_35: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_33: CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_32: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_33: i32 = ZeroInitialization::zero_init());
+        temporary!(__tmp_31: CxxPair<i32, i32> = ZeroInitialization::zero_init());
         {
             let mut __v: CxxPair<BidirectionalIterator<CxxPair<i32, i32>>, bool> =
                 ZeroInitialization::zero_init();
             (&raw mut __v).write((*(&mut m3).bind_lvalue().as_ptr()).emplace(
                 map_emplace_constructed::<CxxPair<i32, i32>, CxxAllocator<CxxPair<i32, i32>>, _, _>(
                     (<RvalueRef<CxxPair<i32, i32>>>::bind(temporary!(
-                        __tmp_33,
+                        __tmp_31,
                         {
-                            temporary!(__tmp_34 = 4);
-                            temporary!(__tmp_35 = 5);
-                            (&raw mut __tmp_33).write(CxxPair {
-                                first: move_constructed((&mut __tmp_34).bind_rvalue().as_ptr()),
-                                second: move_constructed((&mut __tmp_35).bind_rvalue().as_ptr()),
+                            temporary!(__tmp_32 = 4);
+                            temporary!(__tmp_33 = 5);
+                            (&raw mut __tmp_31).write(CxxPair {
+                                first: move_constructed((&mut __tmp_32).bind_rvalue().as_ptr()),
+                                second: move_constructed((&mut __tmp_33).bind_rvalue().as_ptr()),
                             })
                         }
                     )),),
@@ -793,18 +783,18 @@ unsafe fn main_0() -> i32 {
         hinted,
         (BidirectionalIterator<CxxPair<i32, i32>>),
         |hinted| {
-            temporary!(__tmp_37: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
-            temporary!(__tmp_36: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
-            temporary!(__tmp_38: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_39: i32 = ZeroInitialization::zero_init());
+            temporary!(__tmp_35: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+            temporary!(__tmp_34: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+            temporary!(__tmp_36: i32 = ZeroInitialization::zero_init());
+            temporary!(__tmp_37: i32 = ZeroInitialization::zero_init());
             {
                 let _ = (temporary!(
-                    __tmp_36,
+                    __tmp_34,
                     Constructor::construct(
-                        (&raw mut __tmp_36),
+                        (&raw mut __tmp_34),
                         ((temporary!(
-                            __tmp_37,
-                            (&raw mut __tmp_37).write((*(&mut m3).bind_lvalue().as_ptr()).end())
+                            __tmp_35,
+                            (&raw mut __tmp_35).write((*(&mut m3).bind_lvalue().as_ptr()).end())
                         ))
                         .bind_lvalue_const(),)
                     )
@@ -818,8 +808,8 @@ unsafe fn main_0() -> i32 {
                             _,
                             _,
                         >((
-                            <RvalueRef<i32>>::bind(temporary!(__tmp_38 = 6)),
-                            <RvalueRef<i32>>::bind(temporary!(__tmp_39 = 7)),
+                            <RvalueRef<i32>>::bind(temporary!(__tmp_36 = 6)),
+                            <RvalueRef<i32>>::bind(temporary!(__tmp_37 = 7)),
                         )))
                         .first,
                 )
@@ -827,11 +817,11 @@ unsafe fn main_0() -> i32 {
         }
     );
     {
-        temporary!(__tmp_40: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_38: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((*(*temporary!(
-                __tmp_40,
-                (&raw mut __tmp_40)
+                __tmp_38,
+                (&raw mut __tmp_38)
                     .write(Indirection::indirection((&mut hinted).bind_lvalue_const()).as_ptr())
             )))
             .second)
@@ -852,11 +842,11 @@ unsafe fn main_0() -> i32 {
     );
     assert!((!(tried.second)));
     {
-        temporary!(__tmp_41: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_39: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((*(*temporary!(
-                __tmp_41,
-                (&raw mut __tmp_41).write(
+                __tmp_39,
+                (&raw mut __tmp_39).write(
                     Indirection::indirection((&mut tried.first).bind_lvalue_const()).as_ptr()
                 )
             )))
@@ -925,7 +915,7 @@ unsafe fn main_0() -> i32 {
             == (4))
     );
     {
-        temporary!(__tmp_42: Point = ZeroInitialization::zero_init());
+        temporary!(__tmp_40: Point = ZeroInitialization::zero_init());
         {
             let mut __v: CxxPair<BidirectionalIterator<CxxPair<i32, Point>>, bool> =
                 ZeroInitialization::zero_init();
@@ -938,8 +928,8 @@ unsafe fn main_0() -> i32 {
                 >((
                     <LvalueRef<i32>>::bind(&mut key8),
                     <RvalueRef<Point>>::bind(temporary!(
-                        __tmp_42,
-                        Point::constructor_2(&raw mut __tmp_42, 5, 6)
+                        __tmp_40,
+                        Point::constructor_2(&raw mut __tmp_40, 5, 6)
                     )),
                 )),
             ));
@@ -970,12 +960,12 @@ unsafe fn main_0() -> i32 {
         &mut (*((PrefixIncrement::prefix_increment((&mut mi).bind_lvalue())).as_ptr()
             as *mut BidirectionalIterator<CxxPair<i32, i32>>));
     {
-        temporary!(__tmp_43: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_41: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((mr) == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
                 && (((*(*temporary!(
-                    __tmp_43,
-                    (&raw mut __tmp_43)
+                    __tmp_41,
+                    (&raw mut __tmp_41)
                         .write(Indirection::indirection((&mut mi).bind_lvalue_const()).as_ptr())
                 )))
                 .first)
@@ -986,12 +976,12 @@ unsafe fn main_0() -> i32 {
         &mut (*((PrefixDecrement::prefix_decrement((&mut mi).bind_lvalue())).as_ptr()
             as *mut BidirectionalIterator<CxxPair<i32, i32>>));
     {
-        temporary!(__tmp_44: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_42: *mut CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (((md) == (&mut mi as *mut BidirectionalIterator<CxxPair<i32, i32>>))
                 && (((*(*temporary!(
-                    __tmp_44,
-                    (&raw mut __tmp_44)
+                    __tmp_42,
+                    (&raw mut __tmp_42)
                         .write(Indirection::indirection((&mut mi).bind_lvalue_const()).as_ptr())
                 )))
                 .first)
@@ -1000,12 +990,12 @@ unsafe fn main_0() -> i32 {
     };
     k = 0;
     let value_0: *const u32 = {
-        temporary!(__tmp_45: i16 = ZeroInitialization::zero_init());
+        temporary!(__tmp_43: i16 = ZeroInitialization::zero_init());
         {
-            temporary!(__tmp_45 = (k as i16));
+            temporary!(__tmp_43 = (k as i16));
             (({
                 let __entry = (*(&mut m).bind_lvalue().as_ptr())
-                    .get(&*(&mut __tmp_45).bind_lvalue_const().as_const_ptr())
+                    .get(&*(&mut __tmp_43).bind_lvalue_const().as_const_ptr())
                     .expect("out of range!");
                 (&raw mut (*__entry).second).bind_lvalue()
             })
@@ -1159,11 +1149,11 @@ impl
             {
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).first,
-                    (args_2).bind_rvalue(),
+                    (*args_2),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
-                    (args_3).bind_rvalue(),
+                    (*args_3),
                 )
             };
             __p
@@ -1213,11 +1203,11 @@ impl
             {
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).first,
-                    (args_2).bind_lvalue(),
+                    (*args_2),
                 );
                 <Point as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
-                    (args_3).bind_rvalue(),
+                    (*args_3),
                 )
             };
             __p
@@ -1228,17 +1218,6 @@ impl Constructor<()> for Point {
     unsafe fn construct(__return: *mut Self, __args: ()) {
         let () = __args;
         __return.write(<Self>::default());
-    }
-}
-impl ConstructibleFrom<(Self,)> for Point {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        &({
-            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*args));
-            __p
-        });
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

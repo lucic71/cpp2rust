@@ -57,30 +57,20 @@ pub unsafe fn test_1() {
         source,
         (CxxPair<p2_implicit_conversion_function_Ratio, p2_implicit_conversion_function_Ratio>),
         |source| {
-            temporary!(__tmp_0: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
-            temporary!(__tmp_1: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
-            {
-                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).first,
-                    (temporary!(
-                        __tmp_0 = p2_implicit_conversion_function_Ratio {
-                            numerator: 8,
-                            denominator: 2,
-                        }
-                    ))
-                    .bind_rvalue(),
-                );
-                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).second,
-                    (temporary!(
-                        __tmp_1 = p2_implicit_conversion_function_Ratio {
-                            numerator: 6,
-                            denominator: 3,
-                        }
-                    ))
-                    .bind_rvalue(),
-                )
-            }
+            <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(source)).first,
+                p2_implicit_conversion_function_Ratio {
+                    numerator: 8,
+                    denominator: 2,
+                },
+            );
+            <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(source)).second,
+                p2_implicit_conversion_function_Ratio {
+                    numerator: 6,
+                    denominator: 3,
+                },
+            )
         }
     );
     object!(converted, (CxxPair<i32, i64>), |converted| {
@@ -205,17 +195,6 @@ unsafe fn main_0() -> i32 {
     test_3();
     test_4();
     return 0;
-}
-impl ConstructibleFrom<(Self,)> for p2_implicit_conversion_function_Ratio {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        &({
-            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*args));
-            __p
-        });
-    }
 }
 impl ConversionFunction<i32> for p2_implicit_conversion_function_Ratio {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {

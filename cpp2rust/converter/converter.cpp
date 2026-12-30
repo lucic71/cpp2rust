@@ -7261,7 +7261,8 @@ std::string Converter::ConvertIRFragment(
     } else if (auto *ph = std::get_if<PlaceholderFragment>(&frag)) {
       assert(expr && "placeholder outside an expression rule");
       auto arg_idx = ph->n;
-      if (arg_idx >= RuleRegistry::GetExprRule(ctx_, expr)->params.size()) {
+      if (arg_idx >= RuleRegistry::GetExprRule(ctx_, expr)->params.size() ||
+          GetForwardedTo(expr, arg_idx)) {
         result += ConvertForwardedArgs(expr, all_args, arg_idx);
         continue;
       }
@@ -7402,14 +7403,27 @@ Converter::ConvertVariadicTail(clang::Expr *expr,
   return std::move(buf).str();
 }
 
+const RuleRegistry::RequirementImpl *
+Converter::GetForwardedTo(const clang::Expr *expr, unsigned param) {
+  if (!requirements_) {
+    return nullptr;
+  }
+  auto impl = llvm::find_if(*requirements_, [&](const auto &impl) {
+    return llvm::is_contained(impl.calls,
+                              RuleRegistry::ForwardingCall{expr, param});
+  });
+  return impl == requirements_->end() ? nullptr : &*impl;
+}
+
 std::string Converter::ConvertForwardedArgs(
     clang::Expr *expr, llvm::ArrayRef<clang::Expr *> all_args, unsigned first) {
   ScopedValue inline_args(inline_temporaries_, rule_temporaries_in_place_);
-  auto impl = llvm::find_if(*requirements_, [&](const auto &impl) {
-    return llvm::is_contained(impl.calls, expr);
-  });
-  assert(impl != requirements_->end() && "arguments forwarded to no impl");
-  auto forwarded = all_args.drop_front(first);
+  auto *impl = GetForwardedTo(expr, first);
+  assert(impl && "arguments forwarded to no impl");
+  // A pack forwards the rest of the arguments, and a parameter its own.
+  bool is_pack = first >= RuleRegistry::GetExprRule(ctx_, expr)->params.size();
+  auto forwarded =
+      is_pack ? all_args.drop_front(first) : all_args.slice(first, 1);
   // The constructor reads its arguments after all of them are evaluated.
   if (ConstructsValue(ctx_, *impl) &&
       (forwarded.size() <= 1 || llvm::none_of(forwarded, [&](auto *arg) {
@@ -7423,9 +7437,9 @@ std::string Converter::ConvertForwardedArgs(
       ConvertInit(type, object);
     });
   }
-  forwarded_to_.insert(&*impl);
+  forwarded_to_.insert(impl);
   std::string tuple = "(";
-  for (unsigned i = first; i < all_args.size(); ++i) {
+  for (unsigned i = first; i < first + forwarded.size(); ++i) {
     auto type = *GetParamType(expr, i);
     auto arg = ConvertArg(expr, [&] {
       if (type->isReferenceType() && type->getPointeeType()->isArrayType()) {

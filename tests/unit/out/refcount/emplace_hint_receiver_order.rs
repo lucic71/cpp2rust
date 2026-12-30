@@ -219,13 +219,24 @@ impl
             {
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     field_ptr!((__p.clone()), first),
-                    ((args_2).clone()).bind_rvalue(),
+                    (args_2.read()),
                 );
                 <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
                     field_ptr!((__p.clone()), second),
-                    ((args_3).clone()).bind_lvalue(),
+                    (<LvalueRef<CxxVector<i32>>>::bind((args_3).clone()),),
                 )
             };
+            __p
+        });
+    }
+}
+impl ConstructibleFrom<(LvalueRef<CxxVector<i32>>,), OrphanRuleMarker> for CxxVector<i32> {
+    fn construct_from(p: Ptr<CxxVector<i32>>, __args: (LvalueRef<CxxVector<i32>>,)) {
+        let (args,) = __args;
+        let args = args.as_pointer();
+        &({
+            let __p = ((p).to_any()).reinterpret_cast::<CxxVector<i32>>();
+            Constructor::construct((__p.clone()), (((args).clone()).bind_lvalue_const(),));
             __p
         });
     }

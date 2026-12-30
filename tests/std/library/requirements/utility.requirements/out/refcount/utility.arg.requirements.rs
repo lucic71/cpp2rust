@@ -1442,69 +1442,36 @@ pub fn test_7() {
         low,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |low| {
-            temporary!(__tmp_63: Value<pairs_spec_p3_members_order_pairs_Rank > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            temporary!(__tmp_64: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((low.clone()), first),
-                    (temporary!(
-                        __tmp_63 = Rc::new(RefCell::new(pairs_spec_p3_members_order_pairs_Rank {
-                            value: 1,
-                        }))
-                    ))
-                    .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((low.clone()), second),
-                    (temporary!(__tmp_64 = Rc::new(RefCell::new(9)))).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((low.clone()), first),
+                pairs_spec_p3_members_order_pairs_Rank { value: 1 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((low.clone()), second), 9)
         }
     );
     object!(
         high,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high| {
-            temporary!(__tmp_65: Value<pairs_spec_p3_members_order_pairs_Rank > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            temporary!(__tmp_66: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((high.clone()), first),
-                    (temporary!(
-                        __tmp_65 = Rc::new(RefCell::new(pairs_spec_p3_members_order_pairs_Rank {
-                            value: 2,
-                        }))
-                    ))
-                    .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((high.clone()), second),
-                    (temporary!(__tmp_66 = Rc::new(RefCell::new(0)))).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((high.clone()), first),
+                pairs_spec_p3_members_order_pairs_Rank { value: 2 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((high.clone()), second), 0)
         }
     );
     object!(
         high_later,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high_later| {
-            temporary!(__tmp_67: Value<pairs_spec_p3_members_order_pairs_Rank > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            temporary!(__tmp_68: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((high_later.clone()), first),
-                    (temporary!(
-                        __tmp_67 = Rc::new(RefCell::new(pairs_spec_p3_members_order_pairs_Rank {
-                            value: 2,
-                        }))
-                    ))
-                    .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((high_later.clone()), second),
-                    (temporary!(__tmp_68 = Rc::new(RefCell::new(5)))).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((high_later.clone()), first),
+                pairs_spec_p3_members_order_pairs_Rank { value: 2 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((high_later.clone()), second),
+                5,
+            )
         }
     );
     assert!(
@@ -1742,17 +1709,6 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
         __return.write(
             ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
         );
-    }
-}
-impl ConstructibleFrom<(Self,)> for pairs_spec_p3_members_order_pairs_Rank {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = args.as_pointer();
-        &({
-            let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            (__p.clone()).write(args.read());
-            __p
-        });
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>

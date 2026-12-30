@@ -2595,11 +2595,11 @@ impl
             {
                 <Option<Box<Noncopy>> as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).first,
-                    (args_2).bind_rvalue(),
+                    (<RvalueRef<Option<Box<Noncopy>>>>::bind(args_2),),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
                     &raw mut (*(__p)).second,
-                    (args_3).bind_rvalue(),
+                    (*args_3),
                 )
             };
             __p
@@ -2681,6 +2681,22 @@ impl Constructor<()> for Held {
     unsafe fn construct(__return: *mut Self, __args: ()) {
         let () = __args;
         __return.write(<Self>::default());
+    }
+}
+impl ConstructibleFrom<(RvalueRef<Option<Box<Noncopy>>>,), OrphanRuleMarker>
+    for Option<Box<Noncopy>>
+{
+    unsafe fn construct_from(
+        p: *mut Option<Box<Noncopy>>,
+        __args: (RvalueRef<Option<Box<Noncopy>>>,),
+    ) {
+        let (args,) = __args;
+        let args = (args.as_ptr() as *mut Option<Box<Noncopy>>);
+        &({
+            let __p: *mut Option<Box<Noncopy>> = ((p as *const ::libc::c_void).cast_mut()).cast();
+            (__p).write((*(args).bind_rvalue().as_ptr()).take());
+            __p
+        });
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {

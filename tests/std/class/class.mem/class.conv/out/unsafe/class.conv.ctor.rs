@@ -60,18 +60,8 @@ pub unsafe fn test_1() {
     );
     assert!(((m.value) == (5)));
     object!(source, (CxxPair<i32, i32>), |source| {
-        temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
-        {
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).first,
-                (temporary!(__tmp_0 = 3)).bind_rvalue(),
-            );
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).second,
-                (temporary!(__tmp_1 = 4)).bind_rvalue(),
-            )
-        }
+        <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(source)).first, 3);
+        <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(source)).second, 4)
     });
     object!(
         copied,
@@ -83,19 +73,17 @@ pub unsafe fn test_1() {
         moved,
         (CxxPair<p1_implicit_conversion_by_constructor_Meters, i64>),
         |moved| {
-            temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_4: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_2: CxxPair<i32, i32> = ZeroInitialization::zero_init());
+            temporary!(__tmp_0: CxxPair<i32, i32> = ZeroInitialization::zero_init());
             Constructor::construct(
                 (moved),
-                ((temporary!(__tmp_2, {
+                ((temporary!(__tmp_0, {
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_2)).first,
-                        (temporary!(__tmp_3 = 6)).bind_rvalue(),
+                        &raw mut (*(&raw mut __tmp_0)).first,
+                        6,
                     );
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_2)).second,
-                        (temporary!(__tmp_4 = 7)).bind_rvalue(),
+                        &raw mut (*(&raw mut __tmp_0)).second,
+                        7,
                     )
                 }))
                 .bind_rvalue(),),
@@ -126,19 +114,17 @@ pub unsafe fn test_2() {
         converted,
         (CxxPair<p2_explicit_constructor_Celsius, i32>),
         |converted| {
-            temporary!(__tmp_6: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_7: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_5: CxxPair<i32, i32> = ZeroInitialization::zero_init());
+            temporary!(__tmp_1: CxxPair<i32, i32> = ZeroInitialization::zero_init());
             Constructor::construct(
                 (converted),
-                ((temporary!(__tmp_5, {
+                ((temporary!(__tmp_1, {
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_5)).first,
-                        (temporary!(__tmp_6 = 5)).bind_rvalue(),
+                        &raw mut (*(&raw mut __tmp_1)).first,
+                        5,
                     );
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_5)).second,
-                        (temporary!(__tmp_7 = 6)).bind_rvalue(),
+                        &raw mut (*(&raw mut __tmp_1)).second,
+                        6,
                     )
                 }))
                 .bind_rvalue(),),

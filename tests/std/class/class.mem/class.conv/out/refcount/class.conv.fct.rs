@@ -62,30 +62,20 @@ pub fn test_1() {
         source,
         (CxxPair<p2_implicit_conversion_function_Ratio, p2_implicit_conversion_function_Ratio>),
         |source| {
-            temporary!(__tmp_0: Value<p2_implicit_conversion_function_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            temporary!(__tmp_1: Value<p2_implicit_conversion_function_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-            {
-                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((source.clone()), first),
-                    (temporary!(
-                        __tmp_0 = Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
-                            numerator: 8,
-                            denominator: 2,
-                        }))
-                    ))
-                    .bind_rvalue(),
-                );
-                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    field_ptr!((source.clone()), second),
-                    (temporary!(
-                        __tmp_1 = Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
-                            numerator: 6,
-                            denominator: 3,
-                        }))
-                    ))
-                    .bind_rvalue(),
-                )
-            }
+            <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((source.clone()), first),
+                p2_implicit_conversion_function_Ratio {
+                    numerator: 8,
+                    denominator: 2,
+                },
+            );
+            <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((source.clone()), second),
+                p2_implicit_conversion_function_Ratio {
+                    numerator: 6,
+                    denominator: 3,
+                },
+            )
         }
     );
     object!(converted, (CxxPair<i32, i64>), |converted| {
@@ -225,17 +215,6 @@ fn main_0() -> i32 {
     ({ test_3() });
     ({ test_4() });
     return 0;
-}
-impl ConstructibleFrom<(Self,)> for p2_implicit_conversion_function_Ratio {
-    fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = args.as_pointer();
-        &({
-            let __p = ((p).to_any()).reinterpret_cast::<Self>();
-            (__p.clone()).write(args.read());
-            __p
-        });
-    }
 }
 impl ConversionFunction<i32> for p2_implicit_conversion_function_Ratio {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {

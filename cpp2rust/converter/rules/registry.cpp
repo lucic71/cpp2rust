@@ -669,6 +669,25 @@ static clang::QualType GetParamReference(const clang::Expr *expr,
              : clang::QualType();
 }
 
+std::optional<unsigned> GetForwardingParam(const clang::Expr *expr,
+                                           unsigned n) {
+  for (unsigned i = 0;; ++i) {
+    auto type = GetDeclaredParamType(expr, i);
+    if (type.isNull()) {
+      return std::nullopt;
+    }
+    if (!type->isRValueReferenceType() ||
+        type->getPointeeType().hasQualifiers()) {
+      continue;
+    }
+    if (auto *generic =
+            type->getPointeeType()->getAs<clang::TemplateTypeParmType>();
+        generic && generic->getDepth() == 0 && generic->getIndex() == n - 1) {
+      return i;
+    }
+  }
+}
+
 bool ParamBindsReference(clang::ASTContext &ctx, const clang::Expr *expr,
                          unsigned index) {
   return !GetParamReference(expr, index).isNull() ||

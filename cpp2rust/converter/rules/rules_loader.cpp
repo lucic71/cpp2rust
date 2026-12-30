@@ -567,17 +567,47 @@ private:
       for (const auto &arg : bound.types) {
         AppendTypes(arg, bindings, types);
       }
-      bool forwards = llvm::any_of(
-          bound.types, [&](const auto &arg) { return IsPack(arg, bindings); });
-      InstantiateTrait(bound.trait_name, types,
-                       forwards ? std::get<const clang::Expr *>(use_)
-                                : nullptr);
+      std::optional<RuleRegistry::ForwardingCall> call;
+      for (const auto &arg : bound.types) {
+        if (IsPack(arg, bindings)) {
+          call = {std::get<const clang::Expr *>(use_), PackParam(*rule)};
+        } else if (auto param = ForwardingParam(arg)) {
+          call = {std::get<const clang::Expr *>(use_), *param};
+        }
+      }
+      InstantiateTrait(bound.trait_name, types, call);
     }
   }
 
-  void InstantiateTrait(llvm::StringRef trait,
-                        llvm::ArrayRef<clang::QualType> types,
-                        const clang::Expr *call = nullptr) {
+  // A pack is forwarded by the parameter after the ones that the rule names.
+  static unsigned PackParam(const TranslationRule::ExprRule &rule) {
+    return rule.params.size();
+  }
+
+  static unsigned PackParam(const TranslationRule::TypeRule &) {
+    llvm::report_fatal_error("a type rule forwards no arguments");
+  }
+
+  // The parameter that forwards the generic that arg is, if a parameter of
+  // the rule is its forwarding reference.
+  std::optional<unsigned>
+  ForwardingParam(const TranslationRule::BoundArg &arg) {
+    auto *expr = std::get_if<const clang::Expr *>(&use_);
+    if (!expr || arg.kind != TranslationRule::BoundArg::Kind::kGeneric) {
+      return std::nullopt;
+    }
+    return RuleRegistry::GetForwardingParam(*expr, arg.generic);
+  }
+
+  // The type of an argument that is forwarded as type.
+  clang::QualType Forwarded(clang::QualType type) {
+    return type->isLValueReferenceType() ? type
+                                         : ctx_.getRValueReferenceType(type);
+  }
+
+  void InstantiateTrait(
+      llvm::StringRef trait, llvm::ArrayRef<clang::QualType> types,
+      std::optional<RuleRegistry::ForwardingCall> call = std::nullopt) {
     if (auto *requirement = RuleRegistry::GetRequirement(ctx_, trait)) {
       AddImpl(InstantiateAll(requirement, types), call);
     }
@@ -627,7 +657,8 @@ private:
     return impl;
   }
 
-  void AddImpl(RuleRegistry::RequirementImpl impl, const clang::Expr *call) {
+  void AddImpl(RuleRegistry::RequirementImpl impl,
+               std::optional<RuleRegistry::ForwardingCall> call) {
     auto key = Key(impl.trait, impl.types);
     auto it = llvm::find_if(impls_, [&](const auto &other) {
       return Key(other.trait, other.types) == key;
@@ -636,7 +667,7 @@ private:
       it = impls_.insert(it, std::move(impl));
     }
     if (it != impls_.end() && call) {
-      it->calls.push_back(call);
+      it->calls.push_back(*call);
     }
   }
 
@@ -694,12 +725,12 @@ private:
     }
     if (IsPack(arg, bindings)) {
       for (const auto &elem : bindings[arg.generic - 1].pack_elements()) {
-        auto type = elem.getAsType();
-        if (!type->isLValueReferenceType()) {
-          type = ctx_.getRValueReferenceType(type);
-        }
-        types.push_back(type);
+        types.push_back(Forwarded(elem.getAsType()));
       }
+      return;
+    }
+    if (ForwardingParam(arg)) {
+      types.push_back(Forwarded(GenericType(arg.generic)));
       return;
     }
     if (arg.kind == TranslationRule::BoundArg::Kind::kTuple) {

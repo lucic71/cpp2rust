@@ -29,13 +29,21 @@ struct TypeRuleDecl {
   TranslationRule::TypeRule rule;
 };
 
+struct ForwardingCall {
+  const clang::Expr *call;
+  unsigned param;
+
+  bool operator==(const ForwardingCall &) const = default;
+};
+
 struct RequirementImpl {
   clang::NamespaceDecl *trait;
   const clang::TemplateParameterList *params;
   std::vector<clang::QualType> types;
   std::vector<const clang::FunctionDecl *> methods;
-  // The calls that forward their arguments to it.
-  std::vector<const clang::Expr *> calls;
+  // The calls that forward arguments to it, with the parameter of their rule
+  // that forwards them.
+  std::vector<ForwardingCall> calls;
 };
 
 void Load(clang::Sema &sema, Model model);
@@ -87,6 +95,10 @@ bool ParamBindsReference(clang::ASTContext &ctx, const clang::Expr *expr,
 
 bool ParamIsParameterObject(clang::ASTContext &ctx, const clang::Expr *expr,
                             unsigned index);
+
+// The parameter of the rule of expr that is the forwarding reference of
+// generic n (Tn &&a), if there is one.
+std::optional<unsigned> GetForwardingParam(const clang::Expr *expr, unsigned n);
 
 std::optional<TranslationRule::ReferenceMarker>
 GetParamReferenceMarker(clang::ASTContext &ctx, const clang::Expr *expr,

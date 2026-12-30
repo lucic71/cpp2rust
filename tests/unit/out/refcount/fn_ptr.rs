@@ -116,19 +116,17 @@ fn main_0() -> i32 {
     let mut pf: FnPtr<fn(ParameterObject<CxxPair<i32, i32>>) -> i32> =
         FnPtr::<fn(ParameterObject<CxxPair<i32, i32>>) -> i32>::new(pair_sum_9);
     {
-        temporary!(__tmp_2: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(__tmp_1, {
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
                         field_ptr!((__tmp_1.as_pointer()), first),
-                        (temporary!(__tmp_2 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+                        1,
                     );
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
                         field_ptr!((__tmp_1.as_pointer()), second),
-                        (temporary!(__tmp_3 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+                        2,
                     )
                 });
                 pf.call(ParameterObject::bind(__tmp_1.as_pointer()))
@@ -138,31 +136,31 @@ fn main_0() -> i32 {
     let mut sf: FnPtr<fn(ParameterObject<Vec<i8>>) -> usize> =
         FnPtr::<fn(ParameterObject<Vec<i8>>) -> usize>::new(string_size_10);
     {
-        temporary!(__tmp_4: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(__tmp_4, {
+                temporary!(__tmp_2, {
                     let mut __bytes = (decay_copy(
                         Ptr::<Box<[i8]>>::from_string_literal(b"abc").bind_lvalue_const(),
                     ))
                     .to_c_bytes();
                     __bytes.push(0);
-                    (__tmp_4.as_pointer()).write(__bytes)
+                    (__tmp_2.as_pointer()).write(__bytes)
                 });
-                sf.call(ParameterObject::bind(__tmp_4.as_pointer()))
+                sf.call(ParameterObject::bind(__tmp_2.as_pointer()))
             }) == 3_usize)
         )
     };
     let mut vf: FnPtr<fn(ParameterObject<CxxVector<i32>>) -> i32> =
         FnPtr::<fn(ParameterObject<CxxVector<i32>>) -> i32>::new(vector_sum_11);
     {
-        temporary!(__tmp_5: Value<CxxVector<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<CxxVector<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_5,
+                    __tmp_3,
                     Constructor::construct(
-                        (__tmp_5.as_pointer()),
+                        (__tmp_3.as_pointer()),
                         (((Rc::new(RefCell::new(CxxInitializerList::new(
                             decay_copy(
                                 ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2,])))).as_pointer())
@@ -174,7 +172,7 @@ fn main_0() -> i32 {
                         .bind_parameter_object(),)
                     )
                 );
-                vf.call(ParameterObject::bind(__tmp_5.as_pointer()))
+                vf.call(ParameterObject::bind(__tmp_3.as_pointer()))
             }) == 3)
         )
     };

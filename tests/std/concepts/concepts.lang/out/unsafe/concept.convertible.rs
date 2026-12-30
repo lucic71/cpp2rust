@@ -72,25 +72,20 @@ pub unsafe fn test_1() {
         converted,
         (CxxPair<p1_convertible_to_Meters, i32>),
         |converted| {
-            temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
-            temporary!(__tmp_2: p1_convertible_to_Ratio = ZeroInitialization::zero_init());
             temporary!(__tmp_0: CxxPair<i32, p1_convertible_to_Ratio> = ZeroInitialization::zero_init());
             Constructor::construct(
                 (converted),
                 ((temporary!(__tmp_0, {
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
                         &raw mut (*(&raw mut __tmp_0)).first,
-                        (temporary!(__tmp_1 = 3)).bind_rvalue(),
+                        3,
                     );
                     <p1_convertible_to_Ratio as ConstructibleFrom<_, _>>::construct_from(
                         &raw mut (*(&raw mut __tmp_0)).second,
-                        (temporary!(
-                            __tmp_2 = p1_convertible_to_Ratio {
-                                numerator: 10,
-                                denominator: 5,
-                            }
-                        ))
-                        .bind_rvalue(),
+                        p1_convertible_to_Ratio {
+                            numerator: 10,
+                            denominator: 5,
+                        },
                     )
                 }))
                 .bind_rvalue(),),
@@ -101,37 +96,25 @@ pub unsafe fn test_1() {
 }
 pub unsafe fn test_2() {
     object!(source, (CxxPair<i32, i16>), |source| {
-        temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_4: i32 = ZeroInitialization::zero_init());
-        {
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).first,
-                (temporary!(__tmp_3 = 1)).bind_rvalue(),
-            );
-            <i16 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).second,
-                (temporary!(__tmp_4 = 2)).bind_rvalue(),
-            )
-        }
+        <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(source)).first, 1);
+        <i16 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(source)).second, (2 as i16))
     });
     object!(converted, (CxxPair<i64, i32>), |converted| {
         Constructor::construct((converted), ((&mut source).bind_lvalue(),))
     });
     assert!((((converted.first) == (1_i64)) && ((converted.second) == (2))));
     object!(flags, (CxxPair<bool, f64>), |flags| {
-        temporary!(__tmp_6: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_7: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_5: CxxPair<i32, i32> = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: CxxPair<i32, i32> = ZeroInitialization::zero_init());
         Constructor::construct(
             (flags),
-            ((temporary!(__tmp_5, {
+            ((temporary!(__tmp_1, {
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(&raw mut __tmp_5)).first,
-                    (temporary!(__tmp_6 = 3)).bind_rvalue(),
+                    &raw mut (*(&raw mut __tmp_1)).first,
+                    3,
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(&raw mut __tmp_5)).second,
-                    (temporary!(__tmp_7 = 4)).bind_rvalue(),
+                    &raw mut (*(&raw mut __tmp_1)).second,
+                    4,
                 )
             }))
             .bind_rvalue(),),
@@ -155,17 +138,6 @@ impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut i32);
         p1_convertible_to_Meters::constructor_1(__return, (*args));
-    }
-}
-impl ConstructibleFrom<(Self,)> for p1_convertible_to_Ratio {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        &({
-            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*args));
-            __p
-        });
     }
 }
 impl ConversionFunction<i32> for p1_convertible_to_Ratio {

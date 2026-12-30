@@ -1268,57 +1268,33 @@ pub unsafe fn test_7() {
         low,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |low| {
-            temporary!(__tmp_63: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
-            temporary!(__tmp_64: i32 = ZeroInitialization::zero_init());
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(low)).first,
-                    (temporary!(__tmp_63 = pairs_spec_p3_members_order_pairs_Rank { value: 1 }))
-                        .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(low)).second,
-                    (temporary!(__tmp_64 = 9)).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(low)).first,
+                pairs_spec_p3_members_order_pairs_Rank { value: 1 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(low)).second, 9)
         }
     );
     object!(
         high,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high| {
-            temporary!(__tmp_65: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
-            temporary!(__tmp_66: i32 = ZeroInitialization::zero_init());
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high)).first,
-                    (temporary!(__tmp_65 = pairs_spec_p3_members_order_pairs_Rank { value: 2 }))
-                        .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high)).second,
-                    (temporary!(__tmp_66 = 0)).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(high)).first,
+                pairs_spec_p3_members_order_pairs_Rank { value: 2 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(high)).second, 0)
         }
     );
     object!(
         high_later,
         (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high_later| {
-            temporary!(__tmp_67: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
-            temporary!(__tmp_68: i32 = ZeroInitialization::zero_init());
-            {
-                <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high_later)).first,
-                    (temporary!(__tmp_67 = pairs_spec_p3_members_order_pairs_Rank { value: 2 }))
-                        .bind_rvalue(),
-                );
-                <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high_later)).second,
-                    (temporary!(__tmp_68 = 5)).bind_rvalue(),
-                )
-            }
+            <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
+                &raw mut (*(high_later)).first,
+                pairs_spec_p3_members_order_pairs_Rank { value: 2 },
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(high_later)).second, 5)
         }
     );
     assert!(
@@ -1564,17 +1540,6 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
             LvalueRef::bind(&raw const (*a)),
             LvalueRef::bind(b),
         ));
-    }
-}
-impl ConstructibleFrom<(Self,)> for pairs_spec_p3_members_order_pairs_Rank {
-    unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
-        let (args,) = __args;
-        let args = (args.as_ptr() as *mut Self);
-        &({
-            let __p: *mut Self = ((p as *const ::libc::c_void).cast_mut()).cast();
-            (__p).write((*args));
-            __p
-        });
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
