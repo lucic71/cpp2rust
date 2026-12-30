@@ -22,20 +22,20 @@ pub unsafe fn test_1() {
 }
 pub unsafe fn test_2() {
     let mut less: libcc2rs::PartialOrdering = libcc2rs::PartialOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );
     let mut equal: libcc2rs::PartialOrdering = libcc2rs::PartialOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );
     let mut greater: libcc2rs::PartialOrdering = libcc2rs::PartialOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );
@@ -78,20 +78,20 @@ pub unsafe fn test_2() {
 }
 pub unsafe fn test_3() {
     let mut less: libcc2rs::WeakOrdering = libcc2rs::WeakOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );
     let mut equal: libcc2rs::WeakOrdering = libcc2rs::WeakOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );
     let mut greater: libcc2rs::WeakOrdering = libcc2rs::WeakOrdering::from(
-        *(&(((&raw const libcc2rs::STRONG_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
-            as *const libcc2rs::StrongOrdering))
+        *(&(*(((&raw const libcc2rs::STRONG_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
+            as *const libcc2rs::StrongOrdering)))
             .bind_lvalue_const()
             .as_const_ptr(),
     );

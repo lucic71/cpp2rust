@@ -4373,8 +4373,7 @@ std::string Converter::ConvertDeclRef(clang::Expr *expr,
 
   if (ShouldReplaceWithMappedBody(decl)) {
     if (auto str = GetMappedAsString(expr); !str.empty()) {
-      if (expr->isGLValue() && IsReferredObjectType(expr->getType()) &&
-          !isAddrOf()) {
+      if (expr->isGLValue() && IsReferredObjectType(expr->getType())) {
         return std::format("({}{})", GetPointerDerefPrefix(expr->getType()),
                            str);
       }

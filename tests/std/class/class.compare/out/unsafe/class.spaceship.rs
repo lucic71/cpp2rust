@@ -196,8 +196,8 @@ impl p2_common_comparison_category_Reading {
             }
         }
         return libcc2rs::PartialOrdering::from(
-            *(&(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
-                as *const libcc2rs::StrongOrdering))
+            *(&(*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::StrongOrdering)))
                 .bind_lvalue_const()
                 .as_const_ptr(),
         );

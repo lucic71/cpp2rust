@@ -271,6 +271,8 @@ pub(crate) struct ReinterpretedView {
     pub(crate) alloc: OriginalAlloc,
     // C++ size of the reinterpreted view
     elem_byte_size: usize,
+    // The view of an element, in a view of an array made of a view.
+    element: Option<Rc<ReinterpretedView>>,
 }
 
 #[derive(Default)]
@@ -817,6 +819,7 @@ impl<T> Ptr<T> {
             kind: PtrKind::Reinterpreted(Rc::new(ReinterpretedView {
                 alloc,
                 elem_byte_size,
+                element: None,
             })),
         }
     }
@@ -1528,9 +1531,13 @@ impl<T: ByteRepr> Ptr<Box<[T]>> {
                 offset: 0,
                 kind: PtrKind::Nested(Rc::new(self.clone())),
             },
-            PtrKind::Reinterpreted(data) => {
-                Ptr::from_original_alloc(data.alloc.clone(), self.offset)
-            }
+            PtrKind::Reinterpreted(data) => match &data.element {
+                Some(element) => Ptr {
+                    offset: self.offset,
+                    kind: PtrKind::Reinterpreted(element.clone()),
+                },
+                None => Ptr::from_original_alloc(data.alloc.clone(), self.offset),
+            },
             PtrKind::Address(_) => Ptr::at_address(self.offset),
         }
     }
@@ -1561,12 +1568,18 @@ impl<T: ByteRepr> Ptr<T> {
             return array;
         }
         // The elements of a view have the size that the view gives them.
-        let elem_byte_size = match &self.kind {
-            PtrKind::Reinterpreted(data) => data.elem_byte_size,
-            _ => T::byte_size(),
-        };
+        if let PtrKind::Reinterpreted(data) = &self.kind {
+            return Ptr {
+                offset: self.offset,
+                kind: PtrKind::Reinterpreted(Rc::new(ReinterpretedView {
+                    alloc: data.alloc.clone(),
+                    elem_byte_size: len * data.elem_byte_size,
+                    element: Some(data.clone()),
+                })),
+            };
+        }
         let (alloc, byte_offset) = self.original_alloc().unwrap();
-        Ptr::view(alloc, byte_offset, len * elem_byte_size)
+        Ptr::view(alloc, byte_offset, len * T::byte_size())
     }
 }
 
