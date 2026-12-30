@@ -41,7 +41,8 @@ layout.
 
 ## The modules
 
-Each shim lives next to the rules that use it, as `rules/<dir>/shim.rs`. The
+Each shim lives next to the rules that use it, as `rules/<dir>/shim_refcount.rs`, with the
+unsafe-model code in `rules/<dir>/shim_unsafe.rs`. The
 libcc2rs build script finds every such file and includes it as a module of the
 crate, re-exported at the crate root, so a shim refers to other runtime items
 through `crate::` and translated code reaches it as `libcc2rs::Stat`.

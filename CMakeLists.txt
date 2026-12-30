@@ -185,7 +185,8 @@ file(GLOB_RECURSE libcc2rs_sources CONFIGURE_DEPENDS
      ${PROJECT_SOURCE_DIR}/libcc2rs/src/*.rs
      ${PROJECT_SOURCE_DIR}/libcc2rs-macros/src/*.rs)
 file(GLOB rule_shim_sources CONFIGURE_DEPENDS
-     ${PROJECT_SOURCE_DIR}/rules/*/shim.rs
+     ${PROJECT_SOURCE_DIR}/rules/*/shim_refcount.rs
+     ${PROJECT_SOURCE_DIR}/rules/*/shim_unsafe.rs
      ${PROJECT_SOURCE_DIR}/rules/requirements/*.rs)
 list(APPEND libcc2rs_sources ${rule_shim_sources})
 list(APPEND libcc2rs_sources
