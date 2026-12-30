@@ -203,12 +203,6 @@ fn f30<'a>(a0: &'a mut Vec<libc::c_char>, a1: &mut Vec<libc::c_char>) -> &'a mut
     a0
 }
 
-unsafe fn f31(a0: &Vec<libc::c_char>, a1: *const libc::c_char) -> bool {
-    *a0 != {
-        std::slice::from_raw_parts(a1, (0..).take_while(|&i| *a1.add(i) != 0).count() + 1).to_vec()
-    }
-}
-
 unsafe fn f32(a0: &Vec<libc::c_char>, a1: *const libc::c_char, a2: usize) -> usize {
     let __hay = &a0[..a0.len() - 1];
     let __needle = ::std::slice::from_raw_parts(a1, libc::strlen(a1));

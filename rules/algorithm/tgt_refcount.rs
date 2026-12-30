@@ -255,30 +255,3 @@ fn f16<T1: LessThanComparable, T2: LessThanOperand>(a0: T2, a1: T2) -> T2 {
 fn f17<T1: LessThanComparable, T2: LessThanOperand>(a0: T2, a1: T2) -> T2 {
     libcc2rs::max(a0, a1)
 }
-
-fn f18<T1: CppRandomAccessIterator<T2>, T2: Swappable>(
-    a0: ParameterObject<T1>,
-    a1: ParameterObject<T1>,
-) {
-    let __first = a0;
-    let __last = a1;
-    let __distance: Value<isize> = Rc::new(RefCell::new(0));
-    Subtraction::subtraction(
-        __distance.as_pointer(),
-        __last.as_pointer().bind_lvalue_const(),
-        __first.as_pointer().bind_lvalue_const(),
-    );
-    let __n: isize = __distance.as_pointer().read();
-    let __at = |__i: isize| -> LvalueRef<T2> {
-        let __index: Value<isize> = Rc::new(RefCell::new(__i));
-        Subscripting::subscripting(
-            __first.as_pointer().bind_lvalue_const(),
-            __index.as_pointer().bind_lvalue_const(),
-        )
-    };
-    let __random = std::hash::RandomState::new();
-    for __i in (1..__n).rev() {
-        let __j = (std::hash::BuildHasher::hash_one(&__random, __i) % (__i + 1) as u64) as isize;
-        Swappable::swap(__at(__i), __at(__j));
-    }
-}

@@ -103,34 +103,6 @@ unsafe fn f14<T1: Cpp17EqualityComparable, const T2: usize>(
     NotEqualComparable::is_not_equal(a0, a1)
 }
 
-unsafe fn f15<T1: LessThanComparable, const T2: usize>(
-    a0: LvalueRef<Const<[T1; T2]>>,
-    a1: LvalueRef<Const<[T1; T2]>>,
-) -> bool {
-    LessThanComparable::is_less(a0, a1)
-}
-
-unsafe fn f16<T1: LessThanComparable, const T2: usize>(
-    a0: LvalueRef<Const<[T1; T2]>>,
-    a1: LvalueRef<Const<[T1; T2]>>,
-) -> bool {
-    LessThanComparable::is_less(a1, a0)
-}
-
-unsafe fn f17<T1: LessThanComparable, const T2: usize>(
-    a0: LvalueRef<Const<[T1; T2]>>,
-    a1: LvalueRef<Const<[T1; T2]>>,
-) -> bool {
-    !LessThanComparable::is_less(a1, a0)
-}
-
-unsafe fn f18<T1: LessThanComparable, const T2: usize>(
-    a0: LvalueRef<Const<[T1; T2]>>,
-    a1: LvalueRef<Const<[T1; T2]>>,
-) -> bool {
-    !LessThanComparable::is_less(a0, a1)
-}
-
 unsafe fn f20<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
     a0: LvalueRef<Const<[T1; T2]>>,
     a1: LvalueRef<Const<[T1; T2]>>,
