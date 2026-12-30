@@ -55,3 +55,5 @@
   - [Function Pointers](./codegen/types/fn-pointers.md)
   - [Lambdas](./codegen/types/lambdas.md)
   - [Special-cased Library Types](./codegen/types/special-types.md)
+- [Global Variables](./codegen/globals.md)
+- [Temporary Materialization](./codegen/temporaries.md)

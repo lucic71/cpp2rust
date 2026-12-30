@@ -32,13 +32,32 @@ int r = b->f();
 ```
 
 ```rust
-let d: Value<Derived> = Rc::new(RefCell::new(<Derived>::default()));
-let b: Value<PtrDyn<dyn Base>> = Rc::new(RefCell::new(
-    (d.as_pointer()).to_dyn::<dyn Base>(|w| w),
-));
-let r: Value<i32> = Rc::new(RefCell::new(
-    ({ (*(*b.borrow()).upgrade().deref()).f() }),
-));
+pub trait Base {
+    fn f(&self) -> i32;
+}
+
+object!(d, Derived::constructor_1());
+let mut b: PtrDyn<dyn Base> = (d.as_pointer()).to_dyn::<dyn Base>(|w| w);
+let mut r: i32 = ({ (*b.upgrade().deref()).f() });
+```
+
+`PtrDyn::default()` is the null pointer; a virtual call through it panics with
+`ub: null pointer`.
+
+An object made by `new` is converted in the same way, from the `Ptr<Derived>`
+that the allocation gives:
+
+```cpp
+Base *h = new Derived();
+```
+
+```rust
+let mut h: PtrDyn<dyn Base> = {
+    let __p = Ptr::alloc(<Derived>::zero_init());
+    Derived::constructor_1(__p.clone());
+    __p
+}
+.to_dyn::<dyn Base>(|w| w);
 ```
 
 A virtual call goes through `upgrade`, which returns a `StrongPtrDyn<dyn T>`
@@ -47,15 +66,17 @@ the call dispatches through the trait's vtable.
 
 > [!WARNING]
 >
-> `StrongPtrDyn` is set to be removed for the same reasons as
-> [`StrongPtr`](./rc.md#strong-pointers): it holds a strong reference that can
-> outlive the object's C++ lifetime, and even as a temporary it spans the whole
-> virtual call, so a method that deletes its own object panics on `delete`.
+> `StrongPtrDyn` has the hazards of [`StrongPtr`](./rc.md#strong-pointers): it
+> holds a strong reference that can outlive the object's C++ lifetime, and even
+> as a temporary it spans the whole virtual call, so a method that deletes its
+> own object panics on `delete` (`ub: invalid delete`).
 
 `PtrDyn` is far smaller than `Ptr`: it is either null or a weak reference to a
-single object, on the stack or on the heap. `Ptr::to_dyn` keeps that
-distinction, so a base pointer made from a `new`ed object can be `delete`d and
-one made from a local cannot. It has no arithmetic, no comparison, no array
-kinds, and no byte view. Because `to_dyn` is only defined for single-value
-pointers, a base pointer into an array of polymorphic objects (a
-`Derived arr[N]` walked through a `Base *`) cannot be formed.
+single object, and it does not record whether the object is on the stack or on
+the heap. It has no arithmetic, no comparison, no `delete`, no array kinds, and
+no byte view, and no method that tests for null. `to_dyn` is only defined for
+null pointers and for pointers to a single `Value` at offset 0 (a variable or a
+`Ptr::alloc` allocation); for any other pointer it panics with
+`ub: invalid upcast`, so a base pointer to a field, or into an array of
+polymorphic objects (a `Derived arr[N]` walked through a `Base *`), cannot be
+formed.

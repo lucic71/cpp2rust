@@ -1,7 +1,8 @@
 # Control Flow Macros
 
 Rust has no `goto`, and a `match` arm never falls into the next one. The
-`libcc2rs-macros` crate provides two procedural macros, re-exported by
+`libcc2rs-macros` crate provides the procedural macros `goto_block!` and
+`switch!` (and `goto!`, which is only valid inside them), re-exported by
 `libcc2rs`, that express these C constructs as a state machine. Both models use
 them.
 
@@ -25,22 +26,21 @@ again:
 ```
 
 ```rust
-pub fn retry_0(n: i32) -> i32 {
-    let n: Value<i32> = Rc::new(RefCell::new(n));
-    let count: Value<i32> = <Value<i32>>::default();
-    let acc: Value<i32> = <Value<i32>>::default();
+pub fn retry_0(mut n: i32) -> i32 {
+    let mut count: i32 = 0_i32;
+    let mut acc: i32 = 0_i32;
     goto_block!({
-        'entry: {
-            *count.borrow_mut() = 0;
-            *acc.borrow_mut() = 0;
+        '__entry: {
+            count = 0;
+            acc = 0;
         }
         'again: {
-            (*count.borrow_mut()) += 1;
-            (*acc.borrow_mut()) += (*n.borrow());
-            if *count.borrow() < 3 {
+            count += 1;
+            acc += n;
+            if (count < 3) {
                 goto!('again);
             }
-            return (*acc.borrow());
+            return acc;
         }
     });
     panic!("ub: non-void function does not return a value")
@@ -48,10 +48,10 @@ pub fn retry_0(n: i32) -> i32 {
 ```
 
 The code generator puts the statements that precede the first C label in an
-`'entry` block. The `panic!` after the block is there for the Rust compiler: the
-function returns from inside the state machine, but the compiler cannot see that
-every path does, so without a final diverging statement it rejects the function
-for not returning a value.
+`'__entry` block. The `panic!` after the block is there for the Rust compiler:
+the function returns from inside the state machine, but the compiler cannot see
+that every path does, so without a final diverging statement it rejects the
+function for not returning a value.
 
 The macro expands to a `loop` over a `match` on a state variable, one arm per
 block. Each arm ends by setting the next state and continuing the loop, and
@@ -59,26 +59,29 @@ block. Each arm ends by setting the next state and continuing the loop, and
 becomes:
 
 ```rust
-let mut state: u32 = 0;
-'sm: loop {
-    match state {
-        0 => {
+let mut __s: u32 = 0;
+'__sm: loop {
+    match __s {
+        0u32 => {
             /* entry body */
-            state = 1;
-            continue 'sm;
+            __s = 1;
+            continue '__sm;
         }
-        1 => {
+        1u32 => {
             /* again body, with goto!('again) as */
             {
-                state = 1;
-                continue 'sm;
+                __s = 1;
+                continue '__sm;
             }
-            break 'sm;
+            break '__sm;
         }
-        _ => break 'sm,
+        _ => break '__sm,
     }
 }
 ```
+
+The names of the state variable and of the loop label are made unique per
+expansion, so that state machines nest.
 
 `break` and `continue` written inside a block (outside any loop nested in it)
 still refer to the loop enclosing the `goto_block!`: the macro records them in a
@@ -93,7 +96,7 @@ Supported `goto` patterns:
   `switch` cases;
 - forward and backward jumps.
 
-Not supported yet:
+Not supported:
 
 - a jump to a label that is not at the top level of a block enclosing the
   `goto`, such as from outside a loop to a label in its body;
@@ -101,11 +104,40 @@ Not supported yet:
 
 ## switch
 
-A `switch` without fallthrough is translated as a plain `match` inside a labeled
-block, where `break` becomes a `break` out of that block. When some case falls
-into the next, the code generator uses `switch!` instead. It is written like a
-`match`, but an arm whose body does not end in `break` continues into the body
-of the following arm, as C does:
+A `switch` in which every case ends in a `break`, `continue`, `return` or `goto`
+is translated as a plain `match` inside a block labeled `'switch`, where `break`
+becomes `break 'switch`:
+
+```c
+switch (x) {
+case 1:
+  r += 10;
+  break;
+default:
+  r = -1;
+  break;
+}
+```
+
+```rust
+'switch: {
+    match { x } {
+        __v if __v == 1 => {
+            r += 10;
+            break 'switch;
+        }
+        _ => {
+            r = -1_i32;
+            break 'switch;
+        }
+    }
+};
+```
+
+When some case falls into the next, falls off the end of the `switch`, or
+carries a `goto` label, the code generator uses `switch!` instead. It is written
+like a `match`, but an arm whose body does not end in `break` continues into the
+body of the following arm, as C does:
 
 ```c
 switch (x) {
@@ -121,20 +153,25 @@ default:
 ```
 
 ```rust
-switch!(match (*x.borrow()) {
-    v if v == 1 => {
-        (*r.borrow_mut()) += 10;
+switch!(match x {
+    __v if __v == 1 => {
+        r += 10;
     }
-    v if v == 2 => {
-        (*r.borrow_mut()) += 20;
+    __v if __v == 2 => {
+        r += 20;
         break;
     }
     _ => {
-        (*r.borrow_mut()) = -1;
+        r = -1_i32;
         break;
     }
 });
 ```
+
+The arms of a `switch!` stay in source order, `default` included, because the
+order decides what a case falls into. Case labels that share a body become one
+arm with the guard `__v == 2 || __v == 3`. A `switch` without a `default` gets
+an empty `_ => {}` arm.
 
 `switch!` desugars to a `goto_block!` whose first block dispatches on the
 condition to the block of the matching case; the case bodies follow as
@@ -144,45 +181,14 @@ leaves the whole `switch!`. A `continue` in a case is not captured by the
 compile error when there is none. `goto` and `switch` mix freely: a `switch!`
 can be nested in a `goto_block!`, a `goto!` inside a case can target a label of
 the enclosing block, and a label attached to a `case` is supported. Statements
-between the `switch` and its first `case` are not supported yet.
+between the `switch` and its first `case` are not translated.
 
 ## Hoisted declarations
 
-In C a variable declared in one case is visible in the cases after it, because
-they all belong to the same block. Each `switch!` arm is a separate Rust block,
-so the code generator hoists such declarations above the macro and leaves an
-assignment in the case:
-
-```c
-switch (x) {
-case 1:
-  r = 1;
-  int y;
-  y = 10;
-  r += y;
-case 2:
-  y = 20;
-  r = y;
-  break;
-}
-```
-
-```rust
-let y: Value<i32> = <Value<i32>>::default();
-switch!(match (*x.borrow()) {
-    v if v == 1 => {
-        (*r.borrow_mut()) = 1;
-        *y.borrow_mut() = 10;
-        (*r.borrow_mut()) += *y.borrow();
-    }
-    v if v == 2 => {
-        *y.borrow_mut() = 20;
-        (*r.borrow_mut()) = *y.borrow();
-        break;
-    }
-    _ => {}
-});
-```
-
-The same hoisting applies to variables used across the labeled blocks of a
-`goto_block!`, as `count` and `acc` above show.
+Each block of a `goto_block!` becomes a separate `match` arm, so a variable
+declared in one block is not visible in the others, while in C all of them
+belong to the same scope. The code generator hence hoists every local variable
+declared at the top level of the block above the macro, initialized to its
+default or zero value, and leaves an assignment where the declaration was, as
+`count` and `acc` above show. The macros themselves do not move declarations: a
+`let` inside an arm of `goto_block!` or `switch!` is local to that arm.
