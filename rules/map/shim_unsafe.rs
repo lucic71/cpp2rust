@@ -3,7 +3,7 @@
 
 use crate::{
     BidirectionalIteratorUnsafe, ByteRepr, Const, ConstructorUnsafe, CopyAssignableUnsafe,
-    CopyConstructibleUnsafe, LessThanComparableUnsafe, LvalueRef, LvalueRefUnsafe, Map,
+    CopyConstructibleUnsafe, CxxPairUnsafe, LessThanComparableUnsafe, LvalueRef, LvalueRefUnsafe, Map,
     MoveConstructibleUnsafe, copy_constructed_unsafe, move_constructed_unsafe,
 };
 use std::cmp::Ordering;
@@ -119,7 +119,7 @@ impl<K, T> crate::Decay for MapUnsafe<K, T> {
 }
 
 impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructibleUnsafe>
-    MapUnsafe<K, (K, V)>
+    MapUnsafe<K, CxxPairUnsafe<K, V>>
 {
     // A copy of the map, which copies its keys and values, each with its copy
     // constructor.
@@ -127,8 +127,13 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
         let mut map = Self::default();
         let mut prev = map.header_ptr();
         for node in self.nodes.values() {
-            let (key, value) = node.value.as_ref().expect("map node without a value");
-            let entry = unsafe { (copy_constructed_unsafe(key), copy_constructed_unsafe(value)) };
+            let entry = node.value.as_ref().expect("map node without a value");
+            let entry = unsafe {
+                CxxPairUnsafe {
+                    first: copy_constructed_unsafe(&entry.first),
+                    second: copy_constructed_unsafe(&entry.second),
+                }
+            };
             prev = map.link_after(prev, entry);
         }
         map
@@ -136,7 +141,7 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
 }
 
 impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructibleUnsafe>
-    ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)> for MapUnsafe<K, (K, V)>
+    ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)> for MapUnsafe<K, CxxPairUnsafe<K, V>>
 {
     unsafe fn construct(this: *mut Self, (src,): (LvalueRefUnsafe<Const<Self>>,)) {
         let src = src.as_const_ptr();
@@ -145,7 +150,7 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
 }
 
 impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructibleUnsafe>
-    CopyAssignableUnsafe for MapUnsafe<K, (K, V)>
+    CopyAssignableUnsafe for MapUnsafe<K, CxxPairUnsafe<K, V>>
 {
     unsafe fn copy_assign(
         this: LvalueRefUnsafe<Self>,
@@ -157,12 +162,16 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
     }
 }
 
-impl<K: LessThanComparableUnsafe + Clone, V: Clone> Clone for MapUnsafe<K, (K, V)> {
+impl<K: LessThanComparableUnsafe + Clone, V: Clone> Clone for MapUnsafe<K, CxxPairUnsafe<K, V>> {
     fn clone(&self) -> Self {
         let mut map = Self::default();
         let mut prev = map.header_ptr();
         for node in self.nodes.values() {
-            let entry = node.value.clone().expect("map node without a value");
+            let entry = node.value.as_ref().expect("map node without a value");
+            let entry = CxxPairUnsafe {
+                first: entry.first.clone(),
+                second: entry.second.clone(),
+            };
             prev = map.link_after(prev, entry);
         }
         map
@@ -195,26 +204,26 @@ impl<K, T> MapUnsafe<K, T> {
     }
 }
 
-type UnsafeEntryNode<K, V> = *mut MapNodeUnsafe<(K, V)>;
+type UnsafeEntryNode<K, V> = *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>;
 
-impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
+impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, CxxPairUnsafe<K, V>> {
     fn link_after(
         &mut self,
-        prev: *mut MapNodeUnsafe<(K, V)>,
-        entry: (K, V),
-    ) -> *mut MapNodeUnsafe<(K, V)> {
+        prev: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
+        entry: CxxPairUnsafe<K, V>,
+    ) -> *mut MapNodeUnsafe<CxxPairUnsafe<K, V>> {
         let next = MapNodeUnsafe::next(prev);
         let mut node = Box::new(MapNodeUnsafe {
             value: Some(entry),
             prev,
             next,
         });
-        let ptr: *mut MapNodeUnsafe<(K, V)> = &mut *node;
+        let ptr: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>> = &mut *node;
         unsafe {
             (*prev).next = ptr;
             (*next).prev = ptr;
         }
-        let key = UnsafeMapKey(unsafe { &(*MapNodeUnsafe::value(ptr)).0 });
+        let key = UnsafeMapKey(unsafe { &(*MapNodeUnsafe::value(ptr)).first });
         self.nodes.insert(key, node);
         ptr
     }
@@ -224,15 +233,15 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
         let key = UnsafeMapKey(key);
         match self.nodes.range(..=&key).next_back() {
             Some((k, node)) => {
-                let node = &**node as *const MapNodeUnsafe<(K, V)> as *mut MapNodeUnsafe<(K, V)>;
+                let node = &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>;
                 if *k == key { Ok(node) } else { Err(node) }
             }
             None => Err(self.header_ptr()),
         }
     }
 
-    fn mapped(node: *mut MapNodeUnsafe<(K, V)>) -> LvalueRefUnsafe<V> {
-        unsafe { LvalueRefUnsafe::bind(&raw mut (*MapNodeUnsafe::value(node)).1) }
+    fn mapped(node: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>) -> LvalueRefUnsafe<V> {
+        unsafe { LvalueRefUnsafe::bind(&raw mut (*MapNodeUnsafe::value(node)).second) }
     }
 
     // operator[] with a key that is copied, and a value made by new_value, if
@@ -245,7 +254,11 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
             Ok(node) => Self::mapped(node),
             Err(prev) => {
                 let key = unsafe { copy_constructed_unsafe(key) };
-                Self::mapped(self.link_after(prev, (key, new_value())))
+                let entry = CxxPairUnsafe {
+                    first: key,
+                    second: new_value(),
+                };
+                Self::mapped(self.link_after(prev, entry))
             }
         }
     }
@@ -267,7 +280,11 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
             Ok(node) => Self::mapped(node),
             Err(prev) => {
                 let key = unsafe { move_constructed_unsafe(key) };
-                Self::mapped(self.link_after(prev, (key, new_value())))
+                let entry = CxxPairUnsafe {
+                    first: key,
+                    second: new_value(),
+                };
+                Self::mapped(self.link_after(prev, entry))
             }
         }
     }
@@ -275,13 +292,19 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
     // emplace and try_emplace: inserts the entry, unless the map has its key,
     // and returns an iterator to the entry with the key and whether it was
     // inserted.
-    pub fn emplace(&mut self, entry: (K, V)) -> (BidirectionalIteratorUnsafe<(K, V)>, bool) {
-        match self.search(&entry.0) {
-            Ok(node) => (BidirectionalIteratorUnsafe::Map(node), false),
-            Err(prev) => (
-                BidirectionalIteratorUnsafe::Map(self.link_after(prev, entry)),
-                true,
-            ),
+    pub fn emplace(
+        &mut self,
+        entry: CxxPairUnsafe<K, V>,
+    ) -> CxxPairUnsafe<BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>>, bool> {
+        match self.search(&entry.first) {
+            Ok(node) => CxxPairUnsafe {
+                first: BidirectionalIteratorUnsafe::Map(node),
+                second: false,
+            },
+            Err(prev) => CxxPairUnsafe {
+                first: BidirectionalIteratorUnsafe::Map(self.link_after(prev, entry)),
+                second: true,
+            },
         }
     }
 
@@ -289,34 +312,43 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
         &mut self,
         key: K,
         new_value: impl FnOnce() -> V,
-    ) -> (BidirectionalIteratorUnsafe<(K, V)>, bool) {
+    ) -> CxxPairUnsafe<BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>>, bool> {
         match self.search(&key) {
-            Ok(node) => (BidirectionalIteratorUnsafe::Map(node), false),
-            Err(prev) => (
-                BidirectionalIteratorUnsafe::Map(self.link_after(prev, (key, new_value()))),
-                true,
-            ),
+            Ok(node) => CxxPairUnsafe {
+                first: BidirectionalIteratorUnsafe::Map(node),
+                second: false,
+            },
+            Err(prev) => {
+                let entry = CxxPairUnsafe {
+                    first: key,
+                    second: new_value(),
+                };
+                CxxPairUnsafe {
+                    first: BidirectionalIteratorUnsafe::Map(self.link_after(prev, entry)),
+                    second: true,
+                }
+            }
         }
     }
 
-    pub fn get(&self, key: &K) -> Option<*mut (K, V)> {
+    pub fn get(&self, key: &K) -> Option<*mut CxxPairUnsafe<K, V>> {
         self.nodes.get(&UnsafeMapKey(key)).map(|node| {
             MapNodeUnsafe::value(
-                &**node as *const MapNodeUnsafe<(K, V)> as *mut MapNodeUnsafe<(K, V)>,
+                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
             )
         })
     }
 
-    pub fn find(&self, key: &K) -> BidirectionalIteratorUnsafe<(K, V)> {
+    pub fn find(&self, key: &K) -> BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>> {
         match self.nodes.get(&UnsafeMapKey(key)) {
             Some(node) => BidirectionalIteratorUnsafe::Map(
-                &**node as *const MapNodeUnsafe<(K, V)> as *mut MapNodeUnsafe<(K, V)>,
+                &**node as *const MapNodeUnsafe<CxxPairUnsafe<K, V>> as *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>,
             ),
             None => self.end(),
         }
     }
 
-    fn unlink(node: *mut MapNodeUnsafe<(K, V)>) -> *mut MapNodeUnsafe<(K, V)> {
+    fn unlink(node: *mut MapNodeUnsafe<CxxPairUnsafe<K, V>>) -> *mut MapNodeUnsafe<CxxPairUnsafe<K, V>> {
         let prev = MapNodeUnsafe::prev(node);
         let next = MapNodeUnsafe::next(node);
         unsafe {
@@ -328,10 +360,10 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
 
     pub fn erase(
         &mut self,
-        it: &BidirectionalIteratorUnsafe<(K, V)>,
-    ) -> BidirectionalIteratorUnsafe<(K, V)> {
+        it: &BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>>,
+    ) -> BidirectionalIteratorUnsafe<CxxPairUnsafe<K, V>> {
         let BidirectionalIteratorUnsafe::Map(node) = *it;
-        let key = UnsafeMapKey(unsafe { &(*MapNodeUnsafe::value(node)).0 });
+        let key = UnsafeMapKey(unsafe { &(*MapNodeUnsafe::value(node)).first });
         let next = Self::unlink(node);
         self.nodes.remove(&key);
         BidirectionalIteratorUnsafe::Map(next)

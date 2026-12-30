@@ -520,7 +520,7 @@ fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    object!(v7, (CxxVector<(Value<Ptr<i32>>, Value<i32>)>), |v7| {
+    object!(v7, (CxxVector<CxxPair<Ptr<i32>, i32>>), |v7| {
         Constructor::construct((v7.clone()), ((200_usize),))
     });
     assert!((CxxVector::size((v7.as_pointer()).bind_lvalue_const()) == 200_usize));
@@ -529,26 +529,13 @@ fn main_0() -> i32 {
         'loop_: while (i < 200_u32) {
             'for_body: {
                 assert!(
-                    ((((((CxxVector::element((v7.as_pointer()).bind_lvalue(), (i as usize)))
-                        .as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.0.as_pointer())
-                    .bind_lvalue_const())
-                    .as_pointer()
-                    .read())
+                    ((((CxxVector::element((v7.as_pointer()).bind_lvalue(), (i as usize)))
+                        .as_pointer()
+                        .with(|__s| __s.first.clone()))
                     .is_null())
-                        && (((((CxxVector::element(
-                            (v7.as_pointer()).bind_lvalue(),
-                            (i as usize)
-                        ))
-                        .as_pointer())
-                        .bind_lvalue_const()
-                        .as_pointer()
-                        .with(|__p| __p.1.as_pointer())
-                        .bind_lvalue_const())
-                        .as_pointer()
-                        .read())
+                        && ((CxxVector::element((v7.as_pointer()).bind_lvalue(), (i as usize)))
+                            .as_pointer()
+                            .with(|__s| __s.second)
                             == 0))
                 );
             }

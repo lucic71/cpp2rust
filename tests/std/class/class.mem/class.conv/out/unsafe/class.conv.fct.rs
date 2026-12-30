@@ -55,16 +55,13 @@ pub unsafe fn test_1() {
     assert!(((value) == (3)));
     object!(
         source,
-        ((
-            p2_implicit_conversion_function_Ratio,
-            p2_implicit_conversion_function_Ratio
-        )),
+        (CxxPair<p2_implicit_conversion_function_Ratio, p2_implicit_conversion_function_Ratio>),
         |source| {
             temporary!(__tmp_0: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
             temporary!(__tmp_1: p2_implicit_conversion_function_Ratio = ZeroInitialization::zero_init());
             {
                 <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).0,
+                    &raw mut (*(source)).first,
                     (temporary!(
                         __tmp_0 = p2_implicit_conversion_function_Ratio {
                             numerator: 8,
@@ -74,7 +71,7 @@ pub unsafe fn test_1() {
                     .bind_rvalue(),
                 );
                 <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(source)).1,
+                    &raw mut (*(source)).second,
                     (temporary!(
                         __tmp_1 = p2_implicit_conversion_function_Ratio {
                             numerator: 6,
@@ -86,20 +83,10 @@ pub unsafe fn test_1() {
             }
         }
     );
-    object!(converted, ((i32, i64)), |converted| Constructor::construct(
-        (converted),
-        ((&mut source).bind_lvalue(),)
-    ));
-    assert!(
-        (((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut i32))
-            == (4))
-            && ((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).1)
-                .bind_lvalue_const())
-            .as_ptr() as *mut i64))
-                == (2_i64)))
-    );
+    object!(converted, (CxxPair<i32, i64>), |converted| {
+        Constructor::construct((converted), ((&mut source).bind_lvalue(),))
+    });
+    assert!((((converted.first) == (4)) && ((converted.second) == (2_i64))));
 }
 #[repr(C)]
 #[derive(TypeTraits)]

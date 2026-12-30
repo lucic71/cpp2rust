@@ -55,7 +55,7 @@ fn main_0() -> i32 {
     assert!(({ (*v.borrow()).b } == 305419896_u32));
     let mut text: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"example-body").bind_lvalue_const());
-    let mut len: usize = ((text).to_c_string_iterator().count()).wrapping_add(1_usize);
+    let mut len: usize = (((text).clone()).to_c_string_iterator().count()).wrapping_add(1_usize);
     let mut total: usize = ((2_usize as u64).wrapping_add((len as u64)) as usize);
     assert!((total == (2_usize).wrapping_add(len)));
     return 0;

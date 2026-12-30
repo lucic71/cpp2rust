@@ -122,7 +122,14 @@ fn main_0() -> i32 {
         match (temporary!(__tmp_6, {
             let mut __tmp_7 = {
                 ({
-                    (*s.borrow_mut())[(0_usize) as usize] = ('j' as i8);
+                    ((s.as_pointer())
+                        .bind_lvalue()
+                        .as_pointer()
+                        .decay()
+                        .offset((0_usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .write(('j' as i8));
                     0
                 } as usize)
             };
@@ -158,7 +165,14 @@ fn main_0() -> i32 {
         match (temporary!(__tmp_9, {
             let mut __tmp_10 = {
                 ({
-                    (*s.borrow_mut())[(1_usize) as usize] = ('a' as i8);
+                    ((s.as_pointer())
+                        .bind_lvalue()
+                        .as_pointer()
+                        .decay()
+                        .offset((1_usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .write(('a' as i8));
                     2
                 } as usize)
             };
@@ -189,8 +203,22 @@ fn main_0() -> i32 {
         (out.as_pointer()).bind_lvalue_const().as_pointer().decay(),
         (s.as_pointer()).bind_lvalue_const().as_pointer().decay()
     );
-    (*out.borrow_mut())[(0_usize) as usize] = ('X' as i8);
-    (*s.borrow_mut())[(1_usize) as usize] = ('b' as i8);
+    ((out.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((0_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('X' as i8));
+    ((s.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((1_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('b' as i8));
     printf!(
         b"independent: %s %s\n",
         (out.as_pointer()).bind_lvalue_const().as_pointer().decay(),

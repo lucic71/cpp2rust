@@ -77,7 +77,7 @@ fn main_0() -> i32 {
     ])));
     {
         let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(p.as_pointer().bind_lvalue())).to_any()),
             (16usize),
         );
@@ -93,7 +93,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_1 = { (decay_copy(p2.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (16usize),
         );
@@ -119,7 +119,7 @@ fn main_0() -> i32 {
     ])));
     {
         let mut __tmp_2 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_2).memcpy(
+        ((__tmp_2).clone()).memcpy(
             &((decay_copy(r.as_pointer().bind_lvalue())).to_any()),
             (24usize),
         );
@@ -135,7 +135,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_3 = { (decay_copy(r2.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_3).memcpy(
+        ((__tmp_3).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (24usize),
         );
@@ -164,7 +164,7 @@ fn main_0() -> i32 {
     ])));
     {
         let mut __tmp_4 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_4).memcpy(
+        ((__tmp_4).clone()).memcpy(
             &((decay_copy(n.as_pointer().bind_lvalue())).to_any()),
             (48usize),
         );
@@ -180,7 +180,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_5 = { (decay_copy(n2.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_5).memcpy(
+        ((__tmp_5).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (48usize),
         );
@@ -203,7 +203,7 @@ fn main_0() -> i32 {
     ])));
     {
         let mut __tmp_6 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_6).memcpy(
+        ((__tmp_6).clone()).memcpy(
             &((decay_copy(a.as_pointer().bind_lvalue())).to_any()),
             (16usize),
         );
@@ -220,7 +220,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_7 = { (decay_copy(a2.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_7).memcpy(
+        ((__tmp_7).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (16usize),
         );

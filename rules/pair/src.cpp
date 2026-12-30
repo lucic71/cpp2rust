@@ -47,14 +47,6 @@ std::pair<T1, T2> &f14(std::pair<T1, T2> &dst, std::pair<T1, T2> &&src) {
   return dst = std::move(src);
 }
 
-template <typename T1, typename T2> const T2 &f15(const std::pair<T1, T2> &a0) {
-  return a0.second;
-}
-
-template <typename T1, typename T2> const T1 &f16(const std::pair<T1, T2> &a0) {
-  return a0.first;
-}
-
 template <std::size_t T1, typename T2, typename T3>
 typename std::tuple_element<T1, std::pair<T2, T3>>::type &
 f17(std::pair<T2, T3> &a0) {

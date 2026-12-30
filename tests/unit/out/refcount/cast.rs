@@ -656,10 +656,10 @@ pub fn heap_8() {
 pub fn c_strings_9() {
     let s: Value<Box<[i8]>> = Rc::new(RefCell::new(i8::array_from_literal(b"hello\0")));
     let mut p: Ptr<i8> = <Ptr<i8>>::from_int(decay_copy(s.as_pointer().bind_lvalue()).to_int());
-    assert!(((p).to_c_string_iterator().count() == 5_usize));
+    assert!((((p).clone()).to_c_string_iterator().count() == 5_usize));
     assert!(
         ({
-            let mut __it1 = (p).to_c_string_iterator();
+            let mut __it1 = ((p).clone()).to_c_string_iterator();
             let mut __it2 =
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue_const()))
                     .to_c_string_iterator();
@@ -679,7 +679,7 @@ pub fn c_strings_9() {
     {
         let mut __tmp_3 =
             { (<Ptr<i8>>::from_int(decay_copy(d.as_pointer().bind_lvalue()).to_int())).to_any() };
-        (__tmp_3).memcpy(&((p).to_any()), (::std::mem::size_of::<[i8; 6]>()));
+        ((__tmp_3).clone()).memcpy(&((p).to_any()), (::std::mem::size_of::<[i8; 6]>()));
         ((__tmp_3).clone())
     };
     assert!(

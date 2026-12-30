@@ -55,11 +55,46 @@ unsafe fn main_0() -> i32 {
         (((&*(&mut s1).bind_lvalue_const().as_const_ptr()).len() - 1)
             == ((&*(&mut s1).bind_lvalue_const().as_const_ptr()).len() - 1))
     );
-    assert!(((s1[(0_usize)] as i32) == (('h' as libc::c_char) as i32)));
-    assert!(((s1[(1_usize)] as i32) == (('e' as libc::c_char) as i32)));
-    assert!(((s1[(2_usize)] as i32) == (('l' as libc::c_char) as i32)));
-    assert!(((s1[(3_usize)] as i32) == (('l' as libc::c_char) as i32)));
-    assert!(((s1[(4_usize)] as i32) == (('o' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut s1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('h' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut s1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('e' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut s1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('l' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut s1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('l' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut s1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
     assert!(
         (*(&mut s1).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
@@ -119,7 +154,12 @@ unsafe fn main_0() -> i32 {
             'for_body: {
                 assert!(
                     ((((*p2.offset((i) as isize)) as i32) == (('a' as libc::c_char) as i32))
-                        && ((s2[(i as usize)] as i32) == (('a' as libc::c_char) as i32)))
+                        && ((((&mut *(&mut s2).bind_lvalue().as_ptr())
+                            .as_mut_ptr()
+                            .add((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
+                            == (('a' as libc::c_char) as i32)))
                 );
             }
             i.prefix_inc();
@@ -130,10 +170,32 @@ unsafe fn main_0() -> i32 {
         (((&*(&mut s2).bind_lvalue_const().as_const_ptr()).len() - 1)
             == ((&*(&mut s2).bind_lvalue_const().as_const_ptr()).len() - 1))
     );
-    s2[(0_usize)] = ('b' as libc::c_char);
-    s2[(1_usize)] = ('c' as libc::c_char);
-    assert!(((s2[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((s2[(1_usize)] as i32) == (('c' as libc::c_char) as i32)));
+    (*(((&mut *(&mut s2).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((0_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('b' as libc::c_char);
+    (*(((&mut *(&mut s2).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((1_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('c' as libc::c_char);
+    assert!(
+        ((((&mut *(&mut s2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut s2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('c' as libc::c_char) as i32))
+    );
     {
         let mut i: u32 = 2_u32;
         'loop_: while ((i as usize) < ((&*(&mut s2).bind_lvalue_const().as_const_ptr()).len() - 1))
@@ -141,7 +203,12 @@ unsafe fn main_0() -> i32 {
             'for_body: {
                 assert!(
                     ((((*p2.offset((i) as isize)) as i32) == (('a' as libc::c_char) as i32))
-                        && ((s2[(i as usize)] as i32) == (('a' as libc::c_char) as i32)))
+                        && ((((&mut *(&mut s2).bind_lvalue().as_ptr())
+                            .as_mut_ptr()
+                            .add((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
+                            == (('a' as libc::c_char) as i32)))
                 );
             }
             i.prefix_inc();
@@ -166,7 +233,14 @@ unsafe fn main_0() -> i32 {
         'loop_: while ((i as usize) < ((&*(&mut s3).bind_lvalue_const().as_const_ptr()).len() - 1))
         {
             'for_body: {
-                assert!((((*p3.offset((i) as isize)) as i32) == (s3[(i as usize)] as i32)));
+                assert!(
+                    (((*p3.offset((i) as isize)) as i32)
+                        == (((&mut *(&mut s3).bind_lvalue().as_ptr())
+                            .as_mut_ptr()
+                            .add((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32))
+                );
             }
             i.prefix_inc();
         }
@@ -204,7 +278,14 @@ unsafe fn main_0() -> i32 {
         'loop_: while ((i as usize) < ((&*(&mut s4).bind_lvalue_const().as_const_ptr()).len() - 1))
         {
             'for_body: {
-                assert!((((*p4.offset((i) as isize)) as i32) == (s4[(i as usize)] as i32)));
+                assert!(
+                    (((*p4.offset((i) as isize)) as i32)
+                        == (((&mut *(&mut s4).bind_lvalue().as_ptr())
+                            .as_mut_ptr()
+                            .add((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32))
+                );
             }
             i.prefix_inc();
         }
@@ -233,7 +314,14 @@ unsafe fn main_0() -> i32 {
         'loop_: while ((i as usize) < ((&*(&mut s5).bind_lvalue_const().as_const_ptr()).len() - 1))
         {
             'for_body: {
-                assert!((((*p5.offset((i) as isize)) as i32) == (s5[(i as usize)] as i32)));
+                assert!(
+                    (((*p5.offset((i) as isize)) as i32)
+                        == (((&mut *(&mut s5).bind_lvalue().as_ptr())
+                            .as_mut_ptr()
+                            .add((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32))
+                );
             }
             i.prefix_inc();
         }
@@ -256,9 +344,30 @@ unsafe fn main_0() -> i32 {
             .collect(),
     ));
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (3_usize)));
-    assert!(((string[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((string[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((string[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
     assert!(
         (*(&mut string).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
@@ -278,9 +387,30 @@ unsafe fn main_0() -> i32 {
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (3_usize)));
-    assert!(((string[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((string[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((string[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
     assert!(
         (*(&mut string).bind_lvalue_const().as_const_ptr() == {
             std::slice::from_raw_parts(
@@ -300,17 +430,82 @@ unsafe fn main_0() -> i32 {
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (5_usize)));
-    assert!(((string[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((string[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((string[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
-    assert!(((string[(3_usize)] as i32) == (0)));
-    assert!(((string[(4_usize)] as i32) == (0)));
-    string[(3_usize)] = ('a' as libc::c_char);
-    string[(4_usize)] = ('b' as libc::c_char);
-    assert!(((string[(3_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((string[(4_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    string[(3_usize)] = (0 as libc::c_char);
-    string[(4_usize)] = (0 as libc::c_char);
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
+    (*(((&mut *(&mut string).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((3_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('a' as libc::c_char);
+    (*(((&mut *(&mut string).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((4_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('b' as libc::c_char);
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    (*(((&mut *(&mut string).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((3_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = (0 as libc::c_char);
+    (*(((&mut *(&mut string).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((4_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = (0 as libc::c_char);
     {
         let __s = &mut *(&mut string).bind_lvalue().as_ptr();
         __s.pop();
@@ -318,10 +513,38 @@ unsafe fn main_0() -> i32 {
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (4_usize)));
-    assert!(((string[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((string[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((string[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
-    assert!(((string[(3_usize)] as i32) == (0)));
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut string).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
     object!(result, (Vec<libc::c_char>), |result| {
         let mut __tmp2 = (*(&mut string).bind_lvalue_const().as_const_ptr()).clone();
         __tmp2.pop();
@@ -333,14 +556,70 @@ unsafe fn main_0() -> i32 {
         (result).write(__tmp2)
     });
     assert!((((&*(&mut result).bind_lvalue_const().as_const_ptr()).len() - 1) == (8_usize)));
-    assert!(((result[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((result[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((result[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
-    assert!(((result[(3_usize)] as i32) == (0)));
-    assert!(((result[(4_usize)] as i32) == ((' ' as libc::c_char) as i32)));
-    assert!(((result[(5_usize)] as i32) == (('f' as libc::c_char) as i32)));
-    assert!(((result[(6_usize)] as i32) == (('o' as libc::c_char) as i32)));
-    assert!(((result[(7_usize)] as i32) == (('o' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((5_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((6_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut result).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((7_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
     object!(substr_0, (Vec<libc::c_char>), |substr_0| {
         let __s = &*(&mut result).bind_lvalue_const().as_const_ptr();
         let __range = (5_usize)..::std::cmp::min((5_usize) + (3_usize), __s.len() - 1);
@@ -349,9 +628,30 @@ unsafe fn main_0() -> i32 {
         (substr_0).write(__tmp1)
     });
     assert!((((&*(&mut substr_0).bind_lvalue_const().as_const_ptr()).len() - 1) == (3_usize)));
-    assert!(((substr_0[(0_usize)] as i32) == (('f' as libc::c_char) as i32)));
-    assert!(((substr_0[(1_usize)] as i32) == (('o' as libc::c_char) as i32)));
-    assert!(((substr_0[(2_usize)] as i32) == (('o' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut substr_0).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_0).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_0).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
     object!(substr_1, (Vec<libc::c_char>), |substr_1| {
         let __s = &*(&mut result).bind_lvalue_const().as_const_ptr();
         let __range = (0_usize)..::std::cmp::min((0_usize) + (5_usize), __s.len() - 1);
@@ -360,11 +660,46 @@ unsafe fn main_0() -> i32 {
         (substr_1).write(__tmp1)
     });
     assert!((((&*(&mut substr_1).bind_lvalue_const().as_const_ptr()).len() - 1) == (5_usize)));
-    assert!(((substr_1[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((substr_1[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((substr_1[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
-    assert!(((substr_1[(3_usize)] as i32) == (0)));
-    assert!(((substr_1[(4_usize)] as i32) == ((' ' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut substr_1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
+    assert!(
+        ((((&mut *(&mut substr_1).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as libc::c_char) as i32))
+    );
     object!(substr_2, (Vec<libc::c_char>), |substr_2| {
         let __s = &*(&mut result).bind_lvalue_const().as_const_ptr();
         let __range = (0_usize)..::std::cmp::min((0_usize) + (15_usize), __s.len() - 1);
@@ -373,14 +708,70 @@ unsafe fn main_0() -> i32 {
         (substr_2).write(__tmp1)
     });
     assert!((((&*(&mut substr_2).bind_lvalue_const().as_const_ptr()).len() - 1) == (8_usize)));
-    assert!(((substr_2[(0_usize)] as i32) == (('b' as libc::c_char) as i32)));
-    assert!(((substr_2[(1_usize)] as i32) == (('a' as libc::c_char) as i32)));
-    assert!(((substr_2[(2_usize)] as i32) == (('r' as libc::c_char) as i32)));
-    assert!(((substr_2[(3_usize)] as i32) == (0)));
-    assert!(((substr_2[(4_usize)] as i32) == ((' ' as libc::c_char) as i32)));
-    assert!(((substr_2[(5_usize)] as i32) == (('f' as libc::c_char) as i32)));
-    assert!(((substr_2[(6_usize)] as i32) == (('o' as libc::c_char) as i32)));
-    assert!(((substr_2[(7_usize)] as i32) == (('o' as libc::c_char) as i32)));
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (0))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((5_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((6_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
+    assert!(
+        ((((&mut *(&mut substr_2).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((7_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as libc::c_char) as i32))
+    );
     let mut pos: usize = match (&*(&mut result).bind_lvalue_const().as_const_ptr())
         .iter()
         .rposition(|&c| {
@@ -499,8 +890,12 @@ unsafe fn main_0() -> i32 {
             .to_vec(),
         )
     });
-    let mut output_data: *mut u8 =
-        ((&mut string_to_cast[(0_usize)] as *mut libc::c_char) as *mut libc::c_char as *mut u8);
+    let mut output_data: *mut u8 = ((&mut (*(((&mut *(&mut string_to_cast).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((0_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) as *mut libc::c_char)
+        as *mut libc::c_char as *mut u8);
     assert!((((*output_data) as i32) == (('c' as libc::c_char) as i32)));
     assert!((((*output_data.offset((1) as isize)) as i32) == (('a' as libc::c_char) as i32)));
     assert!((((*output_data.offset((2) as isize)) as i32) == (('s' as libc::c_char) as i32)));
@@ -761,7 +1156,14 @@ unsafe fn main_0() -> i32 {
         let __s = &mut *(&mut self_).bind_lvalue().as_ptr();
         __s.splice(
             __s.len() - 1..__s.len() - 1,
-            ::std::vec::from_elem((self_[(0_usize)]), (2_usize) as usize),
+            ::std::vec::from_elem(
+                ((&mut *(&mut self_).bind_lvalue().as_ptr())
+                    .as_mut_ptr()
+                    .add((0_usize))
+                    .bind_lvalue()
+                    .read()),
+                (2_usize) as usize,
+            ),
         );
         (&raw mut *__s).bind_lvalue()
     };
@@ -769,7 +1171,14 @@ unsafe fn main_0() -> i32 {
         let __s = &mut *(self_ptr).bind_lvalue().as_ptr();
         __s.splice(
             __s.len() - 1..__s.len() - 1,
-            ::std::vec::from_elem(((&mut (*self_ptr))[(1_usize)]), (1_usize) as usize),
+            ::std::vec::from_elem(
+                ((&mut *(self_ptr).bind_lvalue().as_ptr())
+                    .as_mut_ptr()
+                    .add((1_usize))
+                    .bind_lvalue()
+                    .read()),
+                (1_usize) as usize,
+            ),
         );
         (&raw mut *__s).bind_lvalue()
     };
@@ -844,7 +1253,14 @@ unsafe fn main_0() -> i32 {
             let __s = &mut *(&mut local).bind_lvalue().as_ptr();
             __s.splice(
                 __s.len() - 1..__s.len() - 1,
-                ::std::vec::from_elem((local[(0_usize)]), (1_usize) as usize),
+                ::std::vec::from_elem(
+                    ((&mut *(&mut local).bind_lvalue().as_ptr())
+                        .as_mut_ptr()
+                        .add((0_usize))
+                        .bind_lvalue()
+                        .read()),
+                    (1_usize) as usize,
+                ),
             );
             (&raw mut *__s).bind_lvalue()
         })
@@ -891,7 +1307,13 @@ unsafe fn main_0() -> i32 {
     {
         let __s = &mut *(&mut pushed).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push((pushed[(0_usize)]));
+        __s.push(
+            ((&mut *(&mut pushed).bind_lvalue().as_ptr())
+                .as_mut_ptr()
+                .add((0_usize))
+                .bind_lvalue()
+                .read()),
+        );
         __s.push(0)
     };
     let mut pushed_ptr: *mut Vec<libc::c_char> = (&mut pushed as *mut Vec<libc::c_char>);
@@ -904,7 +1326,13 @@ unsafe fn main_0() -> i32 {
     {
         let __s = &mut *(pushed_ptr).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push(((&mut (*pushed_ptr))[(1_usize)]));
+        __s.push(
+            ((&mut *(pushed_ptr).bind_lvalue().as_ptr())
+                .as_mut_ptr()
+                .add((1_usize))
+                .bind_lvalue()
+                .read()),
+        );
         __s.push(0)
     };
     let pushed_ref: *mut Vec<libc::c_char> = &mut pushed;

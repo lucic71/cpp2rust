@@ -25,7 +25,7 @@ fn main_0() -> i32 {
                         __node.ifa_next = __next;
                         __next = Ptr::alloc(__node);
                     }
-                    (__tmp_0).write(__next);
+                    ((__tmp_0).clone()).write(__next);
                     0
                 }
                 Err(__e) => {

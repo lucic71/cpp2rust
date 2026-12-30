@@ -112,7 +112,7 @@ fn main_0() -> i32 {
     field!(p, v).write(11);
     assert!(({ (*s.borrow()).v } == 11));
     assert!(
-        ((({ S::f_1(LvalueRef::bind((p).clone()),) }) as i32)
+        ((({ S::f_1(LvalueRef::bind(((p).clone())),) }) as i32)
             == (Overload_kMutableOverload as i32))
     );
     return 0;

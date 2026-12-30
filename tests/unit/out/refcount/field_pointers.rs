@@ -198,7 +198,7 @@ fn main_0() -> i32 {
             ))
             .to_any()
         };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((field_ptr!(
                 decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((1) as isize),
                 a
@@ -210,7 +210,7 @@ fn main_0() -> i32 {
     };
     {
         let mut __tmp_1 = { (y.as_pointer()).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((field_ptr!(
                 decay_copy(field_ptr!(o.as_pointer(), items).bind_lvalue()).offset((2) as isize),
                 a

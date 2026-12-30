@@ -3,22 +3,20 @@
 
 use crate::OrphanRuleMarker;
 use libcc2rs::*;
-use std::cell::RefCell;
-use std::rc::Rc;
 
 fn t1<
     T1: DefaultConstructible + ZeroInitialization,
     T2: DefaultConstructible + ZeroInitialization,
->() -> (Value<T1>, Value<T2>) {
-    (
-        Rc::new(RefCell::new(<T1>::default_constructed())),
-        Rc::new(RefCell::new(<T2>::default_constructed())),
-    )
+>() -> CxxPair<T1, T2> {
+    CxxPair {
+        first: <T1>::default_constructed(),
+        second: <T2>::default_constructed(),
+    }
 }
 
 fn f2<T1: CopyConstructible, T2: CopyConstructible>(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    ret: Ptr<CxxPair<T1, T2>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) {
     Constructor::construct(ret, (a0,))
 }
@@ -29,109 +27,85 @@ fn f7<
     T3,
     T4,
 >(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
     a0: T3,
     a1: T4,
 ) {
-    ret.write((
-        new_object::<T1, _, _>(a0),
-        new_object::<T2, _, _>(a1),
-    ))
+    T1::construct_from(field_ptr!(ret, first), a0);
+    T2::construct_from(field_ptr!(ret, second), a1)
 }
 
 fn f9<T1: MoveConstructible + ZeroInitialization, T2: CopyConstructible + ZeroInitialization>(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
     a0: RvalueRef<T1>,
     a1: LvalueRef<T2>,
 ) {
-    ret.write((
-        Rc::new(RefCell::new(move_constructed(&a0.as_pointer()))),
-        Rc::new(RefCell::new(copy_constructed(a1.as_pointer()))),
-    ))
+    ret.write(CxxPair {
+        first: move_constructed(&a0.as_pointer()),
+        second: copy_constructed(a1.as_pointer()),
+    })
 }
 
 fn f10<T1: MoveConstructible + ZeroInitialization, T2: MoveConstructible + ZeroInitialization>(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
     a0: RvalueRef<T1>,
     a1: RvalueRef<T2>,
 ) {
-    ret.write((
-        Rc::new(RefCell::new(move_constructed(&a0.as_pointer()))),
-        Rc::new(RefCell::new(move_constructed(&a1.as_pointer()))),
-    ))
+    ret.write(CxxPair {
+        first: move_constructed(&a0.as_pointer()),
+        second: move_constructed(&a1.as_pointer()),
+    })
 }
 
 fn f12<T1: MoveConstructible, T2: MoveConstructible>(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
-    a0: RvalueRef<(Value<T1>, Value<T2>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
+    a0: RvalueRef<CxxPair<T1, T2>>,
 ) {
     Constructor::construct(ret, (a0,))
 }
 
 fn f13<T1: CopyAssignable, T2: CopyAssignable>(
-    a0: LvalueRef<(Value<T1>, Value<T2>)>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-) -> LvalueRef<(Value<T1>, Value<T2>)> {
+    a0: LvalueRef<CxxPair<T1, T2>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
+) -> LvalueRef<CxxPair<T1, T2>> {
     CopyAssignable::copy_assign(a0, a1)
 }
 
 fn f14<T1: MoveAssignable, T2: MoveAssignable>(
-    a0: LvalueRef<(Value<T1>, Value<T2>)>,
-    a1: RvalueRef<(Value<T1>, Value<T2>)>,
-) -> LvalueRef<(Value<T1>, Value<T2>)> {
+    a0: LvalueRef<CxxPair<T1, T2>>,
+    a1: RvalueRef<CxxPair<T1, T2>>,
+) -> LvalueRef<CxxPair<T1, T2>> {
     MoveAssignable::move_assign(a0, a1)
 }
 
-fn f15<T1: ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-) -> LvalueRef<Const<T2>> {
-    a0.as_pointer()
-        .with(|__p| __p.1.as_pointer())
-        .bind_lvalue_const()
-}
-
-fn f16<T1: ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-) -> LvalueRef<Const<T1>> {
-    a0.as_pointer()
-        .with(|__p| __p.0.as_pointer())
-        .bind_lvalue_const()
-}
-
 fn f17<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: LvalueRef<(Value<T2>, Value<T3>)>,
-) -> LvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
+    a0: LvalueRef<CxxPair<T2, T3>>,
+) -> LvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
 where
-    (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
-    <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
+    CxxPair<T2, T3>: TupleElement<T1>,
+    <CxxPair<T2, T3> as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.as_pointer()
-        .with(|__p| __p.get_value::<T1>().as_pointer())
-        .bind_lvalue()
+    TupleElement::<T1>::element(&a0.as_pointer()).bind_lvalue()
 }
 
 fn f19<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: LvalueRef<Const<(Value<T2>, Value<T3>)>>,
-) -> LvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
+    a0: LvalueRef<Const<CxxPair<T2, T3>>>,
+) -> LvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where
-    (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
-    <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
+    CxxPair<T2, T3>: TupleElement<T1>,
+    <CxxPair<T2, T3> as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.as_pointer()
-        .with(|__p| __p.get_value::<T1>().as_pointer())
-        .bind_lvalue_const()
+    TupleElement::<T1>::element(&a0.as_pointer()).bind_lvalue_const()
 }
 
 fn f21<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: RvalueRef<(Value<T2>, Value<T3>)>,
-) -> RvalueRef<<(T2, T3) as TupleElement<T1>>::Type>
+    a0: RvalueRef<CxxPair<T2, T3>>,
+) -> RvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
 where
-    (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
-    <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
+    CxxPair<T2, T3>: TupleElement<T1>,
+    <CxxPair<T2, T3> as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.as_pointer()
-        .with(|__p| __p.get_value::<T1>().as_pointer())
-        .bind_rvalue()
+    TupleElement::<T1>::element(&a0.as_pointer()).bind_rvalue()
 }
 
 fn f23<
@@ -140,8 +114,8 @@ fn f23<
     T3: ByteRepr,
     T4: ByteRepr,
 >(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
-    a0: RvalueRef<(Value<T3>, Value<T4>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
+    a0: RvalueRef<CxxPair<T3, T4>>,
 ) {
     Constructor::construct(ret, (a0,))
 }
@@ -152,8 +126,8 @@ fn f24<
     T3: ByteRepr,
     T4: ByteRepr,
 >(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
-    a0: LvalueRef<Const<(Value<T3>, Value<T4>)>>,
+    ret: Ptr<CxxPair<T1, T2>>,
+    a0: LvalueRef<Const<CxxPair<T3, T4>>>,
 ) {
     Constructor::construct(ret, (a0,))
 }
@@ -164,9 +138,9 @@ fn f25<
     T3: ByteRepr,
     T4: ByteRepr,
 >(
-    a0: LvalueRef<(Value<T1>, Value<T2>)>,
-    a1: LvalueRef<Const<(Value<T3>, Value<T4>)>>,
-) -> LvalueRef<(Value<T1>, Value<T2>)> {
+    a0: LvalueRef<CxxPair<T1, T2>>,
+    a1: LvalueRef<Const<CxxPair<T3, T4>>>,
+) -> LvalueRef<CxxPair<T1, T2>> {
     AssignableFrom::assign_from(a0, a1)
 }
 
@@ -176,27 +150,25 @@ fn f26<
     T3: ByteRepr,
     T4: ByteRepr,
 >(
-    a0: LvalueRef<(Value<T1>, Value<T2>)>,
-    a1: RvalueRef<(Value<T3>, Value<T4>)>,
-) -> LvalueRef<(Value<T1>, Value<T2>)> {
+    a0: LvalueRef<CxxPair<T1, T2>>,
+    a1: RvalueRef<CxxPair<T3, T4>>,
+) -> LvalueRef<CxxPair<T1, T2>> {
     AssignableFrom::assign_from(a0, a1)
 }
 
 fn f27<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
-    a0: RvalueRef<Const<(Value<T2>, Value<T3>)>>,
-) -> RvalueRef<Const<<(T2, T3) as TupleElement<T1>>::Type>>
+    a0: RvalueRef<Const<CxxPair<T2, T3>>>,
+) -> RvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where
-    (T2, T3): TupleElementValue<T1, Values = (Value<T2>, Value<T3>)>,
-    <(T2, T3) as TupleElement<T1>>::Type: ByteRepr,
+    CxxPair<T2, T3>: TupleElement<T1>,
+    <CxxPair<T2, T3> as TupleElement<T1>>::Type: ByteRepr,
 {
-    a0.as_pointer()
-        .with(|__p| __p.get_value::<T1>().as_pointer())
-        .bind_rvalue_const()
+    TupleElement::<T1>::element(&a0.as_pointer()).bind_rvalue_const()
 }
 
 fn f28<T1: Cpp17EqualityComparable<T1>, T2: Cpp17EqualityComparable<T2>>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     NotEqualComparable::is_not_equal(a0, a1)
 }
@@ -207,49 +179,49 @@ fn f34<
     T3: ByteRepr,
     T4: ByteRepr,
 >(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
-    a0: LvalueRef<(Value<T3>, Value<T4>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
+    a0: LvalueRef<CxxPair<T3, T4>>,
 ) {
     Constructor::construct(ret, (a0,))
 }
 
 fn f29<T1: LessThanComparable + ByteRepr, T2: LessThanComparable + ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     LessThanComparable::is_less(a0, a1)
 }
 
 fn f30<T1: LessThanComparable + ByteRepr, T2: LessThanComparable + ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     !LessThanComparable::is_less(a1, a0)
 }
 
 fn f31<T1: LessThanComparable + ByteRepr, T2: LessThanComparable + ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     LessThanComparable::is_less(a1, a0)
 }
 
 fn f32<T1: LessThanComparable + ByteRepr, T2: LessThanComparable + ByteRepr>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     !LessThanComparable::is_less(a0, a1)
 }
 
 fn f33<T1: Cpp17EqualityComparable<T1>, T2: Cpp17EqualityComparable<T2>>(
-    a0: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
-    a1: LvalueRef<Const<(Value<T1>, Value<T2>)>>,
+    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
+    a1: LvalueRef<Const<CxxPair<T1, T2>>>,
 ) -> bool {
     Cpp17EqualityComparable::is_equal(a0, a1)
 }
 
 fn f35<T1: DefaultConstructible + ByteRepr, T2: DefaultConstructible + ByteRepr>(
-    ret: Ptr<(Value<T1>, Value<T2>)>,
+    ret: Ptr<CxxPair<T1, T2>>,
 ) {
     Constructor::construct(ret, ())
 }

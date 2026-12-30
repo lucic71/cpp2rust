@@ -59,7 +59,7 @@ pub fn fill_1(mut out: AnyPtr, mut cap: usize) {
         (cap as u64)
     } as usize);
     {
-        (out).memcpy(
+        ((out).clone()).memcpy(
             &((decay_copy(src.as_pointer().bind_lvalue())).to_any()),
             (n),
         );
@@ -74,7 +74,7 @@ fn main_0() -> i32 {
     let c: Value<Container> = <Value<Container>>::default();
     {
         let mut __tmp_0 = { (c.as_pointer()).to_any() };
-        (__tmp_0).memset((0) as u8, (128usize));
+        ((__tmp_0).clone()).memset((0) as u8, (128usize));
         ((__tmp_0).clone())
     };
     ({ fill_1((field_ptr!(c.as_pointer(), view)).to_any(), 128usize) });

@@ -28,7 +28,7 @@ fn main_0() -> i32 {
     field!(f, n).write(4);
     {
         let mut __tmp_0 = { (decay_copy(field_ptr!(f, tail).bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"xyz").bind_lvalue())).to_any()),
             (4_usize),
         );
@@ -61,7 +61,7 @@ fn main_0() -> i32 {
     field!(g, n).write(8);
     {
         let mut __tmp_1 = { (decay_copy(field_ptr!(g, tail).bind_lvalue())).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abcdefg").bind_lvalue()))
                 .to_any()),
             (8_usize),

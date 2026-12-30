@@ -22,20 +22,20 @@ pub fn test_ipv4_literal_0() {
         ({
             let mut __tmp_0 = { (hints.as_pointer()) };
             let mut __tmp_1 = { (res.as_pointer()) };
-            let __family = if (__tmp_0).is_null() {
+            let __family = if ((__tmp_0).clone()).is_null() {
                 ::libc::AF_UNSPEC
             } else {
-                (__tmp_0).with(|__h| __h.ai_family)
+                ((__tmp_0).clone()).with(|__h| __h.ai_family)
             };
-            let __socktype = if (__tmp_0).is_null() {
+            let __socktype = if ((__tmp_0).clone()).is_null() {
                 0
             } else {
-                (__tmp_0).with(|__h| __h.ai_socktype)
+                ((__tmp_0).clone()).with(|__h| __h.ai_socktype)
             };
-            let __protocol = if (__tmp_0).is_null() {
+            let __protocol = if ((__tmp_0).clone()).is_null() {
                 0
             } else {
-                (__tmp_0).with(|__h| __h.ai_protocol)
+                ((__tmp_0).clone()).with(|__h| __h.ai_protocol)
             };
             let __port: u16 =
                 if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"8080").bind_lvalue()))
@@ -113,7 +113,7 @@ pub fn test_ipv4_literal_0() {
                     __ai.ai_next = __next;
                     __next = Ptr::alloc(__ai);
                 }
-                (__tmp_1).write(__next);
+                ((__tmp_1).clone()).write(__next);
                 0
             }
         } == 0)
@@ -175,20 +175,20 @@ pub fn test_ipv6_literal_1() {
         ({
             let mut __tmp_2 = { (hints.as_pointer()) };
             let mut __tmp_3 = { (res.as_pointer()) };
-            let __family = if (__tmp_2).is_null() {
+            let __family = if ((__tmp_2).clone()).is_null() {
                 ::libc::AF_UNSPEC
             } else {
-                (__tmp_2).with(|__h| __h.ai_family)
+                ((__tmp_2).clone()).with(|__h| __h.ai_family)
             };
-            let __socktype = if (__tmp_2).is_null() {
+            let __socktype = if ((__tmp_2).clone()).is_null() {
                 0
             } else {
-                (__tmp_2).with(|__h| __h.ai_socktype)
+                ((__tmp_2).clone()).with(|__h| __h.ai_socktype)
             };
-            let __protocol = if (__tmp_2).is_null() {
+            let __protocol = if ((__tmp_2).clone()).is_null() {
                 0
             } else {
-                (__tmp_2).with(|__h| __h.ai_protocol)
+                ((__tmp_2).clone()).with(|__h| __h.ai_protocol)
             };
             let __port: u16 =
                 if (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"443").bind_lvalue()))
@@ -262,7 +262,7 @@ pub fn test_ipv6_literal_1() {
                     __ai.ai_next = __next;
                     __next = Ptr::alloc(__ai);
                 }
-                (__tmp_3).write(__next);
+                ((__tmp_3).clone()).write(__next);
                 0
             }
         } == 0)
@@ -406,7 +406,7 @@ pub fn test_null_hints_2() {
                     __ai.ai_next = __next;
                     __next = Ptr::alloc(__ai);
                 }
-                (__tmp_4).write(__next);
+                ((__tmp_4).clone()).write(__next);
                 0
             }
         } == 0)

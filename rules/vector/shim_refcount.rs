@@ -1581,7 +1581,12 @@ fn relocate<T: Cpp17MoveInsertable<A> + Cpp17Erasable<A>, A: AllocatorTraits>(
     }
 }
 
-impl<T: ByteRepr> ByteRepr for Vec<T> {}
+impl<T: ByteRepr> ByteRepr for Vec<T> {
+    #[inline]
+    fn len_at_offset(&self, offset: usize) -> Option<usize> {
+        (offset == 0).then_some(self.len())
+    }
+}
 
 impl<T> crate::IsNothrowMoveConstructible for Vec<T> {
     type Type = crate::TrueType;

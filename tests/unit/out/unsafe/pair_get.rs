@@ -7,17 +7,15 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn second_of_0(p: LvalueRef<Const<(f64, i32)>>) -> i32 {
-    let p = (p.as_ptr() as *const (f64, i32));
-    return ((&*(p).bind_lvalue_const().as_const_ptr())
-        .get::<1>()
+pub unsafe fn second_of_0(p: LvalueRef<Const<CxxPair<f64, i32>>>) -> i32 {
+    let p = (p.as_ptr() as *const CxxPair<f64, i32>);
+    return (TupleElement::<1>::element((p).bind_lvalue_const().as_const_ptr().cast_mut())
         .bind_lvalue_const()
         .read());
 }
-pub unsafe fn first_of_1(p: LvalueRef<Const<(f64, i32)>>) -> f64 {
-    let p = (p.as_ptr() as *const (f64, i32));
-    return ((&*(p).bind_lvalue_const().as_const_ptr())
-        .get::<0>()
+pub unsafe fn first_of_1(p: LvalueRef<Const<CxxPair<f64, i32>>>) -> f64 {
+    let p = (p.as_ptr() as *const CxxPair<f64, i32>);
+    return (TupleElement::<0>::element((p).bind_lvalue_const().as_const_ptr().cast_mut())
         .bind_lvalue_const()
         .read());
 }
@@ -28,30 +26,28 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    object!(p, ((f64, i32)), |p| {
+    object!(p, (CxxPair<f64, i32>), |p| {
         temporary!(__tmp_0: f64 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         {
             <f64 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).0,
+                &raw mut (*(p)).first,
                 (temporary!(__tmp_0 = 1.5_f64)).bind_rvalue(),
             );
             <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).1,
+                &raw mut (*(p)).second,
                 (temporary!(__tmp_1 = 2)).bind_rvalue(),
             )
         }
     });
     assert!(
-        (((&mut *(&mut p).bind_lvalue().as_ptr())
-            .get_mut::<0>()
+        ((TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr())
             .bind_lvalue()
             .read())
             == (1.5_f64))
     );
     assert!(
-        (((&mut *(&mut p).bind_lvalue().as_ptr())
-            .get_mut::<1>()
+        ((TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
             .bind_lvalue()
             .read())
             == (2))

@@ -1776,7 +1776,14 @@ pub unsafe fn test_stable_containers_58() {
         )
         .to_vec(),
     ));
-    match ({ 1 }, &mut (s[(k as usize)])) {
+    match (
+        { 1 },
+        &mut (*(((&mut *(&mut s).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((k as usize))
+            .bind_lvalue())
+        .as_ptr() as *mut libc::c_char)),
+    ) {
         (__tmp_141, __tmp_142) => {
             (*__tmp_142) = (((*__tmp_142) as i32) + __tmp_141) as libc::c_char;
         }
@@ -1915,7 +1922,11 @@ pub unsafe fn test_stable_containers_58() {
         ((&raw mut (*(&mut a).bind_lvalue().as_ptr())[(k as usize)])
             .bind_lvalue()
             .read()),
-        (s[(k as usize)] as i32),
+        (((&mut *(&mut s).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((k as usize))
+            .bind_lvalue()
+            .read()) as i32),
         (CxxVector::element((&mut owner.counts).bind_lvalue(), (k as usize)).read()),
         (CxxVector::element((vr).bind_lvalue(), (k as usize)).read()),
         ((*((CxxVector::element((&mut ps).bind_lvalue(), (k as usize))).as_ptr() as *mut Pair_60))
@@ -1937,7 +1948,7 @@ pub unsafe fn test_stable_containers_58() {
             (*__tmp_159)
         }
     }) as u32);
-    object!(m, (Map<i32, (i32, u32)>), |m| (m).write(Map::new()));
+    object!(m, (Map<i32, CxxPair<i32, u32>>), |m| (m).write(Map::new()));
     (*(((*(&mut m).bind_lvalue().as_ptr())
         .subscript(&*(&mut k).bind_lvalue_const().as_const_ptr(), || 0_u32))
     .as_ptr() as *mut u32)) = 10_u32;

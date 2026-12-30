@@ -6,21 +6,15 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn second_of_0(p: LvalueRef<Const<(Value<f64>, Value<i32>)>>) -> i32 {
+pub fn second_of_0(p: LvalueRef<Const<CxxPair<f64, i32>>>) -> i32 {
     let p = p.as_pointer();
-    return (((p).clone())
-        .bind_lvalue_const()
-        .as_pointer()
-        .with(|__p| __p.get_value::<1>().as_pointer())
+    return (TupleElement::<1>::element(&((p).clone()).bind_lvalue_const().as_pointer())
         .bind_lvalue_const()
         .read());
 }
-pub fn first_of_1(p: LvalueRef<Const<(Value<f64>, Value<i32>)>>) -> f64 {
+pub fn first_of_1(p: LvalueRef<Const<CxxPair<f64, i32>>>) -> f64 {
     let p = p.as_pointer();
-    return (((p).clone())
-        .bind_lvalue_const()
-        .as_pointer()
-        .with(|__p| __p.get_value::<0>().as_pointer())
+    return (TupleElement::<0>::element(&((p).clone()).bind_lvalue_const().as_pointer())
         .bind_lvalue_const()
         .read());
 }
@@ -29,24 +23,28 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    object!(p, ((Value<f64>, Value<i32>)), |p| (p.clone()).write((
-        new_object::<f64, _, _>(((Rc::new(RefCell::new(1.5_f64))).as_pointer()).bind_rvalue()),
-        new_object::<i32, _, _>(((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()),
-    )));
+    object!(p, (CxxPair<f64, i32>), |p| {
+        temporary!(__tmp_0: Value<f64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        {
+            <f64 as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((p.clone()), first),
+                (temporary!(__tmp_0 = Rc::new(RefCell::new(1.5_f64)))).bind_rvalue(),
+            );
+            <i32 as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((p.clone()), second),
+                (temporary!(__tmp_1 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+            )
+        }
+    });
     assert!(
-        (((p.as_pointer())
-            .bind_lvalue()
-            .as_pointer()
-            .with(|__p| __p.get_value::<0>().as_pointer())
+        ((TupleElement::<0>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
             .bind_lvalue()
             .read())
             == 1.5_f64)
     );
     assert!(
-        (((p.as_pointer())
-            .bind_lvalue()
-            .as_pointer()
-            .with(|__p| __p.get_value::<1>().as_pointer())
+        ((TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
             .bind_lvalue()
             .read())
             == 2)

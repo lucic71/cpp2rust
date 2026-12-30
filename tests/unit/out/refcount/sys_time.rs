@@ -27,8 +27,8 @@ pub fn test_time_0() {
         match nix::time::clock_gettime(nix::time::ClockId::CLOCK_REALTIME) {
             Ok(__ts) => {
                 let __s = __ts.tv_sec();
-                if !(__tmp_0).is_null() {
-                    (__tmp_0).write(__s);
+                if !((__tmp_0).clone()).is_null() {
+                    ((__tmp_0).clone()).write(__s);
                 }
                 __s
             }
@@ -51,7 +51,7 @@ pub fn print_tm_1(t: ::libc::time_t) {
             match jiff::Timestamp::from_second((t.as_pointer()).read()) {
                 Ok(__ts) => {
                     let __dt = __ts.to_zoned(jiff::tz::TimeZone::UTC);
-                    (__tmp_1).with_mut(|__tm| *__tm = Tm::from_zoned(&__dt));
+                    ((__tmp_1).clone()).with_mut(|__tm| *__tm = Tm::from_zoned(&__dt));
                     ((__tmp_1).clone())
                 }
                 Err(_) => {
@@ -100,7 +100,7 @@ pub fn print_local_tm_3(t: ::libc::time_t) {
                     let __dt = __ts.to_zoned(jiff::tz::TimeZone::system());
                     let __info = __dt.time_zone().to_offset_info(__ts);
                     let __isdst = if __info.dst().is_dst() { 1 } else { 0 };
-                    (__tmp_2).with_mut(|__tm| {
+                    ((__tmp_2).clone()).with_mut(|__tm| {
                         *__tm = Tm::from_zoned(&__dt);
                         __tm.tm_isdst = __isdst;
                         __tm.tm_zone = Ptr::alloc_c_str(__info.abbreviation().as_bytes());
@@ -146,7 +146,7 @@ pub fn test_strftime_5() {
             match jiff::Timestamp::from_second((t.as_pointer()).read()) {
                 Ok(__ts) => {
                     let __dt = __ts.to_zoned(jiff::tz::TimeZone::UTC);
-                    (__tmp_3).with_mut(|__tm| *__tm = Tm::from_zoned(&__dt));
+                    ((__tmp_3).clone()).with_mut(|__tm| *__tm = Tm::from_zoned(&__dt));
                     ((__tmp_3).clone())
                 }
                 Err(_) => {
@@ -181,8 +181,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_4).write_c_bytes(&__text);
-                elem!((__tmp_4), __text.len()).write(0);
+                ((__tmp_4).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_4).clone()), __text.len()).write(0);
                 __text.len()
             }
         } > 0_usize)
@@ -211,8 +211,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_5).write_c_bytes(&__text);
-                elem!((__tmp_5), __text.len()).write(0);
+                ((__tmp_5).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_5).clone()), __text.len()).write(0);
                 __text.len()
             }
         } > 0_usize)
@@ -241,8 +241,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_6).write_c_bytes(&__text);
-                elem!((__tmp_6), __text.len()).write(0);
+                ((__tmp_6).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_6).clone()), __text.len()).write(0);
                 __text.len()
             }
         } > 0_usize)
@@ -269,8 +269,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_7).write_c_bytes(&__text);
-                elem!((__tmp_7), __text.len()).write(0);
+                ((__tmp_7).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_7).clone()), __text.len()).write(0);
                 __text.len()
             }
         } > 0_usize)
@@ -299,8 +299,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 64]>()) {
                 0
             } else {
-                (__tmp_8).write_c_bytes(&__text);
-                elem!((__tmp_8), __text.len()).write(0);
+                ((__tmp_8).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_8).clone()), __text.len()).write(0);
                 __text.len()
             }
         } == 7_usize)
@@ -349,8 +349,8 @@ pub fn test_strftime_5() {
             if __text.is_empty() || __text.len() + 1 > (::std::mem::size_of::<[i8; 4]>()) {
                 0
             } else {
-                (__tmp_9).write_c_bytes(&__text);
-                elem!((__tmp_9), __text.len()).write(0);
+                ((__tmp_9).clone()).write_c_bytes(&__text);
+                elem!(((__tmp_9).clone()), __text.len()).write(0);
                 __text.len()
             }
         } == 0_usize)

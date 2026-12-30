@@ -12,7 +12,7 @@ thread_local!(
 pub fn make_1(__return: Ptr<Vec<i8>>, mut s: Ptr<i8>) {
     (*made_0.with(Value::clone).borrow_mut()).prefix_inc();
     {
-        let mut __bytes = (s).to_c_bytes();
+        let mut __bytes = ((s).clone()).to_c_bytes();
         __bytes.push(0);
         (__return.clone()).write(__bytes)
     };

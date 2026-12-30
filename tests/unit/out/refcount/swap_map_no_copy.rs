@@ -364,9 +364,8 @@ fn main_0() -> i32 {
     );
     assert!((({ (*a.borrow()).v } == 2) && ({ (*b.borrow()).v } == 1)));
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    object!(m1, (Map<i32, (Value<i32>, Value<Tracked>)>), |m1| (m1
-        .clone())
-    .write(Map::new()));
+    object!(m1, (Map<i32, CxxPair<i32, Tracked>>), |m1| (m1.clone())
+        .write(Map::new()));
     {
         temporary!(__tmp_4: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_5: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -407,9 +406,8 @@ fn main_0() -> i32 {
             )
         })
     };
-    object!(m2, (Map<i32, (Value<i32>, Value<Tracked>)>), |m2| (m2
-        .clone())
-    .write(Map::new()));
+    object!(m2, (Map<i32, CxxPair<i32, Tracked>>), |m2| (m2.clone())
+        .write(Map::new()));
     {
         temporary!(__tmp_8: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_9: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -768,7 +766,7 @@ fn main_0() -> i32 {
                 == 2))
     );
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    let maps: Value<Box<[Map<i32, (Value<i32>, Value<Tracked>)>]>> = Rc::new(RefCell::new(
+    let maps: Value<Box<[Map<i32, CxxPair<i32, Tracked>>]>> = Rc::new(RefCell::new(
         (0..2).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
     for __tmp_17 in 0..2 {

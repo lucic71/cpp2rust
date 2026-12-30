@@ -60,51 +60,39 @@ pub fn test_1() {
     assert!((value == 3));
     object!(
         source,
-        (
-            (
-                Value<p2_implicit_conversion_function_Ratio>,
-                Value<p2_implicit_conversion_function_Ratio>
-            )
-        ),
-        |source| (source.clone()).write((
-            new_object::<p2_implicit_conversion_function_Ratio, _, _>(
-                ((Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
-                    numerator: 8,
-                    denominator: 2,
-                })))
-                .as_pointer())
-                .bind_rvalue()
-            ),
-            new_object::<p2_implicit_conversion_function_Ratio, _, _>(
-                ((Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
-                    numerator: 6,
-                    denominator: 3,
-                })))
-                .as_pointer())
-                .bind_rvalue()
-            ),
-        ))
+        (CxxPair<p2_implicit_conversion_function_Ratio, p2_implicit_conversion_function_Ratio>),
+        |source| {
+            temporary!(__tmp_0: Value<p2_implicit_conversion_function_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_1: Value<p2_implicit_conversion_function_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            {
+                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((source.clone()), first),
+                    (temporary!(
+                        __tmp_0 = Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
+                            numerator: 8,
+                            denominator: 2,
+                        }))
+                    ))
+                    .bind_rvalue(),
+                );
+                <p2_implicit_conversion_function_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((source.clone()), second),
+                    (temporary!(
+                        __tmp_1 = Rc::new(RefCell::new(p2_implicit_conversion_function_Ratio {
+                            numerator: 6,
+                            denominator: 3,
+                        }))
+                    ))
+                    .bind_rvalue(),
+                )
+            }
+        }
     );
-    object!(converted, ((Value<i32>, Value<i64>)), |converted| {
+    object!(converted, (CxxPair<i32, i64>), |converted| {
         Constructor::construct((converted.clone()), ((source.as_pointer()).bind_lvalue(),))
     });
     assert!(
-        (((((converted.as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
-            == 4)
-            && ((((converted.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())
-                == 2_i64))
+        (({ (*converted.borrow()).first } == 4) && ({ (*converted.borrow()).second } == 2_i64))
     );
 }
 #[derive(TypeTraits)]

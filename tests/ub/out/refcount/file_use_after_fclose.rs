@@ -23,13 +23,13 @@ fn main_0() -> i32 {
     };
     assert!((!(fp).is_null()));
     {
-        let __r = (fp).with(|__f| __f.close());
-        (fp).delete();
+        let __r = ((fp).clone()).with(|__f| __f.close());
+        ((fp).clone()).delete();
         __r
     };
     return if ({
         let __c = ('x' as i32) as u8;
-        match (fp).with_mut(|__f| __f.write(&[__c])) {
+        match ((fp).clone()).with_mut(|__f| __f.write(&[__c])) {
             1 => __c as i32,
             _ => -1,
         }

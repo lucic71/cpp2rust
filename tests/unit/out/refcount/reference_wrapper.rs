@@ -19,27 +19,23 @@ pub struct Point {
 }
 pub fn set_0(ref_: ParameterObject<Ptr<i32>>, mut val: i32) {
     let ref_ = ref_.as_pointer();
-    ({
-        ReferenceBinding::bind_lvalue(
-            (*ref_.upgrade().deref())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__r: &Ptr<i32>| __r.clone()),
-        )
-    })
+    (ReferenceBinding::bind_lvalue(
+        ((ref_).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__r: &Ptr<i32>| __r.clone()),
+    ))
     .as_pointer()
     .write(val);
 }
 pub fn read_1(ref_: ParameterObject<Ptr<i32>>) -> i32 {
     let ref_ = ref_.as_pointer();
-    let r: Ptr<i32> = ({
-        ReferenceBinding::bind_lvalue(
-            (*ref_.upgrade().deref())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__r: &Ptr<i32>| __r.clone()),
-        )
-    })
+    let r: Ptr<i32> = (ReferenceBinding::bind_lvalue(
+        ((ref_).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__r: &Ptr<i32>| __r.clone()),
+    ))
     .as_pointer();
     return (r.read());
 }
@@ -51,24 +47,20 @@ fn main_0() -> i32 {
     let i1: Value<i32> = Rc::new(RefCell::new(10));
     object!(ref_1, (Ptr<i32>), |ref_1| (ref_1.clone())
         .write((i1.as_pointer()).bind_lvalue().as_pointer()));
-    ({
-        ReferenceBinding::bind_lvalue(
-            (*ref_1.borrow())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__r: &Ptr<i32>| __r.clone()),
-        )
-    })
+    (ReferenceBinding::bind_lvalue(
+        (ref_1.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__r: &Ptr<i32>| __r.clone()),
+    ))
     .as_pointer()
     .write(20);
-    let i2: Ptr<i32> = ({
-        ReferenceBinding::bind_lvalue(
-            (*ref_1.borrow())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__r: &Ptr<i32>| __r.clone()),
-        )
-    })
+    let i2: Ptr<i32> = (ReferenceBinding::bind_lvalue(
+        (ref_1.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__r: &Ptr<i32>| __r.clone()),
+    ))
     .as_pointer();
     {
         i2.with_mut(|__v| *__v = *__v + 5)
@@ -84,24 +76,20 @@ fn main_0() -> i32 {
         .write((i3.as_pointer()).bind_lvalue().as_pointer()));
     object!(ref_4, (Ptr<i32>), |ref_4| (ref_4.clone())
         .write((i4.as_pointer()).bind_lvalue().as_pointer()));
-    ({
-        ReferenceBinding::bind_lvalue(
-            (*ref_3.borrow())
+    (ReferenceBinding::bind_lvalue(
+        (ref_3.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__r: &Ptr<i32>| __r.clone()),
+    ))
+    .as_pointer()
+    .write(
+        (ReferenceBinding::bind_lvalue(
+            (ref_4.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__r: &Ptr<i32>| __r.clone()),
         )
-    })
-    .as_pointer()
-    .write(
-        (({
-            ReferenceBinding::bind_lvalue(
-                (*ref_4.borrow())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__r: &Ptr<i32>| __r.clone()),
-            )
-        })
         .read()),
     );
     write!(
@@ -116,7 +104,7 @@ fn main_0() -> i32 {
             temporary!(
                 __tmp_0,
                 (__tmp_0.as_pointer()).write(
-                    (*ref_1.borrow())
+                    (ref_1.as_pointer())
                         .bind_lvalue_const()
                         .as_pointer()
                         .with(|__r: &Ptr<i32>| __r.clone())
@@ -135,7 +123,7 @@ fn main_0() -> i32 {
                 temporary!(
                     __tmp_1,
                     (__tmp_1.as_pointer()).write(
-                        (*ref_1.borrow())
+                        (ref_1.as_pointer())
                             .bind_lvalue_const()
                             .as_pointer()
                             .with(|__r: &Ptr<i32>| __r.clone())
@@ -149,27 +137,23 @@ fn main_0() -> i32 {
     object!(point_ref, (Ptr<Point>), |point_ref| (point_ref.clone())
         .write((point.as_pointer()).bind_lvalue().as_pointer()));
     field!(
-        ({
-            ReferenceBinding::bind_lvalue(
-                (*point_ref.borrow())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__r: &Ptr<Point>| __r.clone()),
-            )
-        })
+        (ReferenceBinding::bind_lvalue(
+            (point_ref.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__r: &Ptr<Point>| __r.clone())
+        ))
         .as_pointer(),
         x
     )
     .write(30);
     field!(
-        ({
-            ReferenceBinding::bind_lvalue(
-                (*point_ref.borrow())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__r: &Ptr<Point>| __r.clone()),
-            )
-        })
+        (ReferenceBinding::bind_lvalue(
+            (point_ref.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__r: &Ptr<Point>| __r.clone())
+        ))
         .as_pointer(),
         y
     )

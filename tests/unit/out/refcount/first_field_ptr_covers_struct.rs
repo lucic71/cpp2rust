@@ -39,7 +39,7 @@ fn main_0() -> i32 {
     assert!((!((p).is_null())));
     {
         let mut __tmp_0 = { (field_ptr!(p, x)).to_any() };
-        (__tmp_0).memcpy(&((src.as_pointer()).to_any()), (12usize));
+        ((__tmp_0).clone()).memcpy(&((src.as_pointer()).to_any()), (12usize));
         ((__tmp_0).clone())
     };
     assert!(
@@ -50,7 +50,7 @@ fn main_0() -> i32 {
     let n: Value<In> = Rc::new(RefCell::new(In { a: 5_i16, b: 6_i16 }));
     {
         let mut __tmp_1 = { (field_ptr!(p, in_)).to_any() };
-        (__tmp_1).memcpy(&((n.as_pointer()).to_any()), (4usize));
+        ((__tmp_1).clone()).memcpy(&((n.as_pointer()).to_any()), (4usize));
         ((__tmp_1).clone())
     };
     assert!(

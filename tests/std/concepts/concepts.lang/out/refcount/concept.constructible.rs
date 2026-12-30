@@ -43,44 +43,38 @@ const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>
 pub fn test_0() {
     object!(
         source,
-        ((Value<i32>, Value<p1_constructible_from_Ratio>)),
-        |source| (source.clone()).write((
-            new_object::<i32, _, _>(((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()),
-            new_object::<p1_constructible_from_Ratio, _, _>(
-                ((Rc::new(RefCell::new(p1_constructible_from_Ratio {
-                    numerator: 9,
-                    denominator: 3,
-                })))
-                .as_pointer())
-                .bind_rvalue()
-            ),
-        ))
+        (CxxPair<i32, p1_constructible_from_Ratio>),
+        |source| {
+            temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_1: Value<p1_constructible_from_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            {
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((source.clone()), first),
+                    (temporary!(__tmp_0 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+                );
+                <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((source.clone()), second),
+                    (temporary!(
+                        __tmp_1 = Rc::new(RefCell::new(p1_constructible_from_Ratio {
+                            numerator: 9,
+                            denominator: 3,
+                        }))
+                    ))
+                    .bind_rvalue(),
+                )
+            }
+        }
     );
     object!(
         converted,
-        ((Value<p1_constructible_from_Meters>, Value<i32>)),
+        (CxxPair<p1_constructible_from_Meters, i32>),
         |converted| Constructor::construct(
             (converted.clone()),
             ((source.as_pointer()).bind_lvalue(),)
         )
     );
     assert!(
-        ((((converted.as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .with(|__s| __s.value)
-            == 2)
-            && ((((converted.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())
-                == 3))
+        (({ (*converted.borrow()).first.value } == 2) && ({ (*converted.borrow()).second } == 3))
     );
 }
 #[derive(

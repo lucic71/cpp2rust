@@ -81,7 +81,7 @@ fn main_0() -> i32 {
                             __bytes.push(__c.as_pointer().read() as u8);
                             PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                         }
-                        (__tmp_4).with(|__out| {
+                        ((__tmp_4).clone()).with(|__out| {
                             let mut __out: &::std::fs::File = __out;
                             __out.write_all(&__bytes)
                         });
@@ -108,8 +108,8 @@ fn main_0() -> i32 {
         ((f).clone()),
     );
     {
-        let __r = (f).with(|__f| __f.close());
-        (f).delete();
+        let __r = ((f).clone()).with(|__f| __f.close());
+        ((f).clone()).delete();
         __r
     };
     assert!((n == 16_usize));

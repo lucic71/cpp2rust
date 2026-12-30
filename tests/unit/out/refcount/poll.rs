@@ -18,8 +18,8 @@ fn main_0() -> i32 {
             let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
-                    (__tmp_0).write(FdRegistry::register(__r));
-                    elem!((__tmp_0), 1).write(FdRegistry::register(__w));
+                    ((__tmp_0).clone()).write(FdRegistry::register(__r));
+                    elem!(((__tmp_0).clone()), 1).write(FdRegistry::register(__w));
                     0
                 }
                 Err(__e) => {
@@ -64,8 +64,12 @@ fn main_0() -> i32 {
             let mut __wanted = Vec::new();
             let mut __events = Vec::new();
             for __i in 0..((2 as ::libc::nfds_t) as usize) {
-                let (__fd, __ev) = (__tmp_1).offset(__i).with(|__e| (__e.fd, __e.events));
-                (__tmp_1).offset(__i).with_mut(|__e| __e.revents = 0);
+                let (__fd, __ev) = ((__tmp_1).clone())
+                    .offset(__i)
+                    .with(|__e| (__e.fd, __e.events));
+                ((__tmp_1).clone())
+                    .offset(__i)
+                    .with_mut(|__e| __e.revents = 0);
                 if __fd >= 0 {
                     __idx.push(__i);
                     __wanted.push(__fd);
@@ -87,7 +91,9 @@ fn main_0() -> i32 {
                                 Some(__r) => __r.bits(),
                                 None => 0,
                             };
-                            (__tmp_1).offset(__i).with_mut(|__e| __e.revents = __rev);
+                            ((__tmp_1).clone())
+                                .offset(__i)
+                                .with_mut(|__e| __e.revents = __rev);
                         }
                         __count
                     }
@@ -106,7 +112,7 @@ fn main_0() -> i32 {
         ({
             let mut __tmp_2 = { (ch.as_pointer()).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
-                (__tmp_2)
+                ((__tmp_2).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((1_usize), |__buf| nix::unistd::read(__fd, __buf))
             }) {

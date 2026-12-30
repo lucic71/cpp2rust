@@ -18,7 +18,7 @@ fn main_0() -> i32 {
             Some(__m) => nix::sys::stat::Mode::from_bits_truncate(i32::get(__m) as ::libc::mode_t),
             None => nix::sys::stat::Mode::empty(),
         };
-        match (path).with_c_bytes(|__path| {
+        match ((path).clone()).with_c_bytes(|__path| {
             nix::fcntl::open(
                 __path,
                 nix::fcntl::OFlag::from_bits_retain(
@@ -55,7 +55,7 @@ fn main_0() -> i32 {
             Some(__m) => nix::sys::stat::Mode::from_bits_truncate(i32::get(__m) as ::libc::mode_t),
             None => nix::sys::stat::Mode::empty(),
         };
-        match (path).with_c_bytes(|__path| {
+        match ((path).clone()).with_c_bytes(|__path| {
             nix::fcntl::open(
                 __path,
                 nix::fcntl::OFlag::from_bits_retain((::libc::O_RDONLY)),
@@ -73,14 +73,14 @@ fn main_0() -> i32 {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..16).map(|_| 0_i8).collect::<Box<[i8]>>()));
     {
         let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_0).memset((0) as u8, (::std::mem::size_of::<[i8; 16]>()));
+        ((__tmp_0).clone()).memset((0) as u8, (::std::mem::size_of::<[i8; 16]>()));
         ((__tmp_0).clone())
     };
     assert!(
         ({
             let mut __tmp_1 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd((fd), |__fd| {
-                (__tmp_1)
+                ((__tmp_1).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((::std::mem::size_of::<[i8; 16]>()), |__buf| {
                         nix::unistd::read(__fd, __buf)
@@ -116,7 +116,7 @@ fn main_0() -> i32 {
         ({
             let mut __tmp_2 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd((fd), |__fd| {
-                (__tmp_2)
+                ((__tmp_2).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((::std::mem::size_of::<[i8; 16]>()), |__buf| {
                         nix::unistd::read(__fd, __buf)
@@ -132,7 +132,7 @@ fn main_0() -> i32 {
     );
     assert!((FdRegistry::close((fd)) == 0));
     assert!(
-        (match (path).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+        (match ((path).clone()).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
             Ok(()) => 0,
             Err(__e) => {
                 libcc2rs::cpp2rust_errno().write(__e as i32);

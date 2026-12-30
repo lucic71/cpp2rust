@@ -213,7 +213,7 @@ fn main_0() -> i32 {
     {
         let mut __tmp_0 =
             { (decay_copy(field_ptr!(copy.as_pointer(), rows).bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(field_ptr!(local.as_pointer(), rows).bind_lvalue())).to_any()),
             (::std::mem::size_of::<[[i8; 10]; 3]>()),
         );
@@ -282,7 +282,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_1 = { (decay_copy(other.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(grid.as_pointer().bind_lvalue())).to_any()),
             (::std::mem::size_of::<[[i8; 3]; 2]>()),
         );

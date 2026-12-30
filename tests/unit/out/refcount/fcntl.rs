@@ -18,8 +18,8 @@ fn main_0() -> i32 {
             let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
-                    (__tmp_0).write(FdRegistry::register(__r));
-                    elem!((__tmp_0), 1).write(FdRegistry::register(__w));
+                    ((__tmp_0).clone()).write(FdRegistry::register(__r));
+                    elem!(((__tmp_0).clone()), 1).write(FdRegistry::register(__w));
                     0
                 }
                 Err(__e) => {
@@ -146,7 +146,7 @@ fn main_0() -> i32 {
         ({
             let mut __tmp_4 = { (b.as_pointer()).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
-                (__tmp_4)
+                ((__tmp_4).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((1_usize), |__buf| nix::unistd::read(__fd, __buf))
             }) {

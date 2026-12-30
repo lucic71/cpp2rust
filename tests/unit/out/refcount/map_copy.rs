@@ -11,7 +11,7 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    object!(a, (Map<i32, (Value<i32>, Value<i32>)>), |a| (a.clone())
+    object!(a, (Map<i32, CxxPair<i32, i32>>), |a| (a.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -26,9 +26,11 @@ fn main_0() -> i32 {
         }
         .write(10)
     };
-    object!(b, (Map<i32, (Value<i32>, Value<i32>)>), |b| {
-        Constructor::construct((b.clone()), ((a.as_pointer()).bind_lvalue_const(),))
-    });
+    object!(
+        b,
+        (Map<i32, CxxPair<i32, i32>>),
+        |b| Constructor::construct((b.clone()), ((a.as_pointer()).bind_lvalue_const(),))
+    );
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
@@ -57,7 +59,7 @@ fn main_0() -> i32 {
             } == 10)
         )
     };
-    object!(x, (Map<i32, (Value<i32>, Value<i32>)>), |x| (x.clone())
+    object!(x, (Map<i32, CxxPair<i32, i32>>), |x| (x.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -72,9 +74,11 @@ fn main_0() -> i32 {
         }
         .write(3)
     };
-    object!(y, (Map<i32, (Value<i32>, Value<i32>)>), |y| {
-        Constructor::construct((y.clone()), ((x.as_pointer()).bind_lvalue_const(),))
-    });
+    object!(
+        y,
+        (Map<i32, CxxPair<i32, i32>>),
+        |y| Constructor::construct((y.clone()), ((x.as_pointer()).bind_lvalue_const(),))
+    );
     {
         temporary!(__tmp_4: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {

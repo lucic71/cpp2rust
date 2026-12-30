@@ -25,8 +25,8 @@ fn main_0() -> i32 {
                     });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_0).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_0), __n).write(0);
+                ((__tmp_0).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_0).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 8)
@@ -64,8 +64,8 @@ fn main_0() -> i32 {
                 });
             if (4_usize) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (4_usize) - 1);
-                (__tmp_1).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_1), __n).write(0);
+                ((__tmp_1).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_1).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 5)
@@ -101,8 +101,8 @@ fn main_0() -> i32 {
                     });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_2).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_2), __n).write(0);
+                ((__tmp_2).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_2).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 11)
@@ -134,8 +134,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_3).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_3), __n).write(0);
+                ((__tmp_3).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_3).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 4)
@@ -173,8 +173,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_4).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_4), __n).write(0);
+                ((__tmp_4).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_4).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 7)
@@ -206,8 +206,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_5).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_5), __n).write(0);
+                ((__tmp_5).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_5).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 2)
@@ -239,8 +239,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_6).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_6), __n).write(0);
+                ((__tmp_6).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_6).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 5)
@@ -280,8 +280,8 @@ fn main_0() -> i32 {
                     });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_7).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_7), __n).write(0);
+                ((__tmp_7).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_7).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 6)
@@ -313,8 +313,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_8).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_8), __n).write(0);
+                ((__tmp_8).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_8).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 12)
@@ -346,8 +346,8 @@ fn main_0() -> i32 {
                 });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_9).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_9), __n).write(0);
+                ((__tmp_9).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_9).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 11)
@@ -380,8 +380,8 @@ fn main_0() -> i32 {
                 });
             if (0_usize) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (0_usize) - 1);
-                (__tmp_10).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_10), __n).write(0);
+                ((__tmp_10).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_10).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 3)
@@ -402,8 +402,8 @@ fn main_0() -> i32 {
             });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_11).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_11), __n).write(0);
+                ((__tmp_11).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_11).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 5)
@@ -452,8 +452,8 @@ fn main_0() -> i32 {
             });
             if (::std::mem::size_of::<[i8; 32]>()) > 0 {
                 let __n = ::std::cmp::min(__b.len(), (::std::mem::size_of::<[i8; 32]>()) - 1);
-                (__tmp_12).write_c_bytes(&__b[..__n]);
-                elem!((__tmp_12), __n).write(0);
+                ((__tmp_12).clone()).write_c_bytes(&__b[..__n]);
+                elem!(((__tmp_12).clone()), __n).write(0);
             }
             __b.len() as i32
         } == 11)

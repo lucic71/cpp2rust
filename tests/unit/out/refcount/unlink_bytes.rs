@@ -14,7 +14,7 @@ fn main_0() -> i32 {
     let mut sibling: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"unlink-\xef\xbf\xbd.tmp").bind_lvalue());
     let mut fp: Ptr<CFile> = match CFile::open(
-        &(sibling).to_c_u8_bytes(),
+        &((sibling).clone()).to_c_u8_bytes(),
         &(decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"wb").bind_lvalue())).to_c_u8_bytes(),
     ) {
         Some(__f) => Ptr::alloc(__f),
@@ -23,16 +23,17 @@ fn main_0() -> i32 {
     assert!((!((fp).is_null())));
     assert!(
         (match (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"sentinel").bind_lvalue()))
-            .with_c_bytes(|__bytes| (fp).with_mut(|__f| __f.write(__bytes)) == __bytes.len())
-        {
+            .with_c_bytes(
+                |__bytes| ((fp).clone()).with_mut(|__f| __f.write(__bytes)) == __bytes.len()
+            ) {
             true => 0,
             false => -1,
         } >= 0)
     );
     assert!(
         ({
-            let __r = (fp).with(|__f| __f.close());
-            (fp).delete();
+            let __r = ((fp).clone()).with(|__f| __f.close());
+            ((fp).clone()).delete();
             __r
         } == 0)
     );
@@ -50,7 +51,7 @@ fn main_0() -> i32 {
     );
     assert!(((libcc2rs::cpp2rust_errno().read()) == libc::ENOENT));
     fp = match CFile::open(
-        &(sibling).to_c_u8_bytes(),
+        &((sibling).clone()).to_c_u8_bytes(),
         &(decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"rb").bind_lvalue())).to_c_u8_bytes(),
     ) {
         Some(__f) => Ptr::alloc(__f),
@@ -59,8 +60,8 @@ fn main_0() -> i32 {
     assert!((!((fp).is_null())));
     assert!(
         ({
-            let __r = (fp).with(|__f| __f.close());
-            (fp).delete();
+            let __r = ((fp).clone()).with(|__f| __f.close());
+            ((fp).clone()).delete();
             __r
         } == 0)
     );
@@ -76,8 +77,8 @@ fn main_0() -> i32 {
     if (!((fp).is_null())) {
         assert!(
             ({
-                let __r = (fp).with(|__f| __f.close());
-                (fp).delete();
+                let __r = ((fp).clone()).with(|__f| __f.close());
+                ((fp).clone()).delete();
                 __r
             } == 0)
         );
@@ -90,7 +91,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(nix::sys::stat::stat)
                 {
                     Ok(__s) => {
-                        (__tmp_0).with_mut(|__st| *__st = Stat::from_libc(&__s));
+                        ((__tmp_0).clone()).with_mut(|__st| *__st = Stat::from_libc(&__s));
                         0
                     }
                     Err(__e) => {
@@ -169,16 +170,17 @@ fn main_0() -> i32 {
                 let mut __it1 = ({
                     let mut __tmp_1 = { (path).clone() };
                     let __t = ('/' as i32) as i8;
-                    match (__tmp_1)
+                    match ((__tmp_1).clone())
                         .to_c_string_iterator()
                         .enumerate()
                         .filter(|__e| __e.1 == __t)
                         .last()
                     {
-                        Some((__i, _)) => (__tmp_1).offset(__i),
+                        Some((__i, _)) => ((__tmp_1).clone()).offset(__i),
                         None => {
                             if __t == 0 {
-                                (__tmp_1).offset((__tmp_1).to_c_string_iterator().count())
+                                ((__tmp_1).clone())
+                                    .offset(((__tmp_1).clone()).to_c_string_iterator().count())
                             } else {
                                 Ptr::null()
                             }
@@ -220,9 +222,9 @@ fn main_0() -> i32 {
     assert!(
         (({
             let mut __tmp_2 = { (st.as_pointer()) };
-            match (sibling).with_c_bytes(nix::sys::stat::stat) {
+            match ((sibling).clone()).with_c_bytes(nix::sys::stat::stat) {
                 Ok(__s) => {
-                    (__tmp_2).with_mut(|__st| *__st = Stat::from_libc(&__s));
+                    ((__tmp_2).clone()).with_mut(|__st| *__st = Stat::from_libc(&__s));
                     0
                 }
                 Err(__e) => {
@@ -234,7 +236,7 @@ fn main_0() -> i32 {
             && ({ (*st.borrow()).st_size } == (8 as ::libc::off_t)))
     );
     assert!(
-        (match (sibling).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+        (match ((sibling).clone()).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
             Ok(()) => 0,
             Err(__e) => {
                 libcc2rs::cpp2rust_errno().write(__e as i32);

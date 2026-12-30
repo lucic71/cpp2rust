@@ -50,9 +50,9 @@ pub fn put_5(out: LvalueRef<CFile>, mut s: Ptr<i8>) {
     let out = out.as_pointer();
     {
         let mut __tmp_0 = { (out).clone() };
-        match (s)
-            .with_c_bytes(|__bytes| (__tmp_0).with_mut(|__f| __f.write(__bytes)) == __bytes.len())
-        {
+        match ((s).clone()).with_c_bytes(|__bytes| {
+            ((__tmp_0).clone()).with_mut(|__f| __f.write(__bytes)) == __bytes.len()
+        }) {
             true => 0,
             false => -1,
         }

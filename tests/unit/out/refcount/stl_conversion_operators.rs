@@ -18,7 +18,7 @@ fn main_0() -> i32 {
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"dir/file.txt").bind_lvalue_const());
     object!(p, (Vec<i8>), |p| {
         let mut __v = Vec::new();
-        (name).with_c_str(|__s| __v.extend_from_slice(__s));
+        ((name).clone()).with_c_str(|__s| __v.extend_from_slice(__s));
         __v.push(0);
         (p.clone()).write(__v)
     });

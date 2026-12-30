@@ -64,7 +64,7 @@ fn main_0() -> i32 {
     let c: Value<Container> = <Value<Container>>::default();
     {
         let mut __tmp_0 = { (c.as_pointer()).to_any() };
-        (__tmp_0).memset((0) as u8, (256usize));
+        ((__tmp_0).clone()).memset((0) as u8, (256usize));
         ((__tmp_0).clone())
     };
     assert!(((anon_0::a(field_ptr!(c.as_pointer(), view)).with(|__s| __s.code) as i32) == 0));
@@ -83,7 +83,7 @@ fn main_0() -> i32 {
     assert!((len <= ::std::mem::size_of::<[i8; 256]>()));
     {
         let mut __tmp_1 = { (anon_0::raw_(field_ptr!(c.as_pointer(), view))).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(src.as_pointer().bind_lvalue())).to_any()),
             (len),
         );
@@ -101,7 +101,7 @@ fn main_0() -> i32 {
     );
     {
         let mut __tmp_2 = { (c.as_pointer()).to_any() };
-        (__tmp_2).memset((0) as u8, (256usize));
+        ((__tmp_2).clone()).memset((0) as u8, (256usize));
         ((__tmp_2).clone())
     };
     assert!(((anon_0::b(field_ptr!(c.as_pointer(), view)).with(|__s| __s.code) as i32) == 0));

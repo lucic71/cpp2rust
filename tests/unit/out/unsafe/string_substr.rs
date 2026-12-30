@@ -113,7 +113,11 @@ unsafe fn main_0() -> i32 {
         match ((temporary!(__tmp_6, {
             let mut __tmp_7 = {
                 ({
-                    s[(0_usize)] = ('j' as libc::c_char);
+                    (*(((&mut *(&mut s).bind_lvalue().as_ptr())
+                        .as_mut_ptr()
+                        .add((0_usize))
+                        .bind_lvalue())
+                    .as_ptr() as *mut libc::c_char)) = ('j' as libc::c_char);
                     0
                 } as usize)
             };
@@ -146,7 +150,11 @@ unsafe fn main_0() -> i32 {
                 ..::std::cmp::min(
                     (0_usize)
                         + ({
-                            s[(1_usize)] = ('a' as libc::c_char);
+                            (*(((&mut *(&mut s).bind_lvalue().as_ptr())
+                                .as_mut_ptr()
+                                .add((1_usize))
+                                .bind_lvalue())
+                            .as_ptr() as *mut libc::c_char)) = ('a' as libc::c_char);
                             2
                         } as usize),
                     __s.len() - 1,
@@ -170,8 +178,16 @@ unsafe fn main_0() -> i32 {
         ((&*(&mut out).bind_lvalue_const().as_const_ptr()).as_ptr()),
         ((&*(&mut s).bind_lvalue_const().as_const_ptr()).as_ptr()),
     );
-    out[(0_usize)] = ('X' as libc::c_char);
-    s[(1_usize)] = ('b' as libc::c_char);
+    (*(((&mut *(&mut out).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((0_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('X' as libc::c_char);
+    (*(((&mut *(&mut s).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((1_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('b' as libc::c_char);
     libc::printf(
         c"independent: %s %s\n".as_ptr() as *const libc::c_char,
         ((&*(&mut out).bind_lvalue_const().as_const_ptr()).as_ptr()),

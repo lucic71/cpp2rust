@@ -18,7 +18,14 @@ fn main_0() -> i32 {
         __bytes.push(0);
         (arr.clone()).write(__bytes)
     });
-    (*arr.borrow_mut())[(1_usize) as usize] = ('b' as i8);
+    ((arr.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((1_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('b' as i8));
     let mut p: Ptr<i8> = (arr.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
@@ -36,7 +43,7 @@ fn main_0() -> i32 {
     );
     let mut names: [Ptr<i8>; 1] = [(arr.as_pointer()).bind_lvalue().as_pointer().decay()];
     object!(copy, (Vec<i8>), |copy| {
-        let mut __bytes = (names[(0) as usize]).to_c_bytes();
+        let mut __bytes = ((names[(0) as usize]).clone()).to_c_bytes();
         __bytes.push(0);
         (copy.clone()).write(__bytes)
     });

@@ -80,37 +80,15 @@ pub struct Entry {
     pub mutated: bool,
 }
 impl Entry {
-    pub fn constructor_1(this: Ptr<Self>, e: LvalueRef<(Value<i32>, Value<i32>)>) {
+    pub fn constructor_1(this: Ptr<Self>, e: LvalueRef<CxxPair<i32, i32>>) {
         let e = e.as_pointer();
-        field!(this, key).write(
-            ((((e).clone())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.0.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()),
-        );
+        field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(true);
-        (((e).clone())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .with_mut(|__v| __v.postfix_inc());
+        field!(e, second).with_mut(|__v| __v.postfix_inc());
     }
-    pub fn constructor_2(this: Ptr<Self>, e: LvalueRef<Const<(Value<i32>, Value<i32>)>>) {
+    pub fn constructor_2(this: Ptr<Self>, e: LvalueRef<Const<CxxPair<i32, i32>>>) {
         let e = e.as_pointer();
-        field!(this, key).write(
-            ((((e).clone())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.0.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()),
-        );
+        field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(false);
     }
 }
@@ -271,7 +249,7 @@ fn main_0() -> i32 {
             && (((CxxVector::element((v5.as_pointer()).bind_lvalue(), (4_usize)).read()) as i32)
                 == 50))
     );
-    object!(m, (Map<i32, (Value<i32>, Value<i32>)>), |m| (m.clone())
+    object!(m, (Map<i32, CxxPair<i32, i32>>), |m| (m.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_10: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -312,12 +290,12 @@ fn main_0() -> i32 {
         }
         .write(30)
     };
-    object!(v6, (CxxVector<(Value<i32>, Value<i32>)>), |v6| {
-        temporary!(__tmp_13: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_14: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+    object!(v6, (CxxVector<CxxPair<i32, i32>>), |v6| {
+        temporary!(__tmp_13: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_14: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             Constructor::construct((v6.clone()), ());
-            let __pos: Value<RandomAccessIterator<(Value<i32>, Value<i32>)>> =
+            let __pos: Value<RandomAccessIterator<CxxPair<i32, i32>>> =
                 Rc::new(RefCell::new(CxxVector::end((v6.clone()).bind_lvalue())));
             CxxVector::insert_iterators(
                 (v6.clone()).bind_lvalue(),
@@ -339,51 +317,33 @@ fn main_0() -> i32 {
     });
     assert!((CxxVector::size((v6.as_pointer()).bind_lvalue_const()) == 3_usize));
     assert!(
-        ((((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (0_usize))).as_pointer())
-            .bind_lvalue_const()
+        (((CxxVector::element((v6.as_pointer()).bind_lvalue(), (0_usize)))
             .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
+            .with(|__s| __s.first)
             == 1)
-            && (((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (0_usize)))
-                .as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            && ((CxxVector::element((v6.as_pointer()).bind_lvalue(), (0_usize)))
+                .as_pointer()
+                .with(|__s| __s.second)
                 == 10))
     );
     assert!(
-        ((((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (2_usize))).as_pointer())
-            .bind_lvalue_const()
+        (((CxxVector::element((v6.as_pointer()).bind_lvalue(), (2_usize)))
             .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
+            .with(|__s| __s.first)
             == 3)
-            && (((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (2_usize)))
-                .as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            && ((CxxVector::element((v6.as_pointer()).bind_lvalue(), (2_usize)))
+                .as_pointer()
+                .with(|__s| __s.second)
                 == 30))
     );
     {
-        temporary!(__tmp_17: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_16: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_15: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_18: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_19: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_17: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_16: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_15: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_18: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_19: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __v: Value<RandomAccessIterator<(Value<i32>, Value<i32>)>> =
+            let __v: Value<RandomAccessIterator<CxxPair<i32, i32>>> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             (__v.as_pointer()).write(CxxVector::insert_iterators(
                 (v6.as_pointer()).bind_lvalue(),
@@ -425,31 +385,17 @@ fn main_0() -> i32 {
     };
     assert!((CxxVector::size((v6.as_pointer()).bind_lvalue_const()) == 6_usize));
     assert!(
-        (((((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (1_usize))).as_pointer())
-            .bind_lvalue_const()
+        ((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (1_usize)))
             .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
+            .with(|__s| __s.first)
             == 1)
-            && (((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (3_usize)))
-                .as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            && ((CxxVector::element((v6.as_pointer()).bind_lvalue(), (3_usize)))
+                .as_pointer()
+                .with(|__s| __s.first)
                 == 3))
-            && (((((CxxVector::element((v6.as_pointer()).bind_lvalue(), (4_usize)))
-                .as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            && ((CxxVector::element((v6.as_pointer()).bind_lvalue(), (4_usize)))
+                .as_pointer()
+                .with(|__s| __s.first)
                 == 2))
     );
     let ints: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6])));
@@ -623,8 +569,8 @@ fn main_0() -> i32 {
             && ({ (*counters.borrow())[(0) as usize].hits } == 3))
     );
     object!(v11, (CxxVector<Entry>), |v11| {
-        temporary!(__tmp_30: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_31: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_30: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_31: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             Constructor::construct((v11.clone()), ());
             let __pos: Value<RandomAccessIterator<Entry>> =
@@ -669,10 +615,10 @@ fn main_0() -> i32 {
                 } == 31))
         )
     };
-    let cm: Ptr<Map<i32, (Value<i32>, Value<i32>)>> = m.as_pointer();
+    let cm: Ptr<Map<i32, CxxPair<i32, i32>>> = m.as_pointer();
     object!(v12, (CxxVector<Entry>), |v12| {
-        temporary!(__tmp_33: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_34: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_33: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_34: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             Constructor::construct((v12.clone()), ());
             let __pos: Value<RandomAccessIterator<Entry>> =
@@ -736,15 +682,15 @@ impl Constructor<(LvalueRef<Const<Counter>>,)> for Observer {
         Observer::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
-impl Constructor<(LvalueRef<(Value<i32>, Value<i32>)>,)> for Entry {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<(Value<i32>, Value<i32>)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Entry {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Entry::constructor_1(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
-impl Constructor<(LvalueRef<Const<(Value<i32>, Value<i32>)>>,)> for Entry {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<(Value<i32>, Value<i32>)>>,)) {
+impl Constructor<(LvalueRef<Const<CxxPair<i32, i32>>>,)> for Entry {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<CxxPair<i32, i32>>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Entry::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));

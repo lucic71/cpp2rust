@@ -70,7 +70,7 @@ fn main_0() -> i32 {
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
     {
         let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_0).memset((0) as u8, (::std::mem::size_of::<[u8; 4]>()));
+        ((__tmp_0).clone()).memset((0) as u8, (::std::mem::size_of::<[u8; 4]>()));
         ((__tmp_0).clone())
     };
     let mut ru: Ptr<basic> = decay_copy(buf.as_pointer().bind_lvalue()).reinterpret_cast::<basic>();

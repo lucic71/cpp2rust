@@ -24,7 +24,11 @@ unsafe fn main_0() -> i32 {
         )
         .to_vec(),
     ));
-    arr[(1_usize)] = ('b' as libc::c_char);
+    (*(((&mut *(&mut arr).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((1_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('b' as libc::c_char);
     let mut p: *const libc::c_char = (&*(&mut arr).bind_lvalue_const().as_const_ptr())
         .as_ptr()
         .offset((1) as isize);

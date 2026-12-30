@@ -1065,7 +1065,7 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     let twelve: Value<i32> = Rc::new(RefCell::new(12));
     {
         let mut __tmp_0 = { (field_ptr!(s, x)).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((twelve.as_pointer()).to_any()),
             (::std::mem::size_of::<i32>()),
         );
@@ -1074,12 +1074,12 @@ pub fn check_struct_3(mut s: Ptr<S>) {
     assert!((s.with(|__s| __s.x) == 12));
     {
         let mut __tmp_1 = { (field_ptr!(field_ptr!(s, in_), b)).to_any() };
-        (__tmp_1).memset((51) as u8, (::std::mem::size_of::<i32>()));
+        ((__tmp_1).clone()).memset((51) as u8, (::std::mem::size_of::<i32>()));
         ((__tmp_1).clone())
     };
     {
         let mut __tmp_2 = { (field_ptr!(s, x)).to_any() };
-        (__tmp_2).memset((19) as u8, (::std::mem::size_of::<i32>()));
+        ((__tmp_2).clone()).memset((19) as u8, (::std::mem::size_of::<i32>()));
         ((__tmp_2).clone())
     };
     ({ check_final_2((s).clone()) });
@@ -1092,7 +1092,7 @@ fn main_0() -> i32 {
     let local: Value<S> = <Value<S>>::default();
     {
         let mut __tmp_3 = { (local.as_pointer()).to_any() };
-        (__tmp_3).memset((0) as u8, (40usize));
+        ((__tmp_3).clone()).memset((0) as u8, (40usize));
         ((__tmp_3).clone())
     };
     ({ check_struct_3((local.as_pointer())) });
@@ -1101,7 +1101,7 @@ fn main_0() -> i32 {
     ));
     {
         let mut __tmp_4 = { (decay_copy(arr.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_4).memset((0) as u8, (80usize));
+        ((__tmp_4).clone()).memset((0) as u8, (80usize));
         ((__tmp_4).clone())
     };
     ({ check_struct_3((decay_copy(arr.as_pointer().bind_lvalue()).offset(1))) });
@@ -1122,7 +1122,7 @@ fn main_0() -> i32 {
     assert!((!((raw_).is_null())));
     {
         let mut __tmp_5 = { (raw_).to_any() };
-        (__tmp_5).memset((0) as u8, (40usize));
+        ((__tmp_5).clone()).memset((0) as u8, (40usize));
         ((__tmp_5).clone())
     };
     let mut view: Ptr<S> = raw_.reinterpret_cast::<S>();

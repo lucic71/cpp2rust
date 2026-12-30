@@ -36,7 +36,7 @@ fn main_0() -> i32 {
     let mut n: isize = {
         let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
         match FdRegistry::with_fd((fd), |__fd| {
-            (__tmp_0)
+            ((__tmp_0).clone())
                 .reinterpret_cast::<u8>()
                 .with_slice_mut((::std::mem::size_of::<[i8; 4]>()), |__buf| {
                     nix::unistd::read(__fd, __buf)

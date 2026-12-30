@@ -726,9 +726,9 @@ fn main_0() -> i32 {
             == (decay_copy(bags.as_pointer().bind_lvalue()).offset(2)))
     );
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    object!(bag_map, (Map<Bag, (Value<Bag>, Value<i32>)>), |bag_map| {
-        (bag_map.clone()).write(Map::new())
-    });
+    object!(bag_map, (Map<Bag, CxxPair<Bag, i32>>), |bag_map| (bag_map
+        .clone())
+    .write(Map::new()));
     ({
         let __map = (bag_map.as_pointer()).bind_lvalue().as_pointer();
         let __key = ((CxxVector::element((bag_vec.as_pointer()).bind_lvalue(), (2_usize)))
@@ -750,10 +750,10 @@ fn main_0() -> i32 {
     .as_pointer()
     .write(0);
     {
-        temporary!(__tmp_27: Value<BidirectionalIterator<(Value<Bag>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_26: Value<Ptr< (Value<Bag>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_27: Value<BidirectionalIterator<CxxPair<Bag, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_26: Value<Ptr< CxxPair<Bag, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((((temporary!(
+            ((temporary!(
                 __tmp_26,
                 (__tmp_26.as_pointer()).write(
                     Indirection::indirection(
@@ -772,18 +772,13 @@ fn main_0() -> i32 {
                 )
             )
             .read())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            .with(|__s| __s.second)
                 == 2)
         )
     };
     {
-        temporary!(__tmp_28: Value<BidirectionalIterator<(Value<Bag>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_29: Value<BidirectionalIterator<(Value<Bag>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_28: Value<BidirectionalIterator<CxxPair<Bag, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_29: Value<BidirectionalIterator<CxxPair<Bag, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(

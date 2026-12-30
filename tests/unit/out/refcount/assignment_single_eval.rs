@@ -2183,7 +2183,13 @@ pub fn test_stable_containers_58() {
     });
     {
         match ({ 1 }, {
-            &(*s.borrow_mut())[((*k.borrow()) as usize) as usize]
+            ((s.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .decay()
+                .offset(({ ((*k.borrow()) as usize) }))
+                .bind_lvalue())
+            .as_pointer()
         }) {
             (__tmp_141, __tmp_142) => __tmp_142.with_mut(|__tmp_142| {
                 (*__tmp_142) = (((*__tmp_142) as i32) + __tmp_141) as i8;
@@ -2375,7 +2381,13 @@ pub fn test_stable_containers_58() {
             .offset(({ ((*k.borrow()) as usize) }))
             .bind_lvalue()
             .read()),
-        ((*s.borrow())[((*k.borrow()) as usize) as usize] as i32),
+        (((s.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset(({ ((*k.borrow()) as usize) }))
+            .bind_lvalue()
+            .read()) as i32),
         (CxxVector::element(
             (field_ptr!(owner.as_pointer(), counts)).bind_lvalue(),
             ({ ((*k.borrow()) as usize) })
@@ -2406,7 +2418,7 @@ pub fn test_stable_containers_58() {
             }),
         }
     }) as u32);
-    object!(m, (Map<i32, (Value<i32>, Value<u32>)>), |m| (m.clone())
+    object!(m, (Map<i32, CxxPair<i32, u32>>), |m| (m.clone())
         .write(Map::new()));
     ({
         let __map = (m.as_pointer()).bind_lvalue().as_pointer();

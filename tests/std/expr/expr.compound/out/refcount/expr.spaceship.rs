@@ -197,14 +197,24 @@ pub fn test_2() {
     );
 }
 pub fn as_weak_3(mut lhs: i32, mut rhs: i32) -> libcc2rs::WeakOrdering {
-    return libcc2rs::WeakOrdering::from(
-        (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
-    );
+    return ((WeakOrdering::from(
+        ((Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
+            std::cmp::Ord::cmp(&(lhs), &(rhs)),
+        ))))
+        .as_pointer())
+        .bind_lvalue_const()
+        .read(),
+    )) as libcc2rs::WeakOrdering);
 }
 pub fn as_partial_4(mut lhs: i32, mut rhs: i32) -> libcc2rs::PartialOrdering {
-    return libcc2rs::PartialOrdering::from(
-        (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
-    );
+    return ((PartialOrdering::from(
+        ((Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
+            std::cmp::Ord::cmp(&(lhs), &(rhs)),
+        ))))
+        .as_pointer())
+        .bind_lvalue_const()
+        .read(),
+    )) as libcc2rs::PartialOrdering);
 }
 pub fn test_5() {
     assert!((libcc2rs::is_lt(({ as_weak_3(1, 2,) }))));

@@ -31,13 +31,13 @@ fn main_0() -> i32 {
     assert!((!((p).is_null())));
     {
         let mut __tmp_0 = { (p).to_any() };
-        (__tmp_0).memset((255) as u8, (32usize));
+        ((__tmp_0).clone()).memset((255) as u8, (32usize));
         ((__tmp_0).clone())
     };
     field!(p, keep).write(7);
     {
         let mut __tmp_1 = { (field_ptr!(p, a)).to_any() };
-        (__tmp_1).memset(
+        ((__tmp_1).clone()).memset(
             (0) as u8,
             ((32usize as usize).wrapping_sub((4_usize as usize))),
         );
@@ -55,7 +55,7 @@ fn main_0() -> i32 {
     field!(p, last).write(3);
     {
         let mut __tmp_2 = { (field_ptr!(p, b)).to_any() };
-        (__tmp_2).memset(
+        ((__tmp_2).clone()).memset(
             (0) as u8,
             ((24_usize as usize).wrapping_sub((8_usize as usize))),
         );

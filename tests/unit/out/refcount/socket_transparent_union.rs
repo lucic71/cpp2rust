@@ -20,7 +20,7 @@ fn main_0() -> i32 {
             let mut __tmp_1 = { (slen.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((fd)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_0), &(__tmp_1));
+                    Sockaddr::encode(&__ss, &((__tmp_0).clone()), &((__tmp_1).clone()));
                     0
                 }
                 Err(__e) => {
@@ -38,7 +38,7 @@ fn main_0() -> i32 {
             let mut __tmp_3 = { (inlen.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((fd)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_2), &(__tmp_3));
+                    Sockaddr::encode(&__ss, &((__tmp_2).clone()), &((__tmp_3).clone()));
                     0
                 }
                 Err(__e) => {

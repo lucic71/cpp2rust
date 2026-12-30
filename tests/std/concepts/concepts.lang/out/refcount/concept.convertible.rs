@@ -76,113 +76,78 @@ pub fn test_1() {
     assert!((value == 2));
     object!(
         converted,
-        ((Value<p1_convertible_to_Meters>, Value<i32>)),
+        (CxxPair<p1_convertible_to_Meters, i32>),
         |converted| {
-            temporary!(__tmp_0: Value<(Value<i32>, Value<p1_convertible_to_Ratio>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_2: Value<p1_convertible_to_Ratio > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_0: Value<CxxPair<i32, p1_convertible_to_Ratio> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             Constructor::construct(
                 (converted.clone()),
-                ((temporary!(
-                    __tmp_0,
-                    (__tmp_0.as_pointer()).write((
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(3))).as_pointer()).bind_rvalue()
-                        ),
-                        new_object::<p1_convertible_to_Ratio, _, _>(
-                            ((Rc::new(RefCell::new(p1_convertible_to_Ratio {
+                ((temporary!(__tmp_0, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_0.as_pointer()), first),
+                        (temporary!(__tmp_1 = Rc::new(RefCell::new(3)))).bind_rvalue(),
+                    );
+                    <p1_convertible_to_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_0.as_pointer()), second),
+                        (temporary!(
+                            __tmp_2 = Rc::new(RefCell::new(p1_convertible_to_Ratio {
                                 numerator: 10,
                                 denominator: 5,
-                            })))
-                            .as_pointer())
-                            .bind_rvalue()
-                        ),
-                    ))
-                ))
+                            }))
+                        ))
+                        .bind_rvalue(),
+                    )
+                }))
                 .bind_rvalue(),),
             )
         }
     );
     assert!(
-        ((((converted.as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .with(|__s| __s.value)
-            == 3)
-            && ((((converted.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())
-                == 2))
+        (({ (*converted.borrow()).first.value } == 3) && ({ (*converted.borrow()).second } == 2))
     );
 }
 pub fn test_2() {
-    object!(source, ((Value<i32>, Value<i16>)), |source| (source
-        .clone())
-    .write((
-        new_object::<i32, _, _>(((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()),
-        new_object::<i16, _, _>(((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()),
-    )));
-    object!(converted, ((Value<i64>, Value<i32>)), |converted| {
+    object!(source, (CxxPair<i32, i16>), |source| {
+        temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_4: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        {
+            <i32 as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((source.clone()), first),
+                (temporary!(__tmp_3 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+            );
+            <i16 as ConstructibleFrom<_, _>>::construct_from(
+                field_ptr!((source.clone()), second),
+                (temporary!(__tmp_4 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+            )
+        }
+    });
+    object!(converted, (CxxPair<i64, i32>), |converted| {
         Constructor::construct((converted.clone()), ((source.as_pointer()).bind_lvalue(),))
     });
     assert!(
-        (((((converted.as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
-            == 1_i64)
-            && ((((converted.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())
-                == 2))
+        (({ (*converted.borrow()).first } == 1_i64) && ({ (*converted.borrow()).second } == 2))
     );
-    object!(flags, ((Value<bool>, Value<f64>)), |flags| {
-        temporary!(__tmp_1: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+    object!(flags, (CxxPair<bool, f64>), |flags| {
+        temporary!(__tmp_6: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_5: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         Constructor::construct(
             (flags.clone()),
-            ((temporary!(
-                __tmp_1,
-                (__tmp_1.as_pointer()).write((
-                    new_object::<i32, _, _>(
-                        ((Rc::new(RefCell::new(3))).as_pointer()).bind_rvalue()
-                    ),
-                    new_object::<i32, _, _>(
-                        ((Rc::new(RefCell::new(4))).as_pointer()).bind_rvalue()
-                    ),
-                ))
-            ))
+            ((temporary!(__tmp_5, {
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((__tmp_5.as_pointer()), first),
+                    (temporary!(__tmp_6 = Rc::new(RefCell::new(3)))).bind_rvalue(),
+                );
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    field_ptr!((__tmp_5.as_pointer()), second),
+                    (temporary!(__tmp_7 = Rc::new(RefCell::new(4)))).bind_rvalue(),
+                )
+            }))
             .bind_rvalue(),),
         )
     });
-    assert!(
-        ((((flags.as_pointer())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.0.as_pointer())
-            .bind_lvalue_const())
-        .as_pointer()
-        .read())
-            && ((((flags.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())
-                == 4_f64))
-    );
+    assert!((({ (*flags.borrow()).first }) && ({ (*flags.borrow()).second } == 4_f64)));
 }
 pub fn main() {
     __cpp2rust_init_globals();

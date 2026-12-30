@@ -22,33 +22,27 @@ pub fn test_1() {
     assert!((d == 0_i64));
 }
 pub fn test_2() {
-    let less: Value<libcc2rs::PartialOrdering> =
-        Rc::new(RefCell::new(libcc2rs::PartialOrdering::from(
-            ({
-                (*(libcc2rs::strong_ordering_less())
-                    .as_pointer()
-                    .upgrade()
-                    .deref())
-            }),
-        )));
-    let equal: Value<libcc2rs::PartialOrdering> =
-        Rc::new(RefCell::new(libcc2rs::PartialOrdering::from(
-            ({
-                (*(libcc2rs::strong_ordering_equal())
-                    .as_pointer()
-                    .upgrade()
-                    .deref())
-            }),
-        )));
-    let greater: Value<libcc2rs::PartialOrdering> =
-        Rc::new(RefCell::new(libcc2rs::PartialOrdering::from(
-            ({
-                (*(libcc2rs::strong_ordering_greater())
-                    .as_pointer()
-                    .upgrade()
-                    .deref())
-            }),
-        )));
+    let less: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
+        ((PartialOrdering::from(
+            ((libcc2rs::strong_ordering_less()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::PartialOrdering),
+    ));
+    let equal: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
+        ((PartialOrdering::from(
+            ((libcc2rs::strong_ordering_equal()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::PartialOrdering),
+    ));
+    let greater: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
+        ((PartialOrdering::from(
+            ((libcc2rs::strong_ordering_greater()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::PartialOrdering),
+    ));
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(({ (*less.borrow()) }));
@@ -99,31 +93,27 @@ pub fn test_2() {
     );
 }
 pub fn test_3() {
-    let less: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(libcc2rs::WeakOrdering::from(
-        ({
-            (*(libcc2rs::strong_ordering_less())
-                .as_pointer()
-                .upgrade()
-                .deref())
-        }),
-    )));
-    let equal: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(libcc2rs::WeakOrdering::from(
-        ({
-            (*(libcc2rs::strong_ordering_equal())
-                .as_pointer()
-                .upgrade()
-                .deref())
-        }),
-    )));
-    let greater: Value<libcc2rs::WeakOrdering> =
-        Rc::new(RefCell::new(libcc2rs::WeakOrdering::from(
-            ({
-                (*(libcc2rs::strong_ordering_greater())
-                    .as_pointer()
-                    .upgrade()
-                    .deref())
-            }),
-        )));
+    let less: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(
+        ((WeakOrdering::from(
+            ((libcc2rs::strong_ordering_less()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::WeakOrdering),
+    ));
+    let equal: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(
+        ((WeakOrdering::from(
+            ((libcc2rs::strong_ordering_equal()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::WeakOrdering),
+    ));
+    let greater: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(
+        ((WeakOrdering::from(
+            ((libcc2rs::strong_ordering_greater()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::WeakOrdering),
+    ));
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(({ (*less.borrow()) }));

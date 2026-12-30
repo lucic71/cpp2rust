@@ -7,7 +7,8 @@ use syn::{DeriveInput, parse_macro_input};
 pub fn expand(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    let generics = crate::record::bounded(&input.generics, quote::quote!('static));
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     quote::quote! {
         impl #impl_generics ::libcc2rs::FnPtrArg for #name #ty_generics #where_clause {
             #[inline]

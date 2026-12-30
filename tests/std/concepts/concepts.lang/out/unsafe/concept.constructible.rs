@@ -39,42 +39,36 @@ const _: () = assert!(true, "std::constructible_from<Meters, int>");
 const _: () = assert!(true, "std::constructible_from<int, const Ratio &>");
 const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>");
 pub unsafe fn test_0() {
-    object!(source, ((i32, p1_constructible_from_Ratio)), |source| {
-        temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_1: p1_constructible_from_Ratio = ZeroInitialization::zero_init());
-        {
-            <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).0,
-                (temporary!(__tmp_0 = 2)).bind_rvalue(),
-            );
-            <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).1,
-                (temporary!(
-                    __tmp_1 = p1_constructible_from_Ratio {
-                        numerator: 9,
-                        denominator: 3,
-                    }
-                ))
-                .bind_rvalue(),
-            )
+    object!(
+        source,
+        (CxxPair<i32, p1_constructible_from_Ratio>),
+        |source| {
+            temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
+            temporary!(__tmp_1: p1_constructible_from_Ratio = ZeroInitialization::zero_init());
+            {
+                <i32 as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(source)).first,
+                    (temporary!(__tmp_0 = 2)).bind_rvalue(),
+                );
+                <p1_constructible_from_Ratio as ConstructibleFrom<_, _>>::construct_from(
+                    &raw mut (*(source)).second,
+                    (temporary!(
+                        __tmp_1 = p1_constructible_from_Ratio {
+                            numerator: 9,
+                            denominator: 3,
+                        }
+                    ))
+                    .bind_rvalue(),
+                )
+            }
         }
-    });
+    );
     object!(
         converted,
-        ((p1_constructible_from_Meters, i32)),
+        (CxxPair<p1_constructible_from_Meters, i32>),
         |converted| Constructor::construct((converted), ((&mut source).bind_lvalue(),))
     );
-    assert!(
-        ((((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut p1_constructible_from_Meters))
-            .value)
-            == (2))
-            && ((*(((&raw const (*(&mut converted).bind_lvalue_const().as_const_ptr()).1)
-                .bind_lvalue_const())
-            .as_ptr() as *mut i32))
-                == (3)))
-    );
+    assert!((((converted.first.value) == (2)) && ((converted.second) == (3))));
 }
 #[repr(C)]
 #[derive(

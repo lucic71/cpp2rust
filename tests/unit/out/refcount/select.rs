@@ -18,8 +18,8 @@ fn main_0() -> i32 {
             let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
-                    (__tmp_0).write(FdRegistry::register(__r));
-                    elem!((__tmp_0), 1).write(FdRegistry::register(__w));
+                    ((__tmp_0).clone()).write(FdRegistry::register(__r));
+                    elem!(((__tmp_0).clone()), 1).write(FdRegistry::register(__w));
                     0
                 }
                 Err(__e) => {
@@ -38,7 +38,7 @@ fn main_0() -> i32 {
     let tv: Value<libcc2rs::Timeval> = Rc::new(RefCell::new(Default::default()));
     {
         let mut __tmp_2 = { (tv.as_pointer()).to_any() };
-        (__tmp_2).memset((0) as u8, (16usize));
+        ((__tmp_2).clone()).memset((0) as u8, (16usize));
         ((__tmp_2).clone())
     };
     (*tv.borrow_mut()).tv_sec = (0 as ::libc::time_t);
@@ -48,9 +48,9 @@ fn main_0() -> i32 {
                 let mut __tmp_3 = { ((*fds.borrow())[(0) as usize] + 1) };
                 let mut __tmp_4 = { (rset.as_pointer()) };
                 let mut __tmp_5 = { (tv.as_pointer()) };
-                let __r_fds: Vec<i32> = match (__tmp_4).is_null() {
+                let __r_fds: Vec<i32> = match ((__tmp_4).clone()).is_null() {
                     true => Vec::new(),
-                    false => (__tmp_4)
+                    false => ((__tmp_4).clone())
                         .with(|__s| (0..(__tmp_3)).filter(|&__fd| __s.isset(__fd)).collect()),
                 };
                 let __w_fds: Vec<i32> = match (Ptr::<CFdSet>::null()).is_null() {
@@ -82,15 +82,15 @@ fn main_0() -> i32 {
                     for __bfd in &__b[__rn + __wn..] {
                         __es.insert(*__bfd);
                     }
-                    let mut __tv = match (__tmp_5).is_null() {
+                    let mut __tv = match ((__tmp_5).clone()).is_null() {
                         true => None,
-                        false => Some((__tmp_5).with(|__t| {
+                        false => Some(((__tmp_5).clone()).with(|__t| {
                             nix::sys::time::TimeVal::new(__t.tv_sec as _, __t.tv_usec as _)
                         })),
                     };
                     match nix::sys::select::select(
                         (__tmp_3),
-                        match (__tmp_4).is_null() {
+                        match ((__tmp_4).clone()).is_null() {
                             true => None,
                             false => Some(&mut __rs),
                         },
@@ -105,8 +105,8 @@ fn main_0() -> i32 {
                         __tv.as_mut(),
                     ) {
                         Ok(__n) => {
-                            if !(__tmp_4).is_null() {
-                                (__tmp_4).with_mut(|__s| {
+                            if !((__tmp_4).clone()).is_null() {
+                                ((__tmp_4).clone()).with_mut(|__s| {
                                     __s.zero();
                                     for (__fd, __bfd) in __r_fds.iter().zip(&__b[..__rn]) {
                                         if __rs.contains(*__bfd) {
@@ -136,8 +136,8 @@ fn main_0() -> i32 {
                                     }
                                 });
                             }
-                            match ((__tmp_5).is_null(), __tv.as_ref()) {
-                                (false, Some(__t)) => (__tmp_5).with_mut(|__dst| {
+                            match (((__tmp_5).clone()).is_null(), __tv.as_ref()) {
+                                (false, Some(__t)) => ((__tmp_5).clone()).with_mut(|__dst| {
                                     __dst.tv_sec = __t.tv_sec() as i64;
                                     __dst.tv_usec = __t.tv_usec() as i64;
                                 }),
@@ -191,9 +191,9 @@ fn main_0() -> i32 {
                 let mut __tmp_8 = { ((*fds.borrow())[(0) as usize] + 1) };
                 let mut __tmp_9 = { (rset.as_pointer()) };
                 let mut __tmp_10 = { (tv.as_pointer()) };
-                let __r_fds: Vec<i32> = match (__tmp_9).is_null() {
+                let __r_fds: Vec<i32> = match ((__tmp_9).clone()).is_null() {
                     true => Vec::new(),
-                    false => (__tmp_9)
+                    false => ((__tmp_9).clone())
                         .with(|__s| (0..(__tmp_8)).filter(|&__fd| __s.isset(__fd)).collect()),
                 };
                 let __w_fds: Vec<i32> = match (Ptr::<CFdSet>::null()).is_null() {
@@ -225,15 +225,15 @@ fn main_0() -> i32 {
                     for __bfd in &__b[__rn + __wn..] {
                         __es.insert(*__bfd);
                     }
-                    let mut __tv = match (__tmp_10).is_null() {
+                    let mut __tv = match ((__tmp_10).clone()).is_null() {
                         true => None,
-                        false => Some((__tmp_10).with(|__t| {
+                        false => Some(((__tmp_10).clone()).with(|__t| {
                             nix::sys::time::TimeVal::new(__t.tv_sec as _, __t.tv_usec as _)
                         })),
                     };
                     match nix::sys::select::select(
                         (__tmp_8),
-                        match (__tmp_9).is_null() {
+                        match ((__tmp_9).clone()).is_null() {
                             true => None,
                             false => Some(&mut __rs),
                         },
@@ -248,8 +248,8 @@ fn main_0() -> i32 {
                         __tv.as_mut(),
                     ) {
                         Ok(__n) => {
-                            if !(__tmp_9).is_null() {
-                                (__tmp_9).with_mut(|__s| {
+                            if !((__tmp_9).clone()).is_null() {
+                                ((__tmp_9).clone()).with_mut(|__s| {
                                     __s.zero();
                                     for (__fd, __bfd) in __r_fds.iter().zip(&__b[..__rn]) {
                                         if __rs.contains(*__bfd) {
@@ -279,8 +279,8 @@ fn main_0() -> i32 {
                                     }
                                 });
                             }
-                            match ((__tmp_10).is_null(), __tv.as_ref()) {
-                                (false, Some(__t)) => (__tmp_10).with_mut(|__dst| {
+                            match (((__tmp_10).clone()).is_null(), __tv.as_ref()) {
+                                (false, Some(__t)) => ((__tmp_10).clone()).with_mut(|__dst| {
                                     __dst.tv_sec = __t.tv_sec() as i64;
                                     __dst.tv_usec = __t.tv_usec() as i64;
                                 }),

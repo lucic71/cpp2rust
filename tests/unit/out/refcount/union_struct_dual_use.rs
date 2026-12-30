@@ -52,7 +52,7 @@ fn main_0() -> i32 {
     let outer: Value<Outer> = <Value<Outer>>::default();
     {
         let mut __tmp_0 = { (outer.as_pointer()).to_any() };
-        (__tmp_0).memset((0) as u8, (16usize));
+        ((__tmp_0).clone()).memset((0) as u8, (16usize));
         ((__tmp_0).clone())
     };
     field!(anon_1::inner(field_ptr!(outer.as_pointer(), u)), a).write(3);

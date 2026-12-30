@@ -707,7 +707,7 @@ unsafe fn main_0() -> i32 {
             == ((&mut bags[(2) as usize] as *mut Bag).cast_const()))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    object!(bag_map, (Map<Bag, (Bag, i32)>), |bag_map| (bag_map)
+    object!(bag_map, (Map<Bag, CxxPair<Bag, i32>>), |bag_map| (bag_map)
         .write(Map::new()));
     (*(((*(&mut bag_map).bind_lvalue().as_ptr()).subscript_move(
         ((CxxVector::element((&mut bag_vec).bind_lvalue(), (2_usize))).as_ptr() as *mut Bag)
@@ -724,10 +724,10 @@ unsafe fn main_0() -> i32 {
     ))
     .as_ptr() as *mut i32)) = 0;
     {
-        temporary!(__tmp_27: BidirectionalIterator<(Bag, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_26: *mut (Bag, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_27: BidirectionalIterator<CxxPair<Bag, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_26: *mut CxxPair<Bag, i32> = ZeroInitialization::zero_init());
         assert!(
-            ((*(((&raw const (*(*temporary!(
+            (((*(*temporary!(
                 __tmp_26,
                 (&raw mut __tmp_26).write(
                     Indirection::indirection(
@@ -743,18 +743,14 @@ unsafe fn main_0() -> i32 {
                     )
                     .as_ptr()
                 )
-            ))
-            .bind_lvalue_const()
-            .as_const_ptr())
-            .1)
-                .bind_lvalue_const())
-            .as_ptr() as *mut i32))
+            )))
+            .second)
                 == (2))
         )
     };
     {
-        temporary!(__tmp_28: BidirectionalIterator<(Bag, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_29: BidirectionalIterator<(Bag, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_28: BidirectionalIterator<CxxPair<Bag, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_29: BidirectionalIterator<CxxPair<Bag, i32>> = ZeroInitialization::zero_init());
         assert!(
             (Cpp17EqualityComparable::is_equal(
                 (temporary!(

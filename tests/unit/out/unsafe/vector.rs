@@ -464,7 +464,7 @@ unsafe fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    object!(v7, (CxxVector<(*const i32, i32)>), |v7| {
+    object!(v7, (CxxVector<CxxPair<*const i32, i32>>), |v7| {
         Constructor::construct((v7), ((200_usize),))
     });
     assert!(((CxxVector::size((&mut v7).bind_lvalue_const())) == (200_usize)));
@@ -472,7 +472,7 @@ unsafe fn main_0() -> i32 {
         let mut i: u32 = 0_u32;
         'loop_: while ((i) < (200_u32)) {
             'for_body: {
-                assert!((( ( ( * (((&raw const (*(((CxxVector::element((& mut v7 ).bind_lvalue(), (( i as usize ) )) ).as_ptr() as *mut (*const i32, i32) ) ).bind_lvalue_const().as_const_ptr()).0).bind_lvalue_const()).as_ptr() as *mut *const i32 ) ) ).is_null() ) && ( ( ( ( * (((&raw const (*(((CxxVector::element((& mut v7 ).bind_lvalue(), (( i as usize ) )) ).as_ptr() as *mut (*const i32, i32) ) ).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const()).as_ptr() as *mut i32 ) ) ) == ( 0 ) ) ) ));
+                assert!((( ( ( * ((CxxVector::element((& mut v7 ).bind_lvalue(), (( i as usize ) )) ).as_ptr() as *mut CxxPair<*const i32, i32> ) ) . first ).is_null() ) && ( ( ( ( * ((CxxVector::element((& mut v7 ).bind_lvalue(), (( i as usize ) )) ).as_ptr() as *mut CxxPair<*const i32, i32> ) ) . second ) == ( 0 ) ) ) ));
             }
             i.prefix_inc();
         }

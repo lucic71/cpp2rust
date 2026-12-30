@@ -164,7 +164,7 @@ pub fn test_6() {
     assert!(({ ({ ({ (*lambda.borrow()).call() }).clone() } != { (enclosing).clone() }) }));
     assert!(
         ({
-            let mut __it1 = (enclosing).to_c_string_iterator();
+            let mut __it1 = ((enclosing).clone()).to_c_string_iterator();
             let mut __it2 =
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"test").bind_lvalue_const()))
                     .to_c_string_iterator();

@@ -196,13 +196,19 @@ impl p2_common_comparison_category_Reading {
         let this = this.as_pointer();
         let _a0 = _a0.as_pointer();
         {
-            let cmp: Value<libcc2rs::PartialOrdering> =
-                Rc::new(RefCell::new(libcc2rs::PartialOrdering::from(
-                    (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
-                        &(this.with(|__s| __s.sensor)),
-                        &(_a0.with(|__s| __s.sensor)),
-                    ))),
-                )));
+            let cmp: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
+                ((PartialOrdering::from(
+                    ((Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
+                        std::cmp::Ord::cmp(
+                            &(this.with(|__s| __s.sensor)),
+                            &(_a0.with(|__s| __s.sensor)),
+                        ),
+                    ))))
+                    .as_pointer())
+                    .bind_lvalue_const()
+                    .read(),
+                )) as libcc2rs::PartialOrdering),
+            ));
             if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
                 return (*cmp.borrow_mut());
             }
@@ -218,14 +224,11 @@ impl p2_common_comparison_category_Reading {
                 return (*cmp.borrow_mut());
             }
         }
-        return libcc2rs::PartialOrdering::from(
-            ({
-                (*(libcc2rs::strong_ordering_equal())
-                    .as_pointer()
-                    .upgrade()
-                    .deref())
-            }),
-        );
+        return ((PartialOrdering::from(
+            ((libcc2rs::strong_ordering_equal()).as_pointer())
+                .bind_lvalue_const()
+                .read(),
+        )) as libcc2rs::PartialOrdering);
     }
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
@@ -316,12 +319,17 @@ impl weak_ordering_from_user_operator_Fraction {
     ) -> libcc2rs::WeakOrdering {
         let this = this.as_pointer();
         let other = other.as_pointer();
-        return libcc2rs::WeakOrdering::from(
-            (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
-                &({ this.with(|__s| __s.numerator) } * { other.with(|__s| __s.denominator) }),
-                &({ other.with(|__s| __s.numerator) } * { this.with(|__s| __s.denominator) }),
-            ))),
-        );
+        return ((WeakOrdering::from(
+            ((Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
+                std::cmp::Ord::cmp(
+                    &({ this.with(|__s| __s.numerator) } * { other.with(|__s| __s.denominator) }),
+                    &({ other.with(|__s| __s.numerator) } * { this.with(|__s| __s.denominator) }),
+                ),
+            ))))
+            .as_pointer())
+            .bind_lvalue_const()
+            .read(),
+        )) as libcc2rs::WeakOrdering);
     }
 }
 pub fn test_2() {

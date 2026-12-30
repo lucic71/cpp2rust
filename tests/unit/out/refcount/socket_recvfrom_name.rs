@@ -35,7 +35,7 @@ pub fn check_from_0(
     let from: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
     {
         let mut __tmp_0 = { (from.as_pointer()).to_any() };
-        (__tmp_0).memset((165) as u8, (128usize));
+        ((__tmp_0).clone()).memset((165) as u8, (128usize));
         ((__tmp_0).clone())
     };
     let len: Value<libc::socklen_t> = Rc::new(RefCell::new((128usize as libc::socklen_t)));
@@ -50,8 +50,8 @@ pub fn check_from_0(
                 Ok((__n, __from)) => {
                     match __from {
                         Some(__ss) => {
-                            if !(__tmp_1).is_null() {
-                                Sockaddr::encode(&__ss, &(__tmp_1), &(__tmp_2))
+                            if !((__tmp_1).clone()).is_null() {
+                                Sockaddr::encode(&__ss, &((__tmp_1).clone()), &((__tmp_2).clone()))
                             }
                         }
                         None => {}
@@ -154,7 +154,7 @@ fn main_0() -> i32 {
             let mut __tmp_4 = { (len.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((receiver)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_3), &(__tmp_4));
+                    Sockaddr::encode(&__ss, &((__tmp_3).clone()), &((__tmp_4).clone()));
                     0
                 }
                 Err(__e) => {
@@ -168,7 +168,7 @@ fn main_0() -> i32 {
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
     {
         let mut __tmp_5 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
-        (__tmp_5).memcpy(
+        ((__tmp_5).clone()).memcpy(
             &((decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-receiver").bind_lvalue(),
             ))
@@ -253,8 +253,8 @@ fn main_0() -> i32 {
                 Ok((__n, __from)) => {
                     match __from {
                         Some(__ss) => {
-                            if !(__tmp_6).is_null() {
-                                Sockaddr::encode(&__ss, &(__tmp_6), &(__tmp_7))
+                            if !((__tmp_6).clone()).is_null() {
+                                Sockaddr::encode(&__ss, &((__tmp_6).clone()), &((__tmp_7).clone()))
                             }
                         }
                         None => {}
@@ -354,7 +354,7 @@ fn main_0() -> i32 {
                                 Sockaddr::encode(
                                     &__ss,
                                     &(Ptr::<libcc2rs::Sockaddr>::null()),
-                                    &(__tmp_8),
+                                    &((__tmp_8).clone()),
                                 )
                             }
                         }
@@ -373,7 +373,7 @@ fn main_0() -> i32 {
     assert!(({ (((*received.borrow()) as i32) == ('x' as i32)) }));
     {
         let mut __tmp_9 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
-        (__tmp_9).memcpy(
+        ((__tmp_9).clone()).memcpy(
             &((decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"recvfrom-sender").bind_lvalue(),
             ))
@@ -413,7 +413,7 @@ fn main_0() -> i32 {
             let mut __tmp_11 = { (len.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((sender)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_10), &(__tmp_11));
+                    Sockaddr::encode(&__ss, &((__tmp_10).clone()), &((__tmp_11).clone()));
                     0
                 }
                 Err(__e) => {
@@ -510,7 +510,7 @@ fn main_0() -> i32 {
                                 Sockaddr::encode(
                                     &__ss,
                                     &(Ptr::<libcc2rs::Sockaddr>::null()),
-                                    &(__tmp_12),
+                                    &((__tmp_12).clone()),
                                 )
                             }
                         }

@@ -18,8 +18,8 @@ fn main_0() -> i32 {
             let mut __tmp_0 = { decay_copy(fds.as_pointer().bind_lvalue()) };
             match nix::unistd::pipe() {
                 Ok((__r, __w)) => {
-                    (__tmp_0).write(FdRegistry::register(__r));
-                    elem!((__tmp_0), 1).write(FdRegistry::register(__w));
+                    ((__tmp_0).clone()).write(FdRegistry::register(__r));
+                    elem!(((__tmp_0).clone()), 1).write(FdRegistry::register(__w));
                     0
                 }
                 Err(__e) => {
@@ -45,14 +45,14 @@ fn main_0() -> i32 {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_i8).collect::<Box<[i8]>>()));
     {
         let mut __tmp_1 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_1).memset((0) as u8, (::std::mem::size_of::<[i8; 4]>()));
+        ((__tmp_1).clone()).memset((0) as u8, (::std::mem::size_of::<[i8; 4]>()));
         ((__tmp_1).clone())
     };
     assert!(
         ({
             let mut __tmp_2 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
-                (__tmp_2)
+                ((__tmp_2).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((::std::mem::size_of::<[i8; 4]>()), |__buf| {
                         nix::unistd::read(__fd, __buf)
@@ -89,7 +89,7 @@ fn main_0() -> i32 {
         ({
             let mut __tmp_3 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
             match FdRegistry::with_fd(({ (*fds.borrow())[(0) as usize] }), |__fd| {
-                (__tmp_3)
+                ((__tmp_3).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice_mut((::std::mem::size_of::<[i8; 4]>()), |__buf| {
                         nix::unistd::read(__fd, __buf)

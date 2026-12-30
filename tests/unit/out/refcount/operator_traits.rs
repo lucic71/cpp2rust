@@ -500,7 +500,7 @@ fn main_0() -> i32 {
                 == 2)
         )
     };
-    object!(m, (Map<Lt, (Value<Lt>, Value<i32>)>), |m| (m.clone())
+    object!(m, (Map<Lt, CxxPair<Lt, i32>>), |m| (m.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_22: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -529,10 +529,10 @@ fn main_0() -> i32 {
         .write(10)
     };
     {
-        temporary!(__tmp_25: Value<BidirectionalIterator<(Value<Lt>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_24: Value<Ptr< (Value<Lt>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_25: Value<BidirectionalIterator<CxxPair<Lt, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_24: Value<Ptr< CxxPair<Lt, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((((temporary!(
+            ((temporary!(
                 __tmp_24,
                 (__tmp_24.as_pointer()).write(
                     Indirection::indirection(
@@ -547,12 +547,7 @@ fn main_0() -> i32 {
                 )
             )
             .read())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            .with(|__s| __s.second)
                 == 10)
         )
     };

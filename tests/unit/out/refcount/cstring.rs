@@ -11,7 +11,7 @@ pub fn test_memcpy_0() {
     let dst: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_i8; 6])));
     let mut r: AnyPtr = {
         let mut __tmp_0 = { (decay_copy(dst.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(src.as_pointer().bind_lvalue_const())).to_any()),
             (6_usize),
         );
@@ -37,7 +37,7 @@ pub fn test_memset_1() {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_i8).collect::<Box<[i8]>>()));
     let mut r: AnyPtr = {
         let mut __tmp_1 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_1).memset((('x' as i8) as i32) as u8, (4_usize));
+        ((__tmp_1).clone()).memset((('x' as i8) as i32) as u8, (4_usize));
         ((__tmp_1).clone())
     };
     assert!(({ (r).clone() } == { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() }));
@@ -85,7 +85,7 @@ pub fn test_memmove_3() {
     let mut r: AnyPtr = {
         let mut __tmp_2 =
             { (decay_copy(buf.as_pointer().bind_lvalue()).offset((1) as isize)).to_any() };
-        (__tmp_2).memcpy(
+        ((__tmp_2).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (4_usize),
         );
@@ -116,11 +116,14 @@ pub fn test_strchr_4() {
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello world").bind_lvalue_const());
     let mut r: Ptr<i8> = {
         let __t = (('w' as i8) as i32) as i8;
-        match (s).to_c_string_iterator().position(|__c| __c == __t) {
-            Some(__i) => (s).offset(__i),
+        match ((s).clone())
+            .to_c_string_iterator()
+            .position(|__c| __c == __t)
+        {
+            Some(__i) => ((s).clone()).offset(__i),
             None => {
                 if __t == 0 {
-                    (s).offset((s).to_c_string_iterator().count())
+                    ((s).clone()).offset(((s).clone()).to_c_string_iterator().count())
                 } else {
                     Ptr::null()
                 }
@@ -132,11 +135,14 @@ pub fn test_strchr_4() {
     assert!(
         (({
             let __t = (('z' as i8) as i32) as i8;
-            match (s).to_c_string_iterator().position(|__c| __c == __t) {
-                Some(__i) => (s).offset(__i),
+            match ((s).clone())
+                .to_c_string_iterator()
+                .position(|__c| __c == __t)
+            {
+                Some(__i) => ((s).clone()).offset(__i),
                 None => {
                     if __t == 0 {
-                        (s).offset((s).to_c_string_iterator().count())
+                        ((s).clone()).offset(((s).clone()).to_c_string_iterator().count())
                     } else {
                         Ptr::null()
                     }
@@ -239,8 +245,8 @@ pub fn test_strcmp_6() {
     ])));
     assert!(
         ({
-            let mut __it1 = (p).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it1 = ((p).clone()).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -255,8 +261,8 @@ pub fn test_strcmp_6() {
     );
     assert!(
         ({
-            let mut __it1 = (p).to_c_string_iterator();
-            let mut __it2 = (q).to_c_string_iterator();
+            let mut __it1 = ((p).clone()).to_c_string_iterator();
+            let mut __it2 = ((q).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -272,7 +278,7 @@ pub fn test_strcmp_6() {
     assert!(
         ({
             let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -369,8 +375,8 @@ pub fn test_strncmp_7() {
     let mut n: usize = 3_usize;
     assert!(
         ({
-            let mut __it1 = (p).to_c_string_iterator().take((n));
-            let mut __it2 = (q).to_c_string_iterator().take((n));
+            let mut __it1 = ((p).clone()).to_c_string_iterator().take((n));
+            let mut __it2 = ((q).clone()).to_c_string_iterator().take((n));
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -386,8 +392,8 @@ pub fn test_strncmp_7() {
     assert!(
         ({
             let mut __tmp_3 = { (n).wrapping_add(1_usize) };
-            let mut __it1 = (p).to_c_string_iterator().take((__tmp_3));
-            let mut __it2 = (q).to_c_string_iterator().take((__tmp_3));
+            let mut __it1 = ((p).clone()).to_c_string_iterator().take((__tmp_3));
+            let mut __it2 = ((q).clone()).to_c_string_iterator().take((__tmp_3));
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -405,7 +411,7 @@ pub fn test_strncmp_7() {
             let mut __it1 = (decay_copy(buf.as_pointer().bind_lvalue()))
                 .to_c_string_iterator()
                 .take((6_usize));
-            let mut __it2 = (p).to_c_string_iterator().take((6_usize));
+            let mut __it2 = ((p).clone()).to_c_string_iterator().take((6_usize));
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -465,7 +471,7 @@ pub fn test_memchr_8() {
     assert!(
         ({
             {
-                let mut __p = (p).reinterpret_cast::<u8>();
+                let mut __p = ((p).clone()).reinterpret_cast::<u8>();
                 let mut __i: usize = 0;
                 loop {
                     if __i == (n) {
@@ -486,16 +492,16 @@ pub fn test_strrchr_9() {
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello world").bind_lvalue_const());
     let mut r: Ptr<i8> = {
         let __t = (('l' as i8) as i32) as i8;
-        match (s)
+        match ((s).clone())
             .to_c_string_iterator()
             .enumerate()
             .filter(|__e| __e.1 == __t)
             .last()
         {
-            Some((__i, _)) => (s).offset(__i),
+            Some((__i, _)) => ((s).clone()).offset(__i),
             None => {
                 if __t == 0 {
-                    (s).offset((s).to_c_string_iterator().count())
+                    ((s).clone()).offset(((s).clone()).to_c_string_iterator().count())
                 } else {
                     Ptr::null()
                 }
@@ -508,16 +514,16 @@ pub fn test_strrchr_9() {
     assert!(
         (({
             let __t = (('z' as i8) as i32) as i8;
-            match (s)
+            match ((s).clone())
                 .to_c_string_iterator()
                 .enumerate()
                 .filter(|__e| __e.1 == __t)
                 .last()
             {
-                Some((__i, _)) => (s).offset(__i),
+                Some((__i, _)) => ((s).clone()).offset(__i),
                 None => {
                     if __t == 0 {
-                        (s).offset((s).to_c_string_iterator().count())
+                        ((s).clone()).offset(((s).clone()).to_c_string_iterator().count())
                     } else {
                         Ptr::null()
                     }
@@ -536,16 +542,17 @@ pub fn test_strrchr_9() {
         ({
             let mut __tmp_4 = { decay_copy(buf.as_pointer().bind_lvalue()) };
             let __t = (('a' as i8) as i32) as i8;
-            match (__tmp_4)
+            match ((__tmp_4).clone())
                 .to_c_string_iterator()
                 .enumerate()
                 .filter(|__e| __e.1 == __t)
                 .last()
             {
-                Some((__i, _)) => (__tmp_4).offset(__i),
+                Some((__i, _)) => ((__tmp_4).clone()).offset(__i),
                 None => {
                     if __t == 0 {
-                        (__tmp_4).offset((__tmp_4).to_c_string_iterator().count())
+                        ((__tmp_4).clone())
+                            .offset(((__tmp_4).clone()).to_c_string_iterator().count())
                     } else {
                         Ptr::null()
                     }
@@ -561,7 +568,7 @@ pub fn test_strdup_10() {
     assert!((!((d).is_null())));
     assert!(
         ({
-            let mut __it1 = (d).to_c_string_iterator();
+            let mut __it1 = ((d).clone()).to_c_string_iterator();
             let mut __it2 =
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue_const()))
                     .to_c_string_iterator();
@@ -590,8 +597,8 @@ pub fn test_strdup_10() {
     assert!((!((d2).is_null())));
     assert!(
         ({
-            let mut __it1 = (d2).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it1 = ((d2).clone()).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -609,7 +616,7 @@ pub fn test_strdup_10() {
     assert!((!((d3).is_null())));
     assert!(
         ({
-            let mut __it1 = (d3).to_c_string_iterator();
+            let mut __it1 = ((d3).clone()).to_c_string_iterator();
             let mut __it2 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
@@ -664,8 +671,11 @@ pub fn test_strcspn_11() {
     let mut rej: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"el").bind_lvalue_const());
     assert!(
-        ((s).to_c_string_iterator()
-            .take_while(|__c| !(rej).to_c_string_iterator().any(|__r| __r == *__c))
+        (((s).clone())
+            .to_c_string_iterator()
+            .take_while(|__c| !((rej).clone())
+                .to_c_string_iterator()
+                .any(|__r| __r == *__c))
             .count()
             == 1_usize)
     );
@@ -709,8 +719,11 @@ pub fn test_strspn_12() {
     let mut acc: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hel").bind_lvalue_const());
     assert!(
-        ((s).to_c_string_iterator()
-            .take_while(|__c| (acc).to_c_string_iterator().any(|__r| __r == *__c))
+        (((s).clone())
+            .to_c_string_iterator()
+            .take_while(|__c| ((acc).clone())
+                .to_c_string_iterator()
+                .any(|__r| __r == *__c))
             .count()
             == 4_usize)
     );
@@ -785,24 +798,26 @@ pub fn test_strstr_13() {
 pub fn test_strpbrk_14() {
     let mut s: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello world").bind_lvalue_const());
-    let mut r: Ptr<i8> = match (s).to_c_string_iterator().position(|__c| {
+    let mut r: Ptr<i8> = match ((s).clone()).to_c_string_iterator().position(|__c| {
         (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"wo").bind_lvalue_const()))
             .to_c_string_iterator()
             .any(|__r| __r == __c)
     }) {
-        Some(__i) => (s).offset(__i),
+        Some(__i) => ((s).clone()).offset(__i),
         None => Ptr::null(),
     };
     assert!((!((r).is_null())));
     assert!(({ (r).clone() } == { s.offset((4) as isize) }));
     assert!(
-        ((match (s).to_c_string_iterator().position(|__c| (decay_copy(
-            Ptr::<Box<[i8]>>::from_string_literal(b"xyz").bind_lvalue_const()
-        ))
-        .to_c_string_iterator()
-        .any(|__r| __r == __c))
+        ((match ((s).clone())
+            .to_c_string_iterator()
+            .position(|__c| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"xyz").bind_lvalue_const()
+            ))
+            .to_c_string_iterator()
+            .any(|__r| __r == __c))
         {
-            Some(__i) => (s).offset(__i),
+            Some(__i) => ((s).clone()).offset(__i),
             None => Ptr::null(),
         })
         .is_null())
@@ -816,12 +831,12 @@ pub fn test_strpbrk_14() {
     assert!(
         ({
             let mut __tmp_5 = { decay_copy(buf.as_pointer().bind_lvalue()) };
-            match (__tmp_5).to_c_string_iterator().position(|__c| {
+            match ((__tmp_5).clone()).to_c_string_iterator().position(|__c| {
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"b").bind_lvalue_const()))
                     .to_c_string_iterator()
                     .any(|__r| __r == __c)
             }) {
-                Some(__i) => (__tmp_5).offset(__i),
+                Some(__i) => ((__tmp_5).clone()).offset(__i),
                 None => Ptr::null(),
             }
         } == (decay_copy(buf.as_pointer().bind_lvalue()).offset(1)))
@@ -900,10 +915,10 @@ pub fn test_strcasecmp_15() {
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"foo").bind_lvalue_const());
     assert!(
         ({
-            let mut __it1 = (p)
+            let mut __it1 = ((p).clone())
                 .to_c_string_iterator()
                 .map(|__c| (__c as u8).to_ascii_lowercase());
-            let mut __it2 = (q)
+            let mut __it2 = ((q).clone())
                 .to_c_string_iterator()
                 .map(|__c| (__c as u8).to_ascii_lowercase());
             loop {

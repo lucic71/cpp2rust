@@ -24,7 +24,7 @@ fn main_0() -> i32 {
     assert!((!((d).is_null())));
     assert!(
         ({
-            let mut __it1 = (d).to_c_string_iterator();
+            let mut __it1 = ((d).clone()).to_c_string_iterator();
             let mut __it2 =
                 (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"hello").bind_lvalue()))
                     .to_c_string_iterator();
@@ -52,8 +52,8 @@ fn main_0() -> i32 {
     assert!((!((d2).is_null())));
     assert!(
         ({
-            let mut __it1 = (d2).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it1 = ((d2).clone()).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -71,7 +71,7 @@ fn main_0() -> i32 {
     assert!((!((d3).is_null())));
     assert!(
         ({
-            let mut __it1 = (d3).to_c_string_iterator();
+            let mut __it1 = ((d3).clone()).to_c_string_iterator();
             let mut __it2 = (decay_copy(buf.as_pointer().bind_lvalue())).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
@@ -91,8 +91,8 @@ fn main_0() -> i32 {
     assert!((!((d4).is_null())));
     assert!(
         ({
-            let mut __it1 = (d4).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it1 = ((d4).clone()).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();
@@ -116,7 +116,7 @@ fn main_0() -> i32 {
     assert!(
         ({
             let mut __it1 = (r.with(|__s| __s.name.clone())).to_c_string_iterator();
-            let mut __it2 = (p).to_c_string_iterator();
+            let mut __it2 = ((p).clone()).to_c_string_iterator();
             loop {
                 let __c1 = __it1.next();
                 let __c2 = __it2.next();

@@ -103,7 +103,7 @@ unsafe fn main_0() -> i32 {
     ))
     .as_ptr() as *mut i32)) = 7;
     assert!(((CxxVector::element((&mut h.vec_).bind_lvalue(), (0_usize)).read()) == (7)));
-    object!(m, (Map<i32, (i32, CxxVector<i32>)>), |m| (m)
+    object!(m, (Map<i32, CxxPair<i32, CxxVector<i32>>>), |m| (m)
         .write(Map::new()));
     CxxVector::push_back_rvalue(
         (((*(&mut m).bind_lvalue().as_ptr())

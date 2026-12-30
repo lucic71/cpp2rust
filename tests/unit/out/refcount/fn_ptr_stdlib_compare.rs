@@ -54,7 +54,7 @@ fn main_0() -> i32 {
             Rc::new(RefCell::new((0..16).map(|_| 0_i8).collect::<Box<[i8]>>()));
         {
             let mut __tmp_0 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-            (__tmp_0).memset(
+            ((__tmp_0).clone()).memset(
                 (('X' as i8) as i32) as u8,
                 (::std::mem::size_of::<[i8; 16]>()),
             );
@@ -86,8 +86,8 @@ fn main_0() -> i32 {
             }
         }
         {
-            let __r = (stream).with(|__f| __f.close());
-            (stream).delete();
+            let __r = ((stream).clone()).with(|__f| __f.close());
+            ((stream).clone()).delete();
             __r
         };
     }
@@ -108,7 +108,7 @@ fn main_0() -> i32 {
             Rc::new(RefCell::new((0..16).map(|_| 0_i8).collect::<Box<[i8]>>()));
         {
             let mut __tmp_1 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-            (__tmp_1).memset(
+            ((__tmp_1).clone()).memset(
                 (('X' as i8) as i32) as u8,
                 (::std::mem::size_of::<[i8; 16]>()),
             );
@@ -142,8 +142,8 @@ fn main_0() -> i32 {
             }
         }
         {
-            let __r = (stream).with(|__f| __f.close());
-            (stream).delete();
+            let __r = ((stream).clone()).with(|__f| __f.close());
+            ((stream).clone()).delete();
             __r
         };
     }
@@ -181,7 +181,7 @@ fn main_0() -> i32 {
             Rc::new(RefCell::new((0..10).map(|_| 0_i8).collect::<Box<[i8]>>()));
         {
             let mut __tmp_2 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-            (__tmp_2).memset(
+            ((__tmp_2).clone()).memset(
                 (('Y' as i8) as i32) as u8,
                 (::std::mem::size_of::<[i8; 10]>()),
             );
@@ -195,8 +195,8 @@ fn main_0() -> i32 {
         );
         assert!((n == 10_usize));
         {
-            let __r = (stream).with(|__f| __f.close());
-            (stream).delete();
+            let __r = ((stream).clone()).with(|__f| __f.close());
+            ((stream).clone()).delete();
             __r
         };
     }
@@ -217,7 +217,7 @@ fn main_0() -> i32 {
             Rc::new(RefCell::new((0..10).map(|_| 0_i8).collect::<Box<[i8]>>()));
         {
             let mut __tmp_3 = { (decay_copy(buf.as_pointer().bind_lvalue())).to_any() };
-            (__tmp_3).memset(
+            ((__tmp_3).clone()).memset(
                 (('Y' as i8) as i32) as u8,
                 (::std::mem::size_of::<[i8; 10]>()),
             );
@@ -233,8 +233,8 @@ fn main_0() -> i32 {
         });
         assert!((n == 10_usize));
         {
-            let __r = (stream).with(|__f| __f.close());
-            (stream).delete();
+            let __r = ((stream).clone()).with(|__f| __f.close());
+            ((stream).clone()).delete();
             __r
         };
     }

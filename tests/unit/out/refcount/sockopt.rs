@@ -70,8 +70,8 @@ fn main_0() -> i32 {
                         nix::sys::socket::getsockopt(&__fd, nix::sys::socket::sockopt::SocketError)
                     }) {
                         Ok(__err) => {
-                            (__tmp_0).reinterpret_cast::<i32>().write(__err);
-                            (__tmp_1).write(::std::mem::size_of::<i32>() as u32);
+                            ((__tmp_0).clone()).reinterpret_cast::<i32>().write(__err);
+                            ((__tmp_1).clone()).write(::std::mem::size_of::<i32>() as u32);
                             0
                         }
                         Err(__e) => {

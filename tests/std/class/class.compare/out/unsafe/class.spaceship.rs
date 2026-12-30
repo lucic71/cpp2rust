@@ -176,10 +176,12 @@ impl p2_common_comparison_category_Reading {
         let _a0 = (_a0.as_ptr() as *const p2_common_comparison_category_Reading);
         {
             let mut cmp: libcc2rs::PartialOrdering = libcc2rs::PartialOrdering::from(
-                (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+                *(&mut (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
                     &((*this).sensor),
                     &((*_a0).sensor),
-                ))),
+                ))))
+                    .bind_lvalue_const()
+                    .as_const_ptr(),
             );
             if !(libcc2rs::is_eq((cmp))) {
                 return cmp;
@@ -194,8 +196,10 @@ impl p2_common_comparison_category_Reading {
             }
         }
         return libcc2rs::PartialOrdering::from(
-            (*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
-                as *const libcc2rs::StrongOrdering)),
+            *(&(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
+                as *const libcc2rs::StrongOrdering))
+                .bind_lvalue_const()
+                .as_const_ptr(),
         );
     }
     pub unsafe fn operator_eq(
@@ -274,10 +278,12 @@ impl weak_ordering_from_user_operator_Fraction {
         let this = (this.as_ptr() as *const weak_ordering_from_user_operator_Fraction);
         let other = (other.as_ptr() as *const weak_ordering_from_user_operator_Fraction);
         return libcc2rs::WeakOrdering::from(
-            (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+            *(&mut (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
                 &(((*this).numerator) * ((*other).denominator)),
                 &(((*other).numerator) * ((*this).denominator)),
-            ))),
+            ))))
+                .bind_lvalue_const()
+                .as_const_ptr(),
         );
     }
 }

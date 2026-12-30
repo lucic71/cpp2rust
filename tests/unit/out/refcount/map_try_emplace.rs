@@ -91,9 +91,9 @@ pub fn reference_5(counter: LvalueRef<i32>) -> LvalueRef<i32> {
     return LvalueRef::bind((counter).clone());
 }
 thread_local!(
-    pub static global_map_6: Value<Map<i32, (Value<i32>, Value<i32>)>> = {
-        let __static: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new({
-            let __v: Value<Map<i32, (Value<i32>, Value<i32>)>> =
+    pub static global_map_6: Value<Map<i32, CxxPair<i32, i32>>> = {
+        let __static: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new({
+            let __v: Value<Map<i32, CxxPair<i32, i32>>> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             (__v.as_pointer()).write(Map::new());
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
@@ -129,40 +129,32 @@ thread_local!(
     }));
 );
 thread_local!(
-    pub static global_hit_10: Value<(
-        Value<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
-        Value<bool>,
-    )> = Rc::new(RefCell::new({
-        let __v: Value<(
-            Value<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
-            Value<bool>,
-        )> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-        {
-            let __args = { (*(*global_counter_8.with(Value::clone).borrow_mut()).prefix_inc()) };
-            let __map = (global_map_6.with(|v| v.as_pointer()))
-                .bind_lvalue()
-                .as_pointer();
-            let __key = (global_key_7.with(|v| v.as_pointer()))
-                .bind_lvalue_const()
-                .as_pointer();
-            let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                (
-                    Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                    Rc::new(RefCell::new(map_emplace_constructed::<
-                        i32,
-                        CxxAllocator<(Value<i32>, Value<i32>)>,
-                        _,
-                        _,
-                    >(__args))),
-                )
-            });
-            (__v.as_pointer()).write((
-                Rc::new(RefCell::new(__it)),
-                Rc::new(RefCell::new(__inserted)),
-            ))
-        };
-        Rc::try_unwrap(__v).ok().unwrap().into_inner()
-    }));
+    pub static global_hit_10: Value<CxxPair<BidirectionalIterator<CxxPair<i32, i32>>, bool>> =
+        Rc::new(RefCell::new({
+            let __v: Value<CxxPair<BidirectionalIterator<CxxPair<i32, i32>>, bool>> =
+                Rc::new(RefCell::new(ZeroInitialization::zero_init()));
+            {
+                let __args =
+                    { (*(*global_counter_8.with(Value::clone).borrow_mut()).prefix_inc()) };
+                let __map = (global_map_6.with(|v| v.as_pointer()))
+                    .bind_lvalue()
+                    .as_pointer();
+                let __key = (global_key_7.with(|v| v.as_pointer()))
+                    .bind_lvalue_const()
+                    .as_pointer();
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<i32, CxxAllocator<CxxPair<i32, i32>>, _, _>(
+                        __args,
+                    ),
+                });
+                (__v.as_pointer()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
+            };
+            Rc::try_unwrap(__v).ok().unwrap().into_inner()
+        }));
 );
 pub fn main() {
     __cpp2rust_init_globals();
@@ -170,37 +162,21 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let mut ok: bool = {
-        temporary!(__tmp_0: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_0: Value<Ptr< CxxPair<i32, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ((global_counter_8.with(|rc| *rc.borrow()) == 1)
-            && (!(((global_hit_10.with(|v| v.as_pointer()))
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read())))
-            && ((((temporary!(
+            && (!({ (*global_hit_10.with(Value::clone).borrow()).second })))
+            && ((temporary!(
                 __tmp_0,
                 (__tmp_0.as_pointer()).write(
                     Indirection::indirection(
-                        (((global_hit_10.with(|v| v.as_pointer()))
+                        (field_ptr!(global_hit_10.with(|v| v.as_pointer()), first))
                             .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p| __p.0.as_pointer())
-                            .bind_lvalue_const())
-                        .as_pointer())
-                        .bind_lvalue_const()
                     )
                     .as_pointer()
                 )
             )
             .read())
-            .bind_lvalue_const()
-            .as_pointer()
-            .with(|__p| __p.1.as_pointer())
-            .bind_lvalue_const())
-            .as_pointer()
-            .read())
+            .with(|__s| __s.second)
                 == 10)
     };
     let mut rows: i32 = 0;
@@ -222,7 +198,7 @@ fn main_0() -> i32 {
                                                 'for_body: {
                                                     object!(
                                                         m,
-                                                        (Map<i32, (Value<i32>, Value<i32>)>),
+                                                        (Map<i32, CxxPair<i32, i32>>),
                                                         |m| (m.clone()).write(Map::new())
                                                     );
                                                     let mut size: i32 = 0;
@@ -265,15 +241,12 @@ fn main_0() -> i32 {
                                                     object!(
                                                         result,
                                                         (
-                                                            (
-                                                                Value<
-                                                                    BidirectionalIterator<(
-                                                                        Value<i32>,
-                                                                        Value<i32>
-                                                                    )>,
+                                                            CxxPair<
+                                                                BidirectionalIterator<
+                                                                    CxxPair<i32, i32>,
                                                                 >,
-                                                                Value<bool>
-                                                            )
+                                                                bool,
+                                                            >
                                                         ),
                                                         |result| if (post != 0) {
                                                             {
@@ -292,15 +265,13 @@ fn main_0() -> i32 {
                                                                         __map,
                                                                         &__key,
                                                                         || {
-                                                                            ( Rc::new(RefCell::new(copy_constructed(__key.clone()))), Rc::new(RefCell::new(map_emplace_constructed::<i32 , CxxAllocator<(Value<i32>, Value<i32>)> , _, _>( __args, ))), )
+                                                                            CxxPair { first: copy_constructed(__key.clone()), second: map_emplace_constructed::<i32 , CxxAllocator<CxxPair<i32, i32>> , _, _>(__args), }
                                                                         },
                                                                     );
-                                                                (result.clone()).write((
-                                                                    Rc::new(RefCell::new(__it)),
-                                                                    Rc::new(RefCell::new(
-                                                                        __inserted,
-                                                                    )),
-                                                                ))
+                                                                (result.clone()).write(CxxPair {
+                                                                    first: __it,
+                                                                    second: __inserted,
+                                                                })
                                                             };
                                                         } else {
                                                             {
@@ -319,15 +290,13 @@ fn main_0() -> i32 {
                                                                         __map,
                                                                         &__key,
                                                                         || {
-                                                                            ( Rc::new(RefCell::new(copy_constructed(__key.clone()))), Rc::new(RefCell::new(map_emplace_constructed::<i32 , CxxAllocator<(Value<i32>, Value<i32>)> , _, _>( __args, ))), )
+                                                                            CxxPair { first: copy_constructed(__key.clone()), second: map_emplace_constructed::<i32 , CxxAllocator<CxxPair<i32, i32>> , _, _>(__args), }
                                                                         },
                                                                     );
-                                                                (result.clone()).write((
-                                                                    Rc::new(RefCell::new(__it)),
-                                                                    Rc::new(RefCell::new(
-                                                                        __inserted,
-                                                                    )),
-                                                                ))
+                                                                (result.clone()).write(CxxPair {
+                                                                    first: __it,
+                                                                    second: __inserted,
+                                                                })
                                                             };
                                                         }
                                                     );
@@ -342,27 +311,19 @@ fn main_0() -> i32 {
                                                     };
                                                     ok = {
                                                         ((ok as i32)
-                                                            & ((((((result.as_pointer())
-                                                                .bind_lvalue_const()
-                                                                .as_pointer()
-                                                                .with(|__p| __p.1.as_pointer())
-                                                                .bind_lvalue_const())
-                                                            .as_pointer()
-                                                            .read())
+                                                            & ((({ (*result.borrow()).second }
                                                                 as i32)
                                                                 == (!(hit) as i32))
                                                                 as i32))
                                                             != 0
                                                     };
                                                     let mut found: bool = {
-                                                        temporary!(__tmp_1: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                                                        temporary!(__tmp_1: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                                         Cpp17EqualityComparable::is_equal(
-                                                            (((result.as_pointer())
-                                                                .bind_lvalue_const()
-                                                                .as_pointer()
-                                                                .with(|__p| __p.0.as_pointer())
-                                                                .bind_lvalue_const())
-                                                            .as_pointer())
+                                                            (field_ptr!(
+                                                                result.as_pointer(),
+                                                                first
+                                                            ))
                                                             .bind_lvalue_const(),
                                                             (temporary!(
                                                                 __tmp_1,
@@ -382,68 +343,48 @@ fn main_0() -> i32 {
                                                     };
                                                     ok = { ((ok as i32) & (found as i32)) != 0 };
                                                     {
-                                                        temporary!(__tmp_2: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                                                        temporary!(__tmp_2: Value<Ptr< CxxPair<i32, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                                         ok = {
                                                             ((ok as i32)
-                                                                & (((((temporary!(
+                                                                & (((temporary!(
                                                                     __tmp_2,
                                                                     (__tmp_2.as_pointer()).write(
                                                                         Indirection::indirection(
-                                                                            (((result
-                                                                                .as_pointer())
-                                                                            .bind_lvalue_const()
-                                                                            .as_pointer()
-                                                                            .with(|__p| __p
-                                                                                .0
-                                                                                .as_pointer())
-                                                                            .bind_lvalue_const())
-                                                                            .as_pointer())
+                                                                            (field_ptr!(
+                                                                                result.as_pointer(),
+                                                                                first
+                                                                            ))
                                                                             .bind_lvalue_const()
                                                                         )
                                                                         .as_pointer()
                                                                     )
                                                                 )
                                                                 .read())
-                                                                .bind_lvalue_const()
-                                                                .as_pointer()
-                                                                .with(|__p| __p.0.as_pointer())
-                                                                .bind_lvalue_const())
-                                                                .as_pointer()
-                                                                .read())
+                                                                .with(|__s| __s.first)
                                                                     == (*key.borrow()))
                                                                     as i32))
                                                                 != 0
                                                         }
                                                     };
                                                     {
-                                                        temporary!(__tmp_3: Value<Ptr< (Value<i32>, Value<i32>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+                                                        temporary!(__tmp_3: Value<Ptr< CxxPair<i32, i32> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                                         ok = {
                                                             ((ok as i32)
-                                                                & (((((temporary!(
+                                                                & (((temporary!(
                                                                     __tmp_3,
                                                                     (__tmp_3.as_pointer()).write(
                                                                         Indirection::indirection(
-                                                                            (((result
-                                                                                .as_pointer())
-                                                                            .bind_lvalue_const()
-                                                                            .as_pointer()
-                                                                            .with(|__p| __p
-                                                                                .0
-                                                                                .as_pointer())
-                                                                            .bind_lvalue_const())
-                                                                            .as_pointer())
+                                                                            (field_ptr!(
+                                                                                result.as_pointer(),
+                                                                                first
+                                                                            ))
                                                                             .bind_lvalue_const()
                                                                         )
                                                                         .as_pointer()
                                                                     )
                                                                 )
                                                                 .read())
-                                                                .bind_lvalue_const()
-                                                                .as_pointer()
-                                                                .with(|__p| __p.1.as_pointer())
-                                                                .bind_lvalue_const())
-                                                                .as_pointer()
-                                                                .read())
+                                                                .with(|__s| __s.second)
                                                                     == (if hit {
                                                                         (10 + (*key.borrow()))
                                                                     } else {
@@ -482,38 +423,31 @@ fn main_0() -> i32 {
             subset.prefix_inc();
         }
     }
-    object!(items, (Map<i32, (Value<i32>, Value<Item>)>), |items| {
-        (items.clone()).write(Map::new())
-    });
+    object!(items, (Map<i32, CxxPair<i32, Item>>), |items| (items
+        .clone())
+    .write(Map::new()));
     let key: Value<i32> = Rc::new(RefCell::new(0));
     {
         temporary!(__tmp_4: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __v: Value<(
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>,
-            )> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
+            let __v: Value<CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>> =
+                Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             {
                 let __args = (<RvalueRef<i32>>::bind(temporary!(
                     __tmp_4 = Rc::new(RefCell::new(10))
                 )),);
                 let __map = (items.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            Item,
-                            CxxAllocator<(Value<i32>, Value<Item>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                        __args,
+                    ),
                 });
-                (__v.as_pointer()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (__v.as_pointer()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             };
         }
     };
@@ -531,33 +465,23 @@ fn main_0() -> i32 {
     });
     object!(
         hit,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |hit| {
             let __args = (<LvalueRef<Item>>::bind(
                 ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
             ),);
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-            let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                (
-                    Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                    Rc::new(RefCell::new(map_emplace_constructed::<
-                        Item,
-                        CxxAllocator<(Value<i32>, Value<Item>)>,
-                        _,
-                        _,
-                    >(__args))),
-                )
+            let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                first: copy_constructed(__key.clone()),
+                second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                    __args,
+                ),
             });
-            (hit.clone()).write((
-                Rc::new(RefCell::new(__it)),
-                Rc::new(RefCell::new(__inserted)),
-            ))
+            (hit.clone()).write(CxxPair {
+                first: __it,
+                second: __inserted,
+            })
         }
     );
     ok = {
@@ -568,71 +492,44 @@ fn main_0() -> i32 {
             != 0
     };
     {
-        temporary!(__tmp_5: Value<Ptr< (Value<i32>, Value<Item>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_5: Value<Ptr< CxxPair<i32, Item> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
             ((ok as i32)
-                & (((!(((hit.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read()))
-                    && (((temporary!(
+                & (((!({ (*hit.borrow()).second }))
+                    && ((temporary!(
                         __tmp_5,
                         (__tmp_5.as_pointer()).write(
                             Indirection::indirection(
-                                (((hit.as_pointer())
-                                    .bind_lvalue_const()
-                                    .as_pointer()
-                                    .with(|__p| __p.0.as_pointer())
-                                    .bind_lvalue_const())
-                                .as_pointer())
-                                .bind_lvalue_const()
+                                (field_ptr!(hit.as_pointer(), first)).bind_lvalue_const()
                             )
                             .as_pointer()
                         )
                     )
                     .read())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                    .as_pointer()
-                    .with(|__s| __s.value)
+                    .with(|__s| __s.second.value)
                         == 10)) as i32))
                 != 0
         }
     };
     object!(
         move_hit,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |move_hit| {
             let __args = (<RvalueRef<Item>>::bind(
                 ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
             ),);
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-            let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                (
-                    Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                    Rc::new(RefCell::new(map_emplace_constructed::<
-                        Item,
-                        CxxAllocator<(Value<i32>, Value<Item>)>,
-                        _,
-                        _,
-                    >(__args))),
-                )
+            let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                first: copy_constructed(__key.clone()),
+                second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                    __args,
+                ),
             });
-            (move_hit.clone()).write((
-                Rc::new(RefCell::new(__it)),
-                Rc::new(RefCell::new(__inserted)),
-            ))
+            (move_hit.clone()).write(CxxPair {
+                first: __it,
+                second: __inserted,
+            })
         }
     );
     ok = {
@@ -644,46 +541,30 @@ fn main_0() -> i32 {
     };
     ok = {
         ((ok as i32)
-            & (((!(((move_hit.as_pointer())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()))
-                && ({ (*source.borrow()).value } == 20)) as i32))
+            & (((!({ (*move_hit.borrow()).second })) && ({ (*source.borrow()).value } == 20))
+                as i32))
             != 0
     };
     (*key.borrow_mut()).prefix_inc();
     object!(
         copied,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |copied| {
             let __args = (<LvalueRef<Item>>::bind(
                 ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
             ),);
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-            let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                (
-                    Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                    Rc::new(RefCell::new(map_emplace_constructed::<
-                        Item,
-                        CxxAllocator<(Value<i32>, Value<Item>)>,
-                        _,
-                        _,
-                    >(__args))),
-                )
+            let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                first: copy_constructed(__key.clone()),
+                second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                    __args,
+                ),
             });
-            (copied.clone()).write((
-                Rc::new(RefCell::new(__it)),
-                Rc::new(RefCell::new(__inserted)),
-            ))
+            (copied.clone()).write(CxxPair {
+                first: __it,
+                second: __inserted,
+            })
         }
     );
     ok = {
@@ -694,38 +575,21 @@ fn main_0() -> i32 {
             != 0
     };
     {
-        temporary!(__tmp_6: Value<Ptr< (Value<i32>, Value<Item>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_6: Value<Ptr< CxxPair<i32, Item> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
             ((ok as i32)
-                & (((((copied.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read())
-                    && (((temporary!(
+                & ((({ (*copied.borrow()).second })
+                    && ((temporary!(
                         __tmp_6,
                         (__tmp_6.as_pointer()).write(
                             Indirection::indirection(
-                                (((copied.as_pointer())
-                                    .bind_lvalue_const()
-                                    .as_pointer()
-                                    .with(|__p| __p.0.as_pointer())
-                                    .bind_lvalue_const())
-                                .as_pointer())
-                                .bind_lvalue_const()
+                                (field_ptr!(copied.as_pointer(), first)).bind_lvalue_const()
                             )
                             .as_pointer()
                         )
                     )
                     .read())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                    .as_pointer()
-                    .with(|__s| __s.value)
+                    .with(|__s| __s.second.value)
                         == 20)) as i32))
                 != 0
         }
@@ -733,33 +597,23 @@ fn main_0() -> i32 {
     (*key.borrow_mut()).prefix_inc();
     object!(
         moved,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |moved| {
             let __args = (<RvalueRef<Item>>::bind(
                 ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
             ),);
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-            let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                (
-                    Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                    Rc::new(RefCell::new(map_emplace_constructed::<
-                        Item,
-                        CxxAllocator<(Value<i32>, Value<Item>)>,
-                        _,
-                        _,
-                    >(__args))),
-                )
+            let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                first: copy_constructed(__key.clone()),
+                second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                    __args,
+                ),
             });
-            (moved.clone()).write((
-                Rc::new(RefCell::new(__it)),
-                Rc::new(RefCell::new(__inserted)),
-            ))
+            (moved.clone()).write(CxxPair {
+                first: __it,
+                second: __inserted,
+            })
         }
     );
     ok = {
@@ -770,55 +624,36 @@ fn main_0() -> i32 {
             != 0
     };
     {
-        temporary!(__tmp_7: Value<Ptr< (Value<i32>, Value<Item>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_7: Value<Ptr< CxxPair<i32, Item> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
             ((ok as i32)
-                & ((((((moved.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read())
-                    && (((temporary!(
+                & (((({ (*moved.borrow()).second })
+                    && ((temporary!(
                         __tmp_7,
                         (__tmp_7.as_pointer()).write(
                             Indirection::indirection(
-                                (((moved.as_pointer())
-                                    .bind_lvalue_const()
-                                    .as_pointer()
-                                    .with(|__p| __p.0.as_pointer())
-                                    .bind_lvalue_const())
-                                .as_pointer())
-                                .bind_lvalue_const()
+                                (field_ptr!(moved.as_pointer(), first)).bind_lvalue_const()
                             )
                             .as_pointer()
                         )
                     )
                     .read())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                    .as_pointer()
-                    .with(|__s| __s.value)
+                    .with(|__s| __s.second.value)
                         == 20))
                     && ({ (*source.borrow()).value } == -1_i32)) as i32))
                 != 0
         }
     };
-    object!(refs, (Map<i32, (Value<i32>, Value<RefItem>)>), |refs| {
-        (refs.clone()).write(Map::new())
-    });
+    object!(refs, (Map<i32, CxxPair<i32, RefItem>>), |refs| (refs
+        .clone())
+    .write(Map::new()));
     (*key.borrow_mut()) = 0;
     let counter: Value<i32> = Rc::new(RefCell::new(0));
     {
         temporary!(__tmp_8: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __v: Value<(
-                Value<BidirectionalIterator<(Value<i32>, Value<RefItem>)>>,
-                Value<bool>,
-            )> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
+            let __v: Value<CxxPair<BidirectionalIterator<CxxPair<i32, RefItem>>, bool>> =
+                Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             {
                 let __args = (
                     <LvalueRef<i32>>::bind(counter.as_pointer()),
@@ -826,33 +661,26 @@ fn main_0() -> i32 {
                 );
                 let __map = (refs.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            RefItem,
-                            CxxAllocator<(Value<i32>, Value<RefItem>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<
+                        RefItem,
+                        CxxAllocator<CxxPair<i32, RefItem>>,
+                        _,
+                        _,
+                    >(__args),
                 });
-                (__v.as_pointer()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (__v.as_pointer()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             };
         }
     };
     made_1.with(|rc| *rc.borrow_mut() = 0);
     object!(
         ref_hit,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<RefItem>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, RefItem>>, bool>),
         |ref_hit| {
             temporary!(__tmp_9: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
@@ -864,21 +692,19 @@ fn main_0() -> i32 {
                 );
                 let __map = (refs.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            RefItem,
-                            CxxAllocator<(Value<i32>, Value<RefItem>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<
+                        RefItem,
+                        CxxAllocator<CxxPair<i32, RefItem>>,
+                        _,
+                        _,
+                    >(__args),
                 });
-                (ref_hit.clone()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (ref_hit.clone()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             }
         }
     );
@@ -886,24 +712,13 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (((((calls_0.with(|rc| *rc.borrow()) == 5) && ((*counter.borrow()) == 5))
                 && (made_1.with(|rc| *rc.borrow()) == 0))
-                && (!(((ref_hit.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read()))) as i32))
+                && (!({ (*ref_hit.borrow()).second }))) as i32))
             != 0
     };
     (*key.borrow_mut()).prefix_inc();
     object!(
         ref_new,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<RefItem>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, RefItem>>, bool>),
         |ref_new| {
             temporary!(__tmp_10: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
@@ -915,21 +730,19 @@ fn main_0() -> i32 {
                 );
                 let __map = (refs.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            RefItem,
-                            CxxAllocator<(Value<i32>, Value<RefItem>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<
+                        RefItem,
+                        CxxAllocator<CxxPair<i32, RefItem>>,
+                        _,
+                        _,
+                    >(__args),
                 });
-                (ref_new.clone()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (ref_new.clone()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             }
         }
     );
@@ -937,65 +750,37 @@ fn main_0() -> i32 {
         ((ok as i32)
             & (((((calls_0.with(|rc| *rc.borrow()) == 6) && ((*counter.borrow()) == 7))
                 && (made_1.with(|rc| *rc.borrow()) == 1))
-                && (((ref_new.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read())) as i32))
+                && ({ (*ref_new.borrow()).second })) as i32))
             != 0
     };
     {
-        temporary!(__tmp_11: Value<Ptr< (Value<i32>, Value<RefItem>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_12: Value<Ptr< (Value<i32>, Value<RefItem>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_11: Value<Ptr< CxxPair<i32, RefItem> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_12: Value<Ptr< CxxPair<i32, RefItem> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
             ((ok as i32)
-                & (((((temporary!(
+                & ((((temporary!(
                     __tmp_11,
                     (__tmp_11.as_pointer()).write(
                         Indirection::indirection(
-                            (((ref_hit.as_pointer())
-                                .bind_lvalue_const()
-                                .as_pointer()
-                                .with(|__p| __p.0.as_pointer())
-                                .bind_lvalue_const())
-                            .as_pointer())
-                            .bind_lvalue_const()
+                            (field_ptr!(ref_hit.as_pointer(), first)).bind_lvalue_const()
                         )
                         .as_pointer()
                     )
                 )
                 .read())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-                .as_pointer()
-                .with(|__s| __s.value)
+                .with(|__s| __s.second.value)
                     == 5)
-                    && (((temporary!(
+                    && ((temporary!(
                         __tmp_12,
                         (__tmp_12.as_pointer()).write(
                             Indirection::indirection(
-                                (((ref_new.as_pointer())
-                                    .bind_lvalue_const()
-                                    .as_pointer()
-                                    .with(|__p| __p.0.as_pointer())
-                                    .bind_lvalue_const())
-                                .as_pointer())
-                                .bind_lvalue_const()
+                                (field_ptr!(ref_new.as_pointer(), first)).bind_lvalue_const()
                             )
                             .as_pointer()
                         )
                     )
                     .read())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                    .as_pointer()
-                    .with(|__s| __s.value)
+                    .with(|__s| __s.second.value)
                         == 7)) as i32))
                 != 0
         }
@@ -1014,12 +799,7 @@ fn main_0() -> i32 {
     });
     object!(
         temporary_hit,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |temporary_hit| {
             temporary!(__tmp_13: Value<Item > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
@@ -1029,21 +809,16 @@ fn main_0() -> i32 {
                 )),);
                 let __map = (items.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            Item,
-                            CxxAllocator<(Value<i32>, Value<Item>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                        __args,
+                    ),
                 });
-                (temporary_hit.clone()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (temporary_hit.clone()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             }
         }
     );
@@ -1052,13 +827,7 @@ fn main_0() -> i32 {
             & (((((made_1.with(|rc| *rc.borrow()) == 1)
                 && (copies_2.with(|rc| *rc.borrow()) == 0))
                 && (moves_3.with(|rc| *rc.borrow()) == 0))
-                && (!(((temporary_hit.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read()))) as i32))
+                && (!({ (*temporary_hit.borrow()).second }))) as i32))
             != 0
     };
     (*key.borrow_mut()).prefix_inc();
@@ -1066,12 +835,7 @@ fn main_0() -> i32 {
     (*key.borrow_mut()).prefix_inc();
     object!(
         temporary_new,
-        (
-            (
-                Value<BidirectionalIterator<(Value<i32>, Value<Item>)>>,
-                Value<bool>
-            )
-        ),
+        (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |temporary_new| {
             temporary!(__tmp_14: Value<Item > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
@@ -1081,21 +845,16 @@ fn main_0() -> i32 {
                 )),);
                 let __map = (items.as_pointer()).bind_lvalue().as_pointer();
                 let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
-                let (__it, __inserted) = Map::emplace(__map, &__key, || {
-                    (
-                        Rc::new(RefCell::new(copy_constructed(__key.clone()))),
-                        Rc::new(RefCell::new(map_emplace_constructed::<
-                            Item,
-                            CxxAllocator<(Value<i32>, Value<Item>)>,
-                            _,
-                            _,
-                        >(__args))),
-                    )
+                let (__it, __inserted) = Map::emplace(__map, &__key, || CxxPair {
+                    first: copy_constructed(__key.clone()),
+                    second: map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(
+                        __args,
+                    ),
                 });
-                (temporary_new.clone()).write((
-                    Rc::new(RefCell::new(__it)),
-                    Rc::new(RefCell::new(__inserted)),
-                ))
+                (temporary_new.clone()).write(CxxPair {
+                    first: __it,
+                    second: __inserted,
+                })
             }
         }
     );
@@ -1104,41 +863,24 @@ fn main_0() -> i32 {
             & (((((made_1.with(|rc| *rc.borrow()) == 2)
                 && (copies_2.with(|rc| *rc.borrow()) == 0))
                 && (moves_3.with(|rc| *rc.borrow()) == 1))
-                && (((temporary_new.as_pointer())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.1.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read())) as i32))
+                && ({ (*temporary_new.borrow()).second })) as i32))
             != 0
     };
     {
-        temporary!(__tmp_15: Value<Ptr< (Value<i32>, Value<Item>) > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_15: Value<Ptr< CxxPair<i32, Item> > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ok = {
             ((ok as i32)
-                & ((((temporary!(
+                & (((temporary!(
                     __tmp_15,
                     (__tmp_15.as_pointer()).write(
                         Indirection::indirection(
-                            (((temporary_new.as_pointer())
-                                .bind_lvalue_const()
-                                .as_pointer()
-                                .with(|__p| __p.0.as_pointer())
-                                .bind_lvalue_const())
-                            .as_pointer())
-                            .bind_lvalue_const()
+                            (field_ptr!(temporary_new.as_pointer(), first)).bind_lvalue_const()
                         )
                         .as_pointer()
                     )
                 )
                 .read())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-                .as_pointer()
-                .with(|__s| __s.value)
+                .with(|__s| __s.second.value)
                     == 40) as i32))
                 != 0
         }
@@ -1155,14 +897,11 @@ fn main_0() -> i32 {
 }
 pub struct OrphanRuleMarker;
 impl
-    Cpp17EmplaceConstructible<
-        CxxAllocator<(Value<i32>, Value<Self>)>,
-        (RvalueRef<i32>,),
-        OrphanRuleMarker,
-    > for Item
+    Cpp17EmplaceConstructible<CxxAllocator<CxxPair<i32, Self>>, (RvalueRef<i32>,), OrphanRuleMarker>
+    for Item
 {
     fn emplace_construct(
-        a: LvalueRef<CxxAllocator<(Value<i32>, Value<Self>)>>,
+        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
         p: Ptr<Self>,
         __args: (RvalueRef<i32>,),
     ) {
@@ -1178,13 +917,13 @@ impl
 }
 impl
     Cpp17EmplaceConstructible<
-        CxxAllocator<(Value<i32>, Value<Self>)>,
+        CxxAllocator<CxxPair<i32, Self>>,
         (LvalueRef<Self>,),
         OrphanRuleMarker,
     > for Item
 {
     fn emplace_construct(
-        a: LvalueRef<CxxAllocator<(Value<i32>, Value<Self>)>>,
+        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
         p: Ptr<Self>,
         __args: (LvalueRef<Self>,),
     ) {
@@ -1200,13 +939,13 @@ impl
 }
 impl
     Cpp17EmplaceConstructible<
-        CxxAllocator<(Value<i32>, Value<Self>)>,
+        CxxAllocator<CxxPair<i32, Self>>,
         (RvalueRef<Self>,),
         OrphanRuleMarker,
     > for Item
 {
     fn emplace_construct(
-        a: LvalueRef<CxxAllocator<(Value<i32>, Value<Self>)>>,
+        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
         p: Ptr<Self>,
         __args: (RvalueRef<Self>,),
     ) {
@@ -1222,13 +961,13 @@ impl
 }
 impl
     Cpp17EmplaceConstructible<
-        CxxAllocator<(Value<i32>, Value<Self>)>,
+        CxxAllocator<CxxPair<i32, Self>>,
         (LvalueRef<i32>, RvalueRef<i32>),
         OrphanRuleMarker,
     > for RefItem
 {
     fn emplace_construct(
-        a: LvalueRef<CxxAllocator<(Value<i32>, Value<Self>)>>,
+        a: LvalueRef<CxxAllocator<CxxPair<i32, Self>>>,
         p: Ptr<Self>,
         __args: (LvalueRef<i32>, RvalueRef<i32>),
     ) {

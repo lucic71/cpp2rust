@@ -324,7 +324,8 @@ unsafe fn main_0() -> i32 {
     swap((&mut a).bind_lvalue(), (&mut b).bind_lvalue());
     assert!((((a.v) == (2)) && ((b.v) == (1))));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    object!(m1, (Map<i32, (i32, Tracked)>), |m1| (m1).write(Map::new()));
+    object!(m1, (Map<i32, CxxPair<i32, Tracked>>), |m1| (m1)
+        .write(Map::new()));
     {
         temporary!(__tmp_4: Tracked = ZeroInitialization::zero_init());
         ({
@@ -351,7 +352,8 @@ unsafe fn main_0() -> i32 {
             )
         })
     };
-    object!(m2, (Map<i32, (i32, Tracked)>), |m2| (m2).write(Map::new()));
+    object!(m2, (Map<i32, CxxPair<i32, Tracked>>), |m2| (m2)
+        .write(Map::new()));
     {
         temporary!(__tmp_6: Tracked = ZeroInitialization::zero_init());
         ({
@@ -604,7 +606,7 @@ unsafe fn main_0() -> i32 {
                 == (2)))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    let mut maps: [Map<i32, (i32, Tracked)>; 2] = ZeroInitialization::zero_init();
+    let mut maps: [Map<i32, CxxPair<i32, Tracked>>; 2] = ZeroInitialization::zero_init();
     for __tmp_7 in 0..2 {
         (&raw mut (*&raw mut maps)[__tmp_7]).write(Map::new());
     }

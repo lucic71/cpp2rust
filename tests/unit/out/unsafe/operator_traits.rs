@@ -492,7 +492,7 @@ unsafe fn main_0() -> i32 {
             .v) == (2))
         )
     };
-    object!(m, (Map<Lt, (Lt, i32)>), |m| (m).write(Map::new()));
+    object!(m, (Map<Lt, CxxPair<Lt, i32>>), |m| (m).write(Map::new()));
     (*(((*(&mut m).bind_lvalue().as_ptr())
         .subscript_move((&mut (Lt { v: 2 })).bind_rvalue().as_ptr(), || 0_i32))
     .as_ptr() as *mut i32)) = 20;
@@ -500,10 +500,10 @@ unsafe fn main_0() -> i32 {
         .subscript_move((&mut (Lt { v: 1 })).bind_rvalue().as_ptr(), || 0_i32))
     .as_ptr() as *mut i32)) = 10;
     {
-        temporary!(__tmp_23: BidirectionalIterator<(Lt, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_22: *mut (Lt, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_23: BidirectionalIterator<CxxPair<Lt, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_22: *mut CxxPair<Lt, i32> = ZeroInitialization::zero_init());
         assert!(
-            ((*(((&raw const (*(*temporary!(
+            (((*(*temporary!(
                 __tmp_22,
                 (&raw mut __tmp_22).write(
                     Indirection::indirection(
@@ -515,12 +515,8 @@ unsafe fn main_0() -> i32 {
                     )
                     .as_ptr()
                 )
-            ))
-            .bind_lvalue_const()
-            .as_const_ptr())
-            .1)
-                .bind_lvalue_const())
-            .as_ptr() as *mut i32))
+            )))
+            .second)
                 == (10))
         )
     };

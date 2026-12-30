@@ -73,35 +73,15 @@ impl S {
         let x = x.as_pointer();
         return (({ this.with(|__s| __s.base) } + { (x.read()) }) + 2);
     }
-    pub fn pick_8(
-        this: LvalueRef<Const<Self>>,
-        p: ParameterObject<(Value<i32>, Value<i32>)>,
-    ) -> i32 {
+    pub fn pick_8(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
         let p = p.as_pointer();
         let this = this.as_pointer();
-        return (this.with(|__s| __s.base)
-            + ((((p).clone())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.0.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()));
+        return (this.with(|__s| __s.base) + p.with(|__s| __s.first));
     }
-    pub fn pick_9(
-        this: LvalueRef<Const<Self>>,
-        p: ParameterObject<(Value<i32>, Value<i64>)>,
-    ) -> i32 {
+    pub fn pick_9(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i64>>) -> i32 {
         let p = p.as_pointer();
         let this = this.as_pointer();
-        return (this.with(|__s| __s.base)
-            + (((((p).clone())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()) as i32));
+        return (this.with(|__s| __s.base) + (p.with(|__s| __s.second) as i32));
     }
     pub fn apply_10(this: LvalueRef<Const<Self>>, mut f: FnPtr<fn(Ptr<i32>)>, x: i32) -> i32 {
         let this = this.as_pointer();
@@ -121,7 +101,7 @@ impl S {
     }
     pub fn combine_13(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(Value<i32>, Value<i64>)>>,
+        p: LvalueRef<Const<CxxPair<i32, i64>>>,
         mut f: FnPtr<fn(i32) -> i32>,
         mut q: Ptr<i32>,
         mut n: u64,
@@ -129,22 +109,14 @@ impl S {
         let this = this.as_pointer();
         let p = p.as_pointer();
         return ({
-            ({
-                ({ this.with(|__s| __s.base) } + {
-                    (((((p).clone())
-                        .bind_lvalue_const()
-                        .as_pointer()
-                        .with(|__p| __p.1.as_pointer())
-                        .bind_lvalue_const())
-                    .as_pointer()
-                    .read()) as i32)
-                })
-            } + { ({ f.call((q.read())) }) })
+            ({ ({ this.with(|__s| __s.base) } + { (p.with(|__s| __s.second) as i32) }) } + {
+                ({ f.call((q.read())) })
+            })
         } + { (n as i32) });
     }
     pub fn combine_14(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(Value<i32>, Value<i32>)>>,
+        p: LvalueRef<Const<CxxPair<i32, i32>>>,
         mut f: FnPtr<fn(Ptr<i32>, i32)>,
         mut q: Ptr<i32>,
         mut n: u64,
@@ -152,17 +124,9 @@ impl S {
         let this = this.as_pointer();
         let p = p.as_pointer();
         ({ f.call((q).clone(), (n as i32)) });
-        return ({
-            ({ this.with(|__s| __s.base) } + {
-                ((((p).clone())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p| __p.0.as_pointer())
-                    .bind_lvalue_const())
-                .as_pointer()
-                .read())
-            })
-        } + { (q.read()) });
+        return ({ ({ this.with(|__s| __s.base) } + { p.with(|__s| __s.first) }) } + {
+            (q.read())
+        });
     }
     pub fn width_1_char(this: LvalueRef<Const<Self>>, mut x: i32) -> i32 {
         let this = this.as_pointer();
@@ -234,20 +198,21 @@ fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_1: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_1: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
-                    __tmp_1,
-                    (__tmp_1.as_pointer()).write((
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
-                        ),
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()
-                        ),
-                    ))
-                );
+                temporary!(__tmp_1, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_1.as_pointer()), first),
+                        (temporary!(__tmp_2 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+                    );
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_1.as_pointer()), second),
+                        (temporary!(__tmp_3 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+                    )
+                });
                 S::pick_8(
                     LvalueRef::bind(s.as_pointer()),
                     ParameterObject::bind(__tmp_1.as_pointer()),
@@ -256,23 +221,24 @@ fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_2: Value<(Value<i32>, Value<i64>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_5: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_6: Value<i64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_4: Value<CxxPair<i32, i64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
-                    __tmp_2,
-                    (__tmp_2.as_pointer()).write((
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
-                        ),
-                        new_object::<i64, _, _>(
-                            ((Rc::new(RefCell::new(2_i64))).as_pointer()).bind_rvalue()
-                        ),
-                    ))
-                );
+                temporary!(__tmp_4, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_4.as_pointer()), first),
+                        (temporary!(__tmp_5 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+                    );
+                    <i64 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_4.as_pointer()), second),
+                        (temporary!(__tmp_6 = Rc::new(RefCell::new(2_i64)))).bind_rvalue(),
+                    )
+                });
                 S::pick_9(
                     LvalueRef::bind(s.as_pointer()),
-                    ParameterObject::bind(__tmp_2.as_pointer()),
+                    ParameterObject::bind(__tmp_4.as_pointer()),
                 )
             }) == 102)
         )
@@ -306,23 +272,24 @@ fn main_0() -> i32 {
     );
     let c: Value<i32> = Rc::new(RefCell::new(3));
     {
-        temporary!(__tmp_3: Value<(Value<i32>, Value<i64>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_8: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_9: Value<i64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_7: Value<CxxPair<i32, i64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
-                    __tmp_3,
-                    (__tmp_3.as_pointer()).write((
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
-                        ),
-                        new_object::<i64, _, _>(
-                            ((Rc::new(RefCell::new(2_i64))).as_pointer()).bind_rvalue()
-                        ),
-                    ))
-                );
+                temporary!(__tmp_7, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_7.as_pointer()), first),
+                        (temporary!(__tmp_8 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+                    );
+                    <i64 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_7.as_pointer()), second),
+                        (temporary!(__tmp_9 = Rc::new(RefCell::new(2_i64)))).bind_rvalue(),
+                    )
+                });
                 S::combine_13(
                     LvalueRef::bind(s.as_pointer()),
-                    LvalueRef::bind(__tmp_3.as_pointer()),
+                    LvalueRef::bind(__tmp_7.as_pointer()),
                     FnPtr::<fn(i32) -> i32>::new(twice_2),
                     (c.as_pointer()),
                     4_u64,
@@ -332,23 +299,24 @@ fn main_0() -> i32 {
     };
     let z: Value<i32> = Rc::new(RefCell::new(1));
     {
-        temporary!(__tmp_4: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_11: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_12: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_10: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
-                    __tmp_4,
-                    (__tmp_4.as_pointer()).write((
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue()
-                        ),
-                        new_object::<i32, _, _>(
-                            ((Rc::new(RefCell::new(2))).as_pointer()).bind_rvalue()
-                        ),
-                    ))
-                );
+                temporary!(__tmp_10, {
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_10.as_pointer()), first),
+                        (temporary!(__tmp_11 = Rc::new(RefCell::new(1)))).bind_rvalue(),
+                    );
+                    <i32 as ConstructibleFrom<_, _>>::construct_from(
+                        field_ptr!((__tmp_10.as_pointer()), second),
+                        (temporary!(__tmp_12 = Rc::new(RefCell::new(2)))).bind_rvalue(),
+                    )
+                });
                 S::combine_14(
                     LvalueRef::bind(s.as_pointer()),
-                    LvalueRef::bind(__tmp_4.as_pointer()),
+                    LvalueRef::bind(__tmp_10.as_pointer()),
                     FnPtr::<fn(Ptr<i32>, i32)>::new(add_1),
                     (z.as_pointer()),
                     5_u64,

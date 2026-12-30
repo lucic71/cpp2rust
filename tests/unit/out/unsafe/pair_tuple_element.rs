@@ -14,40 +14,33 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    object!(p, ((f64, i32)), |p| {
+    object!(p, (CxxPair<f64, i32>), |p| {
         temporary!(__tmp_0: f64 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         {
             <f64 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).0,
+                &raw mut (*(p)).first,
                 (temporary!(__tmp_0 = 1.5_f64)).bind_rvalue(),
             );
             <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(p)).1,
+                &raw mut (*(p)).second,
                 (temporary!(__tmp_1 = 2)).bind_rvalue(),
             )
         }
     });
-    let mut first: f64 = ((&mut *(&mut p).bind_lvalue().as_ptr())
-        .get_mut::<0>()
+    let mut first: f64 = (TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr())
         .bind_lvalue()
         .read());
-    let mut second: i32 = ((&mut *(&mut p).bind_lvalue().as_ptr())
-        .get_mut::<1>()
+    let mut second: i32 = (TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
         .bind_lvalue()
         .read());
-    let ref_: *mut i32 = (((&mut *(&mut p).bind_lvalue().as_ptr())
-        .get_mut::<1>()
+    let ref_: *mut i32 = ((TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
         .bind_lvalue())
     .as_ptr() as *mut i32);
     (*ref_) = 7;
     assert!(((first) == (1.5_f64)));
     assert!(((second) == (2)));
-    assert!(
-        ((*(((&raw const (*(&mut p).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
-            .as_ptr() as *mut i32))
-            == (7))
-    );
+    assert!(((p.second) == (7)));
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

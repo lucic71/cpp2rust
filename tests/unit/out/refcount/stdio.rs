@@ -77,7 +77,7 @@ pub fn test_fputs_1() {
     };
     let mut s: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"from variable").bind_lvalue());
-    match (s).with_c_bytes(|__bytes| {
+    match ((s).clone()).with_c_bytes(|__bytes| {
         ((libcc2rs::C_STDOUT
             .with(|__f| __f.as_pointer())
             .bind_lvalue())
@@ -148,7 +148,7 @@ pub fn test_puts_2() {
     let mut s: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"puts variable").bind_lvalue());
     {
-        let mut __bytes = (s).to_c_u8_bytes();
+        let mut __bytes = ((s).clone()).to_c_u8_bytes();
         __bytes.push(b'\n');
         match libcc2rs::c_stdout().with_mut(|__f| __f.write(&__bytes)) == __bytes.len() {
             true => 0,
@@ -186,21 +186,21 @@ pub fn test_fileno_3() {
         Ptr::<Box<[i8]>>::from_string_literal(b"cpp2rust_fileno_test.tmp").bind_lvalue(),
     );
     let mut fp: Ptr<CFile> = match CFile::open(
-        &(file).to_c_u8_bytes(),
+        &((file).clone()).to_c_u8_bytes(),
         &(decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"wb").bind_lvalue())).to_c_u8_bytes(),
     ) {
         Some(__f) => Ptr::alloc(__f),
         None => Ptr::null(),
     };
     assert!((!((fp).is_null())));
-    assert!(((fp).with(|__f| __f.fd) > 2));
+    assert!((((fp).clone()).with(|__f| __f.fd) > 2));
     {
-        let __r = (fp).with(|__f| __f.close());
-        (fp).delete();
+        let __r = ((fp).clone()).with(|__f| __f.close());
+        ((fp).clone()).delete();
         __r
     };
     assert!(
-        (match (file).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+        (match ((file).clone()).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
             Ok(()) => 0,
             Err(__e) => {
                 libcc2rs::cpp2rust_errno().write(__e as i32);

@@ -7,7 +7,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn test_0() {
-    object!(m, (Map<i32, (Value<i32>, Value<Vec<i8>>)>), |m| (m.clone())
+    object!(m, (Map<i32, CxxPair<i32, Vec<i8>>>), |m| (m.clone())
         .write(Map::new()));
     let key: Value<i32> = Rc::new(RefCell::new(1));
     assert!(
@@ -44,7 +44,7 @@ pub fn test_0() {
     );
 }
 pub fn test_1() {
-    object!(m, (Map<i32, (Value<i32>, Value<Vec<i8>>)>), |m| (m.clone())
+    object!(m, (Map<i32, CxxPair<i32, Vec<i8>>>), |m| (m.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

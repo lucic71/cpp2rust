@@ -4,118 +4,65 @@
 #![forbid(unsafe_code)]
 
 use crate::{
-    ArgRepr, AsPointer, AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor,
-    FnPtrArg, LvalueRef, Ptr, ReferenceBinding, RvalueRef, Value, record_from_repr,
+    AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, LvalueRef,
+    Ptr, ReferenceBinding, RvalueRef,
 };
 
-pub trait TupleElement<const N: usize> {
+#[repr(C)]
+#[derive(CppRecord)]
+#[byte_size(std::mem::size_of::<Self>().max(1))]
+pub struct CxxPair<T1, T2> {
+    #[offset(std::mem::offset_of!(Self, first))]
+    pub first: T1,
+    #[offset(std::mem::offset_of!(Self, second))]
+    pub second: T2,
+}
+
+// std::get<N>: a pointer to member N of the pair that `this` points to.
+pub trait TupleElement<const N: usize>: Sized {
     type Type;
 
-    fn element(&self) -> &Self::Type;
-
-    fn element_mut(&mut self) -> &mut Self::Type;
+    fn element(this: &Ptr<Self>) -> Ptr<Self::Type>;
 }
 
-pub trait TupleGet {
-    fn get<const N: usize>(&self) -> &<Self as TupleElement<N>>::Type
-    where
-        Self: TupleElement<N>,
-    {
-        TupleElement::<N>::element(self)
-    }
+impl<T1: ByteRepr, T2: ByteRepr> TupleElement<0> for CxxPair<T1, T2> {
+    type Type = T1;
 
-    fn get_mut<const N: usize>(&mut self) -> &mut <Self as TupleElement<N>>::Type
-    where
-        Self: TupleElement<N>,
-    {
-        TupleElement::<N>::element_mut(self)
+    fn element(this: &Ptr<Self>) -> Ptr<T1> {
+        crate::field_ptr!(this, first)
     }
 }
 
-pub trait TupleElementValue<const N: usize>: TupleElement<N> {
-    type Values;
+impl<T1: ByteRepr, T2: ByteRepr> TupleElement<1> for CxxPair<T1, T2> {
+    type Type = T2;
 
-    fn value(values: &Self::Values) -> &Value<Self::Type>;
-}
-
-pub trait ValueTupleGet {
-    type Plain;
-
-    fn get_value<const N: usize>(&self) -> &Value<<Self::Plain as TupleElement<N>>::Type>
-    where
-        Self::Plain: TupleElementValue<N, Values = Self>,
-    {
-        <Self::Plain as TupleElementValue<N>>::value(self)
+    fn element(this: &Ptr<Self>) -> Ptr<T2> {
+        crate::field_ptr!(this, second)
     }
 }
 
-macro_rules! impl_tuple_get {
-    (@element ($($t:ident),+) $n:tt $element:ident) => {
-        impl<$($t),+> TupleElement<$n> for ($($t,)+) {
-            type Type = $element;
-
-            fn element(&self) -> &$element {
-                &self.$n
-            }
-
-            fn element_mut(&mut self) -> &mut $element {
-                &mut self.$n
-            }
-        }
-
-        impl<$($t),+> TupleElementValue<$n> for ($($t,)+) {
-            type Values = ($(Value<$t>,)+);
-
-            fn value(values: &Self::Values) -> &Value<$element> {
-                &values.$n
-            }
-        }
-    };
-    ($tuple:tt; $($n:tt $element:ident),+) => {
-        impl<$($element),+> TupleGet for ($($element,)+) {}
-        impl<$($element),+> ValueTupleGet for ($(Value<$element>,)+) {
-            type Plain = ($($element,)+);
-        }
-        $(impl_tuple_get!(@element $tuple $n $element);)+
-    };
-}
-
-impl_tuple_get!((T0, T1); 0 T0, 1 T1);
-
-impl<A: ByteRepr, B: ByteRepr> ByteRepr for (A, B) {}
-
-impl<A, B> crate::Decay for (A, B) {
+impl<A, B> crate::Decay for CxxPair<A, B> {
     type Type = Self;
 }
 
 impl<A: crate::IsNothrowMoveConstructible, B: crate::IsNothrowMoveConstructible>
-    crate::IsNothrowMoveConstructible for (A, B)
+    crate::IsNothrowMoveConstructible for CxxPair<A, B>
 {
     type Type = crate::Conjunction<A::Type, B::Type>;
 }
 
 impl<A: crate::IsCopyConstructible, B: crate::IsCopyConstructible> crate::IsCopyConstructible
-    for (A, B)
+    for CxxPair<A, B>
 {
     type Type = crate::Conjunction<A::Type, B::Type>;
-}
-
-impl<A: 'static, B: 'static> FnPtrArg for (A, B) {
-    #[inline]
-    fn to_repr(self) -> ArgRepr {
-        ArgRepr::Record(Box::new(self))
-    }
-    fn from_repr(r: ArgRepr) -> Self {
-        record_from_repr(r)
-    }
 }
 
 // [pairs.pair]: a pair is initialized from, and assigned, a pair memberwise,
 // with the value category and the constness of the other pair.
 macro_rules! pair_requirements {
     ($($reference:ident, $cv:ident, $bind:ident;)*) => {$(
-        impl<A, B, U1, U2> Constructor<($reference<pair_requirements!(@cv $cv, (Value<U1>, Value<U2>))>,)>
-            for (Value<A>, Value<B>)
+        impl<A, B, U1, U2> Constructor<($reference<pair_requirements!(@cv $cv, CxxPair<U1, U2>)>,)>
+            for CxxPair<A, B>
         where
             A: Constructor<($reference<pair_requirements!(@cv $cv, U1)>,)> + ByteRepr,
             B: Constructor<($reference<pair_requirements!(@cv $cv, U2)>,)> + ByteRepr,
@@ -124,31 +71,30 @@ macro_rules! pair_requirements {
         {
             fn construct(
                 this: Ptr<Self>,
-                (from,): ($reference<pair_requirements!(@cv $cv, (Value<U1>, Value<U2>))>,),
+                (from,): ($reference<pair_requirements!(@cv $cv, CxxPair<U1, U2>)>,),
             ) {
                 let from = from.as_pointer();
-                A::construct(this.with(|p| p.0.as_pointer()), (from.with(|p| p.0.as_pointer()).$bind(),));
-                B::construct(this.with(|p| p.1.as_pointer()), (from.with(|p| p.1.as_pointer()).$bind(),));
+                A::construct(crate::field_ptr!(this, first), (crate::field_ptr!(from, first).$bind(),));
+                B::construct(crate::field_ptr!(this, second), (crate::field_ptr!(from, second).$bind(),));
             }
         }
 
-        impl<A, B, U1, U2> AssignableFrom<$reference<pair_requirements!(@cv $cv, (Value<U1>, Value<U2>))>>
-            for (Value<A>, Value<B>)
+        impl<A, B, U1, U2> AssignableFrom<$reference<pair_requirements!(@cv $cv, CxxPair<U1, U2>)>>
+            for CxxPair<A, B>
         where
             A: AssignableFrom<$reference<pair_requirements!(@cv $cv, U1)>>,
             B: AssignableFrom<$reference<pair_requirements!(@cv $cv, U2)>>,
             U1: ByteRepr,
             U2: ByteRepr,
-            (Value<A>, Value<B>): ByteRepr,
         {
             fn assign_from(
                 this: LvalueRef<Self>,
-                rhs: $reference<pair_requirements!(@cv $cv, (Value<U1>, Value<U2>))>,
+                rhs: $reference<pair_requirements!(@cv $cv, CxxPair<U1, U2>)>,
             ) -> LvalueRef<Self> {
                 let lhs = this.as_pointer();
                 let rhs = rhs.as_pointer();
-                A::assign_from(lhs.with(|p| p.0.as_pointer()).bind_lvalue(), rhs.with(|p| p.0.as_pointer()).$bind());
-                B::assign_from(lhs.with(|p| p.1.as_pointer()).bind_lvalue(), rhs.with(|p| p.1.as_pointer()).$bind());
+                A::assign_from(crate::field_ptr!(lhs, first).bind_lvalue(), crate::field_ptr!(rhs, first).$bind());
+                B::assign_from(crate::field_ptr!(lhs, second).bind_lvalue(), crate::field_ptr!(rhs, second).$bind());
                 this
             }
         }

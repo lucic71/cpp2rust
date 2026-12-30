@@ -78,7 +78,7 @@ fn main_0() -> i32 {
     let ex: Value<Outer> = <Value<Outer>>::default();
     {
         let mut __tmp_0 = { (ex.as_pointer()).to_any() };
-        (__tmp_0).memset((0) as u8, (144usize));
+        ((__tmp_0).clone()).memset((0) as u8, (144usize));
         ((__tmp_0).clone())
     };
     (*ex.borrow_mut()).kind = 2;

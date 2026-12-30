@@ -14,100 +14,78 @@ pub fn test_s6_addr_access_0() {
     let addr: Value<libcc2rs::In6Addr> = Rc::new(RefCell::new(Default::default()));
     let mut ap: Ptr<libcc2rs::In6Addr> = (addr.as_pointer());
     {
-        let mut __tmp_0 =
-            { (decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        let mut __tmp_0 = { (anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u))).to_any() };
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(loopback.as_pointer().bind_lvalue_const())).to_any()),
             (16_usize),
         );
         ((__tmp_0).clone())
     };
     assert!(
-        (((decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue())).to_any()).memcmp(
+        (((anon_1::__u6_addr8(field_ptr!(ap, __in6_u))).to_any()).memcmp(
             &((decay_copy(loopback.as_pointer().bind_lvalue_const())).to_any()),
             (16_usize)
         ) == 0)
     );
     elem!(
-        decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+        anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
         0
     )
     .write(32_u8);
-    elem!(
-        decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue()),
-        1
-    )
-    .write(1_u8);
+    elem!(anon_1::__u6_addr8(field_ptr!(ap, __in6_u)), 1).write(1_u8);
     assert!(
         ((((elem!(
-            decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+            anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
             0
         )
         .read()) as i32)
             == 32)
-            && (((elem!(
-                decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue()),
-                1
-            )
-            .read()) as i32)
-                == 1))
+            && (((elem!(anon_1::__u6_addr8(field_ptr!(ap, __in6_u)), 1).read()) as i32) == 1))
     );
     elem!(
-        decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+        anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
         15
     )
     .write({
         (((elem!(
-            decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+            anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
             15
         )
         .read()) as i32)
             + 4) as u8
     });
-    elem!(
-        decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue()),
-        15
-    )
-    .with_mut(|__v| __v.postfix_inc());
+    elem!(anon_1::__u6_addr8(field_ptr!(ap, __in6_u)), 15).with_mut(|__v| __v.postfix_inc());
     assert!(
         (((elem!(
-            decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+            anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
             15
         )
         .read()) as i32)
             == 6)
     );
-    let mut bytes: Ptr<u8> = decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue());
+    let mut bytes: Ptr<u8> = anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u));
     elem!(bytes, 2).write(7_u8);
-    assert!(
-        (((elem!(
-            decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue()),
-            2
-        )
-        .read()) as i32)
-            == 7)
-    );
-    let mut fourth: Ptr<u8> =
-        (decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue()).offset((3) as isize));
+    assert!((((elem!(anon_1::__u6_addr8(field_ptr!(ap, __in6_u)), 2).read()) as i32) == 7));
+    let mut fourth: Ptr<u8> = (anon_1::__u6_addr8(field_ptr!(ap, __in6_u)).offset((3) as isize));
     fourth.write(8_u8);
     assert!(
         (((elem!(
-            decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue()),
+            anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u)),
             3
         )
         .read()) as i32)
             == 8)
     );
     {
-        let mut __tmp_1 = { (decay_copy(In6Addr::s6_addr(((ap).clone())).bind_lvalue())).to_any() };
-        (__tmp_1).memcpy(
+        let mut __tmp_1 = { (anon_1::__u6_addr8(field_ptr!(ap, __in6_u))).to_any() };
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(loopback.as_pointer().bind_lvalue_const())).to_any()),
             (16_usize),
         );
         ((__tmp_1).clone())
     };
     assert!(
-        (((decay_copy(In6Addr::s6_addr((addr.as_pointer())).bind_lvalue())).to_any()).memcmp(
+        (((anon_1::__u6_addr8(field_ptr!(addr.as_pointer(), __in6_u))).to_any()).memcmp(
             &((decay_copy(loopback.as_pointer().bind_lvalue_const())).to_any()),
             (16_usize)
         ) == 0)
@@ -129,7 +107,7 @@ fn main_0() -> i32 {
                         str::from_utf8(__s).ok()?.parse::<std::net::Ipv4Addr>().ok()
                     }) {
                     Some(__ip) => {
-                        (__tmp_2)
+                        ((__tmp_2).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(4, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -142,7 +120,7 @@ fn main_0() -> i32 {
                         str::from_utf8(__s).ok()?.parse::<std::net::Ipv6Addr>().ok()
                     }) {
                     Some(__ip) => {
-                        (__tmp_2)
+                        ((__tmp_2).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(16, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -173,7 +151,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv4Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_3)
+                        ((__tmp_3).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(4, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -187,7 +165,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv6Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_3)
+                        ((__tmp_3).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(16, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -210,7 +188,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv4Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_4)
+                        ((__tmp_4).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(4, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -224,7 +202,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv6Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_4)
+                        ((__tmp_4).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(16, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -246,7 +224,7 @@ fn main_0() -> i32 {
                         str::from_utf8(__s).ok()?.parse::<std::net::Ipv4Addr>().ok()
                     }) {
                     Some(__ip) => {
-                        (__tmp_5)
+                        ((__tmp_5).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(4, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -259,7 +237,7 @@ fn main_0() -> i32 {
                         str::from_utf8(__s).ok()?.parse::<std::net::Ipv6Addr>().ok()
                     }) {
                     Some(__ip) => {
-                        (__tmp_5)
+                        ((__tmp_5).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(16, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -288,7 +266,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv4Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_6)
+                        ((__tmp_6).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(4, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -302,7 +280,7 @@ fn main_0() -> i32 {
                 .with_c_bytes(|__s| str::from_utf8(__s).ok()?.parse::<std::net::Ipv6Addr>().ok())
                 {
                     Some(__ip) => {
-                        (__tmp_6)
+                        ((__tmp_6).clone())
                             .reinterpret_cast::<u8>()
                             .with_slice_mut(16, |__s| __s.copy_from_slice(&__ip.octets()));
                         1
@@ -331,12 +309,12 @@ fn main_0() -> i32 {
                 let mut __tmp_7 = { (decay_copy(four.as_pointer().bind_lvalue())).to_any() };
                 let mut __tmp_8 = { decay_copy(text.as_pointer().bind_lvalue()) };
                 let __text = if (libc::AF_INET) == libc::AF_INET {
-                    let __b: [u8; 4] = (__tmp_7)
+                    let __b: [u8; 4] = ((__tmp_7).clone())
                         .reinterpret_cast::<u8>()
                         .with_slice(4, |__s| __s.try_into().unwrap());
                     Some(std::net::Ipv4Addr::from(__b).to_string())
                 } else if (libc::AF_INET) == libc::AF_INET6 {
-                    let __b: [u8; 16] = (__tmp_7)
+                    let __b: [u8; 16] = ((__tmp_7).clone())
                         .reinterpret_cast::<u8>()
                         .with_slice(16, |__s| __s.try_into().unwrap());
                     Some(std::net::Ipv6Addr::from(__b).to_string())
@@ -349,8 +327,8 @@ fn main_0() -> i32 {
                             < (::std::mem::size_of::<[i8; 64]>() as libc::socklen_t) =>
                     {
                         let __n = __s.len();
-                        (__tmp_8).write_c_bytes(__s.as_bytes());
-                        elem!((__tmp_8), __n).write(0);
+                        ((__tmp_8).clone()).write_c_bytes(__s.as_bytes());
+                        elem!(((__tmp_8).clone()), __n).write(0);
                         ((__tmp_8).clone())
                     }
                     Some(_) => {
@@ -387,12 +365,12 @@ fn main_0() -> i32 {
                 let mut __tmp_9 = { (decay_copy(sixteen.as_pointer().bind_lvalue())).to_any() };
                 let mut __tmp_10 = { decay_copy(text.as_pointer().bind_lvalue()) };
                 let __text = if (libc::AF_INET6) == libc::AF_INET {
-                    let __b: [u8; 4] = (__tmp_9)
+                    let __b: [u8; 4] = ((__tmp_9).clone())
                         .reinterpret_cast::<u8>()
                         .with_slice(4, |__s| __s.try_into().unwrap());
                     Some(std::net::Ipv4Addr::from(__b).to_string())
                 } else if (libc::AF_INET6) == libc::AF_INET6 {
-                    let __b: [u8; 16] = (__tmp_9)
+                    let __b: [u8; 16] = ((__tmp_9).clone())
                         .reinterpret_cast::<u8>()
                         .with_slice(16, |__s| __s.try_into().unwrap());
                     Some(std::net::Ipv6Addr::from(__b).to_string())
@@ -405,8 +383,8 @@ fn main_0() -> i32 {
                             < (::std::mem::size_of::<[i8; 64]>() as libc::socklen_t) =>
                     {
                         let __n = __s.len();
-                        (__tmp_10).write_c_bytes(__s.as_bytes());
-                        elem!((__tmp_10), __n).write(0);
+                        ((__tmp_10).clone()).write_c_bytes(__s.as_bytes());
+                        elem!(((__tmp_10).clone()), __n).write(0);
                         ((__tmp_10).clone())
                     }
                     Some(_) => {
@@ -440,12 +418,12 @@ fn main_0() -> i32 {
             let mut __tmp_11 = { (decay_copy(four.as_pointer().bind_lvalue())).to_any() };
             let mut __tmp_12 = { decay_copy(text.as_pointer().bind_lvalue()) };
             let __text = if (libc::AF_INET) == libc::AF_INET {
-                let __b: [u8; 4] = (__tmp_11)
+                let __b: [u8; 4] = ((__tmp_11).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice(4, |__s| __s.try_into().unwrap());
                 Some(std::net::Ipv4Addr::from(__b).to_string())
             } else if (libc::AF_INET) == libc::AF_INET6 {
-                let __b: [u8; 16] = (__tmp_11)
+                let __b: [u8; 16] = ((__tmp_11).clone())
                     .reinterpret_cast::<u8>()
                     .with_slice(16, |__s| __s.try_into().unwrap());
                 Some(std::net::Ipv6Addr::from(__b).to_string())
@@ -455,8 +433,8 @@ fn main_0() -> i32 {
             match __text {
                 Some(__s) if (__s.len() as u32) < (4 as libc::socklen_t) => {
                     let __n = __s.len();
-                    (__tmp_12).write_c_bytes(__s.as_bytes());
-                    elem!((__tmp_12), __n).write(0);
+                    ((__tmp_12).clone()).write_c_bytes(__s.as_bytes());
+                    elem!(((__tmp_12).clone()), __n).write(0);
                     ((__tmp_12).clone())
                 }
                 Some(_) => {

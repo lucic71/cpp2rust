@@ -784,7 +784,7 @@ pub unsafe fn test_3() {
     };
     object!(
         downloads,
-        (Map<table29_member_operator_Version, (table29_member_operator_Version, i32)>),
+        (Map<table29_member_operator_Version, CxxPair<table29_member_operator_Version, i32>>),
         |downloads| (downloads).write(Map::new())
     );
     (*(((*(&mut downloads).bind_lvalue().as_ptr()).subscript(
@@ -804,10 +804,10 @@ pub unsafe fn test_3() {
     .as_ptr() as *mut i32)) += 1;
     assert!((((*(&mut downloads).bind_lvalue_const().as_const_ptr()).len()) == (2_usize)));
     {
-        temporary!(__tmp_44: BidirectionalIterator<(table29_member_operator_Version, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_43: *mut (table29_member_operator_Version, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_44: BidirectionalIterator<CxxPair<table29_member_operator_Version, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_43: *mut CxxPair<table29_member_operator_Version, i32> = ZeroInitialization::zero_init());
         assert!(
-            ((*(((&raw const (*(*temporary!(
+            (((*(*temporary!(
                 __tmp_43,
                 (&raw mut __tmp_43).write(
                     Indirection::indirection(
@@ -820,12 +820,8 @@ pub unsafe fn test_3() {
                     )
                     .as_ptr()
                 )
-            ))
-            .bind_lvalue_const()
-            .as_const_ptr())
-            .1)
-                .bind_lvalue_const())
-            .as_ptr() as *mut i32))
+            )))
+            .second)
                 == (3))
         )
     };
@@ -1270,18 +1266,18 @@ impl pairs_spec_p3_members_order_pairs_Rank {
 pub unsafe fn test_7() {
     object!(
         low,
-        ((pairs_spec_p3_members_order_pairs_Rank, i32)),
+        (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |low| {
             temporary!(__tmp_63: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
             temporary!(__tmp_64: i32 = ZeroInitialization::zero_init());
             {
                 <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(low)).0,
+                    &raw mut (*(low)).first,
                     (temporary!(__tmp_63 = pairs_spec_p3_members_order_pairs_Rank { value: 1 }))
                         .bind_rvalue(),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(low)).1,
+                    &raw mut (*(low)).second,
                     (temporary!(__tmp_64 = 9)).bind_rvalue(),
                 )
             }
@@ -1289,18 +1285,18 @@ pub unsafe fn test_7() {
     );
     object!(
         high,
-        ((pairs_spec_p3_members_order_pairs_Rank, i32)),
+        (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high| {
             temporary!(__tmp_65: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
             temporary!(__tmp_66: i32 = ZeroInitialization::zero_init());
             {
                 <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high)).0,
+                    &raw mut (*(high)).first,
                     (temporary!(__tmp_65 = pairs_spec_p3_members_order_pairs_Rank { value: 2 }))
                         .bind_rvalue(),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high)).1,
+                    &raw mut (*(high)).second,
                     (temporary!(__tmp_66 = 0)).bind_rvalue(),
                 )
             }
@@ -1308,18 +1304,18 @@ pub unsafe fn test_7() {
     );
     object!(
         high_later,
-        ((pairs_spec_p3_members_order_pairs_Rank, i32)),
+        (CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>),
         |high_later| {
             temporary!(__tmp_67: pairs_spec_p3_members_order_pairs_Rank = ZeroInitialization::zero_init());
             temporary!(__tmp_68: i32 = ZeroInitialization::zero_init());
             {
                 <pairs_spec_p3_members_order_pairs_Rank as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high_later)).0,
+                    &raw mut (*(high_later)).first,
                     (temporary!(__tmp_67 = pairs_spec_p3_members_order_pairs_Rank { value: 2 }))
                         .bind_rvalue(),
                 );
                 <i32 as ConstructibleFrom<_, _>>::construct_from(
-                    &raw mut (*(high_later)).1,
+                    &raw mut (*(high_later)).second,
                     (temporary!(__tmp_68 = 5)).bind_rvalue(),
                 )
             }
@@ -1362,7 +1358,7 @@ pub unsafe fn test_7() {
         )))
     );
     assert!(
-        ((*(((&raw const (*(({
+        (((*(({
             let __a = (&mut low).bind_lvalue_const().as_const_ptr();
             let __b = (&mut high).bind_lvalue_const().as_const_ptr();
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
@@ -1371,13 +1367,8 @@ pub unsafe fn test_7() {
                 __a.bind_lvalue_const()
             }
         })
-        .as_ptr()
-            as *const (pairs_spec_p3_members_order_pairs_Rank, i32))
-            .bind_lvalue_const()
-            .as_const_ptr())
-        .1)
-            .bind_lvalue_const())
-        .as_ptr() as *const i32))
+        .as_ptr() as *const CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>))
+            .second)
             == (0))
     );
 }

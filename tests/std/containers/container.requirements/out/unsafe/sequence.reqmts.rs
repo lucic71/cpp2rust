@@ -187,12 +187,12 @@ pub unsafe fn test_2() {
     );
 }
 pub unsafe fn test_3() {
-    object!(source, ((Option<Box<i32>>, i32)), |source| {
+    object!(source, (CxxPair<Option<Box<i32>>, i32>), |source| {
         temporary!(__tmp_8: Option<Box<i32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_9: i32 = ZeroInitialization::zero_init());
         {
             <Option<Box<i32>> as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).0,
+                &raw mut (*(source)).first,
                 (temporary!(
                     __tmp_8,
                     (&raw mut __tmp_8)
@@ -201,19 +201,21 @@ pub unsafe fn test_3() {
                 .bind_rvalue(),
             );
             <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).1,
+                &raw mut (*(source)).second,
                 (temporary!(__tmp_9 = 2)).bind_rvalue(),
             )
         }
     });
-    object!(pairs, (CxxVector<(Option<Box<i32>>, i32)>), |pairs| {
-        Constructor::construct((pairs), ())
-    });
+    object!(
+        pairs,
+        (CxxVector<CxxPair<Option<Box<i32>>, i32>>),
+        |pairs| Constructor::construct((pairs), ())
+    );
     {
-        temporary!(__tmp_11: RandomAccessIterator<(Option<Box<i32>>, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_10: RandomAccessIterator<(Option<Box<i32>>, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_11: RandomAccessIterator<CxxPair<Option<Box<i32>>, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_10: RandomAccessIterator<CxxPair<Option<Box<i32>>, i32>> = ZeroInitialization::zero_init());
         {
-            let mut __v: RandomAccessIterator<(Option<Box<i32>>, i32)> =
+            let mut __v: RandomAccessIterator<CxxPair<Option<Box<i32>>, i32>> =
                 ZeroInitialization::zero_init();
             (&raw mut __v).write(CxxVector::insert_rvalue(
                 (&mut pairs).bind_lvalue(),
@@ -234,13 +236,9 @@ pub unsafe fn test_3() {
         }
     };
     assert!(
-        (((*(&mut (*(((&raw const (*((CxxVector::element((&mut pairs).bind_lvalue(), (0_usize)))
-            .as_ptr() as *mut (Option<Box<i32>>, i32))
-            .bind_lvalue_const()
-            .as_const_ptr())
-        .0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut Option<Box<i32>>)))
+        (((*(&mut (*((CxxVector::element((&mut pairs).bind_lvalue(), (0_usize))).as_ptr()
+            as *mut CxxPair<Option<Box<i32>>, i32>))
+            .first)
             .bind_lvalue_const()
             .as_const_ptr())
         .as_deref()
@@ -249,19 +247,8 @@ pub unsafe fn test_3() {
         .read())
             == (1))
     );
-    assert!(
-        ((*(&mut (*(((&raw const (*(&mut source).bind_lvalue_const().as_const_ptr()).0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut Option<Box<i32>>)))
-            .bind_lvalue_const()
-            .as_const_ptr())
-        .is_none())
-    );
-    assert!(
-        ((*(((&raw const (*(&mut source).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
-            .as_ptr() as *mut i32))
-            == (2))
-    );
+    assert!(((*(&mut source.first).bind_lvalue_const().as_const_ptr()).is_none()));
+    assert!(((source.second) == (2)));
 }
 pub unsafe fn test_4() {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
@@ -849,12 +836,12 @@ pub unsafe fn test_9() {
     );
 }
 pub unsafe fn test_10() {
-    object!(source, ((Option<Box<i32>>, i32)), |source| {
+    object!(source, (CxxPair<Option<Box<i32>>, i32>), |source| {
         temporary!(__tmp_40: Option<Box<i32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_41: i32 = ZeroInitialization::zero_init());
         {
             <Option<Box<i32>> as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).0,
+                &raw mut (*(source)).first,
                 (temporary!(
                     __tmp_40,
                     (&raw mut __tmp_40)
@@ -863,23 +850,21 @@ pub unsafe fn test_10() {
                 .bind_rvalue(),
             );
             <i32 as ConstructibleFrom<_, _>>::construct_from(
-                &raw mut (*(source)).1,
+                &raw mut (*(source)).second,
                 (temporary!(__tmp_41 = 2)).bind_rvalue(),
             )
         }
     });
-    object!(pairs, (CxxVector<(Option<Box<i32>>, i32)>), |pairs| {
-        Constructor::construct((pairs), ())
-    });
+    object!(
+        pairs,
+        (CxxVector<CxxPair<Option<Box<i32>>, i32>>),
+        |pairs| Constructor::construct((pairs), ())
+    );
     CxxVector::push_back_rvalue((&mut pairs).bind_lvalue(), (&mut source).bind_rvalue());
     assert!(
-        (((*(&mut (*(((&raw const (*((CxxVector::element((&mut pairs).bind_lvalue(), (0_usize)))
-            .as_ptr() as *mut (Option<Box<i32>>, i32))
-            .bind_lvalue_const()
-            .as_const_ptr())
-        .0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut Option<Box<i32>>)))
+        (((*(&mut (*((CxxVector::element((&mut pairs).bind_lvalue(), (0_usize))).as_ptr()
+            as *mut CxxPair<Option<Box<i32>>, i32>))
+            .first)
             .bind_lvalue_const()
             .as_const_ptr())
         .as_deref()
@@ -888,19 +873,8 @@ pub unsafe fn test_10() {
         .read())
             == (1))
     );
-    assert!(
-        ((*(&mut (*(((&raw const (*(&mut source).bind_lvalue_const().as_const_ptr()).0)
-            .bind_lvalue_const())
-        .as_ptr() as *mut Option<Box<i32>>)))
-            .bind_lvalue_const()
-            .as_const_ptr())
-        .is_none())
-    );
-    assert!(
-        ((*(((&raw const (*(&mut source).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const())
-            .as_ptr() as *mut i32))
-            == (2))
-    );
+    assert!(((*(&mut source.first).bind_lvalue_const().as_const_ptr()).is_none()));
+    assert!(((source.second) == (2)));
 }
 pub fn main() {
     unsafe {

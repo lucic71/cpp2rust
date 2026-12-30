@@ -51,31 +51,39 @@ pub unsafe fn test_1() {
     assert!(
         (libcc2rs::is_lt(
             (libcc2rs::PartialOrdering::from(
-                (*(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
+                *(&(((&raw const libcc2rs::STRONG_ORDERING_LESS).bind_lvalue_const()).as_ptr()
                     as *const libcc2rs::StrongOrdering))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
             ))
         ))
     );
     assert!(
         (libcc2rs::is_eq(
             (libcc2rs::PartialOrdering::from(
-                (*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
+                *(&(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
                     as *const libcc2rs::StrongOrdering))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
             ))
         ))
     );
     assert!(
         (libcc2rs::is_gt(
             (libcc2rs::PartialOrdering::from(
-                (*(((&raw const libcc2rs::WEAK_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
+                *(&(((&raw const libcc2rs::WEAK_ORDERING_GREATER).bind_lvalue_const()).as_ptr()
                     as *const libcc2rs::WeakOrdering))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
             ))
         ))
     );
     assert!(
         (libcc2rs::is_lteq(
             (libcc2rs::PartialOrdering::from(
-                (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(1), &(2))))
+                *(&mut (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(1), &(2)))))
+                    .bind_lvalue_const()
+                    .as_const_ptr()
             ))
         ))
     );

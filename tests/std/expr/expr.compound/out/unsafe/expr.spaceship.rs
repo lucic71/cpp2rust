@@ -170,12 +170,16 @@ pub unsafe fn test_2() {
 }
 pub unsafe fn as_weak_3(mut lhs: i32, mut rhs: i32) -> libcc2rs::WeakOrdering {
     return libcc2rs::WeakOrdering::from(
-        (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
+        *(&mut (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))))
+            .bind_lvalue_const()
+            .as_const_ptr(),
     );
 }
 pub unsafe fn as_partial_4(mut lhs: i32, mut rhs: i32) -> libcc2rs::PartialOrdering {
     return libcc2rs::PartialOrdering::from(
-        (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
+        *(&mut (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))))
+            .bind_lvalue_const()
+            .as_const_ptr(),
     );
 }
 pub unsafe fn test_5() {

@@ -97,7 +97,7 @@ fn main_0() -> i32 {
             .bind_lvalue_const(),
         )
     };
-    object!(m, (Map<i32, (Value<i32>, Value<f64>)>), |m| (m.clone())
+    object!(m, (Map<i32, CxxPair<i32, f64>>), |m| (m.clone())
         .write(Map::new()));
     {
         temporary!(__tmp_5: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -140,14 +140,12 @@ fn main_0() -> i32 {
     };
     object!(
         m_begin,
-        (BidirectionalIterator<(Value<i32>, Value<f64>)>),
+        (BidirectionalIterator<CxxPair<i32, f64>>),
         |m_begin| (m_begin.clone()).write(Map::begin((m.as_pointer()).bind_lvalue().as_pointer()))
     );
-    object!(
-        m_end,
-        (BidirectionalIterator<(Value<i32>, Value<f64>)>),
-        |m_end| (m_end.clone()).write(Map::end((m.as_pointer()).bind_lvalue().as_pointer()))
-    );
+    object!(m_end, (BidirectionalIterator<CxxPair<i32, f64>>), |m_end| {
+        (m_end.clone()).write(Map::end((m.as_pointer()).bind_lvalue().as_pointer()))
+    });
     let mut m_result_true: bool = NotEqualComparable::is_not_equal(
         (m_begin.as_pointer()).bind_lvalue_const(),
         (m_end.as_pointer()).bind_lvalue_const(),

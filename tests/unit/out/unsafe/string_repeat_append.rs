@@ -100,7 +100,12 @@ unsafe fn main_0() -> i32 {
                                             let mut i: usize = 0_usize;
                                             'loop_: while ((i) < (length)) {
                                                 'for_body: {
-                                                    s[(i)] =
+                                                    (*(((&mut *(&mut s).bind_lvalue().as_ptr())
+                                                        .as_mut_ptr()
+                                                        .add((i))
+                                                        .bind_lvalue())
+                                                    .as_ptr()
+                                                        as *mut libc::c_char)) =
                                                         initial
                                                             [((i).wrapping_rem(
                                                                 (::std::mem::size_of::<

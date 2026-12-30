@@ -27,17 +27,9 @@ impl Foo {
         field!(this, v).write(v);
         (*constructions_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn constructor_2(this: Ptr<Self>, kv: LvalueRef<Const<(Value<i32>, Value<i32>)>>) {
+    pub fn constructor_2(this: Ptr<Self>, kv: LvalueRef<Const<CxxPair<i32, i32>>>) {
         let kv = kv.as_pointer();
-        field!(this, v).write(
-            ((((kv).clone())
-                .bind_lvalue_const()
-                .as_pointer()
-                .with(|__p| __p.1.as_pointer())
-                .bind_lvalue_const())
-            .as_pointer()
-            .read()),
-        );
+        field!(this, v).write(kv.with(|__s| __s.second));
         (*constructions_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, other: LvalueRef<Const<Foo>>) {
@@ -93,9 +85,8 @@ pub fn test_2() {
     assert!((moves_1.with(|rc| *rc.borrow()) == 0));
 }
 pub fn test_3() {
-    object!(src, (Map<i32, (Value<i32>, Value<i32>)>), |src| (src
-        .clone())
-    .write(Map::new()));
+    object!(src, (Map<i32, CxxPair<i32, i32>>), |src| (src.clone())
+        .write(Map::new()));
     {
         let k: Value<i32> = Rc::new(RefCell::new(1));
         'loop_: while ((*k.borrow()) <= 5) {
@@ -115,8 +106,8 @@ pub fn test_3() {
     constructions_0.with(|rc| *rc.borrow_mut() = 0);
     moves_1.with(|rc| *rc.borrow_mut() = 0);
     object!(v, (CxxVector<Foo>), |v| {
-        temporary!(__tmp_2: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_3: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             Constructor::construct((v.clone()), ());
             let __pos: Value<RandomAccessIterator<Foo>> =
@@ -416,8 +407,8 @@ impl Constructor<(LvalueRef<i32>,)> for Foo {
         Foo::constructor_1(__return.clone(), (args.read()));
     }
 }
-impl Constructor<(LvalueRef<(Value<i32>, Value<i32>)>,)> for Foo {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<(Value<i32>, Value<i32>)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Foo {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Foo::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));

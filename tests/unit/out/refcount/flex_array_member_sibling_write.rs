@@ -46,7 +46,7 @@ fn main_0() -> i32 {
     assert!((!((s).is_null())));
     {
         let mut __tmp_0 = { (decay_copy(field_ptr!(s, name).bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abcdefg").bind_lvalue()))
                 .to_any()),
             (8_usize),

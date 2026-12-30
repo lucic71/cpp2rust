@@ -66,29 +66,30 @@ pub fn test_getpwuid_r_2() {
                     ];
                     let __needed: usize = __strs.iter().map(|__s| __s.len() + 1).sum();
                     if __needed > (::std::mem::size_of::<[i8; 4096]>()) {
-                        (__tmp_3).write(Ptr::null());
+                        ((__tmp_3).clone()).write(Ptr::null());
                         ::libc::ERANGE
                     } else {
                         let mut __ptrs: Vec<Ptr<i8>> = Vec::new();
                         let mut __off: usize = 0;
                         for __s in &__strs {
-                            __ptrs.push((__tmp_2).offset(__off));
+                            __ptrs.push(((__tmp_2).clone()).offset(__off));
                             let __end = __s.len();
-                            (__tmp_2).offset(__off).write_c_bytes(__s);
-                            elem!((__tmp_2), __off + __end).write(0);
+                            ((__tmp_2).clone()).offset(__off).write_c_bytes(__s);
+                            elem!(((__tmp_2).clone()), __off + __end).write(0);
                             __off += __end + 1;
                         }
-                        (__tmp_1).with_mut(|__pw| *__pw = Passwd::from_user_in(&__u, &__ptrs));
-                        (__tmp_3).write(((__tmp_1).clone()));
+                        ((__tmp_1).clone())
+                            .with_mut(|__pw| *__pw = Passwd::from_user_in(&__u, &__ptrs));
+                        ((__tmp_3).clone()).write(((__tmp_1).clone()));
                         0
                     }
                 }
                 Ok(None) => {
-                    (__tmp_3).write(Ptr::null());
+                    ((__tmp_3).clone()).write(Ptr::null());
                     0
                 }
                 Err(__e) => {
-                    (__tmp_3).write(Ptr::null());
+                    ((__tmp_3).clone()).write(Ptr::null());
                     __e as i32
                 }
             }
@@ -153,29 +154,30 @@ pub fn test_getpwuid_r_erange_3() {
                     ];
                     let __needed: usize = __strs.iter().map(|__s| __s.len() + 1).sum();
                     if __needed > (::std::mem::size_of::<[i8; 1]>()) {
-                        (__tmp_7).write(Ptr::null());
+                        ((__tmp_7).clone()).write(Ptr::null());
                         ::libc::ERANGE
                     } else {
                         let mut __ptrs: Vec<Ptr<i8>> = Vec::new();
                         let mut __off: usize = 0;
                         for __s in &__strs {
-                            __ptrs.push((__tmp_6).offset(__off));
+                            __ptrs.push(((__tmp_6).clone()).offset(__off));
                             let __end = __s.len();
-                            (__tmp_6).offset(__off).write_c_bytes(__s);
-                            elem!((__tmp_6), __off + __end).write(0);
+                            ((__tmp_6).clone()).offset(__off).write_c_bytes(__s);
+                            elem!(((__tmp_6).clone()), __off + __end).write(0);
                             __off += __end + 1;
                         }
-                        (__tmp_5).with_mut(|__pw| *__pw = Passwd::from_user_in(&__u, &__ptrs));
-                        (__tmp_7).write(((__tmp_5).clone()));
+                        ((__tmp_5).clone())
+                            .with_mut(|__pw| *__pw = Passwd::from_user_in(&__u, &__ptrs));
+                        ((__tmp_7).clone()).write(((__tmp_5).clone()));
                         0
                     }
                 }
                 Ok(None) => {
-                    (__tmp_7).write(Ptr::null());
+                    ((__tmp_7).clone()).write(Ptr::null());
                     0
                 }
                 Err(__e) => {
-                    (__tmp_7).write(Ptr::null());
+                    ((__tmp_7).clone()).write(Ptr::null());
                     __e as i32
                 }
             }

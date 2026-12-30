@@ -15,10 +15,7 @@ pub unsafe fn test_s6_addr_access_0() {
     let mut addr: ::libc::in6_addr = std::mem::zeroed();
     let mut ap: *mut ::libc::in6_addr = (&mut addr as *mut ::libc::in6_addr);
     {
-        let mut __tmp_0 = {
-            ((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr()
-                as *mut ::libc::c_void)
-        };
+        let mut __tmp_0 = { (addr.__in6_u.__u6_addr8.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_1 = { (loopback.as_ptr() as *const ::libc::c_void) };
         if (16_usize) != 0 {
             ::std::ptr::copy_nonoverlapping((__tmp_1), (__tmp_0), (16_usize))
@@ -28,8 +25,7 @@ pub unsafe fn test_s6_addr_access_0() {
     assert!(
         (({
             let sa = core::slice::from_raw_parts(
-                ((*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr()
-                    as *const ::libc::c_void) as *const u8,
+                ((*ap).__in6_u.__u6_addr8.as_mut_ptr() as *const ::libc::c_void) as *const u8,
                 (16_usize),
             );
             let sb = core::slice::from_raw_parts(
@@ -46,37 +42,24 @@ pub unsafe fn test_s6_addr_access_0() {
             diff
         }) == (0))
     );
-    (*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(0) as usize] = 32_u8;
-    (*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr)[(1) as usize] = 1_u8;
+    addr.__in6_u.__u6_addr8[(0) as usize] = 32_u8;
+    (*ap).__in6_u.__u6_addr8[(1) as usize] = 1_u8;
     assert!(
-        ((((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(0) as usize] as i32)
-            == (32))
-            && (((*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr)[(1) as usize] as i32)
-                == (1)))
+        (((addr.__in6_u.__u6_addr8[(0) as usize] as i32) == (32))
+            && (((*ap).__in6_u.__u6_addr8[(1) as usize] as i32) == (1)))
     );
-    (*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(15) as usize] =
-        (((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(15) as usize] as i32) + 4)
-            as u8;
-    (*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr)[(15) as usize].postfix_inc();
-    assert!(
-        (((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(15) as usize] as i32)
-            == (6))
-    );
-    let mut bytes: *mut u8 =
-        (*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr();
+    addr.__in6_u.__u6_addr8[(15) as usize] =
+        ((addr.__in6_u.__u6_addr8[(15) as usize] as i32) + 4) as u8;
+    (*ap).__in6_u.__u6_addr8[(15) as usize].postfix_inc();
+    assert!(((addr.__in6_u.__u6_addr8[(15) as usize] as i32) == (6)));
+    let mut bytes: *mut u8 = addr.__in6_u.__u6_addr8.as_mut_ptr();
     (*bytes.offset((2) as isize)) = 7_u8;
-    assert!((((*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr)[(2) as usize] as i32) == (7)));
-    let mut fourth: *mut u8 =
-        (&mut (*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr)[(3) as usize] as *mut u8);
+    assert!((((*ap).__in6_u.__u6_addr8[(2) as usize] as i32) == (7)));
+    let mut fourth: *mut u8 = (&mut (*ap).__in6_u.__u6_addr8[(3) as usize] as *mut u8);
     (*fourth) = 8_u8;
-    assert!(
-        (((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(3) as usize] as i32) == (8))
-    );
+    assert!(((addr.__in6_u.__u6_addr8[(3) as usize] as i32) == (8)));
     {
-        let mut __tmp_2 = {
-            ((*&raw mut (*(ap as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr()
-                as *mut ::libc::c_void)
-        };
+        let mut __tmp_2 = { ((*ap).__in6_u.__u6_addr8.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_3 = { (loopback.as_ptr() as *const ::libc::c_void) };
         if (16_usize) != 0 {
             ::std::ptr::copy_nonoverlapping((__tmp_3), (__tmp_2), (16_usize))
@@ -86,8 +69,7 @@ pub unsafe fn test_s6_addr_access_0() {
     assert!(
         (({
             let sa = core::slice::from_raw_parts(
-                ((*&raw mut (*(&mut addr as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr()
-                    as *const ::libc::c_void) as *const u8,
+                (addr.__in6_u.__u6_addr8.as_mut_ptr() as *const ::libc::c_void) as *const u8,
                 (16_usize),
             );
             let sb = core::slice::from_raw_parts(

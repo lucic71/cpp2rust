@@ -67,45 +67,41 @@ pub fn test_0() {
 pub fn test_1() {
     assert!(
         (libcc2rs::is_lt(
-            (libcc2rs::PartialOrdering::from(
-                ({
-                    (*(libcc2rs::strong_ordering_less())
-                        .as_pointer()
-                        .upgrade()
-                        .deref())
-                })
-            ))
+            ((PartialOrdering::from(
+                ((libcc2rs::strong_ordering_less()).as_pointer())
+                    .bind_lvalue_const()
+                    .read()
+            )) as libcc2rs::PartialOrdering)
         ))
     );
     assert!(
         (libcc2rs::is_eq(
-            (libcc2rs::PartialOrdering::from(
-                ({
-                    (*(libcc2rs::strong_ordering_equal())
-                        .as_pointer()
-                        .upgrade()
-                        .deref())
-                })
-            ))
+            ((PartialOrdering::from(
+                ((libcc2rs::strong_ordering_equal()).as_pointer())
+                    .bind_lvalue_const()
+                    .read()
+            )) as libcc2rs::PartialOrdering)
         ))
     );
     assert!(
         (libcc2rs::is_gt(
-            (libcc2rs::PartialOrdering::from(
-                ({
-                    (*(libcc2rs::weak_ordering_greater())
-                        .as_pointer()
-                        .upgrade()
-                        .deref())
-                })
-            ))
+            ((PartialOrdering::from(
+                ((libcc2rs::weak_ordering_greater()).as_pointer())
+                    .bind_lvalue_const()
+                    .read()
+            )) as libcc2rs::PartialOrdering)
         ))
     );
     assert!(
         (libcc2rs::is_lteq(
-            (libcc2rs::PartialOrdering::from(
-                (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(1), &(2))))
-            ))
+            ((PartialOrdering::from(
+                ((Rc::new(RefCell::new(libcc2rs::StrongOrdering::from(
+                    std::cmp::Ord::cmp(&(1), &(2))
+                ))))
+                .as_pointer())
+                .bind_lvalue_const()
+                .read()
+            )) as libcc2rs::PartialOrdering)
         ))
     );
 }

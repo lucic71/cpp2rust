@@ -54,12 +54,9 @@ pub static mut total_7: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| u
 pub unsafe fn add_to_total_8(mut x: i32) {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut total_7)) += x;
 }
-pub unsafe fn pair_sum_9(p: ParameterObject<(i32, i32)>) -> i32 {
-    let p = (p.as_ptr() as *mut (i32, i32));
-    return ((*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).0).bind_lvalue_const())
-        .as_ptr() as *mut i32))
-        + (*(((&raw const (*(p).bind_lvalue_const().as_const_ptr()).1).bind_lvalue_const()).as_ptr()
-            as *mut i32)));
+pub unsafe fn pair_sum_9(p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
+    let p = (p.as_ptr() as *mut CxxPair<i32, i32>);
+    return (((*p).first) + ((*p).second));
 }
 pub unsafe fn string_size_10(s: ParameterObject<Vec<libc::c_char>>) -> usize {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
@@ -117,21 +114,21 @@ unsafe fn main_0() -> i32 {
     (handler).unwrap()(2);
     (handler).unwrap()(3);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut total_7)) == (5)));
-    let mut pf: Option<unsafe fn(ParameterObject<(i32, i32)>) -> i32> =
-        Some(pair_sum_9 as unsafe fn(ParameterObject<(i32, i32)>) -> i32);
+    let mut pf: Option<unsafe fn(ParameterObject<CxxPair<i32, i32>>) -> i32> =
+        Some(pair_sum_9 as unsafe fn(ParameterObject<CxxPair<i32, i32>>) -> i32);
     {
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
-        temporary!(__tmp_1: (i32, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (({
                 temporary!(__tmp_1, {
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_1)).0,
+                        &raw mut (*(&raw mut __tmp_1)).first,
                         (temporary!(__tmp_2 = 1)).bind_rvalue(),
                     );
                     <i32 as ConstructibleFrom<_, _>>::construct_from(
-                        &raw mut (*(&raw mut __tmp_1)).1,
+                        &raw mut (*(&raw mut __tmp_1)).second,
                         (temporary!(__tmp_3 = 2)).bind_rvalue(),
                     )
                 });

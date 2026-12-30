@@ -82,7 +82,7 @@ unsafe fn main_0() -> i32 {
             .bind_lvalue_const(),
         )
     };
-    object!(m, (Map<i32, (i32, f64)>), |m| (m).write(Map::new()));
+    object!(m, (Map<i32, CxxPair<i32, f64>>), |m| (m).write(Map::new()));
     (*(((*(&mut m).bind_lvalue().as_ptr())
         .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || 0_f64))
     .as_ptr() as *mut f64)) = 1_f64;
@@ -92,11 +92,14 @@ unsafe fn main_0() -> i32 {
     (*(((*(&mut m).bind_lvalue().as_ptr())
         .subscript_move((&mut (3)).bind_rvalue().as_ptr(), || 0_f64))
     .as_ptr() as *mut f64)) = 3_f64;
-    object!(m_begin, (BidirectionalIterator<(i32, f64)>), |m_begin| {
-        (m_begin).write((*(&mut m).bind_lvalue().as_ptr()).begin())
+    object!(
+        m_begin,
+        (BidirectionalIterator<CxxPair<i32, f64>>),
+        |m_begin| (m_begin).write((*(&mut m).bind_lvalue().as_ptr()).begin())
+    );
+    object!(m_end, (BidirectionalIterator<CxxPair<i32, f64>>), |m_end| {
+        (m_end).write((*(&mut m).bind_lvalue().as_ptr()).end())
     });
-    object!(m_end, (BidirectionalIterator<(i32, f64)>), |m_end| (m_end)
-        .write((*(&mut m).bind_lvalue().as_ptr()).end()));
     let mut m_result_true: bool = NotEqualComparable::is_not_equal(
         (&mut m_begin).bind_lvalue_const(),
         (&mut m_end).bind_lvalue_const(),

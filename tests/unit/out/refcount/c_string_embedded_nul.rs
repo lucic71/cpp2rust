@@ -75,7 +75,7 @@ fn main_0() -> i32 {
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__v| {
-                    (__tmp_0).with_c_str(|__lookup| {
+                    ((__tmp_0).clone()).with_c_str(|__lookup| {
                         __v.iter()
                             .take(__v.len().saturating_sub(1))
                             .rposition(|&x| __lookup.contains(&x))
@@ -87,7 +87,7 @@ fn main_0() -> i32 {
     let mut lit: Ptr<i8> =
         decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"xy\0zw").bind_lvalue_const());
     object!(t, (Vec<i8>), |t| {
-        let mut __bytes = (lit).to_c_bytes();
+        let mut __bytes = ((lit).clone()).to_c_bytes();
         __bytes.push(0);
         (t.clone()).write(__bytes)
     });

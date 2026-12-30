@@ -10,7 +10,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
     let full: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
     {
         let mut __tmp_0 = { (full.as_pointer()).to_any() };
-        (__tmp_0).memset((165) as u8, (128usize));
+        ((__tmp_0).clone()).memset((165) as u8, (128usize));
         ((__tmp_0).clone())
     };
     let actual: Value<libc::socklen_t> = Rc::new(RefCell::new((128usize as libc::socklen_t)));
@@ -20,7 +20,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
             let mut __tmp_2 = { (actual.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((fd)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_1), &(__tmp_2));
+                    Sockaddr::encode(&__ss, &((__tmp_1).clone()), &((__tmp_2).clone()));
                     0
                 }
                 Err(__e) => {
@@ -35,7 +35,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
     assert!(({ (((*actual.borrow()) as usize) < 128usize) }));
     if !(path).is_null() {
         let mut path_len: libc::socklen_t = (((2_usize as usize)
-            .wrapping_add((path).to_c_string_iterator().count()))
+            .wrapping_add(((path).clone()).to_c_string_iterator().count()))
             as libc::socklen_t);
         assert!(
             ({
@@ -52,8 +52,10 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
                 .bind_lvalue()
             ))
             .to_any())
-            .memcmp(&((path).to_any()), ((path).to_c_string_iterator().count()))
-                == 0)
+            .memcmp(
+                &((path).to_any()),
+                (((path).clone()).to_c_string_iterator().count())
+            ) == 0)
         );
     } else {
         assert!(
@@ -91,7 +93,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
                     Rc::new(RefCell::new((0..136).map(|_| 0_u8).collect::<Box<[u8]>>()));
                 {
                     let mut __tmp_3 = { (decay_copy(out.as_pointer().bind_lvalue())).to_any() };
-                    (__tmp_3).memset((165) as u8, (::std::mem::size_of::<[u8; 136]>()));
+                    ((__tmp_3).clone()).memset((165) as u8, (::std::mem::size_of::<[u8; 136]>()));
                     ((__tmp_3).clone())
                 };
                 let len: Value<libc::socklen_t> = Rc::new(RefCell::new(capacities[(i) as usize]));
@@ -106,7 +108,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
                             (fd),
                         ) {
                             Ok(__ss) => {
-                                Sockaddr::encode(&__ss, &(__tmp_4), &(__tmp_5));
+                                Sockaddr::encode(&__ss, &((__tmp_4).clone()), &((__tmp_5).clone()));
                                 0
                             }
                             Err(__e) => {
@@ -178,7 +180,7 @@ fn main_0() -> i32 {
     let addr: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
     {
         let mut __tmp_6 = { (addr.as_pointer()).to_any() };
-        (__tmp_6).memset((0) as u8, (128usize));
+        ((__tmp_6).clone()).memset((0) as u8, (128usize));
         ((__tmp_6).clone())
     };
     let len: Value<libc::socklen_t> = Rc::new(RefCell::new((128usize as libc::socklen_t)));
@@ -188,7 +190,7 @@ fn main_0() -> i32 {
             let mut __tmp_8 = { (len.as_pointer()) };
             match nix::sys::socket::getsockname::<nix::sys::socket::SockaddrStorage>((fd)) {
                 Ok(__ss) => {
-                    Sockaddr::encode(&__ss, &(__tmp_7), &(__tmp_8));
+                    Sockaddr::encode(&__ss, &((__tmp_7).clone()), &((__tmp_8).clone()));
                     0
                 }
                 Err(__e) => {
@@ -202,7 +204,7 @@ fn main_0() -> i32 {
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
     {
         let mut __tmp_9 = { (decay_copy(field_ptr!(un, sun_path).bind_lvalue())).to_any() };
-        (__tmp_9).memcpy(
+        ((__tmp_9).clone()).memcpy(
             &((decay_copy(
                 Ptr::<Box<[i8]>>::from_string_literal(b"socket-unix-name").bind_lvalue(),
             ))

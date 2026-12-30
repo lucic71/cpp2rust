@@ -129,9 +129,8 @@ fn main_0() -> i32 {
         ((CxxVector::element((field_ptr!(h.as_pointer(), vec_)).bind_lvalue(), (0_usize)).read())
             == 7)
     );
-    object!(m, (Map<i32, (Value<i32>, Value<CxxVector<i32>>)>), |m| (m
-        .clone())
-    .write(Map::new()));
+    object!(m, (Map<i32, CxxPair<i32, CxxVector<i32>>>), |m| (m.clone())
+        .write(Map::new()));
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::push_back_rvalue(

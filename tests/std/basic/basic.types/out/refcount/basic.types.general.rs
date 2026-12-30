@@ -28,7 +28,7 @@ pub fn test_0() {
         Rc::new(RefCell::new((0..8).map(|_| 0_u8).collect::<Box<[u8]>>()));
     {
         let mut __tmp_0 = { (decay_copy(bytes.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((pm.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
@@ -40,7 +40,7 @@ pub fn test_0() {
     ) as isize);
     {
         let mut __tmp_1 = { (pm.as_pointer()).to_any() };
-        (__tmp_1).memcpy(
+        ((__tmp_1).clone()).memcpy(
             &((decay_copy(bytes.as_pointer().bind_lvalue())).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
@@ -65,7 +65,7 @@ pub fn test_0() {
     let null_pm: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
     {
         let mut __tmp_2 = { (decay_copy(bytes.as_pointer().bind_lvalue())).to_any() };
-        (__tmp_2).memcpy(
+        ((__tmp_2).clone()).memcpy(
             &((null_pm.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
@@ -77,7 +77,7 @@ pub fn test_0() {
     ) as isize);
     {
         let mut __tmp_3 = { (null_pm.as_pointer()).to_any() };
-        (__tmp_3).memcpy(
+        ((__tmp_3).clone()).memcpy(
             &((decay_copy(bytes.as_pointer().bind_lvalue())).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
@@ -111,7 +111,7 @@ pub fn test_1() {
     ));
     {
         let mut __tmp_4 = { (destination.as_pointer()).to_any() };
-        (__tmp_4).memcpy(
+        ((__tmp_4).clone()).memcpy(
             &((source.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );
@@ -136,7 +136,7 @@ pub fn test_1() {
     let null_source: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
     {
         let mut __tmp_5 = { (destination.as_pointer()).to_any() };
-        (__tmp_5).memcpy(
+        ((__tmp_5).clone()).memcpy(
             &((null_source.as_pointer()).to_any()),
             (::std::mem::size_of::<DataMemberPointer>()),
         );

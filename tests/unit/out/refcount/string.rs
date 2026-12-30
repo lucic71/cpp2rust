@@ -65,11 +65,56 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__v| __v.len() - 1))
     );
-    assert!(({ (((*s1.borrow())[(0_usize) as usize] as i32) == (('h' as i8) as i32)) }));
-    assert!(({ (((*s1.borrow())[(1_usize) as usize] as i32) == (('e' as i8) as i32)) }));
-    assert!(({ (((*s1.borrow())[(2_usize) as usize] as i32) == (('l' as i8) as i32)) }));
-    assert!(({ (((*s1.borrow())[(3_usize) as usize] as i32) == (('l' as i8) as i32)) }));
-    assert!(({ (((*s1.borrow())[(4_usize) as usize] as i32) == (('o' as i8) as i32)) }));
+    assert!(
+        ((((s1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('h' as i8) as i32))
+    );
+    assert!(
+        ((((s1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('e' as i8) as i32))
+    );
+    assert!(
+        ((((s1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('l' as i8) as i32))
+    );
+    assert!(
+        ((((s1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('l' as i8) as i32))
+    );
+    assert!(
+        ((((s1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
     assert!(
         ((s1.as_pointer())
             .bind_lvalue_const()
@@ -121,11 +166,15 @@ fn main_0() -> i32 {
         {
             'for_body: {
                 assert!(
-                    ({
-                        (((elem!(p2, i).read()) as i32) == (('a' as i8) as i32))
-                            && (((*s2.borrow())[(i as usize) as usize] as i32)
-                                == (('a' as i8) as i32))
-                    })
+                    ((((elem!(p2, i).read()) as i32) == (('a' as i8) as i32))
+                        && ((((s2.as_pointer())
+                            .bind_lvalue()
+                            .as_pointer()
+                            .decay()
+                            .offset((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
+                            == (('a' as i8) as i32)))
                 );
             }
             i.prefix_inc();
@@ -148,10 +197,42 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__v| __v.len() - 1))
     );
-    (*s2.borrow_mut())[(0_usize) as usize] = ('b' as i8);
-    (*s2.borrow_mut())[(1_usize) as usize] = ('c' as i8);
-    assert!(({ (((*s2.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*s2.borrow())[(1_usize) as usize] as i32) == (('c' as i8) as i32)) }));
+    ((s2.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((0_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('b' as i8));
+    ((s2.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((1_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('c' as i8));
+    assert!(
+        ((((s2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((s2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('c' as i8) as i32))
+    );
     {
         let mut i: u32 = 2_u32;
         'loop_: while ((i as usize)
@@ -162,11 +243,15 @@ fn main_0() -> i32 {
         {
             'for_body: {
                 assert!(
-                    ({
-                        (((elem!(p2, i).read()) as i32) == (('a' as i8) as i32))
-                            && (((*s2.borrow())[(i as usize) as usize] as i32)
-                                == (('a' as i8) as i32))
-                    })
+                    ((((elem!(p2, i).read()) as i32) == (('a' as i8) as i32))
+                        && ((((s2.as_pointer())
+                            .bind_lvalue()
+                            .as_pointer()
+                            .decay()
+                            .offset((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
+                            == (('a' as i8) as i32)))
                 );
             }
             i.prefix_inc();
@@ -212,10 +297,14 @@ fn main_0() -> i32 {
         {
             'for_body: {
                 assert!(
-                    ({
-                        ({ ((elem!(p3, i).read()) as i32) } == {
-                            ((*s3.borrow())[(i as usize) as usize] as i32)
-                        })
+                    ({ ((elem!(p3, i).read()) as i32) } == {
+                        (((s3.as_pointer())
+                            .bind_lvalue()
+                            .as_pointer()
+                            .decay()
+                            .offset((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
                     })
                 );
             }
@@ -275,10 +364,14 @@ fn main_0() -> i32 {
         {
             'for_body: {
                 assert!(
-                    ({
-                        ({ ((elem!(p4, i).read()) as i32) } == {
-                            ((*s4.borrow())[(i as usize) as usize] as i32)
-                        })
+                    ({ ((elem!(p4, i).read()) as i32) } == {
+                        (((s4.as_pointer())
+                            .bind_lvalue()
+                            .as_pointer()
+                            .decay()
+                            .offset((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
                     })
                 );
             }
@@ -324,10 +417,14 @@ fn main_0() -> i32 {
         {
             'for_body: {
                 assert!(
-                    ({
-                        ({ ((elem!(p5, i).read()) as i32) } == {
-                            ((*s5.borrow())[(i as usize) as usize] as i32)
-                        })
+                    ({ ((elem!(p5, i).read()) as i32) } == {
+                        (((s5.as_pointer())
+                            .bind_lvalue()
+                            .as_pointer()
+                            .decay()
+                            .offset((i as usize))
+                            .bind_lvalue()
+                            .read()) as i32)
                     })
                 );
             }
@@ -357,9 +454,36 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 3_usize)
     );
-    assert!(({ (((*string.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
     assert!(
         ((string.as_pointer())
             .bind_lvalue_const()
@@ -387,9 +511,36 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 3_usize)
     );
-    assert!(({ (((*string.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
     assert!(
         ((string.as_pointer())
             .bind_lvalue_const()
@@ -417,17 +568,108 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 5_usize)
     );
-    assert!(({ (((*string.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(3_usize) as usize] as i32) == 0) }));
-    assert!(({ (((*string.borrow())[(4_usize) as usize] as i32) == 0) }));
-    (*string.borrow_mut())[(3_usize) as usize] = ('a' as i8);
-    (*string.borrow_mut())[(4_usize) as usize] = ('b' as i8);
-    assert!(({ (((*string.borrow())[(3_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(4_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    (*string.borrow_mut())[(3_usize) as usize] = 0_i8;
-    (*string.borrow_mut())[(4_usize) as usize] = 0_i8;
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
+    ((string.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((3_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('a' as i8));
+    ((string.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((4_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('b' as i8));
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    ((string.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((3_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(0_i8);
+    ((string.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((4_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(0_i8);
     {
         let __n: usize = (4_usize);
         (string.as_pointer())
@@ -446,10 +688,46 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 4_usize)
     );
-    assert!(({ (((*string.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
-    assert!(({ (((*string.borrow())[(3_usize) as usize] as i32) == 0) }));
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
+    assert!(
+        ((((string.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
     object!(result, (Vec<i8>), |result| {
         let mut r = (string.as_pointer())
             .bind_lvalue_const()
@@ -468,14 +746,86 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 8_usize)
     );
-    assert!(({ (((*result.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(3_usize) as usize] as i32) == 0) }));
-    assert!(({ (((*result.borrow())[(4_usize) as usize] as i32) == ((' ' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(5_usize) as usize] as i32) == (('f' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(6_usize) as usize] as i32) == (('o' as i8) as i32)) }));
-    assert!(({ (((*result.borrow())[(7_usize) as usize] as i32) == (('o' as i8) as i32)) }));
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((5_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((6_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
+    assert!(
+        ((((result.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((7_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
     object!(substr_0, (Vec<i8>), |substr_0| (substr_0.clone()).write(
         (result.as_pointer())
             .bind_lvalue_const()
@@ -495,9 +845,36 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 3_usize)
     );
-    assert!(({ (((*substr_0.borrow())[(0_usize) as usize] as i32) == (('f' as i8) as i32)) }));
-    assert!(({ (((*substr_0.borrow())[(1_usize) as usize] as i32) == (('o' as i8) as i32)) }));
-    assert!(({ (((*substr_0.borrow())[(2_usize) as usize] as i32) == (('o' as i8) as i32)) }));
+    assert!(
+        ((((substr_0.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as i8) as i32))
+    );
+    assert!(
+        ((((substr_0.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
+    assert!(
+        ((((substr_0.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
     object!(substr_1, (Vec<i8>), |substr_1| (substr_1.clone()).write(
         (result.as_pointer())
             .bind_lvalue_const()
@@ -517,11 +894,56 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 5_usize)
     );
-    assert!(({ (((*substr_1.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*substr_1.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*substr_1.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
-    assert!(({ (((*substr_1.borrow())[(3_usize) as usize] as i32) == 0) }));
-    assert!(({ (((*substr_1.borrow())[(4_usize) as usize] as i32) == ((' ' as i8) as i32)) }));
+    assert!(
+        ((((substr_1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((substr_1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((substr_1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
+    assert!(
+        ((((substr_1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
+    assert!(
+        ((((substr_1.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as i8) as i32))
+    );
     object!(substr_2, (Vec<i8>), |substr_2| (substr_2.clone()).write(
         (result.as_pointer())
             .bind_lvalue_const()
@@ -541,14 +963,86 @@ fn main_0() -> i32 {
             .with(|__v| __v.len() - 1)
             == 8_usize)
     );
-    assert!(({ (((*substr_2.borrow())[(0_usize) as usize] as i32) == (('b' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(1_usize) as usize] as i32) == (('a' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(2_usize) as usize] as i32) == (('r' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(3_usize) as usize] as i32) == 0) }));
-    assert!(({ (((*substr_2.borrow())[(4_usize) as usize] as i32) == ((' ' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(5_usize) as usize] as i32) == (('f' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(6_usize) as usize] as i32) == (('o' as i8) as i32)) }));
-    assert!(({ (((*substr_2.borrow())[(7_usize) as usize] as i32) == (('o' as i8) as i32)) }));
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('b' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('a' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((2_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('r' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((3_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == 0)
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((4_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == ((' ' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((5_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('f' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((6_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
+    assert!(
+        ((((substr_2.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((7_usize))
+            .bind_lvalue()
+            .read()) as i32)
+            == (('o' as i8) as i32))
+    );
     let mut pos: usize = (result.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
@@ -684,8 +1178,14 @@ fn main_0() -> i32 {
         __bytes.push(0);
         (string_to_cast.clone()).write(__bytes)
     });
-    let mut output_data: Ptr<u8> =
-        (&(*string_to_cast.borrow_mut())[(0_usize) as usize]).reinterpret_cast::<u8>();
+    let mut output_data: Ptr<u8> = (((string_to_cast.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((0_usize))
+        .bind_lvalue())
+    .as_pointer())
+    .reinterpret_cast::<u8>();
     assert!((((output_data.read()) as i32) == (('c' as i8) as i32)));
     assert!((((elem!(output_data, 1).read()) as i32) == (('a' as i8) as i32)));
     assert!((((elem!(output_data, 2).read()) as i32) == (('s' as i8) as i32)));
@@ -995,7 +1495,13 @@ fn main_0() -> i32 {
     let mut self_ptr: Ptr<Vec<i8>> = (self_.as_pointer());
     {
         let __count: usize = (2_usize);
-        let __c: i8 = ({ (*self_.borrow())[(0_usize) as usize] });
+        let __c: i8 = ((self_.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read());
         let __this = (self_.as_pointer()).bind_lvalue().as_pointer();
         __this.with_mut(|__v| {
             __v.pop();
@@ -1006,7 +1512,13 @@ fn main_0() -> i32 {
     };
     {
         let __count: usize = (1_usize);
-        let __c: i8 = ({ (*self_ptr.upgrade().deref())[(1_usize) as usize] });
+        let __c: i8 = (((self_ptr).clone())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read());
         let __this = ((self_ptr).clone()).bind_lvalue().as_pointer();
         __this.with_mut(|__v| {
             __v.pop();
@@ -1092,7 +1604,13 @@ fn main_0() -> i32 {
         let __c: i8 = ('y' as i8);
         let __this = (({
             let __count: usize = (1_usize);
-            let __c: i8 = ({ (*local.borrow())[(0_usize) as usize] });
+            let __c: i8 = ((local.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .decay()
+                .offset((0_usize))
+                .bind_lvalue()
+                .read());
             let __this = (local.as_pointer()).bind_lvalue().as_pointer();
             __this.with_mut(|__v| {
                 __v.pop();
@@ -1148,7 +1666,13 @@ fn main_0() -> i32 {
             })
     };
     {
-        let __c: i8 = ({ (*pushed.borrow())[(0_usize) as usize] });
+        let __c: i8 = ((pushed.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read());
         (pushed.as_pointer())
             .bind_lvalue()
             .as_pointer()
@@ -1171,7 +1695,13 @@ fn main_0() -> i32 {
             })
     };
     {
-        let __c: i8 = ({ (*pushed_ptr.upgrade().deref())[(1_usize) as usize] });
+        let __c: i8 = (((pushed_ptr).clone())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((1_usize))
+            .bind_lvalue()
+            .read());
         ((pushed_ptr).clone())
             .bind_lvalue()
             .as_pointer()

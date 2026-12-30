@@ -17,7 +17,7 @@ fn main_0() -> i32 {
     {
         let mut __tmp_0 =
             { (decay_copy(buf.as_pointer().bind_lvalue()).offset((2) as isize)).to_any() };
-        (__tmp_0).memcpy(
+        ((__tmp_0).clone()).memcpy(
             &((decay_copy(buf.as_pointer().bind_lvalue())).to_any()),
             (4_usize),
         );
