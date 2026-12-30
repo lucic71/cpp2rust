@@ -1,7 +1,4 @@
 // ADDITIONAL_COMPILE_FLAGS: -std=c++23
-// no-compile: refcount
-// panic: unsafe
-// This needs reference collapsing in libcc2rs
 #include <cassert>
 #include <memory>
 #include <string>

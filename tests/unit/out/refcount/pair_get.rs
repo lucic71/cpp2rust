@@ -30,15 +30,17 @@ fn main_0() -> i32 {
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((p.clone()), second), 2)
     });
     assert!(
-        ((TupleElement::<0>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
-            .bind_lvalue()
-            .read())
+        ((ForwardLvalue::forward_lvalue(
+            TupleElement::<0>::element(&(p.as_pointer()).bind_lvalue().as_pointer()).bind_lvalue()
+        )
+        .read())
             == 1.5_f64)
     );
     assert!(
-        ((TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer())
-            .bind_lvalue()
-            .read())
+        ((ForwardLvalue::forward_lvalue(
+            TupleElement::<1>::element(&(p.as_pointer()).bind_lvalue().as_pointer()).bind_lvalue()
+        )
+        .read())
             == 2)
     );
     assert!(

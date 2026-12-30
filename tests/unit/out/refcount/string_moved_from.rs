@@ -112,7 +112,7 @@ fn main_0() -> i32 {
             (empty.as_pointer())
                 .bind_rvalue()
                 .as_pointer()
-                .with_mut(|__v| std::mem::replace(__v, vec![0]))
+                .with_mut(|__v| std::mem::replace(__v, vec![0])),
         ));
     ({
         print_moved_from_0(
@@ -134,7 +134,7 @@ fn main_0() -> i32 {
         (word.as_pointer())
             .bind_rvalue()
             .as_pointer()
-            .with_mut(|__v| std::mem::replace(__v, vec![0]))
+            .with_mut(|__v| std::mem::replace(__v, vec![0])),
     ));
     ({
         print_moved_from_0(

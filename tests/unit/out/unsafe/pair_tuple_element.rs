@@ -18,14 +18,18 @@ unsafe fn main_0() -> i32 {
         <f64 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).first, 1.5_f64);
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).second, 2)
     });
-    let mut first: f64 = (TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr())
-        .bind_lvalue()
-        .read());
-    let mut second: i32 = (TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
-        .bind_lvalue()
-        .read());
-    let mut ref_: LvalueRef<i32> =
-        (TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue()).bind_lvalue();
+    let mut first: f64 = (ForwardLvalue::forward_lvalue(
+        TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue(),
+    )
+    .read());
+    let mut second: i32 = (ForwardLvalue::forward_lvalue(
+        TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue(),
+    )
+    .read());
+    let mut ref_: LvalueRef<i32> = (ForwardLvalue::forward_lvalue(
+        TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue(),
+    ))
+    .bind_lvalue();
     (*ref_) = 7;
     assert!(((first) == (1.5_f64)));
     assert!(((second) == (2)));

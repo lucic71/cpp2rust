@@ -7,9 +7,10 @@ use std::marker::PhantomData;
 use crate::rc::Ptr;
 use crate::reinterpret::ByteRepr;
 use crate::{
-    AddLvalueReference, AddRvalueReference, Constructor, ConstructorUnsafe, CopyAssignable,
-    CopyAssignableUnsafe, Destructible, DestructibleUnsafe, MoveAssignable, MoveAssignableUnsafe,
-    RemoveCvref, Swappable, SwappableUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
+    AddLvalueReference, AddLvalueReferenceUnsafe, AddRvalueReference, Constructor,
+    ConstructorUnsafe, CopyAssignable, CopyAssignableUnsafe, Destructible, DestructibleUnsafe,
+    ForwardLvalue, ForwardLvalueUnsafe, MoveAssignable, MoveAssignableUnsafe, RemoveCvref,
+    Swappable, SwappableUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
 };
 
 pub struct Const<T>(PhantomData<T>);
@@ -1103,6 +1104,37 @@ impl<T: Cv> AddLvalueReference for RvalueRef<T> {
     type Type = LvalueRef<T>;
 }
 
+// [forward], [dcl.ref]/6: an lvalue of a reference type is the object that
+// the reference refers to.
+macro_rules! forward_lvalue_reference {
+    ($($name:ident),*) => {$(
+        impl<T: Cv + 'static> ForwardLvalue for $name<T>
+        where
+            T::Object: ByteRepr,
+        {
+            #[inline]
+            fn forward_lvalue(v: LvalueRef<Self>) -> LvalueRef<T> {
+                LvalueRef::bind(v.as_pointer().with(|reference| reference.as_pointer()))
+            }
+        }
+    )*};
+}
+
+forward_lvalue_reference!(LvalueRef, RvalueRef);
+
+macro_rules! forward_lvalue_reference_unsafe {
+    ($($name:ident),*) => {$(
+        impl<T> ForwardLvalueUnsafe for $name<T> {
+            #[inline]
+            unsafe fn forward_lvalue(v: LvalueRefUnsafe<Self>) -> LvalueRefUnsafe<T> {
+                unsafe { LvalueRefUnsafe::bind((*v.as_ptr()).as_ptr()) }
+            }
+        }
+    )*};
+}
+
+forward_lvalue_reference_unsafe!(LvalueRefUnsafe, RvalueRefUnsafe);
+
 impl<T: Cv> AddRvalueReference for LvalueRef<T> {
     type Type = LvalueRef<T>;
 }
@@ -1111,11 +1143,11 @@ impl<T: Cv> AddRvalueReference for RvalueRef<T> {
     type Type = RvalueRef<T>;
 }
 
-impl<T> AddLvalueReference for LvalueRefUnsafe<T> {
+impl<T> AddLvalueReferenceUnsafe for LvalueRefUnsafe<T> {
     type Type = LvalueRefUnsafe<T>;
 }
 
-impl<T> AddLvalueReference for RvalueRefUnsafe<T> {
+impl<T> AddLvalueReferenceUnsafe for RvalueRefUnsafe<T> {
     type Type = LvalueRefUnsafe<T>;
 }
 
@@ -1225,9 +1257,9 @@ mod tests {
     #[test]
     fn unsafe_reference_collapsing() {
         let x = 1;
-        let _: <LvalueRefUnsafe<i32> as AddLvalueReference>::Type =
+        let _: <LvalueRefUnsafe<i32> as AddLvalueReferenceUnsafe>::Type =
             LvalueRefUnsafe::<i32>::bind(&raw const x);
-        let _: <RvalueRefUnsafe<i32> as AddLvalueReference>::Type =
+        let _: <RvalueRefUnsafe<i32> as AddLvalueReferenceUnsafe>::Type =
             LvalueRefUnsafe::<i32>::bind(&raw const x);
         let _: <LvalueRefUnsafe<i32> as AddRvalueReference>::Type =
             LvalueRefUnsafe::<i32>::bind(&raw const x);

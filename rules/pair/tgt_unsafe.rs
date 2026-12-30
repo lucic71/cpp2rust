@@ -82,16 +82,24 @@ unsafe fn f14<T1: MoveAssignable, T2: MoveAssignable>(
     MoveAssignable::move_assign(a0, a1)
 }
 
-unsafe fn f17<const T1: usize, T2, T3>(
+unsafe fn f17<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: LvalueRef<CxxPair<T2, T3>>,
-) -> LvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
+) -> <<CxxPair<T2, T3> as TupleElement<T1>>::Type as AddLvalueReference>::Type
 where
     CxxPair<T2, T3>: TupleElement<T1>,
 {
-    TupleElement::<T1>::element(a0.as_ptr()).bind_lvalue()
+    ForwardLvalue::forward_lvalue(TupleElement::<T1>::element(a0.as_ptr()).bind_lvalue())
 }
 
-unsafe fn f19<const T1: usize, T2, T3>(
+unsafe fn f19<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: LvalueRef<Const<CxxPair<T2, T3>>>,
 ) -> LvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where
@@ -100,7 +108,11 @@ where
     TupleElement::<T1>::element(a0.as_const_ptr().cast_mut()).bind_lvalue_const()
 }
 
-unsafe fn f21<const T1: usize, T2, T3>(
+unsafe fn f21<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: RvalueRef<CxxPair<T2, T3>>,
 ) -> RvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
 where
@@ -157,7 +169,11 @@ unsafe fn f26<
     AssignableFrom::assign_from(a0, a1)
 }
 
-unsafe fn f27<const T1: usize, T2, T3>(
+unsafe fn f27<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: RvalueRef<Const<CxxPair<T2, T3>>>,
 ) -> RvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where

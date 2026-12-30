@@ -39,15 +39,17 @@ unsafe fn main_0() -> i32 {
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).second, 2)
     });
     assert!(
-        ((TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr())
-            .bind_lvalue()
-            .read())
+        ((ForwardLvalue::forward_lvalue(
+            TupleElement::<0>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue()
+        )
+        .read())
             == (1.5_f64))
     );
     assert!(
-        ((TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr())
-            .bind_lvalue()
-            .read())
+        ((ForwardLvalue::forward_lvalue(
+            TupleElement::<1>::element((&mut p).bind_lvalue().as_ptr()).bind_lvalue()
+        )
+        .read())
             == (2))
     );
     assert!(((first_of_1(<LvalueRef<Const<CxxPair<f64, i32>>>>::bind(&p),)) == (1.5_f64)));

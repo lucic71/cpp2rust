@@ -4,6 +4,7 @@
 #pragma once
 
 #include <type_traits>
+#include <utility>
 
 #include "class.conv.cpp"
 
@@ -38,6 +39,20 @@ auto from_class(Arg &&arg) -> typename std::enable_if<
 namespace Decay {
 template <class Self> using Type = typename std::decay<Self>::type;
 } // namespace Decay
+
+// [meta.trans.ref]
+namespace AddLvalueReference {
+template <class Self>
+using Type = typename std::add_lvalue_reference<Self>::type;
+} // namespace AddLvalueReference
+
+// [forward]
+namespace ForwardLvalue {
+template <class Self>
+typename std::add_lvalue_reference<Self>::type forward_lvalue(Self &v) {
+  return std::forward<Self &>(v);
+}
+} // namespace ForwardLvalue
 
 } // namespace cpp2rust_requirements
 

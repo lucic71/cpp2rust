@@ -414,11 +414,15 @@ pub unsafe fn test_8() {
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(to_x)).second, 0)
     });
-    (*((TupleElement::<0>::element((&mut to_x).bind_lvalue().as_ptr()).bind_lvalue()).as_ptr()
-        as *mut i32)) = 7;
+    (*((ForwardLvalue::forward_lvalue(
+        TupleElement::<0>::element((&mut to_x).bind_lvalue().as_ptr()).bind_lvalue(),
+    ))
+    .as_ptr() as *mut i32)) = 7;
     assert!(((x) == (7)));
-    (*((TupleElement::<1>::element((&mut to_x).bind_lvalue().as_ptr()).bind_lvalue()).as_ptr()
-        as *mut i32)) = 3;
+    (*((ForwardLvalue::forward_lvalue(
+        TupleElement::<1>::element((&mut to_x).bind_lvalue().as_ptr()).bind_lvalue(),
+    ))
+    .as_ptr() as *mut i32)) = 3;
     assert!(((to_x.second) == (3)));
 }
 pub unsafe fn test_9() {

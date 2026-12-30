@@ -78,17 +78,25 @@ fn f14<T1: MoveAssignable, T2: MoveAssignable>(
     MoveAssignable::move_assign(a0, a1)
 }
 
-fn f17<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
+fn f17<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: LvalueRef<CxxPair<T2, T3>>,
-) -> LvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
+) -> <<CxxPair<T2, T3> as TupleElement<T1>>::Type as AddLvalueReference>::Type
 where
     CxxPair<T2, T3>: TupleElement<T1>,
     <CxxPair<T2, T3> as TupleElement<T1>>::Type: ByteRepr,
 {
-    TupleElement::<T1>::element(&a0.as_pointer()).bind_lvalue()
+    ForwardLvalue::forward_lvalue(TupleElement::<T1>::element(&a0.as_pointer()).bind_lvalue())
 }
 
-fn f19<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
+fn f19<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: LvalueRef<Const<CxxPair<T2, T3>>>,
 ) -> LvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where
@@ -98,7 +106,11 @@ where
     TupleElement::<T1>::element(&a0.as_pointer()).bind_lvalue_const()
 }
 
-fn f21<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
+fn f21<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: RvalueRef<CxxPair<T2, T3>>,
 ) -> RvalueRef<<CxxPair<T2, T3> as TupleElement<T1>>::Type>
 where
@@ -156,7 +168,11 @@ fn f26<
     AssignableFrom::assign_from(a0, a1)
 }
 
-fn f27<const T1: usize, T2: ByteRepr, T3: ByteRepr>(
+fn f27<
+    const T1: usize,
+    T2: AddLvalueReference + ForwardLvalue,
+    T3: AddLvalueReference + ForwardLvalue,
+>(
     a0: RvalueRef<Const<CxxPair<T2, T3>>>,
 ) -> RvalueRef<Const<<CxxPair<T2, T3> as TupleElement<T1>>::Type>>
 where

@@ -4,8 +4,8 @@
 #![forbid(unsafe_code)]
 
 use crate::{
-    AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, LvalueRef, Ptr,
-    ReferenceBinding, RvalueRef,
+    AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, ForwardLvalue,
+    LvalueRef, Ptr, ReferenceBinding, RvalueRef,
 };
 
 #[repr(C)]
@@ -20,12 +20,12 @@ pub struct CxxPair<T1, T2> {
 
 // std::get<N>: a pointer to member N of the pair that `this` points to.
 pub trait TupleElement<const N: usize>: Sized {
-    type Type;
+    type Type: ForwardLvalue;
 
     fn element(this: &Ptr<Self>) -> Ptr<Self::Type>;
 }
 
-impl<T1: ByteRepr, T2: ByteRepr> TupleElement<0> for CxxPair<T1, T2> {
+impl<T1: ForwardLvalue, T2: ByteRepr> TupleElement<0> for CxxPair<T1, T2> {
     type Type = T1;
 
     fn element(this: &Ptr<Self>) -> Ptr<T1> {
@@ -33,7 +33,7 @@ impl<T1: ByteRepr, T2: ByteRepr> TupleElement<0> for CxxPair<T1, T2> {
     }
 }
 
-impl<T1: ByteRepr, T2: ByteRepr> TupleElement<1> for CxxPair<T1, T2> {
+impl<T1: ByteRepr, T2: ForwardLvalue> TupleElement<1> for CxxPair<T1, T2> {
     type Type = T2;
 
     fn element(this: &Ptr<Self>) -> Ptr<T2> {

@@ -3,8 +3,8 @@
 
 use crate::{
     ArgRepr, AssignableFromUnsafe, ByteRepr, Const, ConstReferenceBinding, ConstructorUnsafe,
-    FnPtrArg, LvalueRefUnsafe, ReferenceBinding, RvalueRefUnsafe, pair_requirements,
-    record_from_repr,
+    FnPtrArg, ForwardLvalueUnsafe, LvalueRefUnsafe, ReferenceBinding, RvalueRefUnsafe,
+    pair_requirements, record_from_repr,
 };
 
 #[repr(C)]
@@ -15,14 +15,14 @@ pub struct CxxPairUnsafe<T1, T2> {
 
 // std::get<N>: a pointer to member N of the pair that `this` points to.
 pub trait TupleElementUnsafe<const N: usize>: Sized {
-    type Type;
+    type Type: ForwardLvalueUnsafe;
 
     /// # Safety
     /// `this` points to a pair.
     unsafe fn element(this: *mut Self) -> *mut Self::Type;
 }
 
-impl<T1, T2> TupleElementUnsafe<0> for CxxPairUnsafe<T1, T2> {
+impl<T1: ForwardLvalueUnsafe, T2> TupleElementUnsafe<0> for CxxPairUnsafe<T1, T2> {
     type Type = T1;
 
     unsafe fn element(this: *mut Self) -> *mut T1 {
@@ -30,7 +30,7 @@ impl<T1, T2> TupleElementUnsafe<0> for CxxPairUnsafe<T1, T2> {
     }
 }
 
-impl<T1, T2> TupleElementUnsafe<1> for CxxPairUnsafe<T1, T2> {
+impl<T1, T2: ForwardLvalueUnsafe> TupleElementUnsafe<1> for CxxPairUnsafe<T1, T2> {
     type Type = T2;
 
     unsafe fn element(this: *mut Self) -> *mut T2 {

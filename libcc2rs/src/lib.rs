@@ -113,6 +113,7 @@ pub use libcc2rs_macros::{
 // uses them, so that it reads like that of the refcount model.
 #[allow(clippy::unsafe_removed_from_name)]
 pub mod unsafe_model {
+    pub use crate::AddLvalueReferenceUnsafe as AddLvalueReference;
     pub use crate::AdditionAssignmentUnsafe as AdditionAssignment;
     pub use crate::AdditionUnsafe as Addition;
     pub use crate::AddressOfUnsafe as AddressOf;
@@ -175,6 +176,7 @@ pub mod unsafe_model {
     pub use crate::DivisionUnsafe as Division;
     pub use crate::EqualityComparableUnsafe as EqualityComparable;
     pub use crate::EqualityComparableWithUnsafe as EqualityComparableWith;
+    pub use crate::ForwardLvalueUnsafe as ForwardLvalue;
     pub use crate::GreaterEqualComparableUnsafe as GreaterEqualComparable;
     pub use crate::GreaterThanComparableUnsafe as GreaterThanComparable;
     pub use crate::IndirectionUnsafe as Indirection;

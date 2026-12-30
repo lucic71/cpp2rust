@@ -219,6 +219,59 @@ pub trait AddLvalueReference {
     type Type;
 }
 
+pub trait AddLvalueReferenceUnsafe {
+    type Type;
+}
+
+// [forward]: `std::forward<Self &>(v)`.
+pub trait ForwardLvalue: AddLvalueReference + ByteRepr + Sized {
+    fn forward_lvalue(v: LvalueRef<Self>) -> Self::Type;
+}
+
+pub trait ForwardLvalueUnsafe: AddLvalueReferenceUnsafe + Sized {
+    /// # Safety
+    /// `v` refers to a live object.
+    unsafe fn forward_lvalue(v: LvalueRefUnsafe<Self>) -> Self::Type;
+}
+
+macro_rules! impl_forward_lvalue {
+    ($([$($param:tt)*] $ty:ty),* $(,)?) => {$(
+        impl<$($param)*> AddLvalueReference for $ty {
+            type Type = LvalueRef<$ty>;
+        }
+
+        impl<$($param)*> ForwardLvalue for $ty {
+            fn forward_lvalue(v: LvalueRef<$ty>) -> LvalueRef<$ty> {
+                v
+            }
+        }
+    )*};
+}
+
+macro_rules! impl_forward_lvalue_unsafe {
+    ($([$($param:tt)*] $ty:ty),* $(,)?) => {$(
+        impl<$($param)*> AddLvalueReferenceUnsafe for $ty {
+            type Type = LvalueRefUnsafe<$ty>;
+        }
+
+        impl<$($param)*> ForwardLvalueUnsafe for $ty {
+            unsafe fn forward_lvalue(v: LvalueRefUnsafe<$ty>) -> LvalueRefUnsafe<$ty> {
+                v
+            }
+        }
+    )*};
+}
+
+impl_forward_lvalue!(
+    [] bool, [] i8, [] i16, [] i32, [] i64, [] isize, [] u8, [] u16, [] u32, [] u64, [] usize,
+    [] f32, [] f64, [T: ByteRepr] Ptr<T>,
+);
+
+impl_forward_lvalue_unsafe!(
+    [] bool, [] i8, [] i16, [] i32, [] i64, [] isize, [] u8, [] u16, [] u32, [] u64, [] usize,
+    [] f32, [] f64, [T] *const T, [T] *mut T,
+);
+
 pub trait AddRvalueReference {
     type Type;
 }

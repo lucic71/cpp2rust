@@ -45,6 +45,15 @@ impl<T: DestructibleUnsafe> ConstructibleFromUnsafe<T, ()> for T {
 }
 
 // [dcl.init.ref]: a reference to const binds to an object that is not const.
+impl<T: ByteRepr> ConstructibleFrom<LvalueRef<T>, ()> for LvalueRef<Const<T>>
+where
+    LvalueRef<Const<T>>: Destructible + ByteRepr,
+{
+    fn construct_from(p: Ptr<Self>, reference: LvalueRef<T>) {
+        p.write(reference.into())
+    }
+}
+
 impl<T> ConstructibleFromUnsafe<LvalueRefUnsafe<T>, ()> for LvalueRefUnsafe<Const<T>> {
     unsafe fn construct_from(p: *mut Self, reference: LvalueRefUnsafe<T>) {
         unsafe { p.write(LvalueRefUnsafe::bind(reference.as_ptr())) }
