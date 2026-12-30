@@ -110,7 +110,7 @@ fn main_0() -> i32 {
     })
     .write(7);
     assert!(((({ ((*h.borrow()).vec_).element((0_usize)) }).read()) == 7));
-    let m: Value<Map<i32, (Value<i32>, Value<CxxVector<i32>>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<i32, CxxPair<i32, CxxVector<i32>>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     CxxVector::push_back(
         (match ((Rc::new(RefCell::new(1))).as_pointer(),) {

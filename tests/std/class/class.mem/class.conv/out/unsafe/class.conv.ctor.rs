@@ -59,19 +59,29 @@ pub unsafe fn test_1() {
         p1_implicit_conversion_by_constructor_Meters::constructor_1(5)
     );
     assert!(((m.value) == (5)));
-    let mut source: (i32, i32) = ((3), (4));
+    let mut source: CxxPair<i32, i32> = CxxPair {
+        first: (3),
+        second: (4),
+    };
     object!(
         copied,
-        ((p1_implicit_conversion_by_constructor_Meters, i64)),
+        (CxxPair<p1_implicit_conversion_by_constructor_Meters, i64>),
         |copied| Constructor::construct((copied), ((&mut source).bind_lvalue(),))
     );
-    assert!(((((copied).0.value) == (3)) && (((copied).1) == (4_i64))));
+    assert!((((copied.first.value) == (3)) && ((copied.second) == (4_i64))));
     object!(
         moved,
-        ((p1_implicit_conversion_by_constructor_Meters, i64)),
-        |moved| Constructor::construct((moved), ((&mut (((6), (7)))).bind_rvalue(),))
+        (CxxPair<p1_implicit_conversion_by_constructor_Meters, i64>),
+        |moved| Constructor::construct(
+            (moved),
+            ((&mut (CxxPair {
+                first: (6),
+                second: (7),
+            }))
+                .bind_rvalue(),)
+        )
     );
-    assert!(((((moved).0.value) == (6)) && (((moved).1) == (7_i64))));
+    assert!((((moved.first.value) == (6)) && ((moved.second) == (7_i64))));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -93,10 +103,17 @@ pub unsafe fn test_2() {
     assert!(((cast.degrees) == (4)));
     object!(
         converted,
-        ((p2_explicit_constructor_Celsius, i32)),
-        |converted| Constructor::construct((converted), ((&mut (((5), (6)))).bind_rvalue(),))
+        (CxxPair<p2_explicit_constructor_Celsius, i32>),
+        |converted| Constructor::construct(
+            (converted),
+            ((&mut (CxxPair {
+                first: (5),
+                second: (6),
+            }))
+                .bind_rvalue(),)
+        )
     );
-    assert!(((((converted).0.degrees) == (5)) && (((converted).1) == (6))));
+    assert!((((converted.first.degrees) == (5)) && ((converted.second) == (6))));
 }
 #[repr(C)]
 #[derive(TypeTraits)]

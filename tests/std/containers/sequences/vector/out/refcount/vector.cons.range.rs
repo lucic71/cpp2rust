@@ -27,9 +27,9 @@ impl Foo {
         field!(this, v).write(v);
         (*constructions_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn constructor_2(this: Ptr<Self>, kv: LvalueRef<Const<(Value<i32>, Value<i32>)>>) {
+    pub fn constructor_2(this: Ptr<Self>, kv: LvalueRef<Const<CxxPair<i32, i32>>>) {
         let kv = kv.const_cast();
-        field!(this, v).write((*(*kv.upgrade().deref()).1.borrow()));
+        field!(this, v).write(kv.with(|__s| __s.second));
         (*constructions_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
     pub fn constructor_3(this: Ptr<Self>, other: LvalueRef<Const<Foo>>) {
@@ -62,7 +62,7 @@ pub fn test_2() {
     assert!((moves_1.with(|rc| *rc.borrow()) == 0));
 }
 pub fn test_3() {
-    let src: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let src: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_src = DestroyGuard::new(&src);
     {
         let mut k: i32 = 1;
@@ -314,8 +314,8 @@ impl Constructor<(LvalueRef<i32>,)> for Foo {
         Foo::constructor_1(__return.clone(), (args.read()));
     }
 }
-impl Constructor<(LvalueRef<(Value<i32>, Value<i32>)>,)> for Foo {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<(Value<i32>, Value<i32>)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Foo {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Foo::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));

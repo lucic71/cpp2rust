@@ -4620,6 +4620,12 @@ bool Converter::VisitMemberExpr(clang::MemberExpr *expr) {
     str = std::move(buf).str();
   }
 
+  // A reference member of a library class is a reference marker.
+  if (clang::isa<clang::FieldDecl>(member) && !IsUserDefinedDecl(member) &&
+      IsReferenceToObject(member->getType())) {
+    str = GetReferredObjectPointer(str, member->getType());
+  }
+
   if (auto *field = clang::dyn_cast<clang::FieldDecl>(member);
       field && field->isMutable()) {
     auto *base = expr->getBase();

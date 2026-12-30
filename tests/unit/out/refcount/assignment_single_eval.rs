@@ -2265,7 +2265,7 @@ pub fn test_stable_containers_58() {
             }),
         }
     }) as u32);
-    let m: Value<Map<i32, (Value<i32>, Value<u32>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<i32, CxxPair<i32, u32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     ({ (*m.borrow_mut()).subscript((k), || 0_u32) }).write(10_u32);
     let mut mapped_value: u32 = ({

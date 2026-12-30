@@ -88,7 +88,7 @@ unsafe fn main_0() -> i32 {
         as *mut CxxVector<i32>))
         .front()) = 7;
     assert!(((*(h.vec_).element((0_usize))) == (7)));
-    let mut m: Map<i32, (i32, CxxVector<i32>)> = Map::new();
+    let mut m: Map<i32, CxxPair<i32, CxxVector<i32>>> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     CxxVector::push_back(
         (&mut (*(m).subscript_move((&mut (1)), || ZeroInitialization::zero_init()))).bind_lvalue(),

@@ -410,7 +410,7 @@ unsafe fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    object!(v7, (CxxVector<(*const i32, i32)>), |v7| {
+    object!(v7, (CxxVector<CxxPair<*const i32, i32>>), |v7| {
         Constructor::construct((v7), ((200_usize),))
     });
     assert!((((v7).size()) == (200_usize)));
@@ -419,8 +419,8 @@ unsafe fn main_0() -> i32 {
         'loop_: while ((i) < (200_u32)) {
             'for_body: {
                 assert!(
-                    ((((*(v7).element((i as usize))).0).is_null())
-                        && (((*(v7).element((i as usize))).1) == (0)))
+                    ((((*(v7).element((i as usize))).first).is_null())
+                        && (((*(v7).element((i as usize))).second) == (0)))
                 );
             }
             i.prefix_inc();

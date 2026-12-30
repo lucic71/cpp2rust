@@ -359,7 +359,7 @@ fn main_0() -> i32 {
     );
     assert!((({ (*a.borrow()).v } == 2) && ({ (*b.borrow()).v } == 1)));
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    let m1: Value<Map<i32, (Value<i32>, Value<Tracked>)>> = Rc::new(RefCell::new(Map::new()));
+    let m1: Value<Map<i32, CxxPair<i32, Tracked>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m1 = DestroyGuard::new(&m1);
     {
         temporary!(__tmp_4: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -395,7 +395,7 @@ fn main_0() -> i32 {
             )
         })
     };
-    let m2: Value<Map<i32, (Value<i32>, Value<Tracked>)>> = Rc::new(RefCell::new(Map::new()));
+    let m2: Value<Map<i32, CxxPair<i32, Tracked>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m2 = DestroyGuard::new(&m2);
     {
         temporary!(__tmp_10: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -656,10 +656,10 @@ fn main_0() -> i32 {
         })
     );
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    let maps: Value<Box<[Map<i32, (Value<i32>, Value<Tracked>)>]>> = Rc::new(RefCell::new(
+    let maps: Value<Box<[Map<i32, CxxPair<i32, Tracked>>]>> = Rc::new(RefCell::new(
         (0..2)
             .map(|_| Map::new())
-            .collect::<Box<[Map<i32, (Value<i32>, Value<Tracked>)>]>>(),
+            .collect::<Box<[Map<i32, CxxPair<i32, Tracked>>]>>(),
     ));
     let _dtor_maps = DestroyGuard::new(&maps);
     {

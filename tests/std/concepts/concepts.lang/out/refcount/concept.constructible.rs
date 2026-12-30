@@ -41,28 +41,23 @@ const _: () = assert!(true, "std::constructible_from<Meters, int>");
 const _: () = assert!(true, "std::constructible_from<int, const Ratio &>");
 const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>");
 pub fn test_0() {
-    let source: Value<(Value<i32>, Value<p1_constructible_from_Ratio>)> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new((2))),
-        Rc::new(RefCell::new(
-            (p1_constructible_from_Ratio {
-                numerator: 9,
-                denominator: 3,
-            }),
-        )),
-    )));
+    let source: Value<CxxPair<i32, p1_constructible_from_Ratio>> = Rc::new(RefCell::new(CxxPair {
+        first: (2),
+        second: (p1_constructible_from_Ratio {
+            numerator: 9,
+            denominator: 3,
+        }),
+    }));
     object!(
         converted,
-        ((Value<p1_constructible_from_Meters>, Value<i32>)),
+        (CxxPair<p1_constructible_from_Meters, i32>),
         |converted| Constructor::construct(
             (converted.clone()),
             ((source.as_pointer()).bind_lvalue(),)
         )
     );
     assert!(
-        ({
-            ({ (*(*converted.borrow()).0.borrow()).value } == 2)
-                && ((*(*converted.borrow()).1.borrow()) == 3)
-        })
+        (({ (*converted.borrow()).first.value } == 2) && ({ (*converted.borrow()).second } == 3))
     );
 }
 #[derive(

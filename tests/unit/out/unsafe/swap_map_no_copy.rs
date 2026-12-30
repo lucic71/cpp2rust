@@ -324,7 +324,7 @@ unsafe fn main_0() -> i32 {
     swap((&mut a).bind_lvalue(), (&mut b).bind_lvalue());
     assert!((((a.v) == (2)) && ((b.v) == (1))));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    let mut m1: Map<i32, (i32, Tracked)> = Map::new();
+    let mut m1: Map<i32, CxxPair<i32, Tracked>> = Map::new();
     let _dtor_m1 = DestroyGuard::new(&raw mut m1);
     {
         temporary!(__tmp_4: Tracked = ZeroInitialization::zero_init());
@@ -346,7 +346,7 @@ unsafe fn main_0() -> i32 {
             )
         })
     };
-    let mut m2: Map<i32, (i32, Tracked)> = Map::new();
+    let mut m2: Map<i32, CxxPair<i32, Tracked>> = Map::new();
     let _dtor_m2 = DestroyGuard::new(&raw mut m2);
     {
         temporary!(__tmp_6: Tracked = ZeroInitialization::zero_init());
@@ -502,7 +502,8 @@ unsafe fn main_0() -> i32 {
             && (((*(*(grid).element((0_usize))).element((0_usize))).v) == (2)))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    let mut maps: [Map<i32, (i32, Tracked)>; 2] = std::array::from_fn::<_, 2, _>(|_| Map::new());
+    let mut maps: [Map<i32, CxxPair<i32, Tracked>>; 2] =
+        std::array::from_fn::<_, 2, _>(|_| Map::new());
     let _dtor_maps = DestroyGuard::new(&raw mut maps);
     {
         temporary!(__tmp_7: Tracked = ZeroInitialization::zero_init());

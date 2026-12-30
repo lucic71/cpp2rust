@@ -57,12 +57,37 @@ pub fn expand(input: TokenStream) -> TokenStream {
     let idents: Vec<_> = fields.iter().map(|field| &field.ident).collect();
     let types: Vec<_> = fields.iter().map(|field| &field.ty).collect();
 
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    let generics = crate::record::bounded(&input.generics, quote!(::libcc2rs::ByteRepr));
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     quote! {
         impl #impl_generics ::libcc2rs::ByteRepr for #name #ty_generics #where_clause {
             #[inline]
             fn byte_size() -> usize {
                 #size
+            }
+
+            // A struct with fields is looked into.
+            #[inline]
+            fn object_at(
+                &self,
+                offset: usize,
+                ty: ::std::any::TypeId,
+            ) -> ::core::option::Option<&dyn ::std::any::Any> {
+                ::libcc2rs::__locate_field!(self, offset, ty)
+            }
+
+            #[inline]
+            fn object_at_mut(
+                &mut self,
+                offset: usize,
+                ty: ::std::any::TypeId,
+            ) -> ::core::option::Option<&mut dyn ::std::any::Any> {
+                ::libcc2rs::__locate_field_mut!(self, offset, ty)
+            }
+
+            #[inline]
+            fn len_at_offset(&self, offset: usize) -> ::core::option::Option<usize> {
+                ::libcc2rs::__len_field!(self, offset)
             }
 
             #align

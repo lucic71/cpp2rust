@@ -76,55 +76,45 @@ pub fn test_1() {
     assert!((value == 2));
     object!(
         converted,
-        ((Value<p1_convertible_to_Meters>, Value<i32>)),
+        (CxxPair<p1_convertible_to_Meters, i32>),
         |converted| Constructor::construct(
             (converted.clone()),
-            (((Rc::new(RefCell::new((
-                Rc::new(RefCell::new((3))),
-                Rc::new(RefCell::new(
-                    (p1_convertible_to_Ratio {
-                        numerator: 10,
-                        denominator: 5,
-                    })
-                ))
-            ))))
+            (((Rc::new(RefCell::new(CxxPair {
+                first: (3),
+                second: (p1_convertible_to_Ratio {
+                    numerator: 10,
+                    denominator: 5,
+                }),
+            })))
             .as_pointer())
             .bind_rvalue(),)
         )
     );
     assert!(
-        ({
-            ({ (*(*converted.borrow()).0.borrow()).value } == 3)
-                && ((*(*converted.borrow()).1.borrow()) == 2)
-        })
+        (({ (*converted.borrow()).first.value } == 3) && ({ (*converted.borrow()).second } == 2))
     );
 }
 pub fn test_2() {
-    let source: Value<(Value<i32>, Value<i16>)> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new((1))),
-        Rc::new(RefCell::new((2 as i16))),
-    )));
-    object!(converted, ((Value<i64>, Value<i32>)), |converted| {
+    let source: Value<CxxPair<i32, i16>> = Rc::new(RefCell::new(CxxPair {
+        first: (1),
+        second: (2 as i16),
+    }));
+    object!(converted, (CxxPair<i64, i32>), |converted| {
         Constructor::construct((converted.clone()), ((source.as_pointer()).bind_lvalue(),))
     });
     assert!(
-        ({
-            ((*(*converted.borrow()).0.borrow()) == 1_i64)
-                && ((*(*converted.borrow()).1.borrow()) == 2)
-        })
+        (({ (*converted.borrow()).first } == 1_i64) && ({ (*converted.borrow()).second } == 2))
     );
-    object!(flags, ((Value<bool>, Value<f64>)), |flags| {
-        Constructor::construct(
-            (flags.clone()),
-            (((Rc::new(RefCell::new((
-                Rc::new(RefCell::new((3))),
-                Rc::new(RefCell::new((4))),
-            ))))
-            .as_pointer())
-            .bind_rvalue(),),
-        )
-    });
-    assert!(({ (*(*flags.borrow()).0.borrow()) && ((*(*flags.borrow()).1.borrow()) == 4_f64) }));
+    object!(flags, (CxxPair<bool, f64>), |flags| Constructor::construct(
+        (flags.clone()),
+        (((Rc::new(RefCell::new(CxxPair {
+            first: (3),
+            second: (4),
+        })))
+        .as_pointer())
+        .bind_rvalue(),)
+    ));
+    assert!((({ (*flags.borrow()).first }) && ({ (*flags.borrow()).second } == 4_f64)));
 }
 pub fn main() {
     __cpp2rust_init_globals();

@@ -176,7 +176,7 @@ fn main_0() -> i32 {
             (temporary!(__tmp_12 = Rc::new(RefCell::new((v).end())))).bind_lvalue_const(),
         )
     };
-    let m: Value<Map<i32, (Value<i32>, Value<f64>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<i32, CxxPair<i32, f64>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
         temporary!(__tmp_14: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -199,9 +199,9 @@ fn main_0() -> i32 {
         }
         .write(3_f64)
     };
-    let m_begin: Value<BidirectionalIterator<(Value<i32>, Value<f64>)>> =
+    let m_begin: Value<BidirectionalIterator<CxxPair<i32, f64>>> =
         Rc::new(RefCell::new(Map::begin((m.as_pointer()))));
-    let m_end: Value<BidirectionalIterator<(Value<i32>, Value<f64>)>> =
+    let m_end: Value<BidirectionalIterator<CxxPair<i32, f64>>> =
         Rc::new(RefCell::new(Map::end((m.as_pointer()))));
     let mut m_result_true: bool = NotEqualComparable::is_not_equal(
         (m_begin.as_pointer()).bind_lvalue_const(),

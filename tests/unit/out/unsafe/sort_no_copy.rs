@@ -565,18 +565,19 @@ unsafe fn main_0() -> i32 {
         }) == ((&mut bags[(2) as usize] as *mut Bag).cast_const()))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
-    let mut bag_map: Map<Bag, (Bag, i32)> = Map::new();
+    let mut bag_map: Map<Bag, CxxPair<Bag, i32>> = Map::new();
     let _dtor_bag_map = DestroyGuard::new(&raw mut bag_map);
     (*(bag_map).subscript_move((&mut *(bag_vec).element((2_usize))), || 0_i32)) = 2;
     (*(bag_map).subscript_move((&mut *(bag_vec).element((0_usize))), || 0_i32)) = 0;
     {
-        temporary!(__tmp_18: BidirectionalIterator<(Bag, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_18: BidirectionalIterator<CxxPair<Bag, i32>> = ZeroInitialization::zero_init());
         assert!(
             (((*Indirection::indirection(
                 (temporary!(__tmp_18 = (bag_map).find((&bags[(2) as usize])))).bind_lvalue_const()
             )
             .as_ptr())
-            .1) == (2))
+            .second)
+                == (2))
         )
     };
     assert!(

@@ -24,9 +24,9 @@ impl Foo {
         (&raw mut (*this).v).write(v);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut constructions_0)).prefix_inc();
     }
-    pub unsafe fn constructor_2(this: *mut Self, kv: LvalueRef<Const<(i32, i32)>>) {
-        let kv = (kv.as_ptr() as *const (i32, i32));
-        (&raw mut (*this).v).write((*kv).1);
+    pub unsafe fn constructor_2(this: *mut Self, kv: LvalueRef<Const<CxxPair<i32, i32>>>) {
+        let kv = (kv.as_ptr() as *const CxxPair<i32, i32>);
+        (&raw mut (*this).v).write((*kv).second);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut constructions_0)).prefix_inc();
     }
     pub unsafe fn constructor_3(this: *mut Self, other: LvalueRef<Const<Foo>>) {
@@ -67,7 +67,7 @@ pub unsafe fn test_2() {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (0)));
 }
 pub unsafe fn test_3() {
-    let mut src: Map<i32, (i32, i32)> = Map::new();
+    let mut src: Map<i32, CxxPair<i32, i32>> = Map::new();
     let _dtor_src = DestroyGuard::new(&raw mut src);
     {
         let mut k: i32 = 1;
@@ -81,8 +81,8 @@ pub unsafe fn test_3() {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut constructions_0)) = 0;
     (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) = 0;
     object!(v, (CxxVector<Foo>), |v| {
-        temporary!(__tmp_2: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_3: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_2: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_3: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         {
             Constructor::construct((v), ());
             let mut __pos = (*(v)).end();
@@ -330,10 +330,10 @@ impl Constructor<(LvalueRef<i32>,)> for Foo {
         Foo::constructor_1(__return, (*args));
     }
 }
-impl Constructor<(LvalueRef<(i32, i32)>,)> for Foo {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<(i32, i32)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Foo {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *mut (i32, i32));
+        let args = (args.as_ptr() as *mut CxxPair<i32, i32>);
         Foo::constructor_2(__return, LvalueRef::bind(args));
     }
 }

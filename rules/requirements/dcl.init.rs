@@ -82,10 +82,17 @@ impl_zero_init_unsafe_by_default!(
     <T> Option<T>,
 );
 
-impl<A: ZeroInitializationUnsafe, B: ZeroInitializationUnsafe> ZeroInitializationUnsafe for (A, B) {
+impl<A: ZeroInitializationUnsafe, B: ZeroInitializationUnsafe> ZeroInitializationUnsafe
+    for crate::CxxPairUnsafe<A, B>
+{
     #[inline]
     unsafe fn zero_init() -> Self {
-        unsafe { (A::zero_init(), B::zero_init()) }
+        unsafe {
+            crate::CxxPairUnsafe {
+                first: A::zero_init(),
+                second: B::zero_init(),
+            }
+        }
     }
 }
 
@@ -156,12 +163,5 @@ impl<T: ZeroInitialization, const N: usize> ZeroInitialization for [T; N] {
     #[inline]
     fn zero_init() -> Self {
         std::array::from_fn(|_| T::zero_init())
-    }
-}
-
-impl<A: ZeroInitialization, B: ZeroInitialization> ZeroInitialization for (A, B) {
-    #[inline]
-    fn zero_init() -> Self {
-        (A::zero_init(), B::zero_init())
     }
 }

@@ -62,50 +62,32 @@ pub fn test_1() {
         p1_implicit_conversion_by_constructor_Meters::constructor_1(5)
     );
     assert!(({ (*m.borrow()).value } == 5));
-    let source: Value<(Value<i32>, Value<i32>)> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new((3))),
-        Rc::new(RefCell::new((4))),
-    )));
+    let source: Value<CxxPair<i32, i32>> = Rc::new(RefCell::new(CxxPair {
+        first: (3),
+        second: (4),
+    }));
     object!(
         copied,
-        (
-            (
-                Value<p1_implicit_conversion_by_constructor_Meters>,
-                Value<i64>
-            )
-        ),
+        (CxxPair<p1_implicit_conversion_by_constructor_Meters, i64>),
         |copied| Constructor::construct((copied.clone()), ((source.as_pointer()).bind_lvalue(),))
     );
     assert!(
-        ({
-            ({ (*(*copied.borrow()).0.borrow()).value } == 3)
-                && ((*(*copied.borrow()).1.borrow()) == 4_i64)
-        })
+        (({ (*copied.borrow()).first.value } == 3) && ({ (*copied.borrow()).second } == 4_i64))
     );
     object!(
         moved,
-        (
-            (
-                Value<p1_implicit_conversion_by_constructor_Meters>,
-                Value<i64>
-            )
-        ),
+        (CxxPair<p1_implicit_conversion_by_constructor_Meters, i64>),
         |moved| Constructor::construct(
             (moved.clone()),
-            (((Rc::new(RefCell::new((
-                Rc::new(RefCell::new((6))),
-                Rc::new(RefCell::new((7)))
-            ))))
+            (((Rc::new(RefCell::new(CxxPair {
+                first: (6),
+                second: (7),
+            })))
             .as_pointer())
             .bind_rvalue(),)
         )
     );
-    assert!(
-        ({
-            ({ (*(*moved.borrow()).0.borrow()).value } == 6)
-                && ((*(*moved.borrow()).1.borrow()) == 7_i64)
-        })
-    );
+    assert!((({ (*moved.borrow()).first.value } == 6) && ({ (*moved.borrow()).second } == 7_i64)));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -128,22 +110,19 @@ pub fn test_2() {
     assert!(({ (*cast.borrow()).degrees } == 4));
     object!(
         converted,
-        ((Value<p2_explicit_constructor_Celsius>, Value<i32>)),
+        (CxxPair<p2_explicit_constructor_Celsius, i32>),
         |converted| Constructor::construct(
             (converted.clone()),
-            (((Rc::new(RefCell::new((
-                Rc::new(RefCell::new((5))),
-                Rc::new(RefCell::new((6)))
-            ))))
+            (((Rc::new(RefCell::new(CxxPair {
+                first: (5),
+                second: (6),
+            })))
             .as_pointer())
             .bind_rvalue(),)
         )
     );
     assert!(
-        ({
-            ({ (*(*converted.borrow()).0.borrow()).degrees } == 5)
-                && ((*(*converted.borrow()).1.borrow()) == 6)
-        })
+        (({ (*converted.borrow()).first.degrees } == 5) && ({ (*converted.borrow()).second } == 6))
     );
 }
 #[derive(TypeTraits)]

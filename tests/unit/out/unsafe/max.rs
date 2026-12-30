@@ -238,8 +238,14 @@ pub unsafe fn max_arrays_10() {
             (&mut b).bind_lvalue_const()
         ))))
     );
-    let mut e: (Reversed, i32) = ((Reversed { n: 1 }), (1));
-    let mut f: (Reversed, i32) = ((Reversed { n: 2 }), (0));
+    let mut e: CxxPair<Reversed, i32> = CxxPair {
+        first: (Reversed { n: 1 }),
+        second: (1),
+    };
+    let mut f: CxxPair<Reversed, i32> = CxxPair {
+        first: (Reversed { n: 2 }),
+        second: (0),
+    };
     assert!(
         (((((*{
             let __a: *const _ = (&mut e);
@@ -250,7 +256,7 @@ pub unsafe fn max_arrays_10() {
                 __a
             }
         })
-        .0
+        .first
         .n) == (1))
             && (LessThanComparable::is_less(
                 (&mut f).bind_lvalue_const(),

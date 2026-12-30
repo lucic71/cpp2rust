@@ -53,24 +53,23 @@ pub unsafe fn test_1() {
     let mut value: i32 =
         p2_implicit_conversion_function_Ratio::to_i32(LvalueRef::bind(&raw const ratio));
     assert!(((value) == (3)));
-    let mut source: (
+    let mut source: CxxPair<
         p2_implicit_conversion_function_Ratio,
         p2_implicit_conversion_function_Ratio,
-    ) = (
-        (p2_implicit_conversion_function_Ratio {
+    > = CxxPair {
+        first: (p2_implicit_conversion_function_Ratio {
             numerator: 8,
             denominator: 2,
         }),
-        (p2_implicit_conversion_function_Ratio {
+        second: (p2_implicit_conversion_function_Ratio {
             numerator: 6,
             denominator: 3,
         }),
-    );
-    object!(converted, ((i32, i64)), |converted| Constructor::construct(
-        (converted),
-        ((&mut source).bind_lvalue(),)
-    ));
-    assert!(((((converted).0) == (4)) && (((converted).1) == (2_i64))));
+    };
+    object!(converted, (CxxPair<i32, i64>), |converted| {
+        Constructor::construct((converted), ((&mut source).bind_lvalue(),))
+    });
+    assert!((((converted.first) == (4)) && ((converted.second) == (2_i64))));
 }
 #[repr(C)]
 #[derive(TypeTraits)]

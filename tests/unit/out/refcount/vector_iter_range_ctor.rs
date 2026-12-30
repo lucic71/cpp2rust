@@ -80,15 +80,15 @@ pub struct Entry {
     pub mutated: bool,
 }
 impl Entry {
-    pub fn constructor_1(this: Ptr<Self>, e: LvalueRef<(Value<i32>, Value<i32>)>) {
+    pub fn constructor_1(this: Ptr<Self>, e: LvalueRef<CxxPair<i32, i32>>) {
         let e = e.as_pointer();
-        field!(this, key).write((*(*e.upgrade().deref()).0.borrow()));
+        field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(true);
-        (*(*e.upgrade().deref()).1.borrow_mut()).postfix_inc();
+        field!(e, second).with_mut(|__v| __v.postfix_inc());
     }
-    pub fn constructor_2(this: Ptr<Self>, e: LvalueRef<Const<(Value<i32>, Value<i32>)>>) {
+    pub fn constructor_2(this: Ptr<Self>, e: LvalueRef<Const<CxxPair<i32, i32>>>) {
         let e = e.const_cast();
-        field!(this, key).write((*(*e.upgrade().deref()).0.borrow()));
+        field!(this, key).write(e.with(|__s| __s.first));
         field!(this, mutated).write(false);
     }
 }
@@ -169,7 +169,7 @@ fn main_0() -> i32 {
         (((((v5).element((0_usize)).read()) as i32) == 10)
             && ((((v5).element((4_usize)).read()) as i32) == 50))
     );
-    let m: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -192,7 +192,7 @@ fn main_0() -> i32 {
         }
         .write(30)
     };
-    object!(v6, (CxxVector<(Value<i32>, Value<i32>)>), |v6| {
+    object!(v6, (CxxVector<CxxPair<i32, i32>>), |v6| {
         CxxVector::construct_range(
             (v6.clone()),
             ((Rc::new(RefCell::new(Map::begin((m.as_pointer()))))).as_pointer())
@@ -204,33 +204,17 @@ fn main_0() -> i32 {
     });
     assert!(({ ((*v6.borrow()).size() == 3_usize) }));
     assert!(
-        ({
-            ((*(*({ (*v6.borrow()).element((0_usize)) }).upgrade().deref())
-                .0
-                .borrow())
-                == 1)
-                && ((*(*({ (*v6.borrow()).element((0_usize)) }).upgrade().deref())
-                    .1
-                    .borrow())
-                    == 10)
-        })
+        ((({ (*v6.borrow()).element((0_usize)) }).with(|__s| __s.first) == 1)
+            && (({ (*v6.borrow()).element((0_usize)) }).with(|__s| __s.second) == 10))
     );
     assert!(
-        ({
-            ((*(*({ (*v6.borrow()).element((2_usize)) }).upgrade().deref())
-                .0
-                .borrow())
-                == 3)
-                && ((*(*({ (*v6.borrow()).element((2_usize)) }).upgrade().deref())
-                    .1
-                    .borrow())
-                    == 30)
-        })
+        ((({ (*v6.borrow()).element((2_usize)) }).with(|__s| __s.first) == 3)
+            && (({ (*v6.borrow()).element((2_usize)) }).with(|__s| __s.second) == 30))
     );
     {
-        temporary!(__tmp_8: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_7: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_6: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_8: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_7: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_6: Value<RandomAccessIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert_iterators(
             (v6.as_pointer()).bind_lvalue(),
             (temporary!(
@@ -258,20 +242,9 @@ fn main_0() -> i32 {
     };
     assert!(({ ((*v6.borrow()).size() == 6_usize) }));
     assert!(
-        ({
-            (((*(*({ (*v6.borrow()).element((1_usize)) }).upgrade().deref())
-                .0
-                .borrow())
-                == 1)
-                && ((*(*({ (*v6.borrow()).element((3_usize)) }).upgrade().deref())
-                    .0
-                    .borrow())
-                    == 3))
-                && ((*(*({ (*v6.borrow()).element((4_usize)) }).upgrade().deref())
-                    .0
-                    .borrow())
-                    == 2)
-        })
+        (((({ (*v6.borrow()).element((1_usize)) }).with(|__s| __s.first) == 1)
+            && (({ (*v6.borrow()).element((3_usize)) }).with(|__s| __s.first) == 3))
+            && (({ (*v6.borrow()).element((4_usize)) }).with(|__s| __s.first) == 2))
     );
     let ints: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([4, 5, 6])));
     object!(mut v7, (CxxVector<Degrees>), |v7| {
@@ -380,7 +353,7 @@ fn main_0() -> i32 {
             .read())
                 == 31))
     );
-    let cm: Ptr<Map<i32, (Value<i32>, Value<i32>)>> = m.as_pointer();
+    let cm: Ptr<Map<i32, CxxPair<i32, i32>>> = m.as_pointer();
     object!(mut v12, (CxxVector<Entry>), |v12| {
         CxxVector::construct_range(
             (v12),
@@ -424,15 +397,15 @@ impl Constructor<(LvalueRef<Const<Counter>>,)> for Observer {
         Observer::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
-impl Constructor<(LvalueRef<(Value<i32>, Value<i32>)>,)> for Entry {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<(Value<i32>, Value<i32>)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Entry {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Entry::constructor_1(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
-impl Constructor<(LvalueRef<Const<(Value<i32>, Value<i32>)>>,)> for Entry {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<(Value<i32>, Value<i32>)>>,)) {
+impl Constructor<(LvalueRef<Const<CxxPair<i32, i32>>>,)> for Entry {
+    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<CxxPair<i32, i32>>>,)) {
         let (args,) = __args;
         let args = args.const_cast();
         Entry::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));

@@ -68,33 +68,41 @@ pub unsafe fn test_1() {
     };
     let mut value: i32 = p1_convertible_to_Ratio::to_i32(LvalueRef::bind(&raw const ratio));
     assert!(((value) == (2)));
-    object!(converted, ((p1_convertible_to_Meters, i32)), |converted| {
-        Constructor::construct(
+    object!(
+        converted,
+        (CxxPair<p1_convertible_to_Meters, i32>),
+        |converted| Constructor::construct(
             (converted),
-            ((&mut ((
-                (3),
-                (p1_convertible_to_Ratio {
+            ((&mut (CxxPair {
+                first: (3),
+                second: (p1_convertible_to_Ratio {
                     numerator: 10,
                     denominator: 5,
                 }),
-            )))
-                .bind_rvalue(),),
+            }))
+                .bind_rvalue(),)
         )
-    });
-    assert!(((((converted).0.value) == (3)) && (((converted).1) == (2))));
+    );
+    assert!((((converted.first.value) == (3)) && ((converted.second) == (2))));
 }
 pub unsafe fn test_2() {
-    let mut source: (i32, i16) = ((1), (2 as i16));
-    object!(converted, ((i64, i32)), |converted| Constructor::construct(
-        (converted),
-        ((&mut source).bind_lvalue(),)
-    ));
-    assert!(((((converted).0) == (1_i64)) && (((converted).1) == (2))));
-    object!(flags, ((bool, f64)), |flags| Constructor::construct(
+    let mut source: CxxPair<i32, i16> = CxxPair {
+        first: (1),
+        second: (2 as i16),
+    };
+    object!(converted, (CxxPair<i64, i32>), |converted| {
+        Constructor::construct((converted), ((&mut source).bind_lvalue(),))
+    });
+    assert!((((converted.first) == (1_i64)) && ((converted.second) == (2))));
+    object!(flags, (CxxPair<bool, f64>), |flags| Constructor::construct(
         (flags),
-        ((&mut (((3), (4)))).bind_rvalue(),)
+        ((&mut (CxxPair {
+            first: (3),
+            second: (4),
+        }))
+            .bind_rvalue(),)
     ));
-    assert!((((flags).0) && (((flags).1) == (4_f64))));
+    assert!(((flags.first) && ((flags.second) == (4_f64))));
 }
 pub fn main() {
     unsafe {

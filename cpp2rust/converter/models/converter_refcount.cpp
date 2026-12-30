@@ -1800,6 +1800,10 @@ bool ConverterRefCount::VisitMemberExpr(clang::MemberExpr *expr) {
     // The pointer that the reference field holds, which is used in place in
     // an unboxed struct.
     str = ReadField(expr, IsFieldOfUnboxedPlace(expr) ? "" : ".clone()");
+    // A reference member of a library class is a reference marker.
+    if (!IsUserDefinedDecl(member) && IsReferenceToObject(member->getType())) {
+      str = GetReferredObjectPointer(str, member->getType());
+    }
   } else {
     Buffer buf(*this);
     PushExprKind push(*this, ExprKind::RValue);

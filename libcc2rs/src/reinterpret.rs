@@ -22,6 +22,32 @@ pub trait ByteRepr: 'static {
             std::any::type_name::<Self>()
         )
     }
+    // The object of type `ty` at byte `offset` of the value: the value
+    // itself, or for a struct what Record::locate finds.
+    fn object_at(&self, offset: usize, ty: std::any::TypeId) -> Option<&dyn std::any::Any>
+    where
+        Self: Sized,
+    {
+        (offset == 0 && ty == std::any::TypeId::of::<Self>()).then_some(self as &dyn std::any::Any)
+    }
+    fn object_at_mut(
+        &mut self,
+        offset: usize,
+        ty: std::any::TypeId,
+    ) -> Option<&mut dyn std::any::Any>
+    where
+        Self: Sized,
+    {
+        (offset == 0 && ty == std::any::TypeId::of::<Self>())
+            .then_some(self as &mut dyn std::any::Any)
+    }
+    // The length of the array or vector at byte `offset` of the value.
+    fn len_at_offset(&self, _offset: usize) -> Option<usize>
+    where
+        Self: Sized,
+    {
+        None
+    }
     // The alignment of the type in C, where it is larger than that of malloc,
     // as that of over-aligned structs.
     fn byte_align() -> usize
@@ -165,6 +191,10 @@ impl<T: ByteRepr> ByteRepr for std::cell::RefCell<T> {
     }
 }
 impl<T: ByteRepr> ByteRepr for Box<[T]> {
+    #[inline]
+    fn len_at_offset(&self, offset: usize) -> Option<usize> {
+        (offset == 0).then_some(self.len())
+    }
     fn byte_align() -> usize {
         T::byte_align()
     }

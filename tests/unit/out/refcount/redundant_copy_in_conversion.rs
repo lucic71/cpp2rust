@@ -6,15 +6,13 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn sink_0(it: ParameterObject<BidirectionalIterator<(Value<i32>, Value<i32>)>>) -> i32 {
+pub fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> i32 {
     let it = it.as_pointer();
-    object!(
-        cit,
-        (BidirectionalIterator<(Value<i32>, Value<i32>)>),
-        |cit| Constructor::construct((cit.clone()), (((it).clone()).bind_lvalue_const(),))
-    );
+    object!(cit, (BidirectionalIterator<CxxPair<i32, i32>>), |cit| {
+        Constructor::construct((cit.clone()), (((it).clone()).bind_lvalue_const(),))
+    });
     return if {
-        temporary!(__tmp_0: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_0: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         Cpp17EqualityComparable::is_equal(
             (cit.as_pointer()).bind_lvalue_const(),
             (temporary!(
@@ -27,12 +25,9 @@ pub fn sink_0(it: ParameterObject<BidirectionalIterator<(Value<i32>, Value<i32>)
             .bind_lvalue_const(),
         )
     } {
-        (*(*Indirection::indirection(((it).clone()).bind_lvalue_const())
+        Indirection::indirection(((it).clone()).bind_lvalue_const())
             .as_pointer()
-            .upgrade()
-            .deref())
-        .1
-        .borrow())
+            .with(|__s| __s.second)
     } else {
         0
     };
@@ -42,7 +37,7 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let m: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
         temporary!(__tmp_2: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -51,20 +46,20 @@ fn main_0() -> i32 {
         }
         .write(1)
     };
-    let end: Value<BidirectionalIterator<(Value<i32>, Value<i32>)>> =
+    let end: Value<BidirectionalIterator<CxxPair<i32, i32>>> =
         Rc::new(RefCell::new(Map::end((m.as_pointer()))));
-    let it0: Value<BidirectionalIterator<(Value<i32>, Value<i32>)>> =
+    let it0: Value<BidirectionalIterator<CxxPair<i32, i32>>> =
         Rc::new(RefCell::new(Map::find((m.as_pointer()), (0))));
     object!(
         const_it,
-        (BidirectionalIterator<(Value<i32>, Value<i32>)>),
+        (BidirectionalIterator<CxxPair<i32, i32>>),
         |const_it| Constructor::construct(
             (const_it.clone()),
             ((it0.as_pointer()).bind_lvalue_const(),)
         )
     );
     let mut r: i32 = if {
-        temporary!(__tmp_3: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         Cpp17EqualityComparable::is_equal(
             (const_it.as_pointer()).bind_lvalue_const(),
             (temporary!(
@@ -82,7 +77,7 @@ fn main_0() -> i32 {
         1
     };
     {
-        temporary!(__tmp_4: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_4: Value<BidirectionalIterator<CxxPair<i32, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         r += ({
             temporary!(
                 __tmp_4,

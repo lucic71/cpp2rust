@@ -51,9 +51,9 @@ thread_local!(
 pub fn add_to_total_8(mut x: i32) {
     total_7.with(|rc| *rc.borrow_mut() += x);
 }
-pub fn pair_sum_9(p: ParameterObject<(Value<i32>, Value<i32>)>) -> i32 {
+pub fn pair_sum_9(p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
     let p = p.as_pointer();
-    return ((*(*p.upgrade().deref()).0.borrow()) + (*(*p.upgrade().deref()).1.borrow()));
+    return (p.with(|__s| __s.first) + p.with(|__s| __s.second));
 }
 pub fn string_size_10(s: ParameterObject<Vec<i8>>) -> usize {
     let s = s.as_pointer();
@@ -110,17 +110,17 @@ fn main_0() -> i32 {
     ({ handler.call(2) });
     ({ handler.call(3) });
     assert!((total_7.with(|rc| *rc.borrow()) == 5));
-    let mut pf: FnPtr<fn(ParameterObject<(Value<i32>, Value<i32>)>) -> i32> =
-        FnPtr::<fn(ParameterObject<(Value<i32>, Value<i32>)>) -> i32>::new(pair_sum_9);
+    let mut pf: FnPtr<fn(ParameterObject<CxxPair<i32, i32>>) -> i32> =
+        FnPtr::<fn(ParameterObject<CxxPair<i32, i32>>) -> i32>::new(pair_sum_9);
     {
-        temporary!(__tmp_1: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_1: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_1 = Rc::new(RefCell::new((
-                        Rc::new(RefCell::new((1))),
-                        Rc::new(RefCell::new((2)))
-                    )))
+                    __tmp_1 = Rc::new(RefCell::new(CxxPair {
+                        first: (1),
+                        second: (2),
+                    }))
                 );
                 pf.call(ParameterObject::bind(__tmp_1.as_pointer()))
             }) == 3)

@@ -473,7 +473,7 @@ fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    object!(mut v7, (CxxVector<(Value<Ptr<i32>>, Value<i32>)>), |v7| {
+    object!(mut v7, (CxxVector<CxxPair<Ptr<i32>, i32>>), |v7| {
         CxxVector::construct((v7), ((200_usize),))
     });
     assert!(((v7).size() == 200_usize));
@@ -482,10 +482,8 @@ fn main_0() -> i32 {
         'loop_: while (i < 200_u32) {
             'for_body: {
                 assert!(
-                    ({
-                        ((*(*(v7).element((i as usize)).upgrade().deref()).0.borrow()).is_null())
-                            && ((*(*(v7).element((i as usize)).upgrade().deref()).1.borrow()) == 0)
-                    })
+                    ((((v7).element((i as usize)).with(|__s| __s.first.clone())).is_null())
+                        && ((v7).element((i as usize)).with(|__s| __s.second) == 0))
                 );
             }
             i.prefix_inc();

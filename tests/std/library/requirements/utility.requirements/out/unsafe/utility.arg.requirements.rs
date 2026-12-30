@@ -602,7 +602,7 @@ pub unsafe fn test_3() {
     };
     let mut downloads: Map<
         table29_member_operator_Version,
-        (table29_member_operator_Version, i32),
+        CxxPair<table29_member_operator_Version, i32>,
     > = Map::new();
     let _dtor_downloads = DestroyGuard::new(&raw mut downloads);
     (*(downloads).subscript((&new_version), || 0_i32)) = 7;
@@ -610,13 +610,14 @@ pub unsafe fn test_3() {
     (*(downloads).subscript((&new_version), || 0_i32)) += 1;
     assert!((((downloads).len()) == (2_usize)));
     {
-        temporary!(__tmp_34: BidirectionalIterator<(table29_member_operator_Version, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_34: BidirectionalIterator<CxxPair<table29_member_operator_Version, i32>> = ZeroInitialization::zero_init());
         assert!(
             (((*Indirection::indirection(
                 (temporary!(__tmp_34 = (downloads).begin())).bind_lvalue_const()
             )
             .as_ptr())
-            .1) == (3))
+            .second)
+                == (3))
         )
     };
     assert!(((*(downloads).subscript((&new_version), || 0_i32)) == (8)));
@@ -1000,12 +1001,18 @@ impl pairs_spec_p3_members_order_pairs_Rank {
     }
 }
 pub unsafe fn test_7() {
-    let mut low: (pairs_spec_p3_members_order_pairs_Rank, i32) =
-        ((pairs_spec_p3_members_order_pairs_Rank { value: 1 }), (9));
-    let mut high: (pairs_spec_p3_members_order_pairs_Rank, i32) =
-        ((pairs_spec_p3_members_order_pairs_Rank { value: 2 }), (0));
-    let mut high_later: (pairs_spec_p3_members_order_pairs_Rank, i32) =
-        ((pairs_spec_p3_members_order_pairs_Rank { value: 2 }), (5));
+    let mut low: CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32> = CxxPair {
+        first: (pairs_spec_p3_members_order_pairs_Rank { value: 1 }),
+        second: (9),
+    };
+    let mut high: CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32> = CxxPair {
+        first: (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
+        second: (0),
+    };
+    let mut high_later: CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32> = CxxPair {
+        first: (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
+        second: (5),
+    };
     assert!(
         (LessThanComparable::is_less(
             (&mut low).bind_lvalue_const(),
@@ -1052,7 +1059,8 @@ pub unsafe fn test_7() {
                 __a
             }
         })
-        .1) == (0))
+        .second)
+            == (0))
     );
 }
 pub fn main() {

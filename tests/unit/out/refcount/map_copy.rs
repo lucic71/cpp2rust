@@ -11,7 +11,7 @@ pub fn main() {
     libcc2rs::cpp2rust_exit(main_0());
 }
 fn main_0() -> i32 {
-    let a: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let a: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_a = DestroyGuard::new(&a);
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -20,9 +20,11 @@ fn main_0() -> i32 {
         }
         .write(10)
     };
-    object!(b, (Map<i32, (Value<i32>, Value<i32>)>), |b| {
-        Constructor::construct((b.clone()), ((a.as_pointer()).bind_lvalue_const(),))
-    });
+    object!(
+        b,
+        (Map<i32, CxxPair<i32, i32>>),
+        |b| Constructor::construct((b.clone()), ((a.as_pointer()).bind_lvalue_const(),))
+    );
     {
         temporary!(__tmp_3: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(__tmp_3 = Rc::new(RefCell::new(1))),) {
@@ -39,7 +41,7 @@ fn main_0() -> i32 {
         .read())
             == 10)
     );
-    let x: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let x: Value<Map<i32, CxxPair<i32, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_x = DestroyGuard::new(&x);
     {
         temporary!(__tmp_6: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -48,9 +50,11 @@ fn main_0() -> i32 {
         }
         .write(3)
     };
-    object!(y, (Map<i32, (Value<i32>, Value<i32>)>), |y| {
-        Constructor::construct((y.clone()), ((x.as_pointer()).bind_lvalue_const(),))
-    });
+    object!(
+        y,
+        (Map<i32, CxxPair<i32, i32>>),
+        |y| Constructor::construct((y.clone()), ((x.as_pointer()).bind_lvalue_const(),))
+    );
     {
         temporary!(__tmp_8: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(__tmp_8 = Rc::new(RefCell::new(2))),) {

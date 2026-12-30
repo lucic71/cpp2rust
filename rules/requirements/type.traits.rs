@@ -3,9 +3,6 @@
 
 #![allow(clippy::missing_safety_doc)]
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use crate::fn_ptr::{FnPtr, FnSig};
 use crate::member_ptr::DataMemberPointer;
 use crate::rc::{AsPointer, Ptr, Value};
@@ -762,24 +759,20 @@ impl<T: DefaultConstructible + ByteRepr> Constructor<()> for Box<[T]> {
     }
 }
 
-impl<A: DefaultConstructible, B: DefaultConstructible> Constructor<()> for (Value<A>, Value<B>)
-where
-    Self: ByteRepr,
-{
+impl<A: DefaultConstructible, B: DefaultConstructible> Constructor<()> for CxxPair<A, B> {
     fn construct(this: Ptr<Self>, _: ()) {
-        let (first, second) = this.with(|p| (p.0.as_pointer(), p.1.as_pointer()));
-        A::construct(first, ());
-        B::construct(second, ());
+        A::construct(crate::field_ptr!(this, first), ());
+        B::construct(crate::field_ptr!(this, second), ());
     }
 }
 
 impl<A: DefaultConstructibleUnsafe, B: DefaultConstructibleUnsafe> ConstructorUnsafe<()>
-    for (A, B)
+    for CxxPairUnsafe<A, B>
 {
     unsafe fn construct(this: *mut Self, _: ()) {
         unsafe {
-            A::construct(&raw mut (*this).0, ());
-            B::construct(&raw mut (*this).1, ());
+            A::construct(&raw mut (*this).first, ());
+            B::construct(&raw mut (*this).second, ());
         }
     }
 }
@@ -850,9 +843,7 @@ impl_trivial_copy_move!(
 );
 
 // TODO: remove Clone from LvalueRef and RvalueRef.
-impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable
-    for (Value<A>, Value<B>)
-{
+impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable for CxxPair<A, B> {
     fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
         let (a, b) = pair_members(&this.as_pointer());
         let (src_a, src_b) = pair_members(&src.const_cast());
@@ -862,9 +853,7 @@ impl<A: CopyAssignable + ByteRepr, B: CopyAssignable + ByteRepr> CopyAssignable
     }
 }
 
-impl<A: MoveAssignable + ByteRepr, B: MoveAssignable + ByteRepr> MoveAssignable
-    for (Value<A>, Value<B>)
-{
+impl<A: MoveAssignable + ByteRepr, B: MoveAssignable + ByteRepr> MoveAssignable for CxxPair<A, B> {
     fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self> {
         let (a, b) = pair_members(&this.as_pointer());
         let (src_a, src_b) = pair_members(&src.as_pointer());
@@ -874,7 +863,7 @@ impl<A: MoveAssignable + ByteRepr, B: MoveAssignable + ByteRepr> MoveAssignable
     }
 }
 
-impl<A: Swappable, B: Swappable> Swappable for (Value<A>, Value<B>) {
+impl<A: Swappable, B: Swappable> Swappable for CxxPair<A, B> {
     fn swap(this: LvalueRef<Self>, other: LvalueRef<Self>) {
         let (a, b) = pair_members(&this.as_pointer());
         let (other_a, other_b) = pair_members(&other.as_pointer());
@@ -883,11 +872,16 @@ impl<A: Swappable, B: Swappable> Swappable for (Value<A>, Value<B>) {
     }
 }
 
-fn pair_members<A: ByteRepr, B: ByteRepr>(pair: &Ptr<(Value<A>, Value<B>)>) -> (Ptr<A>, Ptr<B>) {
-    pair.with(|p| (p.0.as_pointer(), p.1.as_pointer()))
+fn pair_members<A: ByteRepr, B: ByteRepr>(pair: &Ptr<CxxPair<A, B>>) -> (Ptr<A>, Ptr<B>) {
+    (
+        crate::field_ptr!(pair, first),
+        crate::field_ptr!(pair, second),
+    )
 }
 
-impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe for (A, B) {
+impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     unsafe fn copy_assign(
         this: LvalueRefUnsafe<Self>,
         src: LvalueRefUnsafe<Const<Self>>,
@@ -895,19 +889,21 @@ impl<A: CopyAssignableUnsafe, B: CopyAssignableUnsafe> CopyAssignableUnsafe for 
         let (dst, src) = (this.as_ptr(), src.as_const_ptr());
         unsafe {
             A::copy_assign(
-                LvalueRefUnsafe::bind(&raw mut (*dst).0),
-                LvalueRefUnsafe::bind(&raw const (*src).0),
+                LvalueRefUnsafe::bind(&raw mut (*dst).first),
+                LvalueRefUnsafe::bind(&raw const (*src).first),
             );
             B::copy_assign(
-                LvalueRefUnsafe::bind(&raw mut (*dst).1),
-                LvalueRefUnsafe::bind(&raw const (*src).1),
+                LvalueRefUnsafe::bind(&raw mut (*dst).second),
+                LvalueRefUnsafe::bind(&raw const (*src).second),
             );
         }
         this
     }
 }
 
-impl<A: MoveAssignableUnsafe, B: MoveAssignableUnsafe> MoveAssignableUnsafe for (A, B) {
+impl<A: MoveAssignableUnsafe, B: MoveAssignableUnsafe> MoveAssignableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     unsafe fn move_assign(
         this: LvalueRefUnsafe<Self>,
         src: RvalueRefUnsafe<Self>,
@@ -915,110 +911,112 @@ impl<A: MoveAssignableUnsafe, B: MoveAssignableUnsafe> MoveAssignableUnsafe for 
         let (dst, src) = (this.as_ptr(), src.as_ptr());
         unsafe {
             A::move_assign(
-                LvalueRefUnsafe::bind(&raw mut (*dst).0),
-                RvalueRefUnsafe::bind(&raw mut (*src).0),
+                LvalueRefUnsafe::bind(&raw mut (*dst).first),
+                RvalueRefUnsafe::bind(&raw mut (*src).first),
             );
             B::move_assign(
-                LvalueRefUnsafe::bind(&raw mut (*dst).1),
-                RvalueRefUnsafe::bind(&raw mut (*src).1),
+                LvalueRefUnsafe::bind(&raw mut (*dst).second),
+                RvalueRefUnsafe::bind(&raw mut (*src).second),
             );
         }
         this
     }
 }
 
-impl<A, B> SwappableUnsafe for (A, B) {
+impl<A, B> SwappableUnsafe for CxxPairUnsafe<A, B> {
     unsafe fn swap(this: LvalueRefUnsafe<Self>, other: LvalueRefUnsafe<Self>) {
         unsafe { std::ptr::swap(this.as_ptr(), other.as_ptr()) }
     }
 }
 
 impl<A: TriviallyCopyConstructible, B: TriviallyCopyConstructible> TriviallyCopyConstructible
-    for (Value<A>, Value<B>)
+    for CxxPair<A, B>
 {
     fn trivial_copy(src: &Self) -> Self {
-        (
-            Rc::new(RefCell::new(A::trivial_copy(&src.0.borrow()))),
-            Rc::new(RefCell::new(B::trivial_copy(&src.1.borrow()))),
-        )
+        CxxPair {
+            first: A::trivial_copy(&src.first),
+            second: B::trivial_copy(&src.second),
+        }
     }
 }
 
 impl<A: TriviallyMoveConstructible, B: TriviallyMoveConstructible> TriviallyMoveConstructible
-    for (Value<A>, Value<B>)
+    for CxxPair<A, B>
 {
     fn trivial_move(src: &mut Self) -> Self {
-        (
-            Rc::new(RefCell::new(A::trivial_move(&mut src.0.borrow_mut()))),
-            Rc::new(RefCell::new(B::trivial_move(&mut src.1.borrow_mut()))),
-        )
+        CxxPair {
+            first: A::trivial_move(&mut src.first),
+            second: B::trivial_move(&mut src.second),
+        }
     }
 }
 
 impl<A: TriviallyCopyConstructibleUnsafe, B: TriviallyCopyConstructibleUnsafe>
-    TriviallyCopyConstructibleUnsafe for (A, B)
+    TriviallyCopyConstructibleUnsafe for CxxPairUnsafe<A, B>
 where
-    Self: Clone,
+    A: Clone,
+    B: Clone,
 {
     unsafe fn trivial_copy(src: *const Self) -> Self {
         unsafe {
-            (
-                A::trivial_copy(&raw const (*src).0),
-                B::trivial_copy(&raw const (*src).1),
-            )
+            CxxPairUnsafe {
+                first: A::trivial_copy(&raw const (*src).first),
+                second: B::trivial_copy(&raw const (*src).second),
+            }
         }
     }
 }
 
 impl<A: TriviallyMoveConstructibleUnsafe, B: TriviallyMoveConstructibleUnsafe>
-    TriviallyMoveConstructibleUnsafe for (A, B)
+    TriviallyMoveConstructibleUnsafe for CxxPairUnsafe<A, B>
 where
-    Self: Clone,
+    A: Clone,
+    B: Clone,
 {
     unsafe fn trivial_move(src: *mut Self) -> Self {
         unsafe {
-            (
-                A::trivial_move(&raw mut (*src).0),
-                B::trivial_move(&raw mut (*src).1),
-            )
+            CxxPairUnsafe {
+                first: A::trivial_move(&raw mut (*src).first),
+                second: B::trivial_move(&raw mut (*src).second),
+            }
         }
     }
 }
 
 impl<A: TriviallyCopyAssignable + ByteRepr, B: TriviallyCopyAssignable + ByteRepr>
-    TriviallyCopyAssignable for (Value<A>, Value<B>)
+    TriviallyCopyAssignable for CxxPair<A, B>
 {
 }
 
 impl<A: TriviallyMoveAssignable + ByteRepr, B: TriviallyMoveAssignable + ByteRepr>
-    TriviallyMoveAssignable for (Value<A>, Value<B>)
+    TriviallyMoveAssignable for CxxPair<A, B>
 {
 }
 
 impl<A: TriviallyCopyAssignableUnsafe, B: TriviallyCopyAssignableUnsafe>
-    TriviallyCopyAssignableUnsafe for (A, B)
+    TriviallyCopyAssignableUnsafe for CxxPairUnsafe<A, B>
 {
 }
 
 impl<A: TriviallyMoveAssignableUnsafe, B: TriviallyMoveAssignableUnsafe>
-    TriviallyMoveAssignableUnsafe for (A, B)
+    TriviallyMoveAssignableUnsafe for CxxPairUnsafe<A, B>
 {
 }
 
 // TODO: destroy the members; this destructor does nothing.
-impl<A: ByteRepr, B: ByteRepr> Destructible for (A, B) {
+impl<A: ByteRepr, B: ByteRepr> Destructible for CxxPair<A, B> {
     fn destroy(_this: LvalueRef<Self>) {}
 }
 
-impl<A: TriviallyDestructible, B: TriviallyDestructible> TriviallyDestructible for (A, B) {}
+impl<A: TriviallyDestructible, B: TriviallyDestructible> TriviallyDestructible for CxxPair<A, B> {}
 
 // TODO: destroy the members; this destructor does nothing.
-impl<A, B> DestructibleUnsafe for (A, B) {
+impl<A, B> DestructibleUnsafe for CxxPairUnsafe<A, B> {
     unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
 }
 
 impl<A: TriviallyDestructibleUnsafe, B: TriviallyDestructibleUnsafe> TriviallyDestructibleUnsafe
-    for (A, B)
+    for CxxPairUnsafe<A, B>
 {
 }
 

@@ -384,7 +384,7 @@ fn main_0() -> i32 {
                 == 2)
         )
     };
-    let m: Value<Map<Lt, (Value<Lt>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let m: Value<Map<Lt, CxxPair<Lt, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
         temporary!(__tmp_19: Value<Lt > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -401,17 +401,14 @@ fn main_0() -> i32 {
         .write(10)
     };
     {
-        temporary!(__tmp_22: Value<BidirectionalIterator<(Value<Lt>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_22: Value<BidirectionalIterator<CxxPair<Lt, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((*(*Indirection::indirection(
+            (Indirection::indirection(
                 (temporary!(__tmp_22 = Rc::new(RefCell::new(Map::begin((m.as_pointer()))))))
                     .bind_lvalue_const()
             )
             .as_pointer()
-            .upgrade()
-            .deref())
-            .1
-            .borrow())
+            .with(|__s| __s.second)
                 == 10)
         )
     };

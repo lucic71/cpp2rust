@@ -169,6 +169,7 @@ pub mod unsafe_model {
     pub use crate::CvUnsafe as Cv;
     pub use crate::CxxAllocatorUnsafe as CxxAllocator;
     pub use crate::CxxInitializerListUnsafe as CxxInitializerList;
+    pub use crate::CxxPairUnsafe as CxxPair;
     pub use crate::CxxVectorUnsafe as CxxVector;
     pub use crate::DefaultConstructibleUnsafe as DefaultConstructible;
     pub use crate::DefaultInitializableUnsafe as DefaultInitializable;
@@ -238,6 +239,7 @@ pub mod unsafe_model {
     pub use crate::TriviallyDestructibleUnsafe as TriviallyDestructible;
     pub use crate::TriviallyMoveAssignableUnsafe as TriviallyMoveAssignable;
     pub use crate::TriviallyMoveConstructibleUnsafe as TriviallyMoveConstructible;
+    pub use crate::TupleElementUnsafe as TupleElement;
     pub use crate::UnaryMinusUnsafe as UnaryMinus;
     pub use crate::UnaryPlusUnsafe as UnaryPlus;
     pub use crate::ValueInitializationUnsafe as ValueInitialization;

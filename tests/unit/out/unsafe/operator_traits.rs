@@ -391,18 +391,19 @@ unsafe fn main_0() -> i32 {
             .v) == (2))
         )
     };
-    let mut m: Map<Lt, (Lt, i32)> = Map::new();
+    let mut m: Map<Lt, CxxPair<Lt, i32>> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     (*(m).subscript_move((&mut (Lt { v: 2 })), || 0_i32)) = 20;
     (*(m).subscript_move((&mut (Lt { v: 1 })), || 0_i32)) = 10;
     {
-        temporary!(__tmp_18: BidirectionalIterator<(Lt, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_18: BidirectionalIterator<CxxPair<Lt, i32>> = ZeroInitialization::zero_init());
         assert!(
             (((*Indirection::indirection(
                 (temporary!(__tmp_18 = (m).begin())).bind_lvalue_const()
             )
             .as_ptr())
-            .1) == (10))
+            .second)
+                == (10))
         )
     };
     assert!(((*(m).subscript_move((&mut (Lt { v: 2 })), || 0_i32)) == (20)));

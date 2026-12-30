@@ -71,15 +71,21 @@ impl S {
         let x = (x.as_ptr() as *mut i32);
         return ((((*this).base) + (*x)) + (2));
     }
-    pub unsafe fn pick_8(this: LvalueRef<Const<Self>>, p: ParameterObject<(i32, i32)>) -> i32 {
-        let p = (p.as_ptr() as *mut (i32, i32));
+    pub unsafe fn pick_8(
+        this: LvalueRef<Const<Self>>,
+        p: ParameterObject<CxxPair<i32, i32>>,
+    ) -> i32 {
+        let p = (p.as_ptr() as *mut CxxPair<i32, i32>);
         let this = (this.as_ptr() as *const S);
-        return (((*this).base) + ((*p).0));
+        return (((*this).base) + ((*p).first));
     }
-    pub unsafe fn pick_9(this: LvalueRef<Const<Self>>, p: ParameterObject<(i32, i64)>) -> i32 {
-        let p = (p.as_ptr() as *mut (i32, i64));
+    pub unsafe fn pick_9(
+        this: LvalueRef<Const<Self>>,
+        p: ParameterObject<CxxPair<i32, i64>>,
+    ) -> i32 {
+        let p = (p.as_ptr() as *mut CxxPair<i32, i64>);
         let this = (this.as_ptr() as *const S);
-        return (((*this).base) + (((*p).1) as i32));
+        return (((*this).base) + ((*p).second as i32));
     }
     pub unsafe fn apply_10(
         this: LvalueRef<Const<Self>>,
@@ -109,26 +115,26 @@ impl S {
     }
     pub unsafe fn combine_13(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(i32, i64)>>,
+        p: LvalueRef<Const<CxxPair<i32, i64>>>,
         mut f: Option<unsafe fn(i32) -> i32>,
         mut q: *const i32,
         mut n: u64,
     ) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let p = (p.as_ptr() as *const (i32, i64));
-        return (((((*this).base) + (((*p).1) as i32)) + ((f).unwrap()((*q)))) + (n as i32));
+        let p = (p.as_ptr() as *const CxxPair<i32, i64>);
+        return (((((*this).base) + ((*p).second as i32)) + ((f).unwrap()((*q)))) + (n as i32));
     }
     pub unsafe fn combine_14(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(i32, i32)>>,
+        p: LvalueRef<Const<CxxPair<i32, i32>>>,
         mut f: Option<unsafe fn(*mut i32, i32)>,
         mut q: *mut i32,
         mut n: u64,
     ) -> i32 {
         let this = (this.as_ptr() as *const S);
-        let p = (p.as_ptr() as *const (i32, i32));
+        let p = (p.as_ptr() as *const CxxPair<i32, i32>);
         (f).unwrap()(q, (n as i32));
-        return ((((*this).base) + ((*p).0)) + (*q));
+        return ((((*this).base) + ((*p).first)) + (*q));
     }
     pub unsafe fn width_1_char(this: LvalueRef<Const<Self>>, mut x: i32) -> i32 {
         let this = (this.as_ptr() as *const S);
@@ -191,10 +197,15 @@ unsafe fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_1: (i32, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_1 = ((1), (2)));
+                temporary!(
+                    __tmp_1 = CxxPair {
+                        first: (1),
+                        second: (2),
+                    }
+                );
                 S::pick_8(
                     LvalueRef::bind(&raw const s),
                     ParameterObject::bind(&mut __tmp_1),
@@ -203,10 +214,15 @@ unsafe fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_2: (i32, i64) = ZeroInitialization::zero_init());
+        temporary!(__tmp_2: CxxPair<i32, i64> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_2 = ((1), (2_i64)));
+                temporary!(
+                    __tmp_2 = CxxPair {
+                        first: (1),
+                        second: (2_i64),
+                    }
+                );
                 S::pick_9(
                     LvalueRef::bind(&raw const s),
                     ParameterObject::bind(&mut __tmp_2),
@@ -237,10 +253,15 @@ unsafe fn main_0() -> i32 {
     );
     let c: i32 = 3;
     {
-        temporary!(__tmp_3: (i32, i64) = ZeroInitialization::zero_init());
+        temporary!(__tmp_3: CxxPair<i32, i64> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_3 = ((1), (2_i64)));
+                temporary!(
+                    __tmp_3 = CxxPair {
+                        first: (1),
+                        second: (2_i64),
+                    }
+                );
                 S::combine_13(
                     LvalueRef::bind(&raw const s),
                     LvalueRef::bind(&mut __tmp_3),
@@ -253,10 +274,15 @@ unsafe fn main_0() -> i32 {
     };
     let mut z: i32 = 1;
     {
-        temporary!(__tmp_4: (i32, i32) = ZeroInitialization::zero_init());
+        temporary!(__tmp_4: CxxPair<i32, i32> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_4 = ((1), (2)));
+                temporary!(
+                    __tmp_4 = CxxPair {
+                        first: (1),
+                        second: (2),
+                    }
+                );
                 S::combine_14(
                     LvalueRef::bind(&raw const s),
                     LvalueRef::bind(&mut __tmp_4),

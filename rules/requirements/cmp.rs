@@ -479,10 +479,7 @@ impl<T: LessThanComparable> LessThanComparable for Box<[T]> {
     }
 }
 
-impl<A: LessThanComparable, B: LessThanComparable> LessThanComparable for (Value<A>, Value<B>)
-where
-    Self: ByteRepr,
-{
+impl<A: LessThanComparable, B: LessThanComparable> LessThanComparable for CxxPair<A, B> {
     type Result = bool;
 
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
@@ -490,14 +487,9 @@ where
     }
 
     fn is_less(a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) -> bool {
-        let pointers = |pair: &Self| {
-            (
-                AsPointer::<A>::as_pointer(&pair.0),
-                AsPointer::<B>::as_pointer(&pair.1),
-            )
-        };
-        let (a0, a1) = a.as_pointer().with(pointers);
-        let (b0, b1) = b.as_pointer().with(pointers);
+        let (a, b) = (a.as_pointer(), b.as_pointer());
+        let (a0, a1) = (crate::field_ptr!(a, first), crate::field_ptr!(a, second));
+        let (b0, b1) = (crate::field_ptr!(b, first), crate::field_ptr!(b, second));
         let (x, y) = (LvalueRef::bind(a0.clone()), LvalueRef::bind(b0.clone()));
         if A::is_less(x, y) {
             return true;
@@ -581,7 +573,9 @@ impl<T: LessThanComparableUnsafe, const N: usize> LessThanComparableUnsafe for [
     }
 }
 
-impl<A: LessThanComparableUnsafe, B: LessThanComparableUnsafe> LessThanComparableUnsafe for (A, B) {
+impl<A: LessThanComparableUnsafe, B: LessThanComparableUnsafe> LessThanComparableUnsafe
+    for CxxPairUnsafe<A, B>
+{
     type Result = bool;
 
     unsafe fn less(
@@ -595,8 +589,8 @@ impl<A: LessThanComparableUnsafe, B: LessThanComparableUnsafe> LessThanComparabl
     unsafe fn is_less(a: LvalueRefUnsafe<Const<Self>>, b: LvalueRefUnsafe<Const<Self>>) -> bool {
         unsafe {
             let (a, b) = (a.as_const_ptr(), b.as_const_ptr());
-            let (a0, b0) = (&raw const (*a).0, &raw const (*b).0);
-            let (a1, b1) = (&raw const (*a).1, &raw const (*b).1);
+            let (a0, b0) = (&raw const (*a).first, &raw const (*b).first);
+            let (a1, b1) = (&raw const (*a).second, &raw const (*b).second);
             let (x, y) = (LvalueRefUnsafe::bind(a0), LvalueRefUnsafe::bind(b0));
             if A::is_less(x, y) {
                 return true;
@@ -812,9 +806,7 @@ impl<T: Cpp17EqualityComparable> NotEqualComparable for Box<[T]> {
 }
 
 impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> Cpp17EqualityComparable
-    for (Value<A>, Value<B>)
-where
-    Self: ByteRepr,
+    for CxxPair<A, B>
 {
     type EqualResult = bool;
 
@@ -823,14 +815,9 @@ where
     }
 
     fn is_equal(a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) -> bool {
-        let pointers = |pair: &Self| {
-            (
-                AsPointer::<A>::as_pointer(&pair.0),
-                AsPointer::<B>::as_pointer(&pair.1),
-            )
-        };
-        let (a0, a1) = a.as_pointer().with(pointers);
-        let (b0, b1) = b.as_pointer().with(pointers);
+        let (a, b) = (a.as_pointer(), b.as_pointer());
+        let (a0, a1) = (crate::field_ptr!(a, first), crate::field_ptr!(a, second));
+        let (b0, b1) = (crate::field_ptr!(b, first), crate::field_ptr!(b, second));
         let (x, y) = (LvalueRef::bind(a0), LvalueRef::bind(b0));
         if !A::is_equal(x, y) {
             return false;
@@ -839,11 +826,7 @@ where
     }
 }
 
-impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> NotEqualComparable
-    for (Value<A>, Value<B>)
-where
-    Self: ByteRepr,
-{
+impl<A: Cpp17EqualityComparable, B: Cpp17EqualityComparable> NotEqualComparable for CxxPair<A, B> {
     type NotEqualResult = bool;
 
     fn not_equal(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
@@ -959,7 +942,7 @@ impl<T: Cpp17EqualityComparableUnsafe, const N: usize> NotEqualComparableUnsafe 
 }
 
 impl<A: Cpp17EqualityComparableUnsafe, B: Cpp17EqualityComparableUnsafe>
-    Cpp17EqualityComparableUnsafe for (A, B)
+    Cpp17EqualityComparableUnsafe for CxxPairUnsafe<A, B>
 {
     type EqualResult = bool;
 
@@ -975,15 +958,15 @@ impl<A: Cpp17EqualityComparableUnsafe, B: Cpp17EqualityComparableUnsafe>
         unsafe {
             let (a, b) = (a.as_const_ptr(), b.as_const_ptr());
             let (x, y) = (
-                LvalueRefUnsafe::bind(&raw const (*a).0),
-                LvalueRefUnsafe::bind(&raw const (*b).0),
+                LvalueRefUnsafe::bind(&raw const (*a).first),
+                LvalueRefUnsafe::bind(&raw const (*b).first),
             );
             if !A::is_equal(x, y) {
                 return false;
             }
             let (x, y) = (
-                LvalueRefUnsafe::bind(&raw const (*a).1),
-                LvalueRefUnsafe::bind(&raw const (*b).1),
+                LvalueRefUnsafe::bind(&raw const (*a).second),
+                LvalueRefUnsafe::bind(&raw const (*b).second),
             );
             B::is_equal(x, y)
         }
@@ -991,7 +974,7 @@ impl<A: Cpp17EqualityComparableUnsafe, B: Cpp17EqualityComparableUnsafe>
 }
 
 impl<A: Cpp17EqualityComparableUnsafe, B: Cpp17EqualityComparableUnsafe> NotEqualComparableUnsafe
-    for (A, B)
+    for CxxPairUnsafe<A, B>
 {
     type NotEqualResult = bool;
 

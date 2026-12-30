@@ -73,21 +73,15 @@ impl S {
         let x = x.as_pointer();
         return (({ this.with(|__s| __s.base) } + { (x.read()) }) + 2);
     }
-    pub fn pick_8(
-        this: LvalueRef<Const<Self>>,
-        p: ParameterObject<(Value<i32>, Value<i32>)>,
-    ) -> i32 {
+    pub fn pick_8(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i32>>) -> i32 {
         let p = p.as_pointer();
         let this = this.const_cast();
-        return (this.with(|__s| __s.base) + (*(*p.upgrade().deref()).0.borrow()));
+        return (this.with(|__s| __s.base) + p.with(|__s| __s.first));
     }
-    pub fn pick_9(
-        this: LvalueRef<Const<Self>>,
-        p: ParameterObject<(Value<i32>, Value<i64>)>,
-    ) -> i32 {
+    pub fn pick_9(this: LvalueRef<Const<Self>>, p: ParameterObject<CxxPair<i32, i64>>) -> i32 {
         let p = p.as_pointer();
         let this = this.const_cast();
-        return (this.with(|__s| __s.base) + ((*(*p.upgrade().deref()).1.borrow()) as i32));
+        return (this.with(|__s| __s.base) + (p.with(|__s| __s.second) as i32));
     }
     pub fn apply_10(this: LvalueRef<Const<Self>>, mut f: FnPtr<fn(Ptr<i32>)>, x: i32) -> i32 {
         let this = this.const_cast();
@@ -107,7 +101,7 @@ impl S {
     }
     pub fn combine_13(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(Value<i32>, Value<i64>)>>,
+        p: LvalueRef<Const<CxxPair<i32, i64>>>,
         mut f: FnPtr<fn(i32) -> i32>,
         mut q: Ptr<i32>,
         mut n: u64,
@@ -115,14 +109,14 @@ impl S {
         let this = this.const_cast();
         let p = p.const_cast();
         return ({
-            ({
-                ({ this.with(|__s| __s.base) } + { ((*(*p.upgrade().deref()).1.borrow()) as i32) })
-            } + { ({ f.call((q.read())) }) })
+            ({ ({ this.with(|__s| __s.base) } + { (p.with(|__s| __s.second) as i32) }) } + {
+                ({ f.call((q.read())) })
+            })
         } + { (n as i32) });
     }
     pub fn combine_14(
         this: LvalueRef<Const<Self>>,
-        p: LvalueRef<Const<(Value<i32>, Value<i32>)>>,
+        p: LvalueRef<Const<CxxPair<i32, i32>>>,
         mut f: FnPtr<fn(Ptr<i32>, i32)>,
         mut q: Ptr<i32>,
         mut n: u64,
@@ -130,8 +124,9 @@ impl S {
         let this = this.const_cast();
         let p = p.const_cast();
         ({ f.call((q).clone(), (n as i32)) });
-        return ({ ({ this.with(|__s| __s.base) } + { (*(*p.upgrade().deref()).0.borrow()) }) }
-            + { (q.read()) });
+        return ({ ({ this.with(|__s| __s.base) } + { p.with(|__s| __s.first) }) } + {
+            (q.read())
+        });
     }
     pub fn width_1_char(this: LvalueRef<Const<Self>>, mut x: i32) -> i32 {
         let this = this.const_cast();
@@ -203,14 +198,14 @@ fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_1: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_1: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_1 = Rc::new(RefCell::new((
-                        Rc::new(RefCell::new((1))),
-                        Rc::new(RefCell::new((2)))
-                    )))
+                    __tmp_1 = Rc::new(RefCell::new(CxxPair {
+                        first: (1),
+                        second: (2),
+                    }))
                 );
                 S::pick_8(
                     LvalueRef::bind(s.as_pointer()),
@@ -220,14 +215,14 @@ fn main_0() -> i32 {
         )
     };
     {
-        temporary!(__tmp_2: Value<(Value<i32>, Value<i64>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_2: Value<CxxPair<i32, i64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_2 = Rc::new(RefCell::new((
-                        Rc::new(RefCell::new((1))),
-                        Rc::new(RefCell::new((2_i64)))
-                    )))
+                    __tmp_2 = Rc::new(RefCell::new(CxxPair {
+                        first: (1),
+                        second: (2_i64),
+                    }))
                 );
                 S::pick_9(
                     LvalueRef::bind(s.as_pointer()),
@@ -265,14 +260,14 @@ fn main_0() -> i32 {
     );
     let c: Value<i32> = Rc::new(RefCell::new(3));
     {
-        temporary!(__tmp_3: Value<(Value<i32>, Value<i64>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_3: Value<CxxPair<i32, i64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_3 = Rc::new(RefCell::new((
-                        Rc::new(RefCell::new((1))),
-                        Rc::new(RefCell::new((2_i64)))
-                    )))
+                    __tmp_3 = Rc::new(RefCell::new(CxxPair {
+                        first: (1),
+                        second: (2_i64),
+                    }))
                 );
                 S::combine_13(
                     LvalueRef::bind(s.as_pointer()),
@@ -286,14 +281,14 @@ fn main_0() -> i32 {
     };
     let z: Value<i32> = Rc::new(RefCell::new(1));
     {
-        temporary!(__tmp_4: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_4: Value<CxxPair<i32, i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
                 temporary!(
-                    __tmp_4 = Rc::new(RefCell::new((
-                        Rc::new(RefCell::new((1))),
-                        Rc::new(RefCell::new((2)))
-                    )))
+                    __tmp_4 = Rc::new(RefCell::new(CxxPair {
+                        first: (1),
+                        second: (2),
+                    }))
                 );
                 S::combine_14(
                     LvalueRef::bind(s.as_pointer()),

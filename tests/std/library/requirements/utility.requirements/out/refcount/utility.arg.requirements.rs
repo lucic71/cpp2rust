@@ -632,7 +632,7 @@ pub fn test_3() {
         )
     };
     let downloads: Value<
-        Map<table29_member_operator_Version, (Value<table29_member_operator_Version>, Value<i32>)>,
+        Map<table29_member_operator_Version, CxxPair<table29_member_operator_Version, i32>>,
     > = Rc::new(RefCell::new(Map::new()));
     let _dtor_downloads = DestroyGuard::new(&downloads);
     match (new_version.as_pointer(),) {
@@ -657,19 +657,16 @@ pub fn test_3() {
     };
     assert!(({ ((*downloads.borrow()).len() == 2_usize) }));
     {
-        temporary!(__tmp_32: Value<BidirectionalIterator<(Value<table29_member_operator_Version>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_32: Value<BidirectionalIterator<CxxPair<table29_member_operator_Version, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((*(*Indirection::indirection(
+            (Indirection::indirection(
                 (temporary!(
                     __tmp_32 = Rc::new(RefCell::new(Map::begin((downloads.as_pointer()))))
                 ))
                 .bind_lvalue_const()
             )
             .as_pointer()
-            .upgrade()
-            .deref())
-            .1
-            .borrow())
+            .with(|__s| __s.second)
                 == 3)
         )
     };
@@ -1079,27 +1076,21 @@ impl pairs_spec_p3_members_order_pairs_Rank {
     }
 }
 pub fn test_7() {
-    let low: Value<(Value<pairs_spec_p3_members_order_pairs_Rank>, Value<i32>)> =
-        Rc::new(RefCell::new((
-            Rc::new(RefCell::new(
-                (pairs_spec_p3_members_order_pairs_Rank { value: 1 }),
-            )),
-            Rc::new(RefCell::new((9))),
-        )));
-    let high: Value<(Value<pairs_spec_p3_members_order_pairs_Rank>, Value<i32>)> =
-        Rc::new(RefCell::new((
-            Rc::new(RefCell::new(
-                (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
-            )),
-            Rc::new(RefCell::new((0))),
-        )));
-    let high_later: Value<(Value<pairs_spec_p3_members_order_pairs_Rank>, Value<i32>)> =
-        Rc::new(RefCell::new((
-            Rc::new(RefCell::new(
-                (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
-            )),
-            Rc::new(RefCell::new((5))),
-        )));
+    let low: Value<CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>> =
+        Rc::new(RefCell::new(CxxPair {
+            first: (pairs_spec_p3_members_order_pairs_Rank { value: 1 }),
+            second: (9),
+        }));
+    let high: Value<CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>> =
+        Rc::new(RefCell::new(CxxPair {
+            first: (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
+            second: (0),
+        }));
+    let high_later: Value<CxxPair<pairs_spec_p3_members_order_pairs_Rank, i32>> =
+        Rc::new(RefCell::new(CxxPair {
+            first: (pairs_spec_p3_members_order_pairs_Rank { value: 2 }),
+            second: (5),
+        }));
     assert!(
         (LessThanComparable::is_less(
             (low.as_pointer()).bind_lvalue_const(),
@@ -1137,18 +1128,13 @@ pub fn test_7() {
         )))
     );
     assert!(
-        ({
-            ((*(*(libcc2rs::max(
-                (low.as_pointer()).bind_lvalue_const(),
-                (high.as_pointer()).bind_lvalue_const(),
-            ))
-            .const_cast()
-            .upgrade()
-            .deref())
-            .1
-            .borrow())
-                == 0)
-        })
+        ((libcc2rs::max(
+            (low.as_pointer()).bind_lvalue_const(),
+            (high.as_pointer()).bind_lvalue_const()
+        ))
+        .const_cast()
+        .with(|__s| __s.second)
+            == 0)
     );
 }
 pub fn main() {

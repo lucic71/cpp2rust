@@ -65,6 +65,14 @@ impl<T: ByteRepr> ConstPtr<T> {
     }
 }
 
+// A field of an object that can't be modified is reached as one of any other.
+impl<S: crate::Record> crate::FieldPtr<S> for ConstPtr<S> {
+    #[inline]
+    fn record_ptr(&self) -> Ptr<S> {
+        self.0.clone()
+    }
+}
+
 impl<T: ByteRepr> ConstPtr<Vec<T>> {
     #[inline]
     pub fn decay(&self) -> ConstPtr<T> {

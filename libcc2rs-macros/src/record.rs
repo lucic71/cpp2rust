@@ -3,7 +3,7 @@
 
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
-use syn::{Data, DeriveInput, Expr, Field, Fields, Ident, parse_macro_input};
+use syn::{Data, DeriveInput, Expr, Field, Fields, Generics, Ident, Type, parse_macro_input};
 
 // The byte offset of `field` of struct `name`, given by its offset attribute.
 pub fn offset(name: &Ident, field: &Field) -> Expr {
@@ -15,6 +15,26 @@ pub fn offset(name: &Ident, field: &Field) -> Expr {
         .unwrap_or_else(|| panic!("field `{name}::{ident}` has no #[offset(...)]"))
         .parse_args()
         .unwrap()
+}
+
+// `generics` with `bound` on each of its type parameters.
+pub fn bounded(generics: &Generics, bound: proc_macro2::TokenStream) -> Generics {
+    let mut generics = generics.clone();
+    for param in generics.type_params_mut() {
+        param.bounds.push(syn::parse_quote!(#bound));
+    }
+    generics
+}
+
+// Whether the type of `field` is a type parameter of `generics`.
+fn is_type_param(generics: &Generics, field: &Field) -> bool {
+    let Type::Path(path) = &field.ty else {
+        return false;
+    };
+    path.qself.is_none()
+        && generics
+            .type_params()
+            .any(|param| path.path.is_ident(&param.ident))
 }
 
 pub fn expand(input: TokenStream) -> TokenStream {
@@ -32,38 +52,69 @@ pub fn expand(input: TokenStream) -> TokenStream {
             .collect(),
         _ => Vec::new(),
     };
+    // A field whose type is a type parameter is looked into through its
+    // ByteRepr, as what it is is only known where the struct is used.
+    let generic: Vec<Ident> = match &data.fields {
+        Fields::Named(fields) => fields
+            .named
+            .iter()
+            .filter(|field| is_type_param(&input.generics, field))
+            .map(|field| field.ident.clone().unwrap())
+            .collect(),
+        _ => Vec::new(),
+    };
     let offsets = format_ident!("__{}_offsets", name);
     let idents: Vec<_> = fields.iter().map(|(ident, _)| ident.clone()).collect();
     let values: Vec<_> = fields.iter().map(|(_, offset)| offset.clone()).collect();
+    let generics = bounded(&input.generics, quote!(::libcc2rs::ByteRepr));
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
     // The field that contains a byte is one that starts before it, usually
     // the last one, as fields are usually declared in the order of their
     // offsets.
     let locate = search_fields(&fields, &|ident| {
+        let found = if generic.contains(ident) {
+            quote! { ::libcc2rs::ByteRepr::object_at(
+            &self.#ident, offset - Self::OFFSETS.#ident, ty) }
+        } else {
+            quote! { ::libcc2rs::__locate_field!(
+            &self.#ident, offset - Self::OFFSETS.#ident, ty) }
+        };
         quote! {
             if offset >= Self::OFFSETS.#ident {
-                if let ::core::option::Option::Some(field) = ::libcc2rs::__locate_field!(
-                    &self.#ident, offset - Self::OFFSETS.#ident, ty) {
+                if let ::core::option::Option::Some(field) = #found {
                     return ::core::option::Option::Some(field);
                 }
             }
         }
     });
     let locate_mut = search_fields(&fields, &|ident| {
+        let found = if generic.contains(ident) {
+            quote! { ::libcc2rs::ByteRepr::object_at_mut(
+            &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
+        } else {
+            quote! { ::libcc2rs::__locate_field_mut!(
+            &mut self.#ident, offset - Self::OFFSETS.#ident, ty) }
+        };
         quote! {
             if offset >= Self::OFFSETS.#ident {
-                if let ::core::option::Option::Some(field) = ::libcc2rs::__locate_field_mut!(
-                    &mut self.#ident, offset - Self::OFFSETS.#ident, ty) {
+                if let ::core::option::Option::Some(field) = #found {
                     return ::core::option::Option::Some(field);
                 }
             }
         }
     });
     let len_at = search_fields(&fields, &|ident| {
+        let found = if generic.contains(ident) {
+            quote! { ::libcc2rs::ByteRepr::len_at_offset(
+            &self.#ident, offset - Self::OFFSETS.#ident) }
+        } else {
+            quote! { ::libcc2rs::__len_field!(
+            &self.#ident, offset - Self::OFFSETS.#ident) }
+        };
         quote! {
             if offset >= Self::OFFSETS.#ident {
-                if let ::core::option::Option::Some(len) = ::libcc2rs::__len_field!(
-                    &self.#ident, offset - Self::OFFSETS.#ident) {
+                if let ::core::option::Option::Some(len) = #found {
                     return ::core::option::Option::Some(len);
                 }
             }
@@ -77,7 +128,7 @@ pub fn expand(input: TokenStream) -> TokenStream {
             #(pub #idents: usize,)*
         }
 
-        impl ::libcc2rs::Record for #name {
+        impl #impl_generics ::libcc2rs::Record for #name #ty_generics #where_clause {
             type Offsets = #offsets;
             const OFFSETS: #offsets = #offsets { #(#idents: #values,)* };
 

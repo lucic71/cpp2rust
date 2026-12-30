@@ -551,7 +551,7 @@ fn main_0() -> i32 {
             == (bags.decay().offset(2)))
     );
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
-    let bag_map: Value<Map<Bag, (Value<Bag>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
+    let bag_map: Value<Map<Bag, CxxPair<Bag, i32>>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_bag_map = DestroyGuard::new(&bag_map);
     match ((bag_vec).element((2_usize)),) {
         (__tmp_21,) => ({ (*bag_map.borrow_mut()).subscript_move((__tmp_21), || 0_i32) }),
@@ -562,9 +562,9 @@ fn main_0() -> i32 {
     }
     .write(0);
     {
-        temporary!(__tmp_23: Value<BidirectionalIterator<(Value<Bag>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_23: Value<BidirectionalIterator<CxxPair<Bag, i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
-            ((*(*Indirection::indirection(
+            (Indirection::indirection(
                 (temporary!(
                     __tmp_23 = Rc::new(RefCell::new(Map::find(
                         (bag_map.as_pointer()),
@@ -574,10 +574,7 @@ fn main_0() -> i32 {
                 .bind_lvalue_const()
             )
             .as_pointer()
-            .upgrade()
-            .deref())
-            .1
-            .borrow())
+            .with(|__s| __s.second)
                 == 2)
         )
     };

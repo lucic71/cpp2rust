@@ -58,31 +58,23 @@ pub fn test_1() {
     let mut value: i32 =
         ({ p2_implicit_conversion_function_Ratio::to_i32(LvalueRef::bind(ratio.as_pointer())) });
     assert!((value == 3));
-    let source: Value<(
-        Value<p2_implicit_conversion_function_Ratio>,
-        Value<p2_implicit_conversion_function_Ratio>,
-    )> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new(
-            (p2_implicit_conversion_function_Ratio {
-                numerator: 8,
-                denominator: 2,
-            }),
-        )),
-        Rc::new(RefCell::new(
-            (p2_implicit_conversion_function_Ratio {
-                numerator: 6,
-                denominator: 3,
-            }),
-        )),
-    )));
-    object!(converted, ((Value<i32>, Value<i64>)), |converted| {
+    let source: Value<
+        CxxPair<p2_implicit_conversion_function_Ratio, p2_implicit_conversion_function_Ratio>,
+    > = Rc::new(RefCell::new(CxxPair {
+        first: (p2_implicit_conversion_function_Ratio {
+            numerator: 8,
+            denominator: 2,
+        }),
+        second: (p2_implicit_conversion_function_Ratio {
+            numerator: 6,
+            denominator: 3,
+        }),
+    }));
+    object!(converted, (CxxPair<i32, i64>), |converted| {
         Constructor::construct((converted.clone()), ((source.as_pointer()).bind_lvalue(),))
     });
     assert!(
-        ({
-            ((*(*converted.borrow()).0.borrow()) == 4)
-                && ((*(*converted.borrow()).1.borrow()) == 2_i64)
-        })
+        (({ (*converted.borrow()).first } == 4) && ({ (*converted.borrow()).second } == 2_i64))
     );
 }
 #[derive(TypeTraits)]

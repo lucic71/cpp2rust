@@ -210,27 +210,22 @@ pub fn max_arrays_10() {
             (b.as_pointer()).bind_lvalue_const()
         ))))
     );
-    let e: Value<(Value<Reversed>, Value<i32>)> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new((Reversed { n: 1 }))),
-        Rc::new(RefCell::new((1))),
-    )));
-    let f: Value<(Value<Reversed>, Value<i32>)> = Rc::new(RefCell::new((
-        Rc::new(RefCell::new((Reversed { n: 2 }))),
-        Rc::new(RefCell::new((0))),
-    )));
+    let e: Value<CxxPair<Reversed, i32>> = Rc::new(RefCell::new(CxxPair {
+        first: (Reversed { n: 1 }),
+        second: (1),
+    }));
+    let f: Value<CxxPair<Reversed, i32>> = Rc::new(RefCell::new(CxxPair {
+        first: (Reversed { n: 2 }),
+        second: (0),
+    }));
     assert!(
-        ((({
-            (*(*(libcc2rs::max(
-                (e.as_pointer()).bind_lvalue_const(),
-                (f.as_pointer()).bind_lvalue_const(),
-            ))
-            .const_cast()
-            .upgrade()
-            .deref())
-            .0
-            .borrow())
-            .n
-        } == 1)
+        ((((libcc2rs::max(
+            (e.as_pointer()).bind_lvalue_const(),
+            (f.as_pointer()).bind_lvalue_const()
+        ))
+        .const_cast()
+        .with(|__s| __s.first.n)
+            == 1)
             && (LessThanComparable::is_less(
                 (f.as_pointer()).bind_lvalue_const(),
                 (e.as_pointer()).bind_lvalue_const()

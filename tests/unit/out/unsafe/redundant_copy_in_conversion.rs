@@ -7,13 +7,13 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<(i32, i32)>>) -> i32 {
-    let it = (it.as_ptr() as *mut BidirectionalIterator<(i32, i32)>);
-    object!(cit, (BidirectionalIterator<(i32, i32)>), |cit| {
+pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<CxxPair<i32, i32>>>) -> i32 {
+    let it = (it.as_ptr() as *mut BidirectionalIterator<CxxPair<i32, i32>>);
+    object!(cit, (BidirectionalIterator<CxxPair<i32, i32>>), |cit| {
         Constructor::construct((cit), ((it).bind_lvalue_const(),))
     });
     return if {
-        temporary!(__tmp_0: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_0: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         Cpp17EqualityComparable::is_equal(
             (&mut cit).bind_lvalue_const(),
             (temporary!(
@@ -23,7 +23,7 @@ pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<(i32, i32)>>) -> 
             .bind_lvalue_const(),
         )
     } {
-        (*Indirection::indirection((it).bind_lvalue_const()).as_ptr()).1
+        (*Indirection::indirection((it).bind_lvalue_const()).as_ptr()).second
     } else {
         0
     };
@@ -35,16 +35,18 @@ pub fn main() {
     }
 }
 unsafe fn main_0() -> i32 {
-    let mut m: Map<i32, (i32, i32)> = Map::new();
+    let mut m: Map<i32, CxxPair<i32, i32>> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     (*(m).subscript_move((&mut (0)), || 0_i32)) = 1;
-    let mut end: BidirectionalIterator<(i32, i32)> = (m).end();
-    let mut it0: BidirectionalIterator<(i32, i32)> = (m).find((&0));
-    object!(const_it, (BidirectionalIterator<(i32, i32)>), |const_it| {
-        Constructor::construct((const_it), ((&mut it0).bind_lvalue_const(),))
-    });
+    let mut end: BidirectionalIterator<CxxPair<i32, i32>> = (m).end();
+    let mut it0: BidirectionalIterator<CxxPair<i32, i32>> = (m).find((&0));
+    object!(
+        const_it,
+        (BidirectionalIterator<CxxPair<i32, i32>>),
+        |const_it| Constructor::construct((const_it), ((&mut it0).bind_lvalue_const(),))
+    );
     let mut r: i32 = if {
-        temporary!(__tmp_1: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_1: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         Cpp17EqualityComparable::is_equal(
             (&mut const_it).bind_lvalue_const(),
             (temporary!(
@@ -59,7 +61,7 @@ unsafe fn main_0() -> i32 {
         1
     };
     {
-        temporary!(__tmp_2: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_2: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         r += ({
             temporary!(
                 __tmp_2,

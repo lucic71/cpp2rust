@@ -74,15 +74,15 @@ pub struct Entry {
     pub mutated: bool,
 }
 impl Entry {
-    pub unsafe fn constructor_1(this: *mut Self, e: LvalueRef<(i32, i32)>) {
-        let e = (e.as_ptr() as *mut (i32, i32));
-        (&raw mut (*this).key).write((*e).0);
+    pub unsafe fn constructor_1(this: *mut Self, e: LvalueRef<CxxPair<i32, i32>>) {
+        let e = (e.as_ptr() as *mut CxxPair<i32, i32>);
+        (&raw mut (*this).key).write((*e).first);
         (&raw mut (*this).mutated).write(true);
-        (*e).1.postfix_inc();
+        (*e).second.postfix_inc();
     }
-    pub unsafe fn constructor_2(this: *mut Self, e: LvalueRef<Const<(i32, i32)>>) {
-        let e = (e.as_ptr() as *const (i32, i32));
-        (&raw mut (*this).key).write((*e).0);
+    pub unsafe fn constructor_2(this: *mut Self, e: LvalueRef<Const<CxxPair<i32, i32>>>) {
+        let e = (e.as_ptr() as *const CxxPair<i32, i32>);
+        (&raw mut (*this).key).write((*e).first);
         (&raw mut (*this).mutated).write(false);
     }
 }
@@ -202,18 +202,18 @@ unsafe fn main_0() -> i32 {
         ((((*(v5).element((0_usize))) as i32) == (10))
             && (((*(v5).element((4_usize))) as i32) == (50)))
     );
-    let mut m: Map<i32, (i32, i32)> = Map::new();
+    let mut m: Map<i32, CxxPair<i32, i32>> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     (*(m).subscript_move((&mut (1)), || 0_i32)) = 10;
     (*(m).subscript_move((&mut (2)), || 0_i32)) = 20;
     (*(m).subscript_move((&mut (3)), || 0_i32)) = 30;
-    object!(v6, (CxxVector<(i32, i32)>), |v6| {
-        temporary!(__tmp_11: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_12: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+    object!(v6, (CxxVector<CxxPair<i32, i32>>), |v6| {
+        temporary!(__tmp_11: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_12: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         {
             Constructor::construct((v6), ());
             let mut __pos = (*(v6)).end();
-            CxxVector::<(i32, i32), CxxAllocator<(i32, i32)>>::insert_iterators(
+            CxxVector::<CxxPair<i32, i32>, CxxAllocator<CxxPair<i32, i32>>>::insert_iterators(
                 (v6).bind_lvalue(),
                 ParameterObject::bind(&raw mut __pos),
                 (temporary!(__tmp_11 = (m).begin())).bind_parameter_object(),
@@ -222,11 +222,17 @@ unsafe fn main_0() -> i32 {
         }
     });
     assert!((((v6).size()) == (3_usize)));
-    assert!(((((*(v6).element((0_usize))).0) == (1)) && (((*(v6).element((0_usize))).1) == (10))));
-    assert!(((((*(v6).element((2_usize))).0) == (3)) && (((*(v6).element((2_usize))).1) == (30))));
+    assert!(
+        ((((*(v6).element((0_usize))).first) == (1))
+            && (((*(v6).element((0_usize))).second) == (10)))
+    );
+    assert!(
+        ((((*(v6).element((2_usize))).first) == (3))
+            && (((*(v6).element((2_usize))).second) == (30)))
+    );
     {
-        temporary!(__tmp_14: RandomAccessIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_13: RandomAccessIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_14: RandomAccessIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_13: RandomAccessIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         CxxVector::insert_iterators(
             (&mut v6).bind_lvalue(),
             (temporary!(
@@ -251,8 +257,9 @@ unsafe fn main_0() -> i32 {
     };
     assert!((((v6).size()) == (6_usize)));
     assert!(
-        (((((*(v6).element((1_usize))).0) == (1)) && (((*(v6).element((3_usize))).0) == (3)))
-            && (((*(v6).element((4_usize))).0) == (2)))
+        (((((*(v6).element((1_usize))).first) == (1))
+            && (((*(v6).element((3_usize))).first) == (3)))
+            && (((*(v6).element((4_usize))).first) == (2)))
     );
     let mut ints: [i32; 3] = [4, 5, 6];
     object!(v7, (CxxVector<Degrees>), |v7| {
@@ -346,8 +353,8 @@ unsafe fn main_0() -> i32 {
     };
     assert!((((*(v10).element((0_usize))).mutated) && ((counters[(0) as usize].hits) == (3))));
     object!(v11, (CxxVector<Entry>), |v11| {
-        temporary!(__tmp_24: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_25: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_24: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_25: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         {
             Constructor::construct((v11), ());
             let mut __pos = (*(v11)).end();
@@ -363,10 +370,10 @@ unsafe fn main_0() -> i32 {
         ((((*(v11).element((0_usize))).mutated) && (((*(v11).element((2_usize))).key) == (3)))
             && ((*(m).subscript_move((&mut (3)), || 0_i32)) == (31)))
     );
-    let cm: *const Map<i32, (i32, i32)> = &m;
+    let cm: *const Map<i32, CxxPair<i32, i32>> = &m;
     object!(v12, (CxxVector<Entry>), |v12| {
-        temporary!(__tmp_26: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        temporary!(__tmp_27: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+        temporary!(__tmp_26: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
+        temporary!(__tmp_27: BidirectionalIterator<CxxPair<i32, i32>> = ZeroInitialization::zero_init());
         {
             Constructor::construct((v12), ());
             let mut __pos = (*(v12)).end();
@@ -405,17 +412,17 @@ impl Constructor<(LvalueRef<Const<Counter>>,)> for Observer {
         Observer::constructor_2(__return, LvalueRef::bind(args));
     }
 }
-impl Constructor<(LvalueRef<(i32, i32)>,)> for Entry {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<(i32, i32)>,)) {
+impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Entry {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<CxxPair<i32, i32>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *mut (i32, i32));
+        let args = (args.as_ptr() as *mut CxxPair<i32, i32>);
         Entry::constructor_1(__return, LvalueRef::bind(args));
     }
 }
-impl Constructor<(LvalueRef<Const<(i32, i32)>>,)> for Entry {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<(i32, i32)>>,)) {
+impl Constructor<(LvalueRef<Const<CxxPair<i32, i32>>>,)> for Entry {
+    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<CxxPair<i32, i32>>>,)) {
         let (args,) = __args;
-        let args = (args.as_ptr() as *const (i32, i32));
+        let args = (args.as_ptr() as *const CxxPair<i32, i32>);
         Entry::constructor_2(__return, LvalueRef::bind(args));
     }
 }
