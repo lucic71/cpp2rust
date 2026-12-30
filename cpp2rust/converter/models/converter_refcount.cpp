@@ -3019,29 +3019,20 @@ void ConverterRefCount::ConvertDeref(clang::Expr *expr) {
 }
 
 void ConverterRefCount::ConvertArrow(clang::Expr *expr) {
-  auto *op = clang::dyn_cast<clang::CXXOperatorCallExpr>(expr);
-  bool is_overloaded_arrow =
-      op && op->getOperator() == clang::OverloadedOperatorKind::OO_Arrow;
-
-  if (!is_overloaded_arrow || IsUserOperatorCall(op) ||
-      RuleRegistry::ReturnsPointer(ctx_, expr)) {
-    auto pointee_type = expr->getType()->getPointeeType();
-    // Virtual methods, which take &mut self, are called through PtrDyn.
-    if (auto *record = pointee_type->getAsRecordDecl();
-        isLValue() && record && IsAbstractUserClass(record)) {
-      StrCat(std::format("(*{}.upgrade().deref_mut())", ToString(expr)));
-      SetValueFreshness(pointee_type);
-      return;
-    }
-    if (isLValue() || isAddrOf()) {
-      ConvertDeref(expr);
-      return;
-    }
-    EmitPointee(ToString(expr), pointee_type, /*fresh=*/false);
+  // The operand, an operator-> of the library included, is a pointer.
+  auto pointee_type = expr->getType()->getPointeeType();
+  // Virtual methods, which take &mut self, are called through PtrDyn.
+  if (auto *record = pointee_type->getAsRecordDecl();
+      isLValue() && record && IsAbstractUserClass(record)) {
+    StrCat(std::format("(*{}.upgrade().deref_mut())", ToString(expr)));
+    SetValueFreshness(pointee_type);
     return;
   }
-
-  Convert(expr);
+  if (isLValue() || isAddrOf()) {
+    ConvertDeref(expr);
+    return;
+  }
+  EmitPointee(ToString(expr), pointee_type, /*fresh=*/false);
 }
 
 std::string ConverterRefCount::AccessLValueObject(clang::MemberExpr *member) {

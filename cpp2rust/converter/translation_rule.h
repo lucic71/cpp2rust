@@ -190,7 +190,11 @@ struct ExprRule {
            !return_type.type.empty();
   }
 
+  // Whether call gives a pointer. The C++ type of a prvalue decides.
   bool returnsPointer(const clang::Expr *call) const {
+    if (call->isPRValue()) {
+      return call->getType()->isObjectPointerType();
+    }
     return return_type.is_pointer() || returnsMarker(call);
   }
 
