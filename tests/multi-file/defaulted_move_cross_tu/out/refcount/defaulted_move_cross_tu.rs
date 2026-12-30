@@ -103,10 +103,16 @@ fn main_0() -> i32 {
 }
 pub fn shuffle_1(mut x: i32) -> i32 {
     object!(a, S::constructor_1(x));
-    object!(b, S::constructor_3(<RvalueRef<S>>::bind(a.as_pointer())));
+    object!(
+        b,
+        S::constructor_3((((a.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
+    );
     assert!((CxxVector::empty((field_ptr!(a.as_pointer(), v)).bind_lvalue_const())));
     object!(c, S::constructor_1(1));
-    assign!(c = RvalueRef(b));
+    <S as MoveAssignable>::move_assign(
+        LvalueRef::bind(c.as_pointer()),
+        (((b.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     assert!((CxxVector::empty((field_ptr!(b.as_pointer(), v)).bind_lvalue_const())));
     object!(t, (T), |t| {
         Constructor::construct(
@@ -122,9 +128,15 @@ pub fn shuffle_1(mut x: i32) -> i32 {
             .bind_parameter_object(),),
         );
     });
-    object!(u, T::constructor_3(<RvalueRef<T>>::bind(t.as_pointer())));
+    object!(
+        u,
+        T::constructor_3((((t.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
+    );
     object!(w, T::constructor_1());
-    assign!(w = RvalueRef(u));
+    <T as MoveAssignable>::move_assign(
+        LvalueRef::bind(w.as_pointer()),
+        (((u.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     assert!(
         (((({ T::size(LvalueRef::bind(t.as_pointer()),) }) == 0)
             && (({ T::size(LvalueRef::bind(u.as_pointer()),) }) == 0))

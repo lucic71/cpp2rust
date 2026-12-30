@@ -417,7 +417,7 @@ unsafe fn main_0() -> i32 {
     );
     object!(
         moved,
-        State::constructor_3(<RvalueRef<State>>::bind(&mut t))
+        State::constructor_3(((&mut t).bind_lvalue()).bind_rvalue())
     );
     assert!(
         (((moved.grid[(0) as usize][(0) as usize]) == (100))
@@ -447,7 +447,10 @@ unsafe fn main_0() -> i32 {
         Constructor::construct((&raw mut (*assigned).elems), ());
         Constructor::construct((&raw mut (*assigned).rows), ());
     });
-    assign!(assigned = RvalueRef(moved));
+    <State as MoveAssignable>::move_assign(
+        LvalueRef::bind(&raw mut assigned),
+        ((&mut moved).bind_lvalue()).bind_rvalue(),
+    );
     assert!(
         (((assigned.grid[(0) as usize][(0) as usize]) == (100))
             && ((assigned.grid[(1) as usize][(1) as usize]) == (4)))
@@ -481,7 +484,9 @@ unsafe fn main_0() -> i32 {
         as *mut Counted))
         .v = 5;
     object!(cb, (CxxArray<Counted, 3>), |cb| {
-        let __from = (&mut ca).bind_rvalue().as_ptr();
+        let __from = (((&mut ca).bind_lvalue()).as_ptr() as *mut CxxArray<Counted, 3>)
+            .bind_rvalue()
+            .as_ptr();
         for __i in 0..3 {
             Constructor::construct(
                 &raw mut (*(cb)).elems[__i],
@@ -520,7 +525,10 @@ unsafe fn main_0() -> i32 {
         let __to = (&mut cb).bind_lvalue().as_ptr();
         let __from = (&mut cc).bind_lvalue_const().as_const_ptr();
         for __i in 0..3 {
-            assign!((*__to).elems[__i] = (*__from).elems[__i]);
+            CopyAssignable::copy_assign(
+                (&raw mut (*__to).elems[__i]).bind_lvalue(),
+                (&raw const (*__from).elems[__i]).bind_lvalue_const(),
+            );
         }
         (&mut cb).bind_lvalue()
     };
@@ -533,9 +541,14 @@ unsafe fn main_0() -> i32 {
     );
     {
         let __to = (&mut ca).bind_lvalue().as_ptr();
-        let __from = (&mut cb).bind_rvalue().as_ptr();
+        let __from = (((&mut cb).bind_lvalue()).as_ptr() as *mut CxxArray<Counted, 3>)
+            .bind_rvalue()
+            .as_ptr();
         for __i in 0..3 {
-            assign!((*__to).elems[__i] = RvalueRef((*__from).elems[__i]));
+            MoveAssignable::move_assign(
+                (&raw mut (*__to).elems[__i]).bind_lvalue(),
+                (&raw mut (*__from).elems[__i]).bind_rvalue(),
+            );
         }
         (&mut ca).bind_lvalue()
     };
@@ -564,7 +577,9 @@ unsafe fn main_0() -> i32 {
         (&mut (1)).bind_rvalue(),
     );
     object!(vb, (CxxArray<CxxVector<i32>, 2>), |vb| {
-        let __from = (&mut va).bind_rvalue().as_ptr();
+        let __from = (((&mut va).bind_lvalue()).as_ptr() as *mut CxxArray<CxxVector<i32>, 2>)
+            .bind_rvalue()
+            .as_ptr();
         for __i in 0..2 {
             Constructor::construct(
                 &raw mut (*(vb)).elems[__i],
@@ -590,9 +605,14 @@ unsafe fn main_0() -> i32 {
     let _dtor_vc = DestroyGuard::new(&raw mut vc);
     {
         let __to = (&mut vc).bind_lvalue().as_ptr();
-        let __from = (&mut vb).bind_rvalue().as_ptr();
+        let __from = (((&mut vb).bind_lvalue()).as_ptr() as *mut CxxArray<CxxVector<i32>, 2>)
+            .bind_rvalue()
+            .as_ptr();
         for __i in 0..2 {
-            assign!((*__to).elems[__i] = RvalueRef((*__from).elems[__i]));
+            MoveAssignable::move_assign(
+                (&raw mut (*__to).elems[__i]).bind_lvalue(),
+                (&raw mut (*__from).elems[__i]).bind_rvalue(),
+            );
         }
         (&mut vc).bind_lvalue()
     };

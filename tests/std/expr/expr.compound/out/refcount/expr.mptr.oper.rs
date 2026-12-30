@@ -179,7 +179,7 @@ pub fn test_11() {
         p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves::constructor_3(<RvalueRef<
             p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves,
         >>::bind(
-            (holder.as_pointer())
+            (((holder.as_pointer()).bind_lvalue()).as_pointer())
                 .member::<p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves>(pm)
         ))
     );

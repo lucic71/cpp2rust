@@ -550,11 +550,6 @@ bool IsConstantEvaluatedQuery(const clang::CallExpr *expr);
 bool HasConstantEvaluatedInit(const clang::ASTContext &ctx,
                               const clang::VarDecl *decl);
 
-bool IsTransparentStdCall(clang::ASTContext &ctx, const clang::CallExpr *expr);
-
-const clang::Expr *IgnoreTransparentStdCall(clang::ASTContext &ctx,
-                                            const clang::Expr *expr);
-
 // Whether the value of the expression may be, or hold, a pointer or reference.
 bool MayReferToObject(const clang::Expr *expr);
 

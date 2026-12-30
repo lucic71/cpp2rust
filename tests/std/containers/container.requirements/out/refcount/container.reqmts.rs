@@ -142,7 +142,7 @@ pub fn test_8() {
         ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue(),
     );
     next_id_2.with(|rc| *rc.borrow_mut() = 5);
-    object!(w, (CxxVector<i32, Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__> ), |w| Constructor::construct((w.clone()), ((v .as_pointer() ).bind_rvalue(),)) );
+    object!(w, (CxxVector<i32, Alloc_int__std_integral_constant_bool__false___std_integral_constant_bool__false___std_integral_constant_bool__false__> ), |w| Constructor::construct((w.clone()), ((((v .as_pointer() ).bind_lvalue() ).as_pointer() ).bind_rvalue(),)) );
     assert!(
         (({
             let __idx0 = (4) as usize;
@@ -274,7 +274,7 @@ pub fn test_11() {
     let mut p: Ptr<i32> = CxxVector::data((b.as_pointer()).bind_lvalue());
     MoveAssignable::move_assign(
         (a.as_pointer()).bind_lvalue(),
-        (b.as_pointer()).bind_rvalue(),
+        (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ CxxVector::data((a.as_pointer()).bind_lvalue()) } == { (p).clone() }));
     assert!(((CxxVector::element((a.as_pointer()).bind_lvalue(), (0_usize)).read()) == 2));

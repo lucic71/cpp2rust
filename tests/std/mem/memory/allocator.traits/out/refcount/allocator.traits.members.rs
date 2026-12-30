@@ -159,7 +159,7 @@ pub fn test_5() {
     );
     CxxVector::push_back_rvalue(
         (v.as_pointer()).bind_lvalue(),
-        (c.as_pointer()).bind_rvalue(),
+        (((c.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((defaults_0.with(|rc| *rc.borrow()) == 0) && (copies_1.with(|rc| *rc.borrow()) == 1))

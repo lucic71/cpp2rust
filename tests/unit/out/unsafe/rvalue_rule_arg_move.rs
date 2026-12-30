@@ -58,7 +58,7 @@ unsafe fn main_0() -> i32 {
                     )
                 ))
                 .bind_parameter_object(),
-                (&mut a).bind_rvalue(),
+                (((&mut a).bind_lvalue()).as_ptr() as *mut Elem).bind_rvalue(),
             ));
         }
     };

@@ -617,7 +617,10 @@ unsafe fn main_0() -> i32 {
         ()
     ));
     let mut moved: i32 = 5;
-    CxxVector::push_back_rvalue((&mut v12).bind_lvalue(), (&mut moved).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut v12).bind_lvalue(),
+        (((&mut moved).bind_lvalue()).as_ptr() as *mut i32).bind_rvalue(),
+    );
     assert!(
         (((CxxVector::element((&mut v12).bind_lvalue(), (0_usize)).read()) == (5))
             && ((moved) == (5)))
@@ -627,7 +630,10 @@ unsafe fn main_0() -> i32 {
         ()
     ));
     let mut moved_ptr: *mut i32 = (&mut moved as *mut i32);
-    CxxVector::push_back_rvalue((&mut v13).bind_lvalue(), (&mut moved_ptr).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut v13).bind_lvalue(),
+        (((&mut moved_ptr).bind_lvalue()).as_ptr() as *mut *mut i32).bind_rvalue(),
+    );
     assert!(
         (((CxxVector::element((&mut v13).bind_lvalue(), (0_usize)).read())
             == (&mut moved as *mut i32))

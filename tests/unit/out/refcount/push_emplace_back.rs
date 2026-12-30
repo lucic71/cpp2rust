@@ -113,7 +113,7 @@ pub fn shrink_through_ptr_2(mut comps: Ptr<CxxVector<Chunk>>) {
 pub fn nested_push_move_3(mut bw: Ptr<Writer>) {
     CxxVector::push_back_rvalue(
         (bw.with(|__s| __s.output.clone())).bind_lvalue(),
-        (field_ptr!(bw, chunk)).bind_rvalue(),
+        (((field_ptr!(bw, chunk)).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
 }
 pub fn emplace_local_from_field_4(mut jpg: Ptr<JPEGData>, mut cond: bool) {
@@ -138,10 +138,12 @@ pub fn emplace_local_from_field_4(mut jpg: Ptr<JPEGData>, mut cond: bool) {
     );
 }
 pub fn nested_emplace_move_5(mut bw: Ptr<Writer>) {
-    CxxVector::emplace_back(
-        (bw.with(|__s| __s.output.clone())).bind_lvalue(),
-        bw.with(|__s| __s.chunk),
-    );
+    CxxVector::emplace_back((bw.with(|__s| __s.output.clone())).bind_lvalue(), {
+        (*((field_ptr!(bw, chunk)).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+    });
 }
 pub fn self_ref_push_6(mut comps: Ptr<CxxVector<Chunk>>) {
     CxxVector::push_back(
@@ -262,11 +264,13 @@ impl Owner {
 pub fn emplace_deque_self_move_11(queue: LvalueRef<Vec<Owner>>) {
     deque_emplace_back::<Owner, CxxAllocator<Owner>, _, _>(
         ((queue.as_pointer()).clone()).bind_lvalue(),
-        (((((queue.as_pointer()).clone())
+        (((((((queue.as_pointer()).clone())
             .bind_lvalue()
             .as_pointer()
             .decay()
             .bind_lvalue())
+        .as_pointer())
+        .bind_lvalue())
         .clone())
         .bind_rvalue(),),
     )

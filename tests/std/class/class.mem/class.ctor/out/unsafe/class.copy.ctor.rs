@@ -61,7 +61,13 @@ pub unsafe fn test_3() {
         3,
     );
     object!(moved, (CxxInitializerList<i32>), |moved| {
-        Constructor::construct((moved), ((&mut source).bind_rvalue(),))
+        Constructor::construct(
+            (moved),
+            (
+                (((&mut source).bind_lvalue()).as_ptr() as *mut CxxInitializerList<i32>)
+                    .bind_rvalue(),
+            ),
+        )
     });
     assert!(((CxxInitializerList::size((&mut moved).bind_lvalue_const())) == (3_usize)));
     assert!(((CxxInitializerList::size((&mut source).bind_lvalue_const())) == (3_usize)));
@@ -84,7 +90,13 @@ pub unsafe fn test_3() {
             (({
                 temporary!(
                     __tmp_1,
-                    Constructor::construct((&raw mut __tmp_1), ((&mut it).bind_rvalue(),))
+                    Constructor::construct(
+                        (&raw mut __tmp_1),
+                        (
+                            (((&mut it).bind_lvalue()).as_ptr() as *mut RandomAccessIterator<i32>)
+                                .bind_rvalue(),
+                        )
+                    )
                 );
                 read_by_value_2(ParameterObject::bind(&mut __tmp_1))
             }) == (7))
@@ -92,7 +104,13 @@ pub unsafe fn test_3() {
     };
     assert!(((Indirection::indirection((&mut it).bind_lvalue_const()).read()) == (7)));
     object!(moved_it, (RandomAccessIterator<i32>), |moved_it| {
-        Constructor::construct((moved_it), ((&mut it).bind_rvalue(),))
+        Constructor::construct(
+            (moved_it),
+            (
+                (((&mut it).bind_lvalue()).as_ptr() as *mut RandomAccessIterator<i32>)
+                    .bind_rvalue(),
+            ),
+        )
     });
     assert!(((Indirection::indirection((&mut moved_it).bind_lvalue_const()).read()) == (7)));
     assert!(((Indirection::indirection((&mut it).bind_lvalue_const()).read()) == (7)));

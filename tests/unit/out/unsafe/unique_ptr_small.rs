@@ -15,7 +15,7 @@ pub unsafe fn change_0(mut n: LvalueRef<Option<Box<i32>>>) {
     >(20))));
     <Option<Box<i32>> as MoveAssignable>::move_assign(
         (n.as_ptr() as *mut Option<Box<i32>>).bind_lvalue(),
-        (&mut m).bind_rvalue(),
+        (((&mut m).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>).bind_rvalue(),
     );
 }
 pub fn main() {

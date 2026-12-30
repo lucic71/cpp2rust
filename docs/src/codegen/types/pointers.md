@@ -533,9 +533,8 @@ let pr: LvalueRef<i32> = (({
 .bind_lvalue();
 ```
 
-`std::move` and `std::forward` are transparent: the argument is bound as an
-`RvalueRef` only because the parameter is one. An argument that is itself a
-reference is rebound, `rd_0((a).bind_lvalue_const())`. In the unsafe model, when
+`std::move` and `std::forward` are calls like any other, translated by their
+rules. An argument that is itself a reference is rebound, `rd_0((a).bind_lvalue_const())`. In the unsafe model, when
 two arguments name the same variable, they are evaluated first, into bindings,
 and the names are passed:
 

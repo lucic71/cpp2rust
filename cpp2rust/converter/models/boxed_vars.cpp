@@ -180,9 +180,6 @@ public:
   }
 
   bool VisitCallExpr(clang::CallExpr *expr) {
-    if (IsTransparentStdCall(ctx_, expr)) {
-      return true;
-    }
     AddRuleArgs(expr, expr->getArgs(), expr->getNumArgs());
     return true;
   }
@@ -298,14 +295,6 @@ private:
       }
     }
 
-    void VisitCallExpr(const clang::CallExpr *expr) {
-      if (IsTransparentStdCall(owner_.ctx_, expr)) {
-        Traverse(expr->getArg(0));
-      } else {
-        VisitExpr(expr);
-      }
-    }
-
     void VisitCastExpr(const clang::CastExpr *expr) {
       if (expr->isGLValue()) {
         Traverse(expr->getSubExpr());
@@ -376,8 +365,7 @@ private:
   // An element of an array or vector, or a field of a struct, is accessed
   // without making a pointer to it.
   void AddValueUse(const clang::Expr *expr, bool write = false) {
-    expr =
-        IgnoreNoOpCasts(IgnoreTransparentStdCall(ctx_, expr)->IgnoreParens());
+    expr = IgnoreNoOpCasts(expr->IgnoreParens());
     if (auto *op = clang::dyn_cast<clang::UnaryOperator>(expr);
         op && op->isPrefix() && op->isIncrementDecrementOp()) {
       AddValueUse(op->getSubExpr(), /*write=*/true);
@@ -573,12 +561,6 @@ Place GetPlace(clang::ASTContext &ctx, const clang::Expr *expr) {
   Place place{.type = expr->getType()};
   for (expr = IgnoreNoOpCasts(expr->IgnoreParens());;
        expr = IgnoreNoOpCasts(expr->IgnoreParens())) {
-    // std::move and the like only compute a place.
-    if (auto *arg = IgnoreTransparentStdCall(ctx, expr); arg != expr) {
-      expr = arg;
-      continue;
-    }
-
     if (auto *ref = clang::dyn_cast<clang::DeclRefExpr>(expr)) {
       if (auto *aliased = GetAliasedExpr(ctx, ref)) {
         expr = aliased;
@@ -670,18 +652,11 @@ bool PlacesMayAlias(
   return TypesMayAlias(ctx, a.type, b.type);
 }
 
-// Whether call only computes a place in its arguments, without accessing it,
-// like std::move or std::string::operator[].
-bool ComputesPlace(clang::ASTContext &ctx, const clang::CallExpr *call) {
-  return IsTransparentStdCall(ctx, call) || GetEnclosingObject(call);
-}
-
 bool CallMayHaveSideEffects(clang::ASTContext &ctx,
                             const clang::CallExpr *call) {
   auto *callee = call->getDirectCallee();
-  if ((callee && (callee->hasAttr<clang::PureAttr>() ||
-                  callee->hasAttr<clang::ConstAttr>())) ||
-      ComputesPlace(ctx, call)) {
+  if (callee && (callee->hasAttr<clang::PureAttr>() ||
+                 callee->hasAttr<clang::ConstAttr>())) {
     return false;
   }
 
@@ -716,8 +691,7 @@ bool WritesOnlyLibraryState(const clang::CallExpr *call) {
 }
 
 // Adds the objects that evaluating stmt reads, or writes, to places.
-// Increments and compound assignments do both. Calls that don't just compute
-// a place may read any object.
+// Increments and compound assignments do both. A call may read any object.
 void AddAccesses(clang::ASTContext &ctx, const clang::Stmt *stmt, bool writes,
                  llvm::SmallVectorImpl<Place> &places) {
   if (!stmt || clang::isa<clang::UnaryExprOrTypeTraitExpr>(stmt)) {
@@ -728,8 +702,7 @@ void AddAccesses(clang::ASTContext &ctx, const clang::Stmt *stmt, bool writes,
   auto *unary = clang::dyn_cast<clang::UnaryOperator>(stmt);
   auto *cast = clang::dyn_cast<clang::ImplicitCastExpr>(stmt);
   if (auto *call = clang::dyn_cast<clang::CallExpr>(stmt)) {
-    if (writes ? CallMayHaveSideEffects(ctx, call)
-               : !ComputesPlace(ctx, call)) {
+    if (!writes || CallMayHaveSideEffects(ctx, call)) {
       places.push_back(
           {.library_state = writes && WritesOnlyLibraryState(call)});
     }

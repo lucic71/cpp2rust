@@ -139,7 +139,10 @@ pub unsafe fn test_5() {
             == (5))
             && ((c.v) == (5)))
     );
-    CxxVector::push_back_rvalue((&mut v).bind_lvalue(), (&mut c).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut v).bind_lvalue(),
+        (((&mut c).bind_lvalue()).as_ptr() as *mut Counted).bind_rvalue(),
+    );
     assert!(
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut defaults_0)) == (0))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (1)))

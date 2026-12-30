@@ -72,7 +72,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     .write(1);
     <Option<Value<i32>> as MoveAssignable>::move_assign(
         (x1.as_pointer()).bind_lvalue(),
-        (x2.as_pointer()).bind_rvalue(),
+        (((x2.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     let mut raw_ptr1: Ptr<i32> = (((x1.as_pointer())
         .bind_lvalue_const()
@@ -94,7 +94,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
             ptr
         ))
         .bind_lvalue(),
-        (x1.as_pointer()).bind_rvalue(),
+        (((x1.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     ({
         SafePointer::inc(LvalueRef::bind(
@@ -142,7 +142,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
     );
     <Option<Value<i32>> as MoveAssignable>::move_assign(
         (x4.as_pointer()).bind_lvalue(),
-        (x3.as_pointer()).bind_rvalue(),
+        (((x3.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     let mut raw_ptr2: Ptr<i32> = (((x4.as_pointer())
         .bind_lvalue_const()
@@ -225,7 +225,7 @@ pub fn DoStuffWithSafePointer_0(safe_ptr: LvalueRef<Option<Value<SafePointer>>>)
 }
 pub fn Consume_1(safe_ptr: ParameterObject<Option<Value<SafePointer>>>) -> i32 {
     object!(x, (Option<Value<SafePointer>>), |x| (x.clone()).write(
-        ((safe_ptr.as_pointer()).clone())
+        ((((safe_ptr.as_pointer()).clone()).bind_lvalue()).as_pointer())
             .bind_rvalue()
             .as_pointer()
             .with_mut(Option::take)
@@ -852,7 +852,7 @@ fn main_0() -> i32 {
             __tmp_3,
             {
                 (field_ptr!(__tmp_3.as_pointer(), ptr)).write(
-                    (x.as_pointer())
+                    (((x.as_pointer()).bind_lvalue()).as_pointer())
                         .bind_rvalue()
                         .as_pointer()
                         .with_mut(Option::take),
@@ -873,7 +873,7 @@ fn main_0() -> i32 {
                 temporary!(
                     __tmp_4,
                     (__tmp_4.as_pointer()).write(
-                        (safe_ptr.as_pointer())
+                        (((safe_ptr.as_pointer()).bind_lvalue()).as_pointer())
                             .bind_rvalue()
                             .as_pointer()
                             .with_mut(Option::take)

@@ -46,11 +46,17 @@ impl Holder {
         {
             Constructor::construct(
                 (&raw mut (*__return).xs),
-                ((&mut (*this).xs).bind_rvalue(),),
+                (
+                    (((&mut (*this).xs).bind_lvalue()).as_ptr() as *mut CxxVector<i32>)
+                        .bind_rvalue(),
+                ),
             );
             Constructor::construct(
                 (&raw mut (*__return).ys),
-                ((&mut (*this).ys).bind_rvalue(),),
+                (
+                    (((&mut (*this).ys).bind_lvalue()).as_ptr() as *mut CxxVector<i32>)
+                        .bind_rvalue(),
+                ),
             );
         };
         return;
@@ -78,7 +84,7 @@ unsafe fn main_0() -> i32 {
     object!(m, Movable::constructor_1(3, 4));
     object!(
         __decomp_2,
-        Movable::constructor_3(<RvalueRef<Movable>>::bind(&mut m))
+        Movable::constructor_3(((&mut m).bind_lvalue()).bind_rvalue())
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
@@ -111,7 +117,7 @@ unsafe fn main_0() -> i32 {
         );
     });
     object!(__decomp_3, (Holder), |__decomp_3| Holder::extract(
-        RvalueRef::bind(&raw mut h),
+        RvalueRef::bind(&mut (*(((&mut h).bind_lvalue()).as_ptr() as *mut Holder))),
         __decomp_3,
     ));
     assert!(((CxxVector::size((&mut __decomp_3.xs).bind_lvalue_const())) == (3_usize)));

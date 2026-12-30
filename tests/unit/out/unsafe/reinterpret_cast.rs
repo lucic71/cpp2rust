@@ -75,7 +75,8 @@ pub unsafe fn test_reference_casts_8() {
     let cu: LvalueRef<Const<u32>> = (&raw const cx as *const u32).bind_lvalue_const();
     assert!(((*cu) == (4294967293_u32)));
     assert!(((*(&raw const cx as *const u32)) == (4294967293_u32)));
-    let mut rv: RvalueRef<u32> = (&raw mut x as *mut u32).bind_rvalue();
+    let mut rv: RvalueRef<u32> =
+        (&raw mut (*(((&mut x).bind_lvalue()).as_ptr() as *mut i32)) as *mut u32).bind_rvalue();
     assert!(((*rv) == (99_u32)));
     (*rv) = 123_u32;
     assert!(((x) == (123)));

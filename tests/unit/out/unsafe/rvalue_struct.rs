@@ -27,7 +27,7 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(s1, S::constructor_1(1, 2));
-    let mut s2: RvalueRef<S> = <RvalueRef<S>>::bind(&mut s1);
+    let mut s2: RvalueRef<S> = ((&mut s1).bind_lvalue()).bind_rvalue();
     assert!((((*s2).a) == (1)));
     assert!((((*s2).b) == (2)));
     return 0;

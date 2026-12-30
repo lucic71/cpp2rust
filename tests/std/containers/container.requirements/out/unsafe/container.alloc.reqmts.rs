@@ -102,7 +102,8 @@ pub unsafe fn test_5() {
         Constructor::construct(
             (u),
             (
-                (&mut rv).bind_rvalue(),
+                (((&mut rv).bind_lvalue()).as_ptr() as *mut CxxVector<i32, Alloc_int_>)
+                    .bind_rvalue(),
                 (temporary!(__tmp_1, Alloc_int_::constructor_2(&raw mut __tmp_1, 7)))
                     .bind_lvalue_const(),
             ),
@@ -127,7 +128,8 @@ pub unsafe fn test_6() {
         Constructor::construct(
             (u),
             (
-                (&mut rv).bind_rvalue(),
+                (((&mut rv).bind_lvalue()).as_ptr() as *mut CxxVector<i32, Alloc_int_>)
+                    .bind_rvalue(),
                 (temporary!(__tmp_2, Alloc_int_::constructor_2(&raw mut __tmp_2, 9)))
                     .bind_lvalue_const(),
             ),
@@ -161,7 +163,10 @@ pub unsafe fn test_7() {
     CxxVector::push_back_rvalue((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     CxxVector::push_back_rvalue((&mut b).bind_lvalue(), (&mut (3)).bind_rvalue());
     let mut p: *mut i32 = CxxVector::data((&mut b).bind_lvalue());
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut a).bind_lvalue(),
+        (((&mut b).bind_lvalue()).as_ptr() as *mut CxxVector<i32, Alloc_int_>).bind_rvalue(),
+    );
     assert!(((CxxVector::data((&mut a).bind_lvalue())) != (p)));
     assert!(((CxxVector::size((&mut a).bind_lvalue_const())) == (2_usize)));
     assert!(
@@ -194,7 +199,10 @@ pub unsafe fn test_8() {
     ));
     CxxVector::push_back_rvalue((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = CxxVector::data((&mut b).bind_lvalue());
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut a).bind_lvalue(),
+        (((&mut b).bind_lvalue()).as_ptr() as *mut CxxVector<i32, Alloc_int_>).bind_rvalue(),
+    );
     assert!(((CxxVector::data((&mut a).bind_lvalue())) == (p)));
     assert!(((CxxVector::element((&mut a).bind_lvalue(), (0_usize)).read()) == (2)));
     assert!(
@@ -259,7 +267,12 @@ pub unsafe fn test_11() {
     );
     CxxVector::push_back_rvalue((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = CxxVector::data((&mut b).bind_lvalue());
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut a).bind_lvalue(),
+        (((&mut b).bind_lvalue()).as_ptr()
+            as *mut CxxVector<i32, p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>)
+            .bind_rvalue(),
+    );
     assert!(((CxxVector::data((&mut a).bind_lvalue())) == (p)));
     assert!(((CxxVector::element((&mut a).bind_lvalue(), (0_usize)).read()) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut always_equal_allocations_9)) == (2)));
@@ -311,7 +324,12 @@ pub unsafe fn test_14() {
     );
     CxxVector::push_back_rvalue((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = CxxVector::data((&mut b).bind_lvalue());
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut a).bind_lvalue(),
+        (((&mut b).bind_lvalue()).as_ptr()
+            as *mut CxxVector<i32, p91_move_assignment_empty_allocator_EmptyAlloc_int_>)
+            .bind_rvalue(),
+    );
     assert!(((CxxVector::data((&mut a).bind_lvalue())) == (p)));
     assert!(((CxxVector::element((&mut a).bind_lvalue(), (0_usize)).read()) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut empty_allocations_12)) == (2)));

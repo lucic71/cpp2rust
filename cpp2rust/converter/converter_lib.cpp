@@ -2968,12 +2968,7 @@ bool NeedsImplicitScalarCast(clang::ASTContext &ctx, clang::QualType from,
 
 clang::QualType GetExprPointee(clang::ASTContext &ctx, const clang::Expr *from,
                                clang::QualType to) {
-  // A call like std::move(x) is translated as x, whose type is written with
-  // the typedefs that the type of the call loses.
-  auto type = IgnoreTransparentStdCall(ctx, from)
-                  ->IgnoreImplicit()
-                  ->getType()
-                  .getNonReferenceType();
+  auto type = from->IgnoreImplicit()->getType().getNonReferenceType();
   if (to->isReferenceType()) {
     return type;
   }
@@ -3116,29 +3111,6 @@ std::optional<clang::QualType> GetOperandImplicitConversionTarget(
   return std::nullopt;
 }
 
-bool IsTransparentStdCall(clang::ASTContext &ctx, const clang::CallExpr *expr) {
-  auto *rule = RuleRegistry::GetExprRule(ctx, expr);
-  if (!rule || rule->body.size() != 1 || !expr->isGLValue() ||
-      clang::isa<clang::CXXMemberCallExpr>(expr) || expr->getNumArgs() == 0) {
-    return false;
-  }
-  // The rule returns its argument.
-  auto *ph = std::get_if<TranslationRule::PlaceholderFragment>(&rule->body[0]);
-  return ph && ph->n == 0 &&
-         ctx.hasSameUnqualifiedType(expr->getArg(0)->getType(),
-                                    expr->getType());
-}
-
-const clang::Expr *IgnoreTransparentStdCall(clang::ASTContext &ctx,
-                                            const clang::Expr *expr) {
-  if (const auto *call =
-          clang::dyn_cast<clang::CallExpr>(expr->IgnoreParenImpCasts());
-      call && IsTransparentStdCall(ctx, call)) {
-    return call->getArg(0);
-  }
-  return expr;
-}
-
 bool MayReferToObject(const clang::Expr *expr) {
   auto type = expr->getType();
   return expr->isGLValue() ||
@@ -3147,10 +3119,6 @@ bool MayReferToObject(const clang::Expr *expr) {
 }
 
 bool IsTemporaryObject(clang::ASTContext &ctx, const clang::Expr *expr) {
-  const auto *operand = IgnoreTransparentStdCall(ctx, expr);
-  if (operand != expr) {
-    return !operand->isGLValue();
-  }
   if (clang::isa<clang::MaterializeTemporaryExpr>(expr->IgnoreImpCasts())) {
     return true;
   }

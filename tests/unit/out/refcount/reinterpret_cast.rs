@@ -103,7 +103,10 @@ pub fn test_reference_casts_8() {
     let cu: LvalueRef<Const<u32>> = (cx.as_pointer().reinterpret_cast::<u32>()).bind_lvalue_const();
     assert!(((cu.read()) == 4294967293_u32));
     assert!(((cx.as_pointer().reinterpret_cast::<u32>().read()) == 4294967293_u32));
-    let rv: RvalueRef<u32> = (x.as_pointer().reinterpret_cast::<u32>()).bind_rvalue();
+    let rv: RvalueRef<u32> = (((x.as_pointer()).bind_lvalue())
+        .as_pointer()
+        .reinterpret_cast::<u32>())
+    .bind_rvalue();
     assert!(((rv.read()) == 99_u32));
     rv.write(123_u32);
     assert!(({ ((*x.borrow()) == 123) }));

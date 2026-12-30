@@ -90,7 +90,8 @@ unsafe fn main_0() -> i32 {
     let mut g: FnPtr<fn() -> i32> = f.copy_from();
     assert!(((g.call()) == (20)));
     assert!(((f.call()) == (10)));
-    let mut h: FnPtr<fn() -> i32> = f.move_from();
+    let mut h: FnPtr<fn() -> i32> =
+        (*(((&mut f).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     assert!(((h.call()) == (11)));
     let mut returned: i32 = {
         temporary!(__tmp_0: Counted = ZeroInitialization::zero_init());
@@ -139,7 +140,8 @@ unsafe fn main_0() -> i32 {
     assert!(((a.call()) == (2)));
     let mut a2: FnPtr<fn() -> i32> = a.copy_from();
     assert!(((a2.call()) == (4)));
-    let mut a3: FnPtr<fn() -> i32> = a.move_from();
+    let mut a3: FnPtr<fn() -> i32> =
+        (*(((&mut a).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     assert!(((a3.call()) == (2)));
     {
         let mut m: FnPtr<fn()> = lambda!(
@@ -151,7 +153,8 @@ unsafe fn main_0() -> i32 {
             || {}
         );
         let _dtor_m = DestroyGuard::new(&raw mut m);
-        let mut m2: FnPtr<fn()> = m.move_from();
+        let mut m2: FnPtr<fn()> =
+            (*(((&mut m).bind_lvalue()).as_ptr() as *mut FnPtr<fn()>)).move_from();
         let _dtor_m2 = DestroyGuard::new(&raw mut m2);
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut drops_0)) == (2)));

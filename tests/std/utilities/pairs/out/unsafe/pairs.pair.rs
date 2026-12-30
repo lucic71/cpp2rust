@@ -23,7 +23,13 @@ pub unsafe fn test_0() {
         }
     });
     object!(target, (CxxPair<Option<Box<i32>>, i32>), |target| {
-        Constructor::construct((target), ((&mut source).bind_rvalue(),))
+        Constructor::construct(
+            (target),
+            (
+                (((&mut source).bind_lvalue()).as_ptr() as *mut CxxPair<Option<Box<i32>>, i32>)
+                    .bind_rvalue(),
+            ),
+        )
     });
     assert!(
         (((*(&mut target.first).bind_lvalue_const().as_const_ptr())
@@ -44,7 +50,7 @@ pub unsafe fn test_1() {
     object!(moved, (CxxPair<Option<Box<i32>>, i32>), |moved| {
         <Option<Box<i32>> as ConstructibleFrom<_, _>>::construct_from(
             &raw mut (*(moved)).first,
-            (<RvalueRef<Option<Box<i32>>>>::bind(&mut owner),),
+            (((&mut owner).bind_lvalue()).bind_rvalue(),),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(moved)).second, 1)
     });
@@ -79,7 +85,7 @@ pub unsafe fn test_1() {
         |moved_text| {
             <Vec<libc::c_char> as ConstructibleFrom<_, _>>::construct_from(
                 &raw mut (*(moved_text)).first,
-                (<RvalueRef<Vec<libc::c_char>>>::bind(&mut text),),
+                (((&mut text).bind_lvalue()).bind_rvalue(),),
             );
             <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(moved_text)).second, 2)
         }
@@ -103,7 +109,7 @@ pub unsafe fn test_1() {
     object!(copied, (CxxPair<CxxVector<i32>, i32>), |copied| {
         <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
             &raw mut (*(copied)).first,
-            (<RvalueRef<Const<CxxVector<i32>>>>::bind(&values),),
+            (((&values).bind_lvalue_const()).bind_rvalue_const(),),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(copied)).second, 3)
     });
@@ -154,7 +160,13 @@ pub unsafe fn test_2() {
     .as_deref_mut()
     .map_or(::std::ptr::null_mut(), |v| v as *mut i32);
     object!(converted, (CxxPair<i64, Option<Box<i32>>>), |converted| {
-        Constructor::construct((converted), ((&mut source).bind_rvalue(),))
+        Constructor::construct(
+            (converted),
+            (
+                (((&mut source).bind_lvalue()).as_ptr() as *mut CxxPair<i32, Option<Box<i32>>>)
+                    .bind_rvalue(),
+            ),
+        )
     });
     assert!(((converted.first) == (0_i64)));
     assert!(
@@ -208,7 +220,11 @@ pub unsafe fn test_3() {
     object!(target, (CxxPair<i64, Option<Box<i32>>>), |target| {
         Constructor::construct((target), ())
     });
-    AssignableFrom::assign_from((&mut target).bind_lvalue(), (&mut source).bind_rvalue());
+    AssignableFrom::assign_from(
+        (&mut target).bind_lvalue(),
+        (((&mut source).bind_lvalue()).as_ptr() as *mut CxxPair<i32, Option<Box<i32>>>)
+            .bind_rvalue(),
+    );
     assert!(((target.first) == (4_i64)));
     assert!(
         (((*(&mut target.second)
@@ -369,7 +385,10 @@ pub unsafe fn test_6() {
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(to_y)).second, 5)
     });
-    MoveAssignable::move_assign((&mut to_x).bind_lvalue(), (&mut to_y).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut to_x).bind_lvalue(),
+        (((&mut to_y).bind_lvalue()).as_ptr() as *mut CxxPair<LvalueRef<i32>, i32>).bind_rvalue(),
+    );
     assert!(((x) == (2)));
     assert!(((y) == (2)));
     assert!(((to_x.first.as_ptr() as *mut i32) == (&mut x as *mut i32)));
@@ -447,7 +466,7 @@ pub unsafe fn test_10() {
     object!(owned, (CxxPair<RvalueRef<i32>, i32>), |owned| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             &raw mut (*(owned)).first,
-            (&mut x).bind_rvalue(),
+            (((&mut x).bind_lvalue()).as_ptr() as *mut i32).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(owned)).second, 0)
     });
@@ -459,18 +478,21 @@ pub unsafe fn test_10() {
     object!(to_a, (CxxPair<RvalueRef<i32>, i32>), |to_a| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             &raw mut (*(to_a)).first,
-            (&mut a).bind_rvalue(),
+            (((&mut a).bind_lvalue()).as_ptr() as *mut i32).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(to_a)).second, 0)
     });
     object!(to_b, (CxxPair<RvalueRef<i32>, i32>), |to_b| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             &raw mut (*(to_b)).first,
-            (&mut b).bind_rvalue(),
+            (((&mut b).bind_lvalue()).as_ptr() as *mut i32).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(to_b)).second, 0)
     });
-    MoveAssignable::move_assign((&mut to_a).bind_lvalue(), (&mut to_b).bind_rvalue());
+    MoveAssignable::move_assign(
+        (&mut to_a).bind_lvalue(),
+        (((&mut to_b).bind_lvalue()).as_ptr() as *mut CxxPair<RvalueRef<i32>, i32>).bind_rvalue(),
+    );
     assert!(((a) == (2)));
     assert!(((to_a.first.as_ptr() as *mut i32) == (&mut a as *mut i32)));
 }

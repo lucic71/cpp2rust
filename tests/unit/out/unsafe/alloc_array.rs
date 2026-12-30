@@ -27,7 +27,7 @@ pub unsafe fn All_0(mut arr: LvalueRef<Option<Box<[i32]>>>, mut N: i32, mut elem
     }
     <Option<Box<[i32]>> as MoveAssignable>::move_assign(
         (arr.as_ptr() as *mut Option<Box<[i32]>>).bind_lvalue(),
-        (&mut all).bind_rvalue(),
+        (((&mut all).bind_lvalue()).as_ptr() as *mut Option<Box<[i32]>>).bind_rvalue(),
     );
 }
 pub unsafe fn Consume_1(mut arr: ParameterObject<Option<Box<[i32]>>>, mut N: i32) -> i32 {
@@ -63,7 +63,12 @@ unsafe fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_0,
-                    (&raw mut __tmp_0).write((*(&mut arr).bind_rvalue().as_ptr()).take())
+                    (&raw mut __tmp_0).write(
+                        (*(((&mut arr).bind_lvalue()).as_ptr() as *mut Option<Box<[i32]>>)
+                            .bind_rvalue()
+                            .as_ptr())
+                        .take()
+                    )
                 );
                 Consume_1(ParameterObject::bind(&mut __tmp_0), N)
             }) == (10))

@@ -161,14 +161,18 @@ fn main_0() -> i32 {
     };
     ({
         let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-        let __key = (c.as_pointer()).bind_rvalue().as_pointer();
+        let __key = (((c.as_pointer()).bind_lvalue()).as_pointer())
+            .bind_rvalue()
+            .as_pointer();
         __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
     })
     .as_pointer()
     .write(30);
     ({
         let __map = (m.as_pointer()).bind_lvalue().as_pointer();
-        let __key = (c.as_pointer()).bind_rvalue().as_pointer();
+        let __key = (((c.as_pointer()).bind_lvalue()).as_pointer())
+            .bind_rvalue()
+            .as_pointer();
         __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
     })
     .as_pointer()

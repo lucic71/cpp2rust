@@ -68,7 +68,7 @@ impl Default for ConstMoveAssign {
 }
 pub unsafe fn make_0(__return: *mut MoveOnly, mut v: i32) {
     object!(m, MoveOnly::constructor_1(v));
-    MoveOnly::constructor_3(__return, <RvalueRef<MoveOnly>>::bind(&mut m));
+    MoveOnly::constructor_3(__return, ((&mut m).bind_lvalue()).bind_rvalue());
     return;
 }
 pub fn main() {
@@ -81,23 +81,41 @@ unsafe fn main_0() -> i32 {
     object!(a, MoveOnly::constructor_1(1));
     object!(b, MoveOnly::constructor_1(2));
     object!(c, MoveOnly::constructor_1(3));
-    assign!(a = RvalueRef(b));
+    <MoveOnly as MoveAssignable>::move_assign(
+        LvalueRef::bind(&raw mut a),
+        ((&mut b).bind_lvalue()).bind_rvalue(),
+    );
     assert!(((a.v) == (2)));
     assert!(((b.v) == (0)));
     {
         temporary!(__tmp_0: MoveOnly = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_0, MoveOnly::constructor_1(&raw mut __tmp_0, 3));
-            assign!(b = RvalueRef(__tmp_0))
+            <MoveOnly as MoveAssignable>::move_assign(
+                LvalueRef::bind(&raw mut b),
+                RvalueRef::bind(&mut __tmp_0),
+            )
         })
     };
-    assign!(c = RvalueRef((*((assign!(a = RvalueRef(b))).as_ptr() as *mut MoveOnly))));
+    <MoveOnly as MoveAssignable>::move_assign(
+        LvalueRef::bind(&raw mut c),
+        (((<MoveOnly as MoveAssignable>::move_assign(
+            LvalueRef::bind(&raw mut a),
+            ((&mut b).bind_lvalue()).bind_rvalue(),
+        ))
+        .as_ptr() as *mut MoveOnly)
+            .bind_lvalue())
+        .bind_rvalue(),
+    );
     assert!(((((b.v) == (0)) && ((a.v) == (0))) && ((c.v) == (3))));
     {
         temporary!(__tmp_1: MoveOnly = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_1, MoveOnly::constructor_1(&raw mut __tmp_1, 5));
-            assign!(a = RvalueRef(__tmp_1))
+            <MoveOnly as MoveAssignable>::move_assign(
+                LvalueRef::bind(&raw mut a),
+                RvalueRef::bind(&mut __tmp_1),
+            )
         })
     };
     assert!(((a.v) == (5)));
@@ -105,13 +123,16 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_2: MoveOnly = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_2, make_0(&raw mut __tmp_2, 6,));
-            assign!(a = RvalueRef(__tmp_2))
+            <MoveOnly as MoveAssignable>::move_assign(
+                LvalueRef::bind(&raw mut a),
+                RvalueRef::bind(&mut __tmp_2),
+            )
         })
     };
     assert!(((a.v) == (6)));
     ({
-        let mut _o: RvalueRef<MoveOnly> = <RvalueRef<MoveOnly>>::bind(&mut a);
-        assign!(a = RvalueRef(*_o))
+        let mut _o: RvalueRef<MoveOnly> = ((&mut a).bind_lvalue()).bind_rvalue();
+        <MoveOnly as MoveAssignable>::move_assign(LvalueRef::bind(&raw mut a), _o)
     });
     assert!(((a.v) == (6)));
     object!(vec_, (CxxVector<MoveOnly>), |vec_| Constructor::construct(
@@ -126,9 +147,12 @@ unsafe fn main_0() -> i32 {
         )
     };
     object!(d, MoveOnly::constructor_1(8));
-    assign!(
-        (*((CxxVector::element((&mut vec_).bind_lvalue(), (0_usize))).as_ptr() as *mut MoveOnly)) =
-            RvalueRef(d)
+    <MoveOnly as MoveAssignable>::move_assign(
+        LvalueRef::bind(
+            &raw mut (*((CxxVector::element((&mut vec_).bind_lvalue(), (0_usize))).as_ptr()
+                as *mut MoveOnly)),
+        ),
+        ((&mut d).bind_lvalue()).bind_rvalue(),
     );
     assert!(
         (((*((CxxVector::element((&mut vec_).bind_lvalue(), (0_usize))).as_ptr()
@@ -143,11 +167,11 @@ unsafe fn main_0() -> i32 {
     let cm: ConstMoveAssign = <ConstMoveAssign>::default();
     ConstMoveAssign::operator_assign_2(
         LvalueRef::bind(&raw mut m1),
-        <RvalueRef<ConstMoveAssign>>::bind(&mut m),
+        ((&mut m).bind_lvalue()).bind_rvalue(),
     );
     ConstMoveAssign::operator_assign_3(
         LvalueRef::bind(&raw mut m2),
-        <RvalueRef<Const<ConstMoveAssign>>>::bind(&cm),
+        ((&cm).bind_lvalue_const()).bind_rvalue_const(),
     );
     assert!(((m1.mark) == (1)));
     assert!(((m2.mark) == (10)));

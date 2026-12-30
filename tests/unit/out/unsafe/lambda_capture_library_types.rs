@@ -40,7 +40,8 @@ unsafe fn main_0() -> i32 {
     let _dtor_f = DestroyGuard::new(&raw mut f);
     let mut g: FnPtr<fn() -> i32> = f.copy_from();
     let _dtor_g = DestroyGuard::new(&raw mut g);
-    let mut h: FnPtr<fn() -> i32> = f.move_from();
+    let mut h: FnPtr<fn() -> i32> =
+        (*(((&mut f).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     let _dtor_h = DestroyGuard::new(&raw mut h);
     assert!(((g.call()) == (2)));
     assert!(((h.call()) == (2)));
@@ -70,7 +71,8 @@ unsafe fn main_0() -> i32 {
         }
     );
     let _dtor_p = DestroyGuard::new(&raw mut p);
-    let mut q: FnPtr<fn() -> i32> = p.move_from();
+    let mut q: FnPtr<fn() -> i32> =
+        (*(((&mut p).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     let _dtor_q = DestroyGuard::new(&raw mut q);
     assert!(((q.call()) == (5)));
     assert!(((p.call()) == (0)));
@@ -95,7 +97,8 @@ unsafe fn main_0() -> i32 {
     let mut outer2: FnPtr<fn() -> i32> = outer.copy_from();
     assert!(((outer2.call()) == (2)));
     assert!(((outer.call()) == (2)));
-    let mut outer3: FnPtr<fn() -> i32> = outer.move_from();
+    let mut outer3: FnPtr<fn() -> i32> =
+        (*(((&mut outer).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     assert!(((outer3.call()) == (3)));
     return 0;
 }

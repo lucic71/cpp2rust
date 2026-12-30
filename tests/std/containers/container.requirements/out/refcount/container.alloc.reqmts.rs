@@ -108,7 +108,7 @@ pub fn test_5() {
         Constructor::construct(
             (u.clone()),
             (
-                (rv.as_pointer()).bind_rvalue(),
+                (((rv.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
                 (temporary!(__tmp_1, Alloc_int_::constructor_2(__tmp_1.as_pointer(), 7)))
                     .bind_lvalue_const(),
             ),
@@ -142,7 +142,7 @@ pub fn test_6() {
         Constructor::construct(
             (u.clone()),
             (
-                (rv.as_pointer()).bind_rvalue(),
+                (((rv.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
                 (temporary!(__tmp_2, Alloc_int_::constructor_2(__tmp_2.as_pointer(), 9)))
                     .bind_lvalue_const(),
             ),
@@ -193,7 +193,7 @@ pub fn test_7() {
     let mut p: Ptr<i32> = CxxVector::data((b.as_pointer()).bind_lvalue());
     MoveAssignable::move_assign(
         (a.as_pointer()).bind_lvalue(),
-        (b.as_pointer()).bind_rvalue(),
+        (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ CxxVector::data((a.as_pointer()).bind_lvalue()) } != { (p).clone() }));
     assert!((CxxVector::size((a.as_pointer()).bind_lvalue_const()) == 2_usize));
@@ -247,7 +247,7 @@ pub fn test_8() {
     let mut p: Ptr<i32> = CxxVector::data((b.as_pointer()).bind_lvalue());
     MoveAssignable::move_assign(
         (a.as_pointer()).bind_lvalue(),
-        (b.as_pointer()).bind_rvalue(),
+        (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ CxxVector::data((a.as_pointer()).bind_lvalue()) } == { (p).clone() }));
     assert!(((CxxVector::element((a.as_pointer()).bind_lvalue(), (0_usize)).read()) == 2));
@@ -320,7 +320,7 @@ pub fn test_11() {
     let mut p: Ptr<i32> = CxxVector::data((b.as_pointer()).bind_lvalue());
     MoveAssignable::move_assign(
         (a.as_pointer()).bind_lvalue(),
-        (b.as_pointer()).bind_rvalue(),
+        (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ CxxVector::data((a.as_pointer()).bind_lvalue()) } == { (p).clone() }));
     assert!(((CxxVector::element((a.as_pointer()).bind_lvalue(), (0_usize)).read()) == 2));
@@ -371,7 +371,7 @@ pub fn test_14() {
     let mut p: Ptr<i32> = CxxVector::data((b.as_pointer()).bind_lvalue());
     MoveAssignable::move_assign(
         (a.as_pointer()).bind_lvalue(),
-        (b.as_pointer()).bind_rvalue(),
+        (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ CxxVector::data((a.as_pointer()).bind_lvalue()) } == { (p).clone() }));
     assert!(((CxxVector::element((a.as_pointer()).bind_lvalue(), (0_usize)).read()) == 2));

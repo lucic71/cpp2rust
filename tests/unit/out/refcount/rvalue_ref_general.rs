@@ -12,7 +12,7 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     let i1: Value<i32> = Rc::new(RefCell::new(3));
-    let mut i2: i32 = (*i1.borrow());
+    let mut i2: i32 = ((i1.as_pointer()).bind_lvalue().read());
     assert!(({ ((*i1.borrow()) == 3) }));
     assert!((i2 == 3));
     temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -34,7 +34,7 @@ fn main_0() -> i32 {
     assert!(({ (i6.read()) } == { (i3.read()) }));
     assert!(({ (i7.read()) } == { (i4.read()) }));
     let i8: Value<i32> = Rc::new(RefCell::new(3));
-    let i9: RvalueRef<i32> = <RvalueRef<i32>>::bind(i8.as_pointer());
+    let i9: RvalueRef<i32> = (((i8.as_pointer()).bind_lvalue()).clone()).bind_rvalue();
     assert!(((i9.read()) == 3));
     let mut p1: Ptr<i32> = (i1.as_pointer());
     let mut p2: Ptr<i32> = (i3.as_pointer()).clone();

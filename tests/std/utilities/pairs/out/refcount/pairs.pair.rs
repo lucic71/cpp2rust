@@ -24,7 +24,10 @@ pub fn test_0() {
         }
     });
     object!(target, (CxxPair<Option<Value<i32>>, i32>), |target| {
-        Constructor::construct((target.clone()), ((source.as_pointer()).bind_rvalue(),))
+        Constructor::construct(
+            (target.clone()),
+            ((((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),),
+        )
     });
     assert!(
         (((field_ptr!(target.as_pointer(), first))
@@ -50,7 +53,7 @@ pub fn test_1() {
     object!(moved, (CxxPair<Option<Value<i32>>, i32>), |moved| {
         <Option<Value<i32>> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((moved.clone()), first),
-            (<RvalueRef<Option<Value<i32>>>>::bind(owner.as_pointer()),),
+            ((((owner.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((moved.clone()), second), 1)
     });
@@ -81,7 +84,7 @@ pub fn test_1() {
     object!(moved_text, (CxxPair<Vec<i8>, i32>), |moved_text| {
         <Vec<i8> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((moved_text.clone()), first),
-            (<RvalueRef<Vec<i8>>>::bind(text.as_pointer()),),
+            ((((text.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((moved_text.clone()), second),
@@ -107,9 +110,7 @@ pub fn test_1() {
     object!(copied, (CxxPair<CxxVector<i32>, i32>), |copied| {
         <CxxVector<i32> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((copied.clone()), first),
-            (<RvalueRef<Const<CxxVector<i32>>>>::bind(
-                values.as_pointer(),
-            ),),
+            ((((values.as_pointer()).bind_lvalue_const()).clone()).bind_rvalue_const(),),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((copied.clone()), second), 3)
     });
@@ -164,7 +165,10 @@ pub fn test_2() {
         .as_pointer()
         .with(|__p: &Option<Value<i32>>| __p.as_pointer());
     object!(converted, (CxxPair<i64, Option<Value<i32>>>), |converted| {
-        Constructor::construct((converted.clone()), ((source.as_pointer()).bind_rvalue(),))
+        Constructor::construct(
+            (converted.clone()),
+            ((((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),),
+        )
     });
     assert!(({ (*converted.borrow()).first } == 0_i64));
     assert!(
@@ -218,7 +222,7 @@ pub fn test_3() {
     });
     AssignableFrom::assign_from(
         (target.as_pointer()).bind_lvalue(),
-        (source.as_pointer()).bind_rvalue(),
+        (((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ (*target.borrow()).first } == 4_i64));
     assert!(
@@ -402,7 +406,7 @@ pub fn test_6() {
     });
     MoveAssignable::move_assign(
         (to_x.as_pointer()).bind_lvalue(),
-        (to_y.as_pointer()).bind_rvalue(),
+        (((to_y.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ ((*x.borrow()) == 2) }));
     assert!(({ ((*y.borrow()) == 2) }));
@@ -486,7 +490,7 @@ pub fn test_10() {
     object!(owned, (CxxPair<RvalueRef<i32>, i32>), |owned| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((owned.clone()), first),
-            (x.as_pointer()).bind_rvalue(),
+            (((x.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((owned.clone()), second), 0)
     });
@@ -498,20 +502,20 @@ pub fn test_10() {
     object!(to_a, (CxxPair<RvalueRef<i32>, i32>), |to_a| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((to_a.clone()), first),
-            (a.as_pointer()).bind_rvalue(),
+            (((a.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((to_a.clone()), second), 0)
     });
     object!(to_b, (CxxPair<RvalueRef<i32>, i32>), |to_b| {
         <RvalueRef<i32> as ConstructibleFrom<_, _>>::construct_from(
             field_ptr!((to_b.clone()), first),
-            (b.as_pointer()).bind_rvalue(),
+            (((b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
         );
         <i32 as ConstructibleFrom<_, _>>::construct_from(field_ptr!((to_b.clone()), second), 0)
     });
     MoveAssignable::move_assign(
         (to_a.as_pointer()).bind_lvalue(),
-        (to_b.as_pointer()).bind_rvalue(),
+        (((to_b.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(({ ((*a.borrow()) == 2) }));
     assert!(({ ({ (*to_a.borrow()).first.as_pointer() }).clone() } == { (a.as_pointer()) }));

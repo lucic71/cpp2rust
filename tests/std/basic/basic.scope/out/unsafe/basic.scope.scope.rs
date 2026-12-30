@@ -303,7 +303,10 @@ pub unsafe fn test_18() {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_17)) == (1)));
     assert!(
         ((p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads::get_2(
-            RvalueRef::bind(&raw mut object),
+            RvalueRef::bind(
+                &mut (*(((&mut object).bind_lvalue()).as_ptr()
+                    as *mut p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads))
+            ),
         )) == (4))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_16)) == (1)));
@@ -399,7 +402,7 @@ pub unsafe fn test_22() {
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)) == (1)));
-    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&raw mut object ) , 10 , ) ) == ( 14 ) ) ));
+    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&mut ( * (((& mut object ).bind_lvalue() ).as_ptr() as *mut p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads ) ) ) , 10 , ) ) == ( 14 ) ) ));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)) == (2)));
 }

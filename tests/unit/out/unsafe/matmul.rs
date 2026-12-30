@@ -193,13 +193,25 @@ unsafe fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_2,
-                (&raw mut __tmp_2).write((*(&mut m1).bind_rvalue().as_ptr()).take())
+                (&raw mut __tmp_2).write(
+                    (*(((&mut m1).bind_lvalue()).as_ptr()
+                        as *mut Option<Box<[Option<Box<[i32]>>]>>)
+                        .bind_rvalue()
+                        .as_ptr())
+                    .take()
+                )
             );
             let _n1: i32 = n;
             let _p1: i32 = p;
             temporary!(
                 __tmp_3,
-                (&raw mut __tmp_3).write((*(&mut m2).bind_rvalue().as_ptr()).take())
+                (&raw mut __tmp_3).write(
+                    (*(((&mut m2).bind_lvalue()).as_ptr()
+                        as *mut Option<Box<[Option<Box<[i32]>>]>>)
+                        .bind_rvalue()
+                        .as_ptr())
+                    .take()
+                )
             );
             let _n2: i32 = p;
             let _p2: i32 = n;

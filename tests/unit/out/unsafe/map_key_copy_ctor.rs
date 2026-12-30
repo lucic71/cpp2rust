@@ -130,11 +130,19 @@ unsafe fn main_0() -> i32 {
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (2)))
             as i32))
         != 0;
-    (*(((*(&mut m).bind_lvalue().as_ptr())
-        .subscript_move((&mut c).bind_rvalue().as_ptr(), || 0_i32))
+    (*(((*(&mut m).bind_lvalue().as_ptr()).subscript_move(
+        (((&mut c).bind_lvalue()).as_ptr() as *mut Key)
+            .bind_rvalue()
+            .as_ptr(),
+        || 0_i32,
+    ))
     .as_ptr() as *mut i32)) = 30;
-    (*(((*(&mut m).bind_lvalue().as_ptr())
-        .subscript_move((&mut c).bind_rvalue().as_ptr(), || 0_i32))
+    (*(((*(&mut m).bind_lvalue().as_ptr()).subscript_move(
+        (((&mut c).bind_lvalue()).as_ptr() as *mut Key)
+            .bind_rvalue()
+            .as_ptr(),
+        || 0_i32,
+    ))
     .as_ptr() as *mut i32)) = 31;
     ok = ((ok as i32)
         & (((((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (2))

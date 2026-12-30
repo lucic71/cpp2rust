@@ -9,9 +9,11 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn test_0() {
     let mut value: i32 = 1;
-    let mut forwarded: i32 = value;
+    let mut forwarded: i32 = ((((&mut value).bind_lvalue()).as_ptr() as *mut i32)
+        .bind_rvalue()
+        .read());
     assert!(((forwarded) == (1)));
-    let mut lvalue: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut value);
+    let mut lvalue: LvalueRef<i32> = ((&mut value).bind_lvalue()).bind_lvalue();
     (*lvalue) = 2;
     assert!(((value) == (2)));
 }
@@ -60,7 +62,7 @@ pub unsafe fn take_1(
 ) {
     p6_forward_like_Movable::constructor_2(
         __return,
-        <LvalueRef<Const<p6_forward_like_Movable>>>::bind(&(*self_).member),
+        ((&mut (*self_).member).bind_lvalue()).bind_lvalue_const(),
     );
     return;
 }
@@ -70,7 +72,7 @@ pub unsafe fn take_2(
 ) {
     p6_forward_like_Movable::constructor_3(
         __return,
-        <RvalueRef<p6_forward_like_Movable>>::bind(&mut (*self_).member),
+        ((&mut (*self_).member).bind_lvalue()).bind_rvalue(),
     );
     return;
 }
@@ -83,7 +85,7 @@ pub unsafe fn test_3() {
     assert!((((copied.value) == (1)) && ((holder.member.value) == (1))));
     object!(moved, (p6_forward_like_Movable), |moved| take_2(
         moved,
-        <RvalueRef<p6_forward_like_Holder>>::bind(&mut holder),
+        ((&mut holder).bind_lvalue()).bind_rvalue(),
     ));
     assert!((((moved.value) == (1)) && ((holder.member.value) == (0))));
 }
@@ -103,11 +105,11 @@ impl p9_move_Movable {
 }
 pub unsafe fn test_4() {
     let mut number: i32 = 1;
-    let mut moved: i32 = number;
+    let mut moved: i32 = ((&mut number).bind_lvalue().read());
     assert!((((moved) == (1)) && ((number) == (1))));
     let mut target: i32 = 2;
     let mut pointer: *mut i32 = (&mut target as *mut i32);
-    let mut moved_pointer: *mut i32 = pointer;
+    let mut moved_pointer: *mut i32 = ((&mut pointer).bind_lvalue().read());
     assert!(
         (((moved_pointer) == (&mut target as *mut i32))
             && ((pointer) == (&mut target as *mut i32)))
@@ -115,7 +117,7 @@ pub unsafe fn test_4() {
     object!(source, p9_move_Movable::constructor_1(3));
     object!(
         destination,
-        p9_move_Movable::constructor_2(<RvalueRef<p9_move_Movable>>::bind(&mut source))
+        p9_move_Movable::constructor_2(((&mut source).bind_lvalue()).bind_rvalue())
     );
     assert!((((destination.value) == (3)) && ((source.value) == (0))));
     object!(strings, (CxxVector<Vec<libc::c_char>>), |strings| {
@@ -131,7 +133,10 @@ pub unsafe fn test_4() {
         )
         .to_vec(),
     ));
-    CxxVector::push_back_rvalue((&mut strings).bind_lvalue(), (&mut text).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut strings).bind_lvalue(),
+        (((&mut text).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>).bind_rvalue(),
+    );
     assert!(
         (*((CxxVector::element((&mut strings).bind_lvalue(), (0_usize))).as_ptr()
             as *mut Vec<libc::c_char>)
@@ -181,14 +186,20 @@ pub unsafe fn make_5(
     __return: *mut p10_forward_in_template_A,
     mut source: LvalueRef<p10_forward_in_template_A>,
 ) {
-    p10_forward_in_template_A::constructor_2(__return, (source).bind_lvalue_const());
+    p10_forward_in_template_A::constructor_2(
+        __return,
+        ((source.as_ptr() as *mut p10_forward_in_template_A).bind_lvalue()).bind_lvalue_const(),
+    );
     return;
 }
 pub unsafe fn make_6(
     __return: *mut p10_forward_in_template_A,
     mut source: RvalueRef<p10_forward_in_template_A>,
 ) {
-    p10_forward_in_template_A::constructor_3(__return, (source).bind_rvalue());
+    p10_forward_in_template_A::constructor_3(
+        __return,
+        ((source.as_ptr() as *mut p10_forward_in_template_A).bind_lvalue()).bind_rvalue(),
+    );
     return;
 }
 pub unsafe fn test_7() {
@@ -201,7 +212,7 @@ pub unsafe fn test_7() {
     assert!(((a.value) == (1)));
     object!(moved, (p10_forward_in_template_A), |moved| make_6(
         moved,
-        <RvalueRef<p10_forward_in_template_A>>::bind(&mut a),
+        ((&mut a).bind_lvalue()).bind_rvalue(),
     ));
     assert!(((((moved.value) == (1)) && ((moved.copies) == (0))) && ((moved.moves) == (1))));
     assert!(((a.value) == (0)));

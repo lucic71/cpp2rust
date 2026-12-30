@@ -97,7 +97,7 @@ pub unsafe fn by_value_0(mut m: ParameterObject<MoveOnly>) -> i32 {
 }
 pub unsafe fn make_1(__return: *mut MoveOnly, mut v: i32) {
     object!(m, MoveOnly::constructor_1(v));
-    MoveOnly::constructor_3(__return, <RvalueRef<MoveOnly>>::bind(&mut m));
+    MoveOnly::constructor_3(__return, ((&mut m).bind_lvalue()).bind_rvalue());
     return;
 }
 pub fn main() {
@@ -110,19 +110,19 @@ unsafe fn main_0() -> i32 {
     object!(a, MoveOnly::constructor_1(1));
     object!(
         b,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(&mut a))
+        MoveOnly::constructor_3(((&mut a).bind_lvalue()).bind_rvalue())
     );
     assert!(((b.v) == (1)));
     assert!(((a.v) == (0)));
     object!(
         c,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(&mut b))
+        MoveOnly::constructor_3(((&mut b).bind_lvalue()).bind_rvalue())
     );
     assert!(((c.v) == (1)));
     assert!(((b.v) == (0)));
     object!(
         d,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(&mut c))
+        MoveOnly::constructor_3(((&mut c).bind_lvalue()).bind_rvalue())
     );
     assert!(((d.v) == (1)));
     assert!(((c.v) == (0)));
@@ -143,7 +143,10 @@ unsafe fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_1,
-                    MoveOnly::constructor_3(&raw mut __tmp_1, <RvalueRef<MoveOnly>>::bind(&mut e))
+                    MoveOnly::constructor_3(
+                        &raw mut __tmp_1,
+                        ((&mut e).bind_lvalue()).bind_rvalue()
+                    )
                 );
                 by_value_0(ParameterObject::bind(&mut __tmp_1))
             }) == (5))
@@ -162,7 +165,10 @@ unsafe fn main_0() -> i32 {
         )
     };
     object!(f, MoveOnly::constructor_1(8));
-    CxxVector::push_back_rvalue((&mut vec_).bind_lvalue(), (&mut f).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut vec_).bind_lvalue(),
+        (((&mut f).bind_lvalue()).as_ptr() as *mut MoveOnly).bind_rvalue(),
+    );
     assert!(
         ((((*((CxxVector::element((&mut vec_).bind_lvalue(), (0_usize))).as_ptr()
             as *mut MoveOnly))
@@ -177,12 +183,12 @@ unsafe fn main_0() -> i32 {
     let mut m: ConstMove = <ConstMove>::default();
     object!(
         m1,
-        ConstMove::constructor_2(<RvalueRef<ConstMove>>::bind(&mut m))
+        ConstMove::constructor_2(((&mut m).bind_lvalue()).bind_rvalue())
     );
     let cm: ConstMove = <ConstMove>::default();
     object!(
         m2,
-        ConstMove::constructor_3(<RvalueRef<Const<ConstMove>>>::bind(&cm))
+        ConstMove::constructor_3(((&cm).bind_lvalue_const()).bind_rvalue_const())
     );
     assert!(((m1.mark) == (1)));
     assert!(((m2.mark) == (10)));

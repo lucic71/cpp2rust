@@ -66,7 +66,7 @@ pub unsafe fn test_6() {
             }) == (3))
         )
     };
-    assert!(((which_5(<RvalueRef<i32>>::bind(&mut x),)) == (3)));
+    assert!(((which_5(((&mut x).bind_lvalue()).bind_rvalue(),)) == (3)));
 }
 pub unsafe fn which_7(_a0: LvalueRef<Const<i32>>) -> i32 {
     return 1;
@@ -77,7 +77,7 @@ pub unsafe fn which_8(mut _a0: RvalueRef<i32>) -> i32 {
 pub unsafe fn test_9() {
     let mut x: i32 = 0;
     assert!(((which_7(<LvalueRef<Const<i32>>>::bind(&x),)) == (1)));
-    assert!(((which_8(<RvalueRef<i32>>::bind(&mut x),)) == (2)));
+    assert!(((which_8(((&mut x).bind_lvalue()).bind_rvalue(),)) == (2)));
     {
         temporary!(__tmp_5: i32 = ZeroInitialization::zero_init());
         assert!(
@@ -90,7 +90,7 @@ pub unsafe fn test_9() {
 }
 pub unsafe fn test_10() {
     let mut x: i32 = 1;
-    let mut moved: RvalueRef<i32> = <RvalueRef<i32>>::bind(&mut x);
+    let mut moved: RvalueRef<i32> = ((&mut x).bind_lvalue()).bind_rvalue();
     (*moved) = 6;
     assert!(((x) == (6)));
     assert!(((moved.as_ptr() as *mut i32) == (&mut x as *mut i32)));

@@ -31,11 +31,11 @@ impl Chain {
     pub unsafe fn add_5(this: RvalueRef<Self>, mut n: i32) -> RvalueRef<Chain> {
         let this = (this.as_ptr() as *mut Chain);
         (*this).v += n;
-        return <RvalueRef<Chain>>::bind(&mut (*this));
+        return ((this).bind_lvalue()).bind_rvalue();
     }
     pub unsafe fn take(this: RvalueRef<Self>, __return: *mut Chain) {
         let this = (this.as_ptr() as *mut Chain);
-        Chain::constructor_3(__return, <RvalueRef<Chain>>::bind(&mut (*this)));
+        Chain::constructor_3(__return, ((this).bind_lvalue()).bind_rvalue());
         return;
     }
     pub unsafe fn copy(this: LvalueRef<Const<Self>>, __return: *mut Chain) {
@@ -45,7 +45,7 @@ impl Chain {
     }
     pub unsafe fn self_(this: RvalueRef<Self>) -> RvalueRef<Chain> {
         let this = (this.as_ptr() as *mut Chain);
-        return <RvalueRef<Chain>>::bind(&mut (*this));
+        return ((this).bind_lvalue()).bind_rvalue();
     }
 }
 pub unsafe fn consume_0(mut c: ParameterObject<Chain>) -> i32 {
@@ -72,8 +72,11 @@ unsafe fn main_0() -> i32 {
         Chain::constructor_3(
             (Chain::add_5(
                 RvalueRef::bind(
-                    &mut (*((Chain::add_5(RvalueRef::bind(&raw mut b0), 1,)).as_ptr()
-                        as *mut Chain))
+                    &mut (*((Chain::add_5(
+                        RvalueRef::bind(&mut (*(((&mut b0).bind_lvalue()).as_ptr() as *mut Chain))),
+                        1,
+                    ))
+                    .as_ptr() as *mut Chain))
                 ),
                 1,
             ))
@@ -105,7 +108,10 @@ unsafe fn main_0() -> i32 {
                     __tmp_1,
                     Chain::constructor_3(
                         &raw mut __tmp_1,
-                        (Chain::self_(RvalueRef::bind(&raw mut g),)).bind_rvalue()
+                        (Chain::self_(RvalueRef::bind(
+                            &mut (*(((&mut g).bind_lvalue()).as_ptr() as *mut Chain))
+                        ),))
+                        .bind_rvalue()
                     )
                 );
                 consume_0(ParameterObject::bind(&mut __tmp_1))
@@ -113,7 +119,10 @@ unsafe fn main_0() -> i32 {
         )
     };
     object!(e, Chain::constructor_1(30));
-    object!(f, (Chain), |f| Chain::take(RvalueRef::bind(&raw mut e), f,));
+    object!(f, (Chain), |f| Chain::take(
+        RvalueRef::bind(&mut (*(((&mut e).bind_lvalue()).as_ptr() as *mut Chain))),
+        f,
+    ));
     assert!((((f.v) == (31)) && ((e.v) == (0))));
     return 0;
 }

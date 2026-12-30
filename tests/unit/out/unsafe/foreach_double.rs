@@ -144,11 +144,20 @@ unsafe fn main_0() -> i32 {
         ()
     ));
     object!(v1, (CxxVector<i32>), |v1| Constructor::construct((v1), ()));
-    CxxVector::push_back_rvalue((&mut m).bind_lvalue(), (&mut v1).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut m).bind_lvalue(),
+        (((&mut v1).bind_lvalue()).as_ptr() as *mut CxxVector<i32>).bind_rvalue(),
+    );
     object!(v2, (CxxVector<i32>), |v2| Constructor::construct((v2), ()));
-    CxxVector::push_back_rvalue((&mut m).bind_lvalue(), (&mut v2).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut m).bind_lvalue(),
+        (((&mut v2).bind_lvalue()).as_ptr() as *mut CxxVector<i32>).bind_rvalue(),
+    );
     object!(v3, (CxxVector<i32>), |v3| Constructor::construct((v3), ()));
-    CxxVector::push_back_rvalue((&mut m).bind_lvalue(), (&mut v3).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut m).bind_lvalue(),
+        (((&mut v3).bind_lvalue()).as_ptr() as *mut CxxVector<i32>).bind_rvalue(),
+    );
     {
         object!(
             __begin1,

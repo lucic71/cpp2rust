@@ -71,7 +71,9 @@ impl Moving__lambda_at_lambda_as_field_cpp_64_12__ {
         this: *mut Self,
         mut o: RvalueRef<Moving__lambda_at_lambda_as_field_cpp_64_12__>,
     ) {
-        (&raw mut (*this).f).write((*o).f.move_from());
+        (&raw mut (*this).f).write(
+            (*(((&mut (*o).f).bind_lvalue()).as_ptr() as *mut FnPtr<fn(i32) -> i32>)).move_from(),
+        );
         (&raw mut (*this).moves).write((((*o).moves) + (1)));
     }
 }
@@ -192,9 +194,9 @@ unsafe fn main_0() -> i32 {
     );
     object!(
         m2,
-        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(<RvalueRef<
-            Moving__lambda_at_lambda_as_field_cpp_64_12__,
-        >>::bind(&mut m))
+        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(
+            ((&mut m).bind_lvalue()).bind_rvalue()
+        )
     );
     assert!(((m2.f.call(3,)) == (6)));
     assert!(((m2.moves) == (1)));

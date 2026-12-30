@@ -105,7 +105,10 @@ unsafe fn main_0() -> i32 {
         b.data[(0) as usize] = 100;
         assert!(((a.data[(0) as usize]) == (0)));
         object!(c, Buffer::constructor_1(2));
-        assign!(c = a);
+        <Buffer as CopyAssignable>::copy_assign(
+            LvalueRef::bind(&raw mut c),
+            <LvalueRef<Const<Buffer>>>::bind(&a),
+        );
         assert!((((c.size) == (4)) && ((c.data[(3) as usize]) == (3))));
         assert!(
             (((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (3))
@@ -113,21 +116,24 @@ unsafe fn main_0() -> i32 {
         );
         ({
             let _o: LvalueRef<Const<Buffer>> = <LvalueRef<Const<Buffer>>>::bind(&c);
-            assign!(c = *_o)
+            <Buffer as CopyAssignable>::copy_assign(LvalueRef::bind(&raw mut c), _o)
         });
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (2)));
         assert!(((sum_2(<LvalueRef<Const<Buffer>>>::bind(&a),)) == (6)));
         assert!(((sum_2(<LvalueRef<Const<Buffer>>>::bind(&b),)) == (106)));
         object!(
             d,
-            Buffer::constructor_2(<LvalueRef<Const<Buffer>>>::bind(&a))
+            Buffer::constructor_2(((&mut a).bind_lvalue()).bind_lvalue_const())
         );
         assert!(
             (((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (4))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (3)))
         );
         assert!((((a.size) == (4)) && ((a.data[(3) as usize]) == (3))));
-        assign!(d = b);
+        <Buffer as CopyAssignable>::copy_assign(
+            LvalueRef::bind(&raw mut d),
+            ((&mut b).bind_lvalue()).bind_lvalue_const(),
+        );
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (4)));
         assert!((((b.data[(0) as usize]) == (100)) && ((d.data[(0) as usize]) == (100))));
     }

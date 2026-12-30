@@ -320,12 +320,15 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_4: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_4, Tracked::constructor_2(&raw mut __tmp_4, 10));
-            assign!(
-                (*(((*(&mut m1).bind_lvalue().as_ptr())
-                    .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
-                        <Tracked>::default_constructed()
-                    }))
-                .as_ptr() as *mut Tracked)) = RvalueRef(__tmp_4)
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
+                    &raw mut (*(((*(&mut m1).bind_lvalue().as_ptr())
+                        .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
+                            <Tracked>::default_constructed()
+                        }))
+                    .as_ptr() as *mut Tracked)),
+                ),
+                RvalueRef::bind(&mut __tmp_4),
             )
         })
     };
@@ -333,12 +336,15 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_5: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_5, Tracked::constructor_2(&raw mut __tmp_5, 20));
-            assign!(
-                (*(((*(&mut m1).bind_lvalue().as_ptr())
-                    .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || {
-                        <Tracked>::default_constructed()
-                    }))
-                .as_ptr() as *mut Tracked)) = RvalueRef(__tmp_5)
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
+                    &raw mut (*(((*(&mut m1).bind_lvalue().as_ptr())
+                        .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || {
+                            <Tracked>::default_constructed()
+                        }))
+                    .as_ptr() as *mut Tracked)),
+                ),
+                RvalueRef::bind(&mut __tmp_5),
             )
         })
     };
@@ -348,12 +354,15 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_6: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_6, Tracked::constructor_2(&raw mut __tmp_6, 30));
-            assign!(
-                (*(((*(&mut m2).bind_lvalue().as_ptr())
-                    .subscript_move((&mut (3)).bind_rvalue().as_ptr(), || {
-                        <Tracked>::default_constructed()
-                    }))
-                .as_ptr() as *mut Tracked)) = RvalueRef(__tmp_6)
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
+                    &raw mut (*(((*(&mut m2).bind_lvalue().as_ptr())
+                        .subscript_move((&mut (3)).bind_rvalue().as_ptr(), || {
+                            <Tracked>::default_constructed()
+                        }))
+                    .as_ptr() as *mut Tracked)),
+                ),
+                RvalueRef::bind(&mut __tmp_6),
             )
         })
     };
@@ -605,12 +614,15 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_8: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_8, Tracked::constructor_2(&raw mut __tmp_8, 1));
-            assign!(
-                (*(((*(&mut maps[(0) as usize]).bind_lvalue().as_ptr())
-                    .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
-                        <Tracked>::default_constructed()
-                    }))
-                .as_ptr() as *mut Tracked)) = RvalueRef(__tmp_8)
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
+                    &raw mut (*(((*(&mut maps[(0) as usize]).bind_lvalue().as_ptr())
+                        .subscript_move((&mut (1)).bind_rvalue().as_ptr(), || {
+                            <Tracked>::default_constructed()
+                        }))
+                    .as_ptr() as *mut Tracked)),
+                ),
+                RvalueRef::bind(&mut __tmp_8),
             )
         })
     };
@@ -618,12 +630,15 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_9: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_9, Tracked::constructor_2(&raw mut __tmp_9, 2));
-            assign!(
-                (*(((*(&mut maps[(1) as usize]).bind_lvalue().as_ptr())
-                    .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || {
-                        <Tracked>::default_constructed()
-                    }))
-                .as_ptr() as *mut Tracked)) = RvalueRef(__tmp_9)
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
+                    &raw mut (*(((*(&mut maps[(1) as usize]).bind_lvalue().as_ptr())
+                        .subscript_move((&mut (2)).bind_rvalue().as_ptr(), || {
+                            <Tracked>::default_constructed()
+                        }))
+                    .as_ptr() as *mut Tracked)),
+                ),
+                RvalueRef::bind(&mut __tmp_9),
             )
         })
     };

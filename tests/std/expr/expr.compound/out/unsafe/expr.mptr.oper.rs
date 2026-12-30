@@ -180,7 +180,8 @@ pub unsafe fn test_11() {
         p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves::constructor_3(<RvalueRef<
             p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves,
         >>::bind(
-            &mut (*(&mut holder as *mut p6_data_member_of_rvalue_is_xvalue_HoldsCounted)
+            &mut (*(((&mut holder).bind_lvalue()).as_ptr()
+                as *mut p6_data_member_of_rvalue_is_xvalue_HoldsCounted)
                 .wrapping_byte_offset((pm).offset())
                 .cast::<p6_data_member_of_rvalue_is_xvalue_CountsCopiesAndMoves>())
         ))

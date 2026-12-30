@@ -43,12 +43,18 @@ pub unsafe fn chosen_overload_1(mut _a0: RvalueRef<Tracked>) -> Overload {
 }
 impl Holder {
     pub unsafe fn constructor_1_1(this: *mut Self, mut x: LvalueRef<Tracked>) {
-        Tracked::constructor_2(&raw mut (*this).t, (x).bind_lvalue_const());
+        Tracked::constructor_2(
+            &raw mut (*this).t,
+            ((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue_const(),
+        );
     }
 }
 impl Holder {
     pub unsafe fn constructor_1_2(this: *mut Self, mut x: RvalueRef<Tracked>) {
-        Tracked::constructor_3(&raw mut (*this).t, (x).bind_rvalue());
+        Tracked::constructor_3(
+            &raw mut (*this).t,
+            ((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue(),
+        );
     }
 }
 #[repr(C)]
@@ -71,23 +77,29 @@ impl Holder {
     }
 }
 pub unsafe fn forward_once_2(mut x: LvalueRef<Tracked>) -> Overload {
-    return chosen_overload_0((x).bind_lvalue_const());
+    return chosen_overload_0(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue_const());
 }
 pub unsafe fn forward_once_3(mut x: RvalueRef<Tracked>) -> Overload {
-    return chosen_overload_1((x).bind_rvalue());
+    return chosen_overload_1(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue());
 }
 pub unsafe fn forward_twice_4(mut x: LvalueRef<Tracked>) -> Overload {
-    return forward_once_2((x).bind_lvalue());
+    return forward_once_2(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue());
 }
 pub unsafe fn forward_twice_5(mut x: RvalueRef<Tracked>) -> Overload {
-    return forward_once_3((x).bind_rvalue());
+    return forward_once_3(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue());
 }
 pub unsafe fn forward_into_ctor_6(__return: *mut Holder, mut x: LvalueRef<Tracked>) {
-    Holder::constructor_1_1(__return, (x).bind_lvalue());
+    Holder::constructor_1_1(
+        __return,
+        ((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue(),
+    );
     return;
 }
 pub unsafe fn forward_into_ctor_7(__return: *mut Holder, mut x: RvalueRef<Tracked>) {
-    Holder::constructor_1_2(__return, (x).bind_rvalue());
+    Holder::constructor_1_2(
+        __return,
+        ((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue(),
+    );
     return;
 }
 pub fn main() {

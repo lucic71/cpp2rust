@@ -571,7 +571,7 @@ fn main_0() -> i32 {
     );
     object!(
         moved,
-        State::constructor_3(<RvalueRef<State>>::bind(t.as_pointer()))
+        State::constructor_3((((t.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(
         ({
@@ -614,7 +614,10 @@ fn main_0() -> i32 {
         Constructor::construct((field_ptr!(assigned.clone(), elems)), ());
         Constructor::construct((field_ptr!(assigned.clone(), rows)), ());
     });
-    assign!(assigned = RvalueRef(moved));
+    <State as MoveAssignable>::move_assign(
+        LvalueRef::bind(assigned.as_pointer()),
+        (((moved.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     assert!(
         ({
             ((*assigned.borrow()).grid[(0) as usize][(0) as usize] == 100)
@@ -674,7 +677,11 @@ fn main_0() -> i32 {
     object!(cb, (CxxArray<Counted, 3>), |cb| {
         (cb.clone()).write(ZeroInitialization::zero_init());
         let __p: Ptr<Counted> = CxxArray::data(&(cb.clone()));
-        let __from: Ptr<Counted> = CxxArray::data(&(ca.as_pointer()).bind_rvalue().as_pointer());
+        let __from: Ptr<Counted> = CxxArray::data(
+            &(((ca.as_pointer()).bind_lvalue()).as_pointer())
+                .bind_rvalue()
+                .as_pointer(),
+        );
         for __i in 0..3 {
             Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
         }
@@ -732,7 +739,10 @@ fn main_0() -> i32 {
         let __from: Ptr<Counted> =
             CxxArray::data(&(cc.as_pointer()).bind_lvalue_const().as_pointer());
         for __i in 0..3 {
-            assign!(*__to.offset(__i) = *__from.offset(__i));
+            CopyAssignable::copy_assign(
+                __to.offset(__i).bind_lvalue(),
+                __from.offset(__i).bind_lvalue_const(),
+            );
         }
         (cb.as_pointer()).bind_lvalue()
     };
@@ -748,9 +758,16 @@ fn main_0() -> i32 {
     );
     {
         let __to: Ptr<Counted> = CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer());
-        let __from: Ptr<Counted> = CxxArray::data(&(cb.as_pointer()).bind_rvalue().as_pointer());
+        let __from: Ptr<Counted> = CxxArray::data(
+            &(((cb.as_pointer()).bind_lvalue()).as_pointer())
+                .bind_rvalue()
+                .as_pointer(),
+        );
         for __i in 0..3 {
-            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
+            MoveAssignable::move_assign(
+                __to.offset(__i).bind_lvalue(),
+                __from.offset(__i).bind_rvalue(),
+            );
         }
         (ca.as_pointer()).bind_lvalue()
     };
@@ -790,8 +807,11 @@ fn main_0() -> i32 {
     object!(vb, (CxxArray<CxxVector<i32>, 2>), |vb| {
         (vb.clone()).write(ZeroInitialization::zero_init());
         let __p: Ptr<CxxVector<i32>> = CxxArray::data(&(vb.clone()));
-        let __from: Ptr<CxxVector<i32>> =
-            CxxArray::data(&(va.as_pointer()).bind_rvalue().as_pointer());
+        let __from: Ptr<CxxVector<i32>> = CxxArray::data(
+            &(((va.as_pointer()).bind_lvalue()).as_pointer())
+                .bind_rvalue()
+                .as_pointer(),
+        );
         for __i in 0..2 {
             Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
         }
@@ -821,10 +841,16 @@ fn main_0() -> i32 {
     {
         let __to: Ptr<CxxVector<i32>> =
             CxxArray::data(&(vc.as_pointer()).bind_lvalue().as_pointer());
-        let __from: Ptr<CxxVector<i32>> =
-            CxxArray::data(&(vb.as_pointer()).bind_rvalue().as_pointer());
+        let __from: Ptr<CxxVector<i32>> = CxxArray::data(
+            &(((vb.as_pointer()).bind_lvalue()).as_pointer())
+                .bind_rvalue()
+                .as_pointer(),
+        );
         for __i in 0..2 {
-            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
+            MoveAssignable::move_assign(
+                __to.offset(__i).bind_lvalue(),
+                __from.offset(__i).bind_rvalue(),
+            );
         }
         (vc.as_pointer()).bind_lvalue()
     };

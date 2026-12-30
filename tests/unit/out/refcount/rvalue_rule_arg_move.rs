@@ -65,7 +65,7 @@ fn main_0() -> i32 {
                     )
                 ))
                 .bind_parameter_object(),
-                (a.as_pointer()).bind_rvalue(),
+                (((a.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
             ));
         }
     };

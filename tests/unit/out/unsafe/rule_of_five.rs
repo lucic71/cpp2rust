@@ -114,7 +114,7 @@ impl MoveAssignable for Buffer {
 }
 pub unsafe fn make_3(__return: *mut Buffer, mut size: i32) {
     object!(b, Buffer::constructor_1(size));
-    Buffer::constructor_3(__return, <RvalueRef<Buffer>>::bind(&mut b));
+    Buffer::constructor_3(__return, ((&mut b).bind_lvalue()).bind_rvalue());
     return;
 }
 pub fn main() {
@@ -137,7 +137,10 @@ unsafe fn main_0() -> i32 {
         );
         b.data[(0) as usize] = 100;
         assert!(((a.data[(0) as usize]) == (0)));
-        object!(c, Buffer::constructor_3(<RvalueRef<Buffer>>::bind(&mut a)));
+        object!(
+            c,
+            Buffer::constructor_3(((&mut a).bind_lvalue()).bind_rvalue())
+        );
         assert!(
             (((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (3))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (1)))
@@ -149,19 +152,25 @@ unsafe fn main_0() -> i32 {
             (((d.size) == (2))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (2)))
         );
-        assign!(d = b);
+        <Buffer as CopyAssignable>::copy_assign(
+            LvalueRef::bind(&raw mut d),
+            <LvalueRef<Const<Buffer>>>::bind(&b),
+        );
         assert!(
             ((((d.size) == (4)) && ((d.data[(0) as usize]) == (100)))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (2)))
         );
-        assign!(d = RvalueRef(c));
+        <Buffer as MoveAssignable>::move_assign(
+            LvalueRef::bind(&raw mut d),
+            ((&mut c).bind_lvalue()).bind_rvalue(),
+        );
         assert!(
             ((((d.data[(0) as usize]) == (0)) && ((c.size) == (0)))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (3)))
         );
         ({
-            let mut _o: RvalueRef<Buffer> = <RvalueRef<Buffer>>::bind(&mut d);
-            assign!(d = RvalueRef(*_o))
+            let mut _o: RvalueRef<Buffer> = ((&mut d).bind_lvalue()).bind_rvalue();
+            <Buffer as MoveAssignable>::move_assign(LvalueRef::bind(&raw mut d), _o)
         });
         assert!(
             (((d.size) == (4))

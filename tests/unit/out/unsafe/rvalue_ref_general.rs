@@ -15,7 +15,7 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     let mut i1: i32 = 3;
-    let mut i2: i32 = i1;
+    let mut i2: i32 = ((&mut i1).bind_lvalue().read());
     assert!(((i1) == (3)));
     assert!(((i2) == (3)));
     temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
@@ -32,7 +32,7 @@ unsafe fn main_0() -> i32 {
     assert!(((*i6) == (*i3)));
     assert!(((*i7) == (*i4)));
     let mut i8: i32 = 3;
-    let mut i9: RvalueRef<i32> = <RvalueRef<i32>>::bind(&mut i8);
+    let mut i9: RvalueRef<i32> = ((&mut i8).bind_lvalue()).bind_rvalue();
     assert!(((*i9) == (3)));
     let mut p1: *mut i32 = (&mut i1 as *mut i32);
     let mut p2: *mut i32 = (i3.as_ptr() as *mut i32);

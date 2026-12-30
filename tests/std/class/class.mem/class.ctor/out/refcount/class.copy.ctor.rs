@@ -64,7 +64,10 @@ pub fn test_3() {
         3,
     )));
     object!(moved, (CxxInitializerList<i32>), |moved| {
-        Constructor::construct((moved.clone()), ((source.as_pointer()).bind_rvalue(),))
+        Constructor::construct(
+            (moved.clone()),
+            ((((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),),
+        )
     });
     assert!((CxxInitializerList::size((moved.as_pointer()).bind_lvalue_const()) == 3_usize));
     assert!((CxxInitializerList::size((source.as_pointer()).bind_lvalue_const()) == 3_usize));
@@ -90,7 +93,7 @@ pub fn test_3() {
                     __tmp_1,
                     Constructor::construct(
                         (__tmp_1.as_pointer()),
-                        ((it.as_pointer()).bind_rvalue(),)
+                        ((((it.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),)
                     )
                 );
                 read_by_value_2(ParameterObject::bind(__tmp_1.as_pointer()))
@@ -99,7 +102,10 @@ pub fn test_3() {
     };
     assert!(((Indirection::indirection((it.as_pointer()).bind_lvalue_const()).read()) == 7));
     object!(moved_it, (RandomAccessIterator<i32>), |moved_it| {
-        Constructor::construct((moved_it.clone()), ((it.as_pointer()).bind_rvalue(),))
+        Constructor::construct(
+            (moved_it.clone()),
+            ((((it.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),),
+        )
     });
     assert!(((Indirection::indirection((moved_it.as_pointer()).bind_lvalue_const()).read()) == 7));
     assert!(((Indirection::indirection((it.as_pointer()).bind_lvalue_const()).read()) == 7));

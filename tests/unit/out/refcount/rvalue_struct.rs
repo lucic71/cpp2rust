@@ -26,7 +26,7 @@ pub fn main() {
 }
 fn main_0() -> i32 {
     object!(s1, S::constructor_1(1, 2));
-    let s2: RvalueRef<S> = <RvalueRef<S>>::bind(s1.as_pointer());
+    let s2: RvalueRef<S> = (((s1.as_pointer()).bind_lvalue()).clone()).bind_rvalue();
     assert!((s2.with(|__s| __s.a) == 1));
     assert!((s2.with(|__s| __s.b) == 2));
     return 0;

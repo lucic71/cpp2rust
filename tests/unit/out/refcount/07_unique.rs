@@ -70,7 +70,7 @@ fn main_0() -> i32 {
                     temporary!(
                         __tmp_2,
                         (__tmp_2.as_pointer()).write(
-                            (f.as_pointer())
+                            (((f.as_pointer()).bind_lvalue()).as_pointer())
                                 .bind_rvalue()
                                 .as_pointer()
                                 .with_mut(Option::take)

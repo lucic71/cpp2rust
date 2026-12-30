@@ -692,14 +692,18 @@ unsafe fn main_0() -> i32 {
     object!(bag_map, (Map<Bag, CxxPair<Bag, i32>>), |bag_map| (bag_map)
         .write(Map::new()));
     (*(((*(&mut bag_map).bind_lvalue().as_ptr()).subscript_move(
-        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (2_usize))).as_ptr() as *mut Bag)
+        ((((CxxVector::element((&mut bag_vec).bind_lvalue(), (2_usize))).as_ptr() as *mut Bag)
+            .bind_lvalue())
+        .as_ptr() as *mut Bag)
             .bind_rvalue()
             .as_ptr(),
         || 0_i32,
     ))
     .as_ptr() as *mut i32)) = 2;
     (*(((*(&mut bag_map).bind_lvalue().as_ptr()).subscript_move(
-        ((CxxVector::element((&mut bag_vec).bind_lvalue(), (0_usize))).as_ptr() as *mut Bag)
+        ((((CxxVector::element((&mut bag_vec).bind_lvalue(), (0_usize))).as_ptr() as *mut Bag)
+            .bind_lvalue())
+        .as_ptr() as *mut Bag)
             .bind_rvalue()
             .as_ptr(),
         || 0_i32,

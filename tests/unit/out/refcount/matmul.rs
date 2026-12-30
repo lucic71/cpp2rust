@@ -193,7 +193,7 @@ fn main_0() -> i32 {
                 temporary!(
                     __tmp_2,
                     (__tmp_2.as_pointer()).write(
-                        (m1.as_pointer())
+                        (((m1.as_pointer()).bind_lvalue()).as_pointer())
                             .bind_rvalue()
                             .as_pointer()
                             .with_mut(Option::take)
@@ -202,7 +202,7 @@ fn main_0() -> i32 {
                 temporary!(
                     __tmp_3,
                     (__tmp_3.as_pointer()).write(
-                        (m2.as_pointer())
+                        (((m2.as_pointer()).bind_lvalue()).as_pointer())
                             .bind_rvalue()
                             .as_pointer()
                             .with_mut(Option::take)

@@ -61,7 +61,7 @@ pub unsafe fn DoStuffWithSafePointer_0(mut safe_ptr: LvalueRef<Option<Box<SafePo
     .as_ptr() as *mut i32)) = 1;
     <Option<Box<i32>> as MoveAssignable>::move_assign(
         (&mut x1).bind_lvalue(),
-        (&mut x2).bind_rvalue(),
+        (((&mut x2).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>).bind_rvalue(),
     );
     let mut raw_ptr1: *mut i32 = (&mut (*(((*(&mut x1).bind_lvalue_const().as_const_ptr())
         .as_deref()
@@ -81,7 +81,7 @@ pub unsafe fn DoStuffWithSafePointer_0(mut safe_ptr: LvalueRef<Option<Box<SafePo
         .as_ptr() as *mut SafePointer))
             .ptr)
             .bind_lvalue(),
-        (&mut x1).bind_rvalue(),
+        (((&mut x1).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>).bind_rvalue(),
     );
     SafePointer::inc(LvalueRef::bind(
         &raw mut (*(((*(safe_ptr.as_ptr() as *mut Option<Box<SafePointer>>)
@@ -131,7 +131,7 @@ pub unsafe fn DoStuffWithSafePointer_0(mut safe_ptr: LvalueRef<Option<Box<SafePo
             .read()));
     <Option<Box<i32>> as MoveAssignable>::move_assign(
         (&mut x4).bind_lvalue(),
-        (&mut x3).bind_rvalue(),
+        (((&mut x3).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>).bind_rvalue(),
     );
     let mut raw_ptr2: *mut i32 = (&mut (*(((*(&mut x4).bind_lvalue_const().as_const_ptr())
         .as_deref()
@@ -202,7 +202,8 @@ pub unsafe fn DoStuffWithSafePointer_0(mut safe_ptr: LvalueRef<Option<Box<SafePo
 }
 pub unsafe fn Consume_1(mut safe_ptr: ParameterObject<Option<Box<SafePointer>>>) -> i32 {
     object!(x, (Option<Box<SafePointer>>), |x| (x).write(
-        (*(safe_ptr.as_ptr() as *mut Option<Box<SafePointer>>)
+        (*(((safe_ptr.as_ptr() as *mut Option<Box<SafePointer>>).bind_lvalue()).as_ptr()
+            as *mut Option<Box<SafePointer>>)
             .bind_rvalue()
             .as_ptr())
         .take()
@@ -728,7 +729,12 @@ unsafe fn main_0() -> i32 {
             temporary!(
             __tmp_3,
             {
-                (&raw mut (*&raw mut __tmp_3).ptr).write((*(&mut x).bind_rvalue().as_ptr()).take());
+                (&raw mut (*&raw mut __tmp_3).ptr).write(
+                    (*(((&mut x).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>)
+                        .bind_rvalue()
+                        .as_ptr())
+                    .take(),
+                );
             }
         )
         ),))))
@@ -740,7 +746,13 @@ unsafe fn main_0() -> i32 {
             (({
                 temporary!(
                     __tmp_4,
-                    (&raw mut __tmp_4).write((*(&mut safe_ptr).bind_rvalue().as_ptr()).take())
+                    (&raw mut __tmp_4).write(
+                        (*(((&mut safe_ptr).bind_lvalue()).as_ptr()
+                            as *mut Option<Box<SafePointer>>)
+                            .bind_rvalue()
+                            .as_ptr())
+                        .take()
+                    )
                 );
                 Consume_1(ParameterObject::bind(&mut __tmp_4))
             }) == (60))

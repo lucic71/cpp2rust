@@ -30,7 +30,7 @@ impl Owner {
                     let __v: Value<Owner> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                     Owner::constructor_3(
                         __v.as_pointer(),
-                        <RvalueRef<Owner>>::bind((this).clone()),
+                        ((((this).clone()).bind_lvalue()).clone()).bind_rvalue(),
                     );
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 }));
@@ -58,7 +58,10 @@ fn main_0() -> i32 {
             #[move_constructor(Owner::constructor_3)]
             let h: Value<Owner> = Rc::new(RefCell::new({
                 let __v: Value<Owner> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                Owner::constructor_3(__v.as_pointer(), <RvalueRef<Owner>>::bind(o.as_pointer()));
+                Owner::constructor_3(
+                    __v.as_pointer(),
+                    (((o.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+                );
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
@@ -69,7 +72,13 @@ fn main_0() -> i32 {
     let _dtor_f = DestroyGuard::new(&f);
     assert!((({ (*o.borrow()).p.clone() }).is_null()));
     assert!(({ (({ (*f.borrow()).call() }) == 5) }));
-    let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
+    let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((f.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     let _dtor_g = DestroyGuard::new(&g);
     assert!(({ (({ (*g.borrow()).call() }) == 5) }));
     let total: Value<i32> = Rc::new(RefCell::new(0));

@@ -9,7 +9,7 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn test_0() {
     let mut source: i32 = 1;
-    let mut target: i32 = source;
+    let mut target: i32 = ((&mut source).bind_lvalue().read());
     assert!(((target) == (1)));
     assert!(((source) == (1)));
 }
@@ -22,14 +22,15 @@ pub struct p9_move_trivially_copyable_Point {
 pub unsafe fn test_1() {
     let mut source: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 1, y: 2 };
-    let mut target: p9_move_trivially_copyable_Point = source;
+    let mut target: p9_move_trivially_copyable_Point =
+        (*(((&mut source).bind_lvalue()).as_ptr() as *mut p9_move_trivially_copyable_Point));
     assert!((((target.x) == (1)) && ((target.y) == (2))));
     assert!((((source.x) == (1)) && ((source.y) == (2))));
     let mut assigned: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 0, y: 0 };
     let mut other: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 3, y: 4 };
-    assigned = other;
+    assigned = (*(((&mut other).bind_lvalue()).as_ptr() as *mut p9_move_trivially_copyable_Point));
     assert!((((assigned.x) == (3)) && ((assigned.y) == (4))));
     assert!((((other.x) == (3)) && ((other.y) == (4))));
     object!(
@@ -39,7 +40,11 @@ pub unsafe fn test_1() {
     );
     let mut element: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 5, y: 6 };
-    CxxVector::push_back_rvalue((&mut points).bind_lvalue(), (&mut element).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut points).bind_lvalue(),
+        (((&mut element).bind_lvalue()).as_ptr() as *mut p9_move_trivially_copyable_Point)
+            .bind_rvalue(),
+    );
     assert!(
         ((((*((CxxVector::element((&mut points).bind_lvalue(), (0_usize))).as_ptr()
             as *mut p9_move_trivially_copyable_Point))
@@ -70,9 +75,7 @@ pub unsafe fn test_2() {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
-        p10_move_constructor_A::constructor_2(<RvalueRef<p10_move_constructor_A>>::bind(
-            &mut source
-        ))
+        p10_move_constructor_A::constructor_2(((&mut source).bind_lvalue()).bind_rvalue())
     );
     assert!(((target.value) == (1)));
     assert!(((source.value) == (0)));
@@ -80,7 +83,10 @@ pub unsafe fn test_2() {
         Constructor::construct((values), ())
     });
     object!(element, p10_move_constructor_A::constructor_1(2));
-    CxxVector::push_back_rvalue((&mut values).bind_lvalue(), (&mut element).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut values).bind_lvalue(),
+        (((&mut element).bind_lvalue()).as_ptr() as *mut p10_move_constructor_A).bind_rvalue(),
+    );
     assert!(
         (((*((CxxVector::element((&mut values).bind_lvalue(), (0_usize))).as_ptr()
             as *mut p10_move_constructor_A))

@@ -27,7 +27,7 @@ impl Owner {
                 #[move_constructor(Owner::constructor_3)]
                 let self_: Owner = {
                     let mut __v: Owner = ZeroInitialization::zero_init();
-                    Owner::constructor_3(&raw mut __v, <RvalueRef<Owner>>::bind(&mut (*this)));
+                    Owner::constructor_3(&raw mut __v, ((this).bind_lvalue()).bind_rvalue());
                     __v
                 };
             },
@@ -61,7 +61,7 @@ unsafe fn main_0() -> i32 {
             #[move_constructor(Owner::constructor_3)]
             let h: Owner = {
                 let mut __v: Owner = ZeroInitialization::zero_init();
-                Owner::constructor_3(&raw mut __v, <RvalueRef<Owner>>::bind(&mut o));
+                Owner::constructor_3(&raw mut __v, ((&mut o).bind_lvalue()).bind_rvalue());
                 __v
             };
         },
@@ -72,7 +72,8 @@ unsafe fn main_0() -> i32 {
     let _dtor_f = DestroyGuard::new(&raw mut f);
     assert!(((o.p).is_null()));
     assert!(((f.call()) == (5)));
-    let mut g: FnPtr<fn() -> i32> = f.move_from();
+    let mut g: FnPtr<fn() -> i32> =
+        (*(((&mut f).bind_lvalue()).as_ptr() as *mut FnPtr<fn() -> i32>)).move_from();
     let _dtor_g = DestroyGuard::new(&raw mut g);
     assert!(((g.call()) == (5)));
     let mut total: i32 = 0;

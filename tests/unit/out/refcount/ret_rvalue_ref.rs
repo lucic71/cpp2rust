@@ -17,7 +17,8 @@ fn main_0() -> i32 {
     temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
     let i2: RvalueRef<i32> = <RvalueRef<i32>>::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(5))));
     assert!(((i2.read()) == 5));
-    let mut i3: i32 = ({ foo_0(((i2).clone()).bind_rvalue()) });
+    let mut i3: i32 =
+        ({ foo_0(((((i2.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue()) });
     assert!((i3 == 5));
     {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));

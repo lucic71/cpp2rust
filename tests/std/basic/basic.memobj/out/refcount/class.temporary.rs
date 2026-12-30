@@ -1429,7 +1429,10 @@ pub fn test_62() {
         temporary!(__tmp_73: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_73, ({ make_7(__tmp_73.as_pointer(), 1,) }));
-            assign!(target = __tmp_73)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(target.as_pointer()),
+                LvalueRef::bind(__tmp_73.as_pointer()),
+            )
         })
     };
     assert!(
@@ -1443,7 +1446,10 @@ pub fn test_62() {
         temporary!(__tmp_74: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_74, Tracked::constructor_1(__tmp_74.as_pointer(), 2));
-            assign!(target = __tmp_74)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(target.as_pointer()),
+                LvalueRef::bind(__tmp_74.as_pointer()),
+            )
         })
     };
     assert!(
@@ -2112,10 +2118,12 @@ pub fn test_85() {
     {
         temporary!(__tmp_113: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         alive = (({
-            take_84(<RvalueRef<Tracked>>::bind(temporary!(
-                __tmp_113,
-                Tracked::constructor_1(__tmp_113.as_pointer(), 2)
-            )))
+            take_84(
+                (((temporary!(__tmp_113, Tracked::constructor_1(__tmp_113.as_pointer(), 2)))
+                    .bind_rvalue())
+                .clone())
+                .bind_rvalue(),
+            )
         }) == 2)
             && (({ count_4() }) == 1)
     };

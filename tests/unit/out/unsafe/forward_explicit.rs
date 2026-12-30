@@ -62,12 +62,12 @@ pub fn main() {
 unsafe fn main_0() -> i32 {
     object!(a, Tracked::constructor_1(5));
     assert!(
-        ((chosen_overload_0(<LvalueRef<Const<Tracked>>>::bind(&a),) as i32)
+        ((chosen_overload_0(((&mut a).bind_lvalue()).bind_lvalue_const(),) as i32)
             == (Overload_kLvalueOverload as i32))
     );
     assert!(((a.v) == (5)));
     assert!(
-        ((chosen_overload_1(<RvalueRef<Tracked>>::bind(&mut a),) as i32)
+        ((chosen_overload_1(((&mut a).bind_lvalue()).bind_rvalue(),) as i32)
             == (Overload_kRvalueOverload as i32))
     );
     assert!(((a.v) == (5)));
@@ -77,7 +77,7 @@ unsafe fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_0,
-                Tracked::constructor_3(&raw mut __tmp_0, <RvalueRef<Tracked>>::bind(&mut b))
+                Tracked::constructor_3(&raw mut __tmp_0, ((&mut b).bind_lvalue()).bind_rvalue())
             );
             copy_or_move_into_param_4(moved, ParameterObject::bind(&mut __tmp_0))
         })
@@ -92,7 +92,10 @@ unsafe fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_1,
-                Tracked::constructor_2(&raw mut __tmp_1, <LvalueRef<Const<Tracked>>>::bind(&c))
+                Tracked::constructor_2(
+                    &raw mut __tmp_1,
+                    ((&mut c).bind_lvalue()).bind_lvalue_const()
+                )
             );
             copy_or_move_into_param_4(copied, ParameterObject::bind(&mut __tmp_1))
         })
@@ -103,15 +106,15 @@ unsafe fn main_0() -> i32 {
     assert!(((c.v) == (7)));
     let mut i: i32 = 8;
     assert!(
-        ((chosen_overload_2(<LvalueRef<Const<i32>>>::bind(&i),) as i32)
+        ((chosen_overload_2(((&mut i).bind_lvalue()).bind_lvalue_const(),) as i32)
             == (Overload_kIntLvalueOverload as i32))
     );
     assert!(
-        ((chosen_overload_3(<RvalueRef<i32>>::bind(&mut i),) as i32)
+        ((chosen_overload_3(((&mut i).bind_lvalue()).bind_rvalue(),) as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(
-        ((chosen_overload_3(<RvalueRef<i32>>::bind(&mut i),) as i32)
+        ((chosen_overload_3(((&mut i).bind_lvalue()).bind_rvalue(),) as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(((i) == (8)));

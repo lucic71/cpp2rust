@@ -713,8 +713,10 @@ fn main_0() -> i32 {
     .write(Map::new()));
     ({
         let __map = (bag_map.as_pointer()).bind_lvalue().as_pointer();
-        let __key = ((CxxVector::element((bag_vec.as_pointer()).bind_lvalue(), (2_usize)))
+        let __key = ((((CxxVector::element((bag_vec.as_pointer()).bind_lvalue(), (2_usize)))
             .as_pointer())
+        .bind_lvalue())
+        .as_pointer())
         .bind_rvalue()
         .as_pointer();
         __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
@@ -723,8 +725,10 @@ fn main_0() -> i32 {
     .write(2);
     ({
         let __map = (bag_map.as_pointer()).bind_lvalue().as_pointer();
-        let __key = ((CxxVector::element((bag_vec.as_pointer()).bind_lvalue(), (0_usize)))
+        let __key = ((((CxxVector::element((bag_vec.as_pointer()).bind_lvalue(), (0_usize)))
             .as_pointer())
+        .bind_lvalue())
+        .as_pointer())
         .bind_rvalue()
         .as_pointer();
         __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))

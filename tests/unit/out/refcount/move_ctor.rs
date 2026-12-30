@@ -106,7 +106,7 @@ pub fn make_1(__return: Ptr<MoveOnly>, mut v: i32) {
     object!(m, MoveOnly::constructor_1(v));
     MoveOnly::constructor_3(
         __return.clone(),
-        <RvalueRef<MoveOnly>>::bind(m.as_pointer()),
+        (((m.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
     );
     return;
 }
@@ -118,19 +118,19 @@ fn main_0() -> i32 {
     object!(a, MoveOnly::constructor_1(1));
     object!(
         b,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(a.as_pointer()))
+        MoveOnly::constructor_3((((a.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(({ (*b.borrow()).v } == 1));
     assert!(({ (*a.borrow()).v } == 0));
     object!(
         c,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(b.as_pointer()))
+        MoveOnly::constructor_3((((b.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(({ (*c.borrow()).v } == 1));
     assert!(({ (*b.borrow()).v } == 0));
     object!(
         d,
-        MoveOnly::constructor_3(<RvalueRef<MoveOnly>>::bind(c.as_pointer()))
+        MoveOnly::constructor_3((((c.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(({ (*d.borrow()).v } == 1));
     assert!(({ (*c.borrow()).v } == 0));
@@ -153,7 +153,7 @@ fn main_0() -> i32 {
                     __tmp_1,
                     MoveOnly::constructor_3(
                         __tmp_1.as_pointer(),
-                        <RvalueRef<MoveOnly>>::bind(e.as_pointer())
+                        (((e.as_pointer()).bind_lvalue()).clone()).bind_rvalue()
                     )
                 );
                 by_value_0(ParameterObject::bind(__tmp_1.as_pointer()))
@@ -175,7 +175,7 @@ fn main_0() -> i32 {
     object!(f, MoveOnly::constructor_1(8));
     CxxVector::push_back_rvalue(
         (vec_.as_pointer()).bind_lvalue(),
-        (f.as_pointer()).bind_rvalue(),
+        (((f.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((CxxVector::element((vec_.as_pointer()).bind_lvalue(), (0_usize)))
@@ -191,12 +191,14 @@ fn main_0() -> i32 {
     let m: Value<ConstMove> = Rc::new(RefCell::new(<ConstMove>::default()));
     object!(
         m1,
-        ConstMove::constructor_2(<RvalueRef<ConstMove>>::bind(m.as_pointer()))
+        ConstMove::constructor_2((((m.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     let cm: Value<ConstMove> = Rc::new(RefCell::new(<ConstMove>::default()));
     object!(
         m2,
-        ConstMove::constructor_3(<RvalueRef<Const<ConstMove>>>::bind(cm.as_pointer()))
+        ConstMove::constructor_3(
+            (((cm.as_pointer()).bind_lvalue_const()).clone()).bind_rvalue_const()
+        )
     );
     assert!(({ (*m1.borrow()).mark } == 1));
     assert!(({ (*m2.borrow()).mark } == 10));

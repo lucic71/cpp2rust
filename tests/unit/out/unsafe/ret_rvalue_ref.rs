@@ -20,7 +20,7 @@ unsafe fn main_0() -> i32 {
     temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
     let mut i2: RvalueRef<i32> = <RvalueRef<i32>>::bind(temporary!(__tmp_0 = 5));
     assert!(((*i2) == (5)));
-    let mut i3: i32 = foo_0((i2).bind_rvalue());
+    let mut i3: i32 = foo_0(((i2.as_ptr() as *mut i32).bind_lvalue()).bind_rvalue());
     assert!(((i3) == (5)));
     {
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());

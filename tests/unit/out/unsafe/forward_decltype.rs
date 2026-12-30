@@ -42,23 +42,26 @@ pub unsafe fn chosen_overload_1(mut _a0: RvalueRef<Tracked>) -> Overload {
     return Overload_kRvalueOverload;
 }
 pub unsafe fn forward_by_decltype_2(mut x: LvalueRef<Tracked>) -> Overload {
-    return chosen_overload_0((x).bind_lvalue_const());
+    return chosen_overload_0(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue_const());
 }
 pub unsafe fn forward_by_decltype_3(mut x: RvalueRef<Tracked>) -> Overload {
-    return chosen_overload_1((x).bind_rvalue());
+    return chosen_overload_1(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue());
 }
 pub unsafe fn forward_abbreviated_4(mut x: LvalueRef<Tracked>) -> Overload {
-    return chosen_overload_0((x).bind_lvalue_const());
+    return chosen_overload_0(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue_const());
 }
 pub unsafe fn forward_abbreviated_5(mut x: RvalueRef<Tracked>) -> Overload {
-    return chosen_overload_1((x).bind_rvalue());
+    return chosen_overload_1(((x.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue());
 }
 pub unsafe fn forward_abbreviated_pack_6(
     mut args_0: LvalueRef<Tracked>,
     mut args_1: RvalueRef<Tracked>,
 ) -> i32 {
-    return ((chosen_overload_0((args_0).bind_lvalue_const()) as i32)
-        + (chosen_overload_1((args_1).bind_rvalue()) as i32));
+    return ((chosen_overload_0(
+        ((args_0.as_ptr() as *mut Tracked).bind_lvalue()).bind_lvalue_const(),
+    ) as i32)
+        + (chosen_overload_1(((args_1.as_ptr() as *mut Tracked).bind_lvalue()).bind_rvalue())
+            as i32));
 }
 pub fn main() {
     unsafe {

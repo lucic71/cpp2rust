@@ -84,7 +84,13 @@ impl Moving__lambda_at_lambda_as_field_cpp_64_12__ {
         this: Ptr<Self>,
         o: RvalueRef<Moving__lambda_at_lambda_as_field_cpp_64_12__>,
     ) {
-        field!(this, f).write((*o.upgrade().deref()).f.move_from());
+        field!(this, f).write(
+            (*((field_ptr!(o.as_pointer(), f)).bind_lvalue())
+                .as_pointer()
+                .upgrade()
+                .deref())
+            .move_from(),
+        );
         field!(this, moves).write((o.with(|__s| __s.moves) + 1));
     }
 }
@@ -221,11 +227,9 @@ fn main_0() -> i32 {
     );
     object!(
         m2,
-        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(<RvalueRef<
-            Moving__lambda_at_lambda_as_field_cpp_64_12__,
-        >>::bind(
-            m.as_pointer()
-        ))
+        Moving__lambda_at_lambda_as_field_cpp_64_12__::constructor_2(
+            (((m.as_pointer()).bind_lvalue()).clone()).bind_rvalue()
+        )
     );
     assert!(({ (({ (*m2.borrow()).f.call(3,) }) == 6) }));
     assert!(({ (*m2.borrow()).moves } == 1));

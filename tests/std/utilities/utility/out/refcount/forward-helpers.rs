@@ -8,9 +8,11 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn test_0() {
     let value: Value<i32> = Rc::new(RefCell::new(1));
-    let mut forwarded: i32 = (*value.borrow());
+    let mut forwarded: i32 = ((((value.as_pointer()).bind_lvalue()).as_pointer())
+        .bind_rvalue()
+        .read());
     assert!((forwarded == 1));
-    let lvalue: LvalueRef<i32> = <LvalueRef<i32>>::bind(value.as_pointer());
+    let lvalue: LvalueRef<i32> = (((value.as_pointer()).bind_lvalue()).clone()).bind_lvalue();
     lvalue.write(2);
     assert!(({ ((*value.borrow()) == 2) }));
 }
@@ -59,14 +61,14 @@ impl p6_forward_like_Holder {
 pub fn take_1(__return: Ptr<p6_forward_like_Movable>, self_: LvalueRef<p6_forward_like_Holder>) {
     p6_forward_like_Movable::constructor_2(
         __return.clone(),
-        <LvalueRef<Const<p6_forward_like_Movable>>>::bind(field_ptr!(self_.as_pointer(), member)),
+        (((field_ptr!(self_.as_pointer(), member)).bind_lvalue()).clone()).bind_lvalue_const(),
     );
     return;
 }
 pub fn take_2(__return: Ptr<p6_forward_like_Movable>, self_: RvalueRef<p6_forward_like_Holder>) {
     p6_forward_like_Movable::constructor_3(
         __return.clone(),
-        <RvalueRef<p6_forward_like_Movable>>::bind(field_ptr!(self_.as_pointer(), member)),
+        (((field_ptr!(self_.as_pointer(), member)).bind_lvalue()).clone()).bind_rvalue(),
     );
     return;
 }
@@ -82,7 +84,7 @@ pub fn test_3() {
     object!(moved, (p6_forward_like_Movable), |moved| ({
         take_2(
             moved.clone(),
-            <RvalueRef<p6_forward_like_Holder>>::bind(holder.as_pointer()),
+            (((holder.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
         )
     }));
     assert!((({ (*moved.borrow()).value } == 1) && ({ (*holder.borrow()).member.value } == 0)));
@@ -103,20 +105,24 @@ impl p9_move_Movable {
     }
 }
 pub fn test_4() {
-    let mut number: i32 = 1;
-    let mut moved: i32 = number;
-    assert!(((moved == 1) && (number == 1)));
+    let number: Value<i32> = Rc::new(RefCell::new(1));
+    let mut moved: i32 = ((number.as_pointer()).bind_lvalue().read());
+    assert!(({ (moved == 1) && ((*number.borrow()) == 1) }));
     let target: Value<i32> = Rc::new(RefCell::new(2));
-    let mut pointer: Ptr<i32> = (target.as_pointer());
-    let mut moved_pointer: Ptr<i32> = (pointer).clone();
+    let pointer: Value<Ptr<i32>> = Rc::new(RefCell::new((target.as_pointer())));
+    let mut moved_pointer: Ptr<i32> = ((pointer.as_pointer()).bind_lvalue().read());
     assert!(
-        (({ (moved_pointer).clone() } == { (target.as_pointer()) })
-            && ({ (pointer).clone() } == { (target.as_pointer()) }))
+        ({
+            ({ (moved_pointer).clone() } == { (target.as_pointer()) })
+                && ({ (*pointer.borrow()).clone() } == { (target.as_pointer()) })
+        })
     );
     object!(source, p9_move_Movable::constructor_1(3));
     object!(
         destination,
-        p9_move_Movable::constructor_2(<RvalueRef<p9_move_Movable>>::bind(source.as_pointer()))
+        p9_move_Movable::constructor_2(
+            (((source.as_pointer()).bind_lvalue()).clone()).bind_rvalue()
+        )
     );
     assert!((({ (*destination.borrow()).value } == 3) && ({ (*source.borrow()).value } == 0)));
     object!(strings, (CxxVector<Vec<i8>>), |strings| {
@@ -131,7 +137,7 @@ pub fn test_4() {
     });
     CxxVector::push_back_rvalue(
         (strings.as_pointer()).bind_lvalue(),
-        (text.as_pointer()).bind_rvalue(),
+        (((text.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((CxxVector::element((strings.as_pointer()).bind_lvalue(), (0_usize))).as_pointer())
@@ -177,7 +183,7 @@ pub fn make_5(
 ) {
     p10_forward_in_template_A::constructor_2(
         __return.clone(),
-        ((source).clone()).bind_lvalue_const(),
+        ((((source.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
     );
     return;
 }
@@ -185,7 +191,10 @@ pub fn make_6(
     __return: Ptr<p10_forward_in_template_A>,
     source: RvalueRef<p10_forward_in_template_A>,
 ) {
-    p10_forward_in_template_A::constructor_3(__return.clone(), ((source).clone()).bind_rvalue());
+    p10_forward_in_template_A::constructor_3(
+        __return.clone(),
+        ((((source.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     return;
 }
 pub fn test_7() {
@@ -204,7 +213,7 @@ pub fn test_7() {
     object!(moved, (p10_forward_in_template_A), |moved| ({
         make_6(
             moved.clone(),
-            <RvalueRef<p10_forward_in_template_A>>::bind(a.as_pointer()),
+            (((a.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
         )
     }));
     assert!(

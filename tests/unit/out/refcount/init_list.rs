@@ -103,7 +103,7 @@ fn main_0() -> i32 {
     object!(h, Holder::constructor_1());
     Holder::operator_assign_1(
         LvalueRef::bind(h.as_pointer()),
-        <RvalueRef<Pair>>::bind(p.as_pointer()),
+        <RvalueRef<Pair>>::bind(((p.as_pointer()).bind_lvalue()).as_pointer()),
     );
     assert!((({ (*h.borrow()).p.a } == 1) && ({ (*h.borrow()).p.b } == 2)));
     assert!((({ sum_1(<LvalueRef<Const<Pair>>>::bind(p.as_pointer()),) }) == 3));

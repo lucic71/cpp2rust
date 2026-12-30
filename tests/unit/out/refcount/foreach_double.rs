@@ -172,7 +172,7 @@ fn main_0() -> i32 {
     ));
     CxxVector::push_back_rvalue(
         (m.as_pointer()).bind_lvalue(),
-        (v1.as_pointer()).bind_rvalue(),
+        (((v1.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     object!(v2, (CxxVector<i32>), |v2| Constructor::construct(
         (v2.clone()),
@@ -180,7 +180,7 @@ fn main_0() -> i32 {
     ));
     CxxVector::push_back_rvalue(
         (m.as_pointer()).bind_lvalue(),
-        (v2.as_pointer()).bind_rvalue(),
+        (((v2.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     object!(v3, (CxxVector<i32>), |v3| Constructor::construct(
         (v3.clone()),
@@ -188,7 +188,7 @@ fn main_0() -> i32 {
     ));
     CxxVector::push_back_rvalue(
         (m.as_pointer()).bind_lvalue(),
-        (v3.as_pointer()).bind_rvalue(),
+        (((v3.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     {
         object!(

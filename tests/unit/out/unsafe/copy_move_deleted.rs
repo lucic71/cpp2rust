@@ -121,9 +121,15 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     object!(a, NoCopy::constructor_1(1));
-    object!(b, NoCopy::constructor_3(<RvalueRef<NoCopy>>::bind(&mut a)));
+    object!(
+        b,
+        NoCopy::constructor_3(((&mut a).bind_lvalue()).bind_rvalue())
+    );
     assert!((((b.v) == (1)) && ((a.v) == (0))));
-    assign!(a = RvalueRef(b));
+    <NoCopy as MoveAssignable>::move_assign(
+        LvalueRef::bind(&raw mut a),
+        ((&mut b).bind_lvalue()).bind_rvalue(),
+    );
     assert!((((a.v) == (1)) && ((b.v) == (0))));
     bump_0((&mut a as *mut NoCopy));
     assert!(((a.v) == (2)));
@@ -131,10 +137,13 @@ unsafe fn main_0() -> i32 {
     p.v = 3;
     object!(
         q,
-        PrivateCopy::constructor_3(<RvalueRef<PrivateCopy>>::bind(&mut p))
+        PrivateCopy::constructor_3(((&mut p).bind_lvalue()).bind_rvalue())
     );
     assert!((((q.v) == (3)) && ((p.v) == (0))));
-    assign!(p = RvalueRef(q));
+    <PrivateCopy as MoveAssignable>::move_assign(
+        LvalueRef::bind(&raw mut p),
+        ((&mut q).bind_lvalue()).bind_rvalue(),
+    );
     assert!((((p.v) == (3)) && ((q.v) == (0))));
     let mut im: Immovable = <Immovable>::default();
     im.v = 4;
@@ -147,13 +156,13 @@ unsafe fn main_0() -> i32 {
     });
     object!(
         d,
-        Container::constructor_3(<RvalueRef<Container>>::bind(&mut c))
+        Container::constructor_3(((&mut c).bind_lvalue()).bind_rvalue())
     );
     assert!(((((d.inner.v) == (6)) && ((d.tag) == (7))) && ((c.inner.v) == (0))));
     object!(h, VecHolder::constructor_1());
     object!(
         h2,
-        VecHolder::constructor_3(<RvalueRef<VecHolder>>::bind(&mut h))
+        VecHolder::constructor_3(((&mut h).bind_lvalue()).bind_rvalue())
     );
     assert!(((CxxVector::size((&mut h2.items).bind_lvalue_const())) == (0_usize)));
     return 0;

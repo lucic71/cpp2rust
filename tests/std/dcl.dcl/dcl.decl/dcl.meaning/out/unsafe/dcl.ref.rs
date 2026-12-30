@@ -58,7 +58,7 @@ pub unsafe fn take_5(mut value: RvalueRef<i32>) -> i32 {
 }
 pub unsafe fn test_6() {
     let mut x: i32 = 4;
-    assert!(((take_5(<RvalueRef<i32>>::bind(&mut x),)) == (4)));
+    assert!(((take_5(((&mut x).bind_lvalue()).bind_rvalue(),)) == (4)));
     {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         assert!(

@@ -172,15 +172,6 @@ impl IteratorTraits for Input {
 The trait name and the five associated type names are hardcoded; the types
 on the right-hand side, such as `InputIteratorTag`, come from type rules.
 
-## Calls that are transparent
-
-A call whose rule target is just one of its arguments, such as `std::move(x)`
-or `std::forward<T>(x)`, is looked through by the converter when it decides
-whether an expression designates an existing object or a temporary. This is
-why `b = std::move(c)` above is emitted as `assign!(b = RvalueRef(c))` with
-`c` itself as the operand. The converter recognizes such a rule by its
-shape, not by the name of the function.
-
 ## `std::is_constant_evaluated`
 
 A call to `std::is_constant_evaluated` (or `__builtin_is_constant_evaluated`)

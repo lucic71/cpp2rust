@@ -1455,7 +1455,7 @@ fn main_0() -> i32 {
         let __bytes = (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"!").bind_lvalue_const()))
             .with_slice((1_usize), |__s| __s.to_vec());
         let __this = (({
-            let __value: Vec<i8> = (once.as_pointer())
+            let __value: Vec<i8> = (((once.as_pointer()).bind_lvalue()).as_pointer())
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(|__v| std::mem::replace(__v, vec![0]));

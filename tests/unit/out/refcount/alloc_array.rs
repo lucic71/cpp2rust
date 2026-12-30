@@ -33,7 +33,7 @@ pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element:
     }
     <Option<Value<Box<[i32]>>> as MoveAssignable>::move_assign(
         ((arr.as_pointer()).clone()).bind_lvalue(),
-        (all.as_pointer()).bind_rvalue(),
+        (((all.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
 }
 pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) -> i32 {
@@ -78,7 +78,7 @@ fn main_0() -> i32 {
                 temporary!(
                     __tmp_0,
                     (__tmp_0.as_pointer()).write(
-                        (arr.as_pointer())
+                        (((arr.as_pointer()).bind_lvalue()).as_pointer())
                             .bind_rvalue()
                             .as_pointer()
                             .with_mut(Option::take)

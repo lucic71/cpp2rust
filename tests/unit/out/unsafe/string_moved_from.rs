@@ -83,7 +83,8 @@ pub unsafe fn return_reference_3(
     mut word: LvalueRef<Vec<libc::c_char>>,
 ) {
     (__return).write(std::mem::replace(
-        &mut *(word.as_ptr() as *mut Vec<libc::c_char>)
+        &mut *(((word.as_ptr() as *mut Vec<libc::c_char>).bind_lvalue()).as_ptr()
+            as *mut Vec<libc::c_char>)
             .bind_rvalue()
             .as_ptr(),
         vec![0],
@@ -112,7 +113,9 @@ unsafe fn main_0() -> i32 {
     object!(empty, (Vec<libc::c_char>), |empty| (empty).write(vec![0]));
     object!(from_empty, (Vec<libc::c_char>), |from_empty| (from_empty)
         .write(std::mem::replace(
-            &mut *(&mut empty).bind_rvalue().as_ptr(),
+            &mut *(((&mut empty).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>)
+                .bind_rvalue()
+                .as_ptr(),
             vec![0]
         )));
     print_moved_from_0(
@@ -132,7 +135,9 @@ unsafe fn main_0() -> i32 {
     ));
     object!(from_word, (Vec<libc::c_char>), |from_word| (from_word)
         .write(std::mem::replace(
-            &mut *(&mut word).bind_rvalue().as_ptr(),
+            &mut *(((&mut word).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>)
+                .bind_rvalue()
+                .as_ptr(),
             vec![0]
         )));
     print_moved_from_0(
@@ -159,8 +164,12 @@ unsafe fn main_0() -> i32 {
         .to_vec(),
     ));
     {
-        let __value: Vec<libc::c_char> =
-            std::mem::replace(&mut *(&mut long_word).bind_rvalue().as_ptr(), vec![0]);
+        let __value: Vec<libc::c_char> = std::mem::replace(
+            &mut *(((&mut long_word).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>)
+                .bind_rvalue()
+                .as_ptr(),
+            vec![0],
+        );
         let __this = (&mut assigned).bind_lvalue().as_ptr();
         *__this = __value;
         __this.bind_lvalue()
@@ -182,8 +191,12 @@ unsafe fn main_0() -> i32 {
         (assigned_short).write(vec![0])
     });
     {
-        let __value: Vec<libc::c_char> =
-            std::mem::replace(&mut *(&mut short_word).bind_rvalue().as_ptr(), vec![0]);
+        let __value: Vec<libc::c_char> = std::mem::replace(
+            &mut *(((&mut short_word).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>)
+                .bind_rvalue()
+                .as_ptr(),
+            vec![0],
+        );
         let __this = (&mut assigned_short).bind_lvalue().as_ptr();
         *__this = __value;
         __this.bind_lvalue()
@@ -263,7 +276,7 @@ unsafe fn main_0() -> i32 {
     object!(rvalue_reference, (Vec<libc::c_char>), |rvalue_reference| {
         return_rvalue_reference_4(
             rvalue_reference,
-            <RvalueRef<Vec<libc::c_char>>>::bind(&mut source),
+            ((&mut source).bind_lvalue()).bind_rvalue(),
         )
     });
     print_moved_from_0(

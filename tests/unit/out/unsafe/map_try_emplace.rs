@@ -394,7 +394,11 @@ unsafe fn main_0() -> i32 {
         move_hit,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |move_hit| {
-            let __args = ((argument_4(<LvalueRef<Item>>::bind(&mut source))).bind_rvalue(),);
+            let __args = (
+                (((argument_4(<LvalueRef<Item>>::bind(&mut source))).as_ptr() as *mut Item)
+                    .bind_lvalue())
+                .bind_rvalue(),
+            );
             (move_hit).write((*(&mut items).bind_lvalue().as_ptr()).try_emplace(
                 copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
                 || map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(__args),
@@ -448,7 +452,11 @@ unsafe fn main_0() -> i32 {
         moved,
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |moved| {
-            let __args = ((argument_4(<LvalueRef<Item>>::bind(&mut source))).bind_rvalue(),);
+            let __args = (
+                (((argument_4(<LvalueRef<Item>>::bind(&mut source))).as_ptr() as *mut Item)
+                    .bind_lvalue())
+                .bind_rvalue(),
+            );
             (moved).write((*(&mut items).bind_lvalue().as_ptr()).try_emplace(
                 copy_constructed((&mut key).bind_lvalue_const().as_const_ptr()),
                 || map_emplace_constructed::<Item, CxxAllocator<CxxPair<i32, Item>>, _, _>(__args),

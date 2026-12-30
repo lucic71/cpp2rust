@@ -50,7 +50,9 @@ impl p4_implicit_object_parameter_type_Counter {
         }) + ({
             p4_implicit_object_parameter_type_Counter::get_lvalue(LvalueRef::bind(this.clone()))
         })) + ({
-            p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind((this).clone()))
+            p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
+                (((this).clone()).bind_lvalue_const()).as_pointer(),
+            ))
         }));
     }
     pub fn bump_twice(this: LvalueRef<Self>) {
@@ -62,9 +64,13 @@ impl p4_implicit_object_parameter_type_Counter {
         let this = this.as_pointer();
         ({ p4_implicit_object_parameter_type_Counter::bump_twice(LvalueRef::bind(this.clone())) });
         return (({
-            p4_implicit_object_parameter_type_Counter::take(RvalueRef::bind((this).clone()))
+            p4_implicit_object_parameter_type_Counter::take(RvalueRef::bind(
+                (((this).clone()).bind_lvalue()).as_pointer(),
+            ))
         }) + ({
-            p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind((this).clone()))
+            p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
+                (((this).clone()).bind_lvalue()).as_pointer(),
+            ))
         }));
     }
     pub fn constructor_1(this: Ptr<Self>) {
@@ -101,7 +107,7 @@ pub fn test_0() {
     assert!(
         (({
             p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-                counter.as_pointer(),
+                ((counter.as_pointer()).bind_lvalue()).as_pointer(),
             ))
         }) == 24)
     );
@@ -121,7 +127,7 @@ pub fn test_0() {
     assert!(
         (({
             p4_implicit_object_parameter_type_Counter::consume(RvalueRef::bind(
-                counter.as_pointer(),
+                ((counter.as_pointer()).bind_lvalue()).as_pointer(),
             ))
         }) == (10 + 20))
     );
@@ -145,7 +151,7 @@ pub fn test_0() {
     assert!(
         (({
             p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-                fixed.as_pointer(),
+                ((fixed.as_pointer()).bind_lvalue_const()).as_pointer(),
             ))
         }) == 21)
     );
@@ -173,7 +179,7 @@ impl p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter {
         let this = this.as_pointer();
         return ({
             p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter::bump(LvalueRef::bind(
-                (this).clone(),
+                (((this).clone()).bind_lvalue()).as_pointer(),
             ))
         });
     }
@@ -214,7 +220,7 @@ pub fn test_2() {
     assert!(
         (({
             p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter::bump(LvalueRef::bind(
-                counter.as_pointer(),
+                ((counter.as_pointer()).bind_lvalue()).as_pointer(),
             ))
         }) == 2)
     );

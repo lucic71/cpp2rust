@@ -752,7 +752,7 @@ fn main_0() -> i32 {
     let moved: Value<i32> = Rc::new(RefCell::new(5));
     CxxVector::push_back_rvalue(
         (v12.as_pointer()).bind_lvalue(),
-        (moved.as_pointer()).bind_rvalue(),
+        (((moved.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         ({
@@ -767,7 +767,7 @@ fn main_0() -> i32 {
     let moved_ptr: Value<Ptr<i32>> = Rc::new(RefCell::new((moved.as_pointer())));
     CxxVector::push_back_rvalue(
         (v13.as_pointer()).bind_lvalue(),
-        (moved_ptr.as_pointer()).bind_rvalue(),
+        (((moved_ptr.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         ({

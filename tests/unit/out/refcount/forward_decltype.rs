@@ -44,20 +44,38 @@ pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
     return Overload_kRvalueOverload;
 }
 pub fn forward_by_decltype_2(x: LvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_0(((x).clone()).bind_lvalue_const()) });
+    return ({
+        chosen_overload_0(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const())
+    });
 }
 pub fn forward_by_decltype_3(x: RvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_1(((x).clone()).bind_rvalue()) });
+    return ({
+        chosen_overload_1(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue())
+    });
 }
 pub fn forward_abbreviated_4(x: LvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_0(((x).clone()).bind_lvalue_const()) });
+    return ({
+        chosen_overload_0(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const())
+    });
 }
 pub fn forward_abbreviated_5(x: RvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_1(((x).clone()).bind_rvalue()) });
+    return ({
+        chosen_overload_1(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue())
+    });
 }
 pub fn forward_abbreviated_pack_6(args_0: LvalueRef<Tracked>, args_1: RvalueRef<Tracked>) -> i32 {
-    return ({ (({ chosen_overload_0(((args_0).clone()).bind_lvalue_const()) }) as i32) } + {
-        (({ chosen_overload_1(((args_1).clone()).bind_rvalue()) }) as i32)
+    return ({
+        (({
+            chosen_overload_0(
+                ((((args_0.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
+            )
+        }) as i32)
+    } + {
+        (({
+            chosen_overload_1(
+                ((((args_1.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+            )
+        }) as i32)
     });
 }
 pub fn main() {

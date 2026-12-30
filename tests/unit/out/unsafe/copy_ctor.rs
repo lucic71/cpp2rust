@@ -100,7 +100,7 @@ pub struct Box_int_ {
 }
 impl Box_int_ {
     pub unsafe fn constructor_1(this: *mut Self, mut v: i32) {
-        (&raw mut (*this).val).write(v);
+        (&raw mut (*this).val).write(((&mut v).bind_lvalue().read()));
     }
     pub unsafe fn constructor_2(this: *mut Self, o: LvalueRef<Const<Box_int_>>) {
         (&raw mut (*this).val).write((*o).val);
@@ -181,7 +181,7 @@ pub unsafe fn by_value_2(mut c: ParameterObject<Counted>) -> i32 {
 }
 pub unsafe fn make_3(__return: *mut Counted, mut v: i32) {
     object!(c, Counted::constructor_1(v));
-    Counted::constructor_2(__return, <LvalueRef<Const<Counted>>>::bind(&c));
+    Counted::constructor_2(__return, ((&mut c).bind_lvalue()).bind_lvalue_const());
     return;
 }
 #[repr(C)]
@@ -314,7 +314,10 @@ unsafe fn main_0() -> i32 {
     object!(o, (Owner), |o| {
         Box_int_::constructor_1(&raw mut (*o).box_, 3);
     });
-    object!(o2, Owner::constructor_3(<RvalueRef<Owner>>::bind(&mut o)));
+    object!(
+        o2,
+        Owner::constructor_3(((&mut o).bind_lvalue()).bind_rvalue())
+    );
     assert!(((o2.box_.val) == (3)));
     object!(ol1, OutOfLine::constructor_1(5));
     object!(
@@ -340,7 +343,10 @@ unsafe fn main_0() -> i32 {
         t2,
         Tracked::constructor_2(<LvalueRef<Const<Tracked>>>::bind(&t1))
     );
-    assign!(t2 = t1);
+    <Tracked as CopyAssignable>::copy_assign(
+        LvalueRef::bind(&raw mut t2),
+        <LvalueRef<Const<Tracked>>>::bind(&t1),
+    );
     assert!(((t1.copied_from) == (2)));
     let ct: Tracked = <Tracked>::default();
     object!(

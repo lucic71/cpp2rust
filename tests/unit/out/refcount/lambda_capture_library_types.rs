@@ -39,7 +39,13 @@ fn main_0() -> i32 {
     let _dtor_f = DestroyGuard::new(&f);
     let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).copy_from()));
     let _dtor_g = DestroyGuard::new(&g);
-    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
+    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((f.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     let _dtor_h = DestroyGuard::new(&h);
     assert!(({ (({ (*g.borrow()).call() }) == 2) }));
     assert!(({ (({ (*h.borrow()).call() }) == 2) }));
@@ -72,7 +78,13 @@ fn main_0() -> i32 {
         }
     )));
     let _dtor_p = DestroyGuard::new(&p);
-    let q: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*p.borrow()).move_from()));
+    let q: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((p.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     let _dtor_q = DestroyGuard::new(&q);
     assert!(({ (({ (*q.borrow()).call() }) == 5) }));
     assert!(({ (({ (*p.borrow()).call() }) == 0) }));
@@ -98,7 +110,13 @@ fn main_0() -> i32 {
     let outer2: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*outer.borrow()).copy_from()));
     assert!(({ (({ (*outer2.borrow()).call() }) == 2) }));
     assert!(({ (({ (*outer.borrow()).call() }) == 2) }));
-    let outer3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*outer.borrow()).move_from()));
+    let outer3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((outer.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     assert!(({ (({ (*outer3.borrow()).call() }) == 3) }));
     return 0;
 }

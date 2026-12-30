@@ -74,7 +74,7 @@ pub fn test_6() {
             }) == 3)
         )
     };
-    assert!((({ which_5(<RvalueRef<i32>>::bind(x.as_pointer()),) }) == 3));
+    assert!((({ which_5((((x.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),) }) == 3));
 }
 pub fn which_7(_a0: LvalueRef<Const<i32>>) -> i32 {
     return 1;
@@ -85,7 +85,7 @@ pub fn which_8(_a0: RvalueRef<i32>) -> i32 {
 pub fn test_9() {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     assert!((({ which_7(<LvalueRef<Const<i32>>>::bind(x.as_pointer()),) }) == 1));
-    assert!((({ which_8(<RvalueRef<i32>>::bind(x.as_pointer()),) }) == 2));
+    assert!((({ which_8((((x.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),) }) == 2));
     {
         temporary!(__tmp_5: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
@@ -98,7 +98,7 @@ pub fn test_9() {
 }
 pub fn test_10() {
     let x: Value<i32> = Rc::new(RefCell::new(1));
-    let moved: RvalueRef<i32> = <RvalueRef<i32>>::bind(x.as_pointer());
+    let moved: RvalueRef<i32> = (((x.as_pointer()).bind_lvalue()).clone()).bind_rvalue();
     moved.write(6);
     assert!(({ ((*x.borrow()) == 6) }));
     assert!(({ (moved.as_pointer()).clone() } == { (x.as_pointer()) }));

@@ -7,10 +7,10 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn test_0() {
-    let mut source: i32 = 1;
-    let mut target: i32 = source;
+    let source: Value<i32> = Rc::new(RefCell::new(1));
+    let mut target: i32 = ((source.as_pointer()).bind_lvalue().read());
     assert!((target == 1));
-    assert!((source == 1));
+    assert!(({ ((*source.borrow()) == 1) }));
 }
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
@@ -21,18 +21,30 @@ pub struct p9_move_trivially_copyable_Point {
     pub y: i32,
 }
 pub fn test_1() {
-    let mut source: p9_move_trivially_copyable_Point =
-        p9_move_trivially_copyable_Point { x: 1, y: 2 };
-    let mut target: p9_move_trivially_copyable_Point = source;
+    let source: Value<p9_move_trivially_copyable_Point> =
+        Rc::new(RefCell::new(p9_move_trivially_copyable_Point {
+            x: 1,
+            y: 2,
+        }));
+    let mut target: p9_move_trivially_copyable_Point = (*((source.as_pointer()).bind_lvalue())
+        .as_pointer()
+        .upgrade()
+        .deref());
     assert!(((target.x == 1) && (target.y == 2)));
-    assert!(((source.x == 1) && (source.y == 2)));
+    assert!((({ (*source.borrow()).x } == 1) && ({ (*source.borrow()).y } == 2)));
     let mut assigned: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 0, y: 0 };
-    let mut other: p9_move_trivially_copyable_Point =
-        p9_move_trivially_copyable_Point { x: 3, y: 4 };
-    assigned = other;
+    let other: Value<p9_move_trivially_copyable_Point> =
+        Rc::new(RefCell::new(p9_move_trivially_copyable_Point {
+            x: 3,
+            y: 4,
+        }));
+    assigned = (*((other.as_pointer()).bind_lvalue())
+        .as_pointer()
+        .upgrade()
+        .deref());
     assert!(((assigned.x == 3) && (assigned.y == 4)));
-    assert!(((other.x == 3) && (other.y == 4)));
+    assert!((({ (*other.borrow()).x } == 3) && ({ (*other.borrow()).y } == 4)));
     object!(
         points,
         (CxxVector<p9_move_trivially_copyable_Point>),
@@ -45,7 +57,7 @@ pub fn test_1() {
         }));
     CxxVector::push_back_rvalue(
         (points.as_pointer()).bind_lvalue(),
-        (element.as_pointer()).bind_rvalue(),
+        (((element.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((CxxVector::element((points.as_pointer()).bind_lvalue(), (0_usize)))
@@ -78,9 +90,9 @@ pub fn test_2() {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
-        p10_move_constructor_A::constructor_2(<RvalueRef<p10_move_constructor_A>>::bind(
-            source.as_pointer()
-        ))
+        p10_move_constructor_A::constructor_2(
+            (((source.as_pointer()).bind_lvalue()).clone()).bind_rvalue()
+        )
     );
     assert!(({ (*target.borrow()).value } == 1));
     assert!(({ (*source.borrow()).value } == 0));
@@ -90,7 +102,7 @@ pub fn test_2() {
     object!(element, p10_move_constructor_A::constructor_1(2));
     CxxVector::push_back_rvalue(
         (values.as_pointer()).bind_lvalue(),
-        (element.as_pointer()).bind_rvalue(),
+        (((element.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         ((CxxVector::element((values.as_pointer()).bind_lvalue(), (0_usize)))

@@ -55,11 +55,11 @@ impl Holder {
         {
             Constructor::construct(
                 (field_ptr!(__return.clone(), xs)),
-                ((field_ptr!(this, xs)).bind_rvalue(),),
+                ((((field_ptr!(this, xs)).bind_lvalue()).as_pointer()).bind_rvalue(),),
             );
             Constructor::construct(
                 (field_ptr!(__return.clone(), ys)),
-                ((field_ptr!(this, ys)).bind_rvalue(),),
+                ((((field_ptr!(this, ys)).bind_lvalue()).as_pointer()).bind_rvalue(),),
             );
         };
         return;
@@ -97,7 +97,7 @@ fn main_0() -> i32 {
     object!(m, Movable::constructor_1(3, 4));
     object!(
         __decomp_2,
-        Movable::constructor_3(<RvalueRef<Movable>>::bind(m.as_pointer()))
+        Movable::constructor_3((((m.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!((moves_1.with(|rc| *rc.borrow()) == 1));
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
@@ -132,7 +132,10 @@ fn main_0() -> i32 {
         );
     });
     object!(__decomp_3, (Holder), |__decomp_3| ({
-        Holder::extract(RvalueRef::bind(h.as_pointer()), __decomp_3.clone())
+        Holder::extract(
+            RvalueRef::bind(((h.as_pointer()).bind_lvalue()).as_pointer()),
+            __decomp_3.clone(),
+        )
     }));
     assert!(
         (CxxVector::size((field_ptr!(__decomp_3.as_pointer(), xs)).bind_lvalue_const()) == 3_usize)

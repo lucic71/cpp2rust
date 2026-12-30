@@ -1128,8 +1128,12 @@ unsafe fn main_0() -> i32 {
     );
     {
         let __s = &mut *(({
-            let __value: Vec<libc::c_char> =
-                std::mem::replace(&mut *(&mut once).bind_rvalue().as_ptr(), vec![0]);
+            let __value: Vec<libc::c_char> = std::mem::replace(
+                &mut *(((&mut once).bind_lvalue()).as_ptr() as *mut Vec<libc::c_char>)
+                    .bind_rvalue()
+                    .as_ptr(),
+                vec![0],
+            );
             let __this = (&mut chained).bind_lvalue().as_ptr();
             *__this = __value;
             __this.bind_lvalue()

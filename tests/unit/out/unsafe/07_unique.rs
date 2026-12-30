@@ -66,7 +66,12 @@ unsafe fn main_0() -> i32 {
                 ({
                     temporary!(
                         __tmp_2,
-                        (&raw mut __tmp_2).write((*(&mut f).bind_rvalue().as_ptr()).take())
+                        (&raw mut __tmp_2).write(
+                            (*(((&mut f).bind_lvalue()).as_ptr() as *mut Option<Box<i32>>)
+                                .bind_rvalue()
+                                .as_ptr())
+                            .take()
+                        )
                     );
                     fn_0(&raw mut __tmp_1, ParameterObject::bind(&mut __tmp_2))
                 })

@@ -125,10 +125,13 @@ fn main_0() -> i32 {
     object!(a, NoCopy::constructor_1(1));
     object!(
         b,
-        NoCopy::constructor_3(<RvalueRef<NoCopy>>::bind(a.as_pointer()))
+        NoCopy::constructor_3((((a.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!((({ (*b.borrow()).v } == 1) && ({ (*a.borrow()).v } == 0)));
-    assign!(a = RvalueRef(b));
+    <NoCopy as MoveAssignable>::move_assign(
+        LvalueRef::bind(a.as_pointer()),
+        (((b.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     assert!((({ (*a.borrow()).v } == 1) && ({ (*b.borrow()).v } == 0)));
     ({ bump_0((a.as_pointer())) });
     assert!(({ (*a.borrow()).v } == 2));
@@ -136,10 +139,13 @@ fn main_0() -> i32 {
     (*p.borrow_mut()).v = 3;
     object!(
         q,
-        PrivateCopy::constructor_3(<RvalueRef<PrivateCopy>>::bind(p.as_pointer()))
+        PrivateCopy::constructor_3((((p.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!((({ (*q.borrow()).v } == 3) && ({ (*p.borrow()).v } == 0)));
-    assign!(p = RvalueRef(q));
+    <PrivateCopy as MoveAssignable>::move_assign(
+        LvalueRef::bind(p.as_pointer()),
+        (((q.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     assert!((({ (*p.borrow()).v } == 3) && ({ (*q.borrow()).v } == 0)));
     let im: Value<Immovable> = Rc::new(RefCell::new(<Immovable>::default()));
     (*im.borrow_mut()).v = 4;
@@ -152,7 +158,7 @@ fn main_0() -> i32 {
     });
     object!(
         d,
-        Container::constructor_3(<RvalueRef<Container>>::bind(c.as_pointer()))
+        Container::constructor_3((((c.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(
         ((({ (*d.borrow()).inner.v } == 6) && ({ (*d.borrow()).tag } == 7))
@@ -161,7 +167,7 @@ fn main_0() -> i32 {
     object!(h, VecHolder::constructor_1());
     object!(
         h2,
-        VecHolder::constructor_3(<RvalueRef<VecHolder>>::bind(h.as_pointer()))
+        VecHolder::constructor_3((((h.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!((CxxVector::size((field_ptr!(h2.as_pointer(), items)).bind_lvalue_const()) == 0_usize));
     return 0;

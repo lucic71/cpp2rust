@@ -61,7 +61,10 @@ unsafe fn f5<T1: MoveAssignable, const T2: usize>(
     let __to = a0.as_ptr();
     let __from = a1.as_ptr();
     for __i in 0..T2 {
-        assign!((*__to).elems[__i] = RvalueRef((*__from).elems[__i]));
+        MoveAssignable::move_assign(
+            (&raw mut (*__to).elems[__i]).bind_lvalue(),
+            (&raw mut (*__from).elems[__i]).bind_rvalue(),
+        );
     }
     a0
 }
@@ -80,7 +83,10 @@ unsafe fn f7<T1: CopyAssignable, const T2: usize>(
     let __to = a0.as_ptr();
     let __from = a1.as_const_ptr();
     for __i in 0..T2 {
-        assign!((*__to).elems[__i] = (*__from).elems[__i]);
+        CopyAssignable::copy_assign(
+            (&raw mut (*__to).elems[__i]).bind_lvalue(),
+            (&raw const (*__from).elems[__i]).bind_lvalue_const(),
+        );
     }
     a0
 }

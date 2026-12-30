@@ -247,7 +247,7 @@ pub fn test_3() {
                     )
                 ))
                 .bind_parameter_object(),
-                (source.as_pointer()).bind_rvalue(),
+                (((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
             ));
         }
     };
@@ -922,7 +922,7 @@ pub fn test_10() {
     );
     CxxVector::push_back_rvalue(
         (pairs.as_pointer()).bind_lvalue(),
-        (source.as_pointer()).bind_rvalue(),
+        (((source.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((field_ptr!(

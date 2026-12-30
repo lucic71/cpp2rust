@@ -368,7 +368,7 @@ pub fn test_18() {
     assert!(
         (({
             p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads::get_2(
-                RvalueRef::bind(object.as_pointer()),
+                RvalueRef::bind(((object.as_pointer()).bind_lvalue()).as_pointer()),
             )
         }) == 4)
     );
@@ -486,7 +486,7 @@ pub fn test_22() {
     assert!((rvalue_calls_21.with(|rc| *rc.borrow()) == 1));
     assert!(
         (({
-            p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(object .as_pointer() ) , 10 , )
+            p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(((object .as_pointer() ).bind_lvalue() ).as_pointer() ) , 10 , )
         }) == 14)
     );
     assert!((lvalue_calls_20.with(|rc| *rc.borrow()) == 1));

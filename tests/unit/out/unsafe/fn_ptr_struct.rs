@@ -106,7 +106,7 @@ unsafe fn main_0() -> i32 {
         ({
             temporary!(
                 __tmp_0,
-                MoveOnly::constructor_2(&raw mut __tmp_0, <RvalueRef<MoveOnly>>::bind(&mut m))
+                MoveOnly::constructor_2(&raw mut __tmp_0, ((&mut m).bind_lvalue()).bind_rvalue())
             );
             (sc).unwrap()(n, ParameterObject::bind(&mut __tmp_0))
         })

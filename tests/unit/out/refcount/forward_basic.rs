@@ -45,12 +45,18 @@ pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
 }
 impl Holder {
     pub fn constructor_1_1(this: Ptr<Self>, x: LvalueRef<Tracked>) {
-        Tracked::constructor_2(field_ptr!(this, t), ((x).clone()).bind_lvalue_const());
+        Tracked::constructor_2(
+            field_ptr!(this, t),
+            ((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
+        );
     }
 }
 impl Holder {
     pub fn constructor_1_2(this: Ptr<Self>, x: RvalueRef<Tracked>) {
-        Tracked::constructor_3(field_ptr!(this, t), ((x).clone()).bind_rvalue());
+        Tracked::constructor_3(
+            field_ptr!(this, t),
+            ((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+        );
     }
 }
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
@@ -75,23 +81,37 @@ impl Holder {
     }
 }
 pub fn forward_once_2(x: LvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_0(((x).clone()).bind_lvalue_const()) });
+    return ({
+        chosen_overload_0(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const())
+    });
 }
 pub fn forward_once_3(x: RvalueRef<Tracked>) -> Overload {
-    return ({ chosen_overload_1(((x).clone()).bind_rvalue()) });
+    return ({
+        chosen_overload_1(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue())
+    });
 }
 pub fn forward_twice_4(x: LvalueRef<Tracked>) -> Overload {
-    return ({ forward_once_2(((x).clone()).bind_lvalue()) });
+    return ({
+        forward_once_2(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue())
+    });
 }
 pub fn forward_twice_5(x: RvalueRef<Tracked>) -> Overload {
-    return ({ forward_once_3(((x).clone()).bind_rvalue()) });
+    return ({
+        forward_once_3(((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue())
+    });
 }
 pub fn forward_into_ctor_6(__return: Ptr<Holder>, x: LvalueRef<Tracked>) {
-    Holder::constructor_1_1(__return.clone(), ((x).clone()).bind_lvalue());
+    Holder::constructor_1_1(
+        __return.clone(),
+        ((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue(),
+    );
     return;
 }
 pub fn forward_into_ctor_7(__return: Ptr<Holder>, x: RvalueRef<Tracked>) {
-    Holder::constructor_1_2(__return.clone(), ((x).clone()).bind_rvalue());
+    Holder::constructor_1_2(
+        __return.clone(),
+        ((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+    );
     return;
 }
 pub fn main() {

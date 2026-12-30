@@ -23,7 +23,7 @@ pub fn test_0() {
         .write(CxxVector::begin((src.as_pointer()).bind_lvalue())));
     object!(dst, (CxxVector<i32>), |dst| Constructor::construct(
         (dst.clone()),
-        ((src.as_pointer()).bind_rvalue(),)
+        ((((src.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),)
     ));
     assert!(
         (((Indirection::indirection((it.as_pointer()).bind_lvalue_const())).as_pointer())
@@ -52,7 +52,7 @@ pub fn test_1() {
         .write(CxxVector::begin((src.as_pointer()).bind_lvalue())));
     MoveAssignable::move_assign(
         (dst.as_pointer()).bind_lvalue(),
-        (src.as_pointer()).bind_rvalue(),
+        (((src.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
     assert!(
         (((Indirection::indirection((it.as_pointer()).bind_lvalue_const())).as_pointer())

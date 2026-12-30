@@ -106,7 +106,7 @@ fn main_0() -> i32 {
                 __tmp_0,
                 MoveOnly::constructor_2(
                     __tmp_0.as_pointer(),
-                    <RvalueRef<MoveOnly>>::bind(m.as_pointer())
+                    (((m.as_pointer()).bind_lvalue()).clone()).bind_rvalue()
                 )
             );
             sc.call(n.clone(), ParameterObject::bind(__tmp_0.as_pointer()))

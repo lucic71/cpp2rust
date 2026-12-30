@@ -375,18 +375,21 @@ fn main_0() -> i32 {
         temporary!(__tmp_5: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_4, Tracked::constructor_2(__tmp_4.as_pointer(), 10));
-            assign!(
-                *({
-                    temporary!(__tmp_5 = Rc::new(RefCell::new(1)));
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
                     ({
-                        let __map = (m1.as_pointer()).bind_lvalue().as_pointer();
-                        let __key = (__tmp_5.as_pointer()).bind_rvalue().as_pointer();
-                        __map.with_mut(|__m| {
-                            __m.subscript_move(__key, || <Tracked>::default_constructed())
+                        temporary!(__tmp_5 = Rc::new(RefCell::new(1)));
+                        ({
+                            let __map = (m1.as_pointer()).bind_lvalue().as_pointer();
+                            let __key = (__tmp_5.as_pointer()).bind_rvalue().as_pointer();
+                            __map.with_mut(|__m| {
+                                __m.subscript_move(__key, || <Tracked>::default_constructed())
+                            })
                         })
-                    })
-                    .as_pointer()
-                }) = RvalueRef(__tmp_4)
+                        .as_pointer()
+                    }),
+                ),
+                RvalueRef::bind(__tmp_4.as_pointer()),
             )
         })
     };
@@ -395,18 +398,21 @@ fn main_0() -> i32 {
         temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_6, Tracked::constructor_2(__tmp_6.as_pointer(), 20));
-            assign!(
-                *({
-                    temporary!(__tmp_7 = Rc::new(RefCell::new(2)));
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
                     ({
-                        let __map = (m1.as_pointer()).bind_lvalue().as_pointer();
-                        let __key = (__tmp_7.as_pointer()).bind_rvalue().as_pointer();
-                        __map.with_mut(|__m| {
-                            __m.subscript_move(__key, || <Tracked>::default_constructed())
+                        temporary!(__tmp_7 = Rc::new(RefCell::new(2)));
+                        ({
+                            let __map = (m1.as_pointer()).bind_lvalue().as_pointer();
+                            let __key = (__tmp_7.as_pointer()).bind_rvalue().as_pointer();
+                            __map.with_mut(|__m| {
+                                __m.subscript_move(__key, || <Tracked>::default_constructed())
+                            })
                         })
-                    })
-                    .as_pointer()
-                }) = RvalueRef(__tmp_6)
+                        .as_pointer()
+                    }),
+                ),
+                RvalueRef::bind(__tmp_6.as_pointer()),
             )
         })
     };
@@ -417,18 +423,21 @@ fn main_0() -> i32 {
         temporary!(__tmp_9: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_8, Tracked::constructor_2(__tmp_8.as_pointer(), 30));
-            assign!(
-                *({
-                    temporary!(__tmp_9 = Rc::new(RefCell::new(3)));
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
                     ({
-                        let __map = (m2.as_pointer()).bind_lvalue().as_pointer();
-                        let __key = (__tmp_9.as_pointer()).bind_rvalue().as_pointer();
-                        __map.with_mut(|__m| {
-                            __m.subscript_move(__key, || <Tracked>::default_constructed())
+                        temporary!(__tmp_9 = Rc::new(RefCell::new(3)));
+                        ({
+                            let __map = (m2.as_pointer()).bind_lvalue().as_pointer();
+                            let __key = (__tmp_9.as_pointer()).bind_rvalue().as_pointer();
+                            __map.with_mut(|__m| {
+                                __m.subscript_move(__key, || <Tracked>::default_constructed())
+                            })
                         })
-                    })
-                    .as_pointer()
-                }) = RvalueRef(__tmp_8)
+                        .as_pointer()
+                    }),
+                ),
+                RvalueRef::bind(__tmp_8.as_pointer()),
             )
         })
     };
@@ -782,20 +791,23 @@ fn main_0() -> i32 {
         temporary!(__tmp_19: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_18, Tracked::constructor_2(__tmp_18.as_pointer(), 1));
-            assign!(
-                *({
-                    temporary!(__tmp_19 = Rc::new(RefCell::new(1)));
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
                     ({
-                        let __map = (decay_copy(maps.as_pointer().bind_lvalue()).offset(0))
-                            .bind_lvalue()
-                            .as_pointer();
-                        let __key = (__tmp_19.as_pointer()).bind_rvalue().as_pointer();
-                        __map.with_mut(|__m| {
-                            __m.subscript_move(__key, || <Tracked>::default_constructed())
+                        temporary!(__tmp_19 = Rc::new(RefCell::new(1)));
+                        ({
+                            let __map = (decay_copy(maps.as_pointer().bind_lvalue()).offset(0))
+                                .bind_lvalue()
+                                .as_pointer();
+                            let __key = (__tmp_19.as_pointer()).bind_rvalue().as_pointer();
+                            __map.with_mut(|__m| {
+                                __m.subscript_move(__key, || <Tracked>::default_constructed())
+                            })
                         })
-                    })
-                    .as_pointer()
-                }) = RvalueRef(__tmp_18)
+                        .as_pointer()
+                    }),
+                ),
+                RvalueRef::bind(__tmp_18.as_pointer()),
             )
         })
     };
@@ -804,20 +816,23 @@ fn main_0() -> i32 {
         temporary!(__tmp_21: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_20, Tracked::constructor_2(__tmp_20.as_pointer(), 2));
-            assign!(
-                *({
-                    temporary!(__tmp_21 = Rc::new(RefCell::new(2)));
+            <Tracked as MoveAssignable>::move_assign(
+                LvalueRef::bind(
                     ({
-                        let __map = (decay_copy(maps.as_pointer().bind_lvalue()).offset(1))
-                            .bind_lvalue()
-                            .as_pointer();
-                        let __key = (__tmp_21.as_pointer()).bind_rvalue().as_pointer();
-                        __map.with_mut(|__m| {
-                            __m.subscript_move(__key, || <Tracked>::default_constructed())
+                        temporary!(__tmp_21 = Rc::new(RefCell::new(2)));
+                        ({
+                            let __map = (decay_copy(maps.as_pointer().bind_lvalue()).offset(1))
+                                .bind_lvalue()
+                                .as_pointer();
+                            let __key = (__tmp_21.as_pointer()).bind_rvalue().as_pointer();
+                            __map.with_mut(|__m| {
+                                __m.subscript_move(__key, || <Tracked>::default_constructed())
+                            })
                         })
-                    })
-                    .as_pointer()
-                }) = RvalueRef(__tmp_20)
+                        .as_pointer()
+                    }),
+                ),
+                RvalueRef::bind(__tmp_20.as_pointer()),
             )
         })
     };

@@ -85,7 +85,7 @@ pub fn return_parameter_2(__return: Ptr<Vec<i8>>, word: ParameterObject<Vec<i8>>
 }
 pub fn return_reference_3(__return: Ptr<Vec<i8>>, word: LvalueRef<Vec<i8>>) {
     (__return.clone()).write(
-        ((word.as_pointer()).clone())
+        ((((word.as_pointer()).clone()).bind_lvalue()).as_pointer())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -109,7 +109,7 @@ fn main_0() -> i32 {
     object!(empty, (Vec<i8>), |empty| (empty.clone()).write(vec![0]));
     object!(from_empty, (Vec<i8>), |from_empty| (from_empty.clone())
         .write(
-            (empty.as_pointer())
+            (((empty.as_pointer()).bind_lvalue()).as_pointer())
                 .bind_rvalue()
                 .as_pointer()
                 .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -131,7 +131,7 @@ fn main_0() -> i32 {
         (word.clone()).write(__bytes)
     });
     object!(from_word, (Vec<i8>), |from_word| (from_word.clone()).write(
-        (word.as_pointer())
+        (((word.as_pointer()).bind_lvalue()).as_pointer())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0])),
@@ -162,7 +162,7 @@ fn main_0() -> i32 {
         (assigned.clone()).write(__bytes)
     });
     {
-        let __value: Vec<i8> = (long_word.as_pointer())
+        let __value: Vec<i8> = (((long_word.as_pointer()).bind_lvalue()).as_pointer())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -188,7 +188,7 @@ fn main_0() -> i32 {
         .clone())
     .write(vec![0]));
     {
-        let __value: Vec<i8> = (short_word.as_pointer())
+        let __value: Vec<i8> = (((short_word.as_pointer()).bind_lvalue()).as_pointer())
             .bind_rvalue()
             .as_pointer()
             .with_mut(|__v| std::mem::replace(__v, vec![0]));
@@ -294,7 +294,7 @@ fn main_0() -> i32 {
     object!(rvalue_reference, (Vec<i8>), |rvalue_reference| ({
         return_rvalue_reference_4(
             rvalue_reference.clone(),
-            <RvalueRef<Vec<i8>>>::bind(source.as_pointer()),
+            (((source.as_pointer()).bind_lvalue()).clone()).bind_rvalue(),
         )
     }));
     ({

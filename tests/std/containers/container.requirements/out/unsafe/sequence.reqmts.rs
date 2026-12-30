@@ -219,7 +219,8 @@ pub unsafe fn test_3() {
                     )
                 ))
                 .bind_parameter_object(),
-                (&mut source).bind_rvalue(),
+                (((&mut source).bind_lvalue()).as_ptr() as *mut CxxPair<Option<Box<i32>>, i32>)
+                    .bind_rvalue(),
             ));
         }
     };
@@ -839,7 +840,11 @@ pub unsafe fn test_10() {
         (CxxVector<CxxPair<Option<Box<i32>>, i32>>),
         |pairs| Constructor::construct((pairs), ())
     );
-    CxxVector::push_back_rvalue((&mut pairs).bind_lvalue(), (&mut source).bind_rvalue());
+    CxxVector::push_back_rvalue(
+        (&mut pairs).bind_lvalue(),
+        (((&mut source).bind_lvalue()).as_ptr() as *mut CxxPair<Option<Box<i32>>, i32>)
+            .bind_rvalue(),
+    );
     assert!(
         (((*(&mut (*((CxxVector::element((&mut pairs).bind_lvalue(), (0_usize))).as_ptr()
             as *mut CxxPair<Option<Box<i32>>, i32>))

@@ -11,7 +11,7 @@ pub fn change_0(p: LvalueRef<Option<Value<i32>>>) {
         .write(Some(new_object::<i32, _, _>(7))));
     <Option<Value<i32>> as MoveAssignable>::move_assign(
         ((p.as_pointer()).clone()).bind_lvalue(),
-        (q.as_pointer()).bind_rvalue(),
+        (((q.as_pointer()).bind_lvalue()).as_pointer()).bind_rvalue(),
     );
 }
 pub fn main() {

@@ -507,8 +507,10 @@ fn main_0() -> i32 {
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |move_hit| {
             let __args = (
-                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
-                    .bind_rvalue(),
+                (((({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).as_pointer())
+                    .bind_lvalue())
+                .clone())
+                .bind_rvalue(),
             );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();
@@ -593,8 +595,10 @@ fn main_0() -> i32 {
         (CxxPair<BidirectionalIterator<CxxPair<i32, Item>>, bool>),
         |moved| {
             let __args = (
-                (({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).clone())
-                    .bind_rvalue(),
+                (((({ argument_4(<LvalueRef<Item>>::bind(source.as_pointer())) }).as_pointer())
+                    .bind_lvalue())
+                .clone())
+                .bind_rvalue(),
             );
             let __map = (items.as_pointer()).bind_lvalue().as_pointer();
             let __key = (key.as_pointer()).bind_lvalue_const().as_pointer();

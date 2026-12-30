@@ -96,7 +96,7 @@ pub unsafe fn shrink_through_ptr_2(mut comps: *mut CxxVector<Chunk>) {
 pub unsafe fn nested_push_move_3(mut bw: *mut Writer) {
     CxxVector::push_back_rvalue(
         ((*bw).output).bind_lvalue(),
-        (&mut (*bw).chunk).bind_rvalue(),
+        (((&mut (*bw).chunk).bind_lvalue()).as_ptr() as *mut Chunk).bind_rvalue(),
     );
 }
 pub unsafe fn emplace_local_from_field_4(mut jpg: *mut JPEGData, mut cond: bool) {
@@ -116,7 +116,10 @@ pub unsafe fn emplace_local_from_field_4(mut jpg: *mut JPEGData, mut cond: bool)
     );
 }
 pub unsafe fn nested_emplace_move_5(mut bw: *mut Writer) {
-    CxxVector::emplace_back(((*bw).output).bind_lvalue(), (*bw).chunk);
+    CxxVector::emplace_back(
+        ((*bw).output).bind_lvalue(),
+        (*(((&mut (*bw).chunk).bind_lvalue()).as_ptr() as *mut Chunk)),
+    );
 }
 pub unsafe fn self_ref_push_6(mut comps: *mut CxxVector<Chunk>) {
     CxxVector::push_back(
@@ -221,10 +224,12 @@ impl Owner {
 pub unsafe fn emplace_deque_self_move_11(mut queue: LvalueRef<Vec<Owner>>) {
     deque_emplace_back::<Owner, CxxAllocator<Owner>, _, _>(
         &mut *(queue.as_ptr() as *mut Vec<Owner>).bind_lvalue().as_ptr(),
-        (({
+        (((({
             let __v = &mut *(queue.as_ptr() as *mut Vec<Owner>).bind_lvalue().as_ptr();
             (&mut __v[0]).bind_lvalue()
         })
+        .as_ptr() as *mut Owner)
+            .bind_lvalue())
         .bind_rvalue(),),
     )
     .bind_lvalue();

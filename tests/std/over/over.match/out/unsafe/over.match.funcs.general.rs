@@ -44,7 +44,8 @@ impl p4_implicit_object_parameter_type_Counter {
         return (((p4_implicit_object_parameter_type_Counter::get(LvalueRef::bind(this)))
             + (p4_implicit_object_parameter_type_Counter::get_lvalue(LvalueRef::bind(this))))
             + (p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-                &raw const (*this),
+                &(*(((this).bind_lvalue_const()).as_ptr()
+                    as *const p4_implicit_object_parameter_type_Counter)),
             ))));
     }
     pub unsafe fn bump_twice(this: LvalueRef<Self>) {
@@ -56,9 +57,10 @@ impl p4_implicit_object_parameter_type_Counter {
         let this = (this.as_ptr() as *mut p4_implicit_object_parameter_type_Counter);
         p4_implicit_object_parameter_type_Counter::bump_twice(LvalueRef::bind(this));
         return ((p4_implicit_object_parameter_type_Counter::take(RvalueRef::bind(
-            &raw mut (*this),
+            &mut (*(((this).bind_lvalue()).as_ptr()
+                as *mut p4_implicit_object_parameter_type_Counter)),
         ))) + (p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-            &raw const (*this),
+            &(*(((this).bind_lvalue()).as_ptr() as *mut p4_implicit_object_parameter_type_Counter)),
         ))));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -86,7 +88,8 @@ pub unsafe fn test_0() {
     );
     assert!(
         ((p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-            &raw const counter
+            &(*(((&mut counter).bind_lvalue()).as_ptr()
+                as *mut p4_implicit_object_parameter_type_Counter))
         ),)) == (24))
     );
     assert!(
@@ -99,8 +102,10 @@ pub unsafe fn test_0() {
             == (7))
     );
     assert!(
-        ((p4_implicit_object_parameter_type_Counter::consume(RvalueRef::bind(&raw mut counter),))
-            == ((10) + (20)))
+        ((p4_implicit_object_parameter_type_Counter::consume(RvalueRef::bind(
+            &mut (*(((&mut counter).bind_lvalue()).as_ptr()
+                as *mut p4_implicit_object_parameter_type_Counter))
+        ),)) == ((10) + (20)))
     );
     assert!(
         ((p4_implicit_object_parameter_type_Counter::get(LvalueRef::bind(&raw const counter),))
@@ -117,7 +122,8 @@ pub unsafe fn test_0() {
     );
     assert!(
         ((p4_implicit_object_parameter_type_Counter::get_rvalue(RvalueRef::bind(
-            &raw const fixed
+            &(*(((&fixed).bind_lvalue_const()).as_ptr()
+                as *const p4_implicit_object_parameter_type_Counter))
         ),)) == (21))
     );
     assert!(
@@ -141,7 +147,10 @@ impl p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter {
         let this = (this.as_ptr()
             as *mut p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter);
         return p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter::bump(
-            LvalueRef::bind(&raw mut (*this)),
+            LvalueRef::bind(
+                &mut (*(((this).bind_lvalue()).as_ptr()
+                    as *mut p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter)),
+            ),
         );
     }
     pub unsafe fn constructor_1(this: *mut Self) {
@@ -173,7 +182,10 @@ pub unsafe fn test_2() {
         <p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter>::default();
     assert!(
         ((p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter::bump(
-            LvalueRef::bind(&raw mut counter),
+            LvalueRef::bind(
+                &mut (*(((&mut counter).bind_lvalue()).as_ptr()
+                    as *mut p5_rvalue_binds_to_unqualified_implicit_object_parameter_Counter))
+            ),
         )) == (2))
     );
     assert!(

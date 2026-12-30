@@ -114,8 +114,9 @@ pub struct Box_int_ {
     pub val: i32,
 }
 impl Box_int_ {
-    pub fn constructor_1(this: Ptr<Self>, mut v: i32) {
-        field!(this, val).write(v);
+    pub fn constructor_1(this: Ptr<Self>, v: i32) {
+        let v: Value<i32> = Rc::new(RefCell::new(v));
+        field!(this, val).write(((v.as_pointer()).bind_lvalue().read()));
     }
     pub fn constructor_2(this: Ptr<Self>, o: LvalueRef<Const<Box_int_>>) {
         field!(this, val).write(o.with(|__s| __s.val));
@@ -205,7 +206,7 @@ pub fn make_3(__return: Ptr<Counted>, mut v: i32) {
     object!(c, Counted::constructor_1(v));
     Counted::constructor_2(
         __return.clone(),
-        <LvalueRef<Const<Counted>>>::bind(c.as_pointer()),
+        (((c.as_pointer()).bind_lvalue()).clone()).bind_lvalue_const(),
     );
     return;
 }
@@ -356,7 +357,7 @@ fn main_0() -> i32 {
     });
     object!(
         o2,
-        Owner::constructor_3(<RvalueRef<Owner>>::bind(o.as_pointer()))
+        Owner::constructor_3((((o.as_pointer()).bind_lvalue()).clone()).bind_rvalue())
     );
     assert!(({ (*o2.borrow()).box_.val } == 3));
     object!(ol1, OutOfLine::constructor_1(5));
@@ -383,7 +384,10 @@ fn main_0() -> i32 {
         t2,
         Tracked::constructor_2(<LvalueRef<Const<Tracked>>>::bind(t1.as_pointer()))
     );
-    assign!(t2 = t1);
+    <Tracked as CopyAssignable>::copy_assign(
+        LvalueRef::bind(t2.as_pointer()),
+        <LvalueRef<Const<Tracked>>>::bind(t1.as_pointer()),
+    );
     assert!(({ (*t1.borrow()).copied_from } == 2));
     let ct: Value<Tracked> = Rc::new(RefCell::new(<Tracked>::default()));
     object!(

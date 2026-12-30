@@ -88,7 +88,13 @@ fn main_0() -> i32 {
     let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).copy_from()));
     assert!(({ (({ (*g.borrow()).call() }) == 20) }));
     assert!(({ (({ (*f.borrow()).call() }) == 10) }));
-    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
+    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((f.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     assert!(({ (({ (*h.borrow()).call() }) == 11) }));
     let mut returned: i32 = {
         temporary!(__tmp_0: Value<Counted > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -156,7 +162,13 @@ fn main_0() -> i32 {
     assert!(({ (({ (*a.borrow()).call() }) == 2) }));
     let a2: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*a.borrow()).copy_from()));
     assert!(({ (({ (*a2.borrow()).call() }) == 4) }));
-    let a3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*a.borrow()).move_from()));
+    let a3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
+        (*((a.as_pointer()).bind_lvalue())
+            .as_pointer()
+            .upgrade()
+            .deref())
+        .move_from(),
+    ));
     assert!(({ (({ (*a3.borrow()).call() }) == 2) }));
     {
         let m: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
@@ -168,7 +180,13 @@ fn main_0() -> i32 {
             || {}
         )));
         let _dtor_m = DestroyGuard::new(&m);
-        let m2: Value<FnPtr<fn()>> = Rc::new(RefCell::new((*m.borrow()).move_from()));
+        let m2: Value<FnPtr<fn()>> = Rc::new(RefCell::new(
+            (*((m.as_pointer()).bind_lvalue())
+                .as_pointer()
+                .upgrade()
+                .deref())
+            .move_from(),
+        ));
         let _dtor_m2 = DestroyGuard::new(&m2);
     }
     assert!((drops_0.with(|rc| *rc.borrow()) == 2));

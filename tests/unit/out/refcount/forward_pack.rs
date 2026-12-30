@@ -59,14 +59,21 @@ pub fn forward_pack_4() -> i32 {
 pub fn forward_pack_5(args: LvalueRef<Tracked>) -> i32 {
     let mut digits: i32 = 0;
     digits = ({ (digits * 10) } + {
-        (({ chosen_overload_0(((args).clone()).bind_lvalue_const()) }) as i32)
+        (({
+            chosen_overload_0(
+                ((((args.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
+            )
+        }) as i32)
     });
     return digits;
 }
 pub fn forward_pack_6(args: RvalueRef<Tracked>) -> i32 {
     let mut digits: i32 = 0;
-    digits =
-        ({ (digits * 10) } + { (({ chosen_overload_1(((args).clone()).bind_rvalue()) }) as i32) });
+    digits = ({ (digits * 10) } + {
+        (({
+            chosen_overload_1(((((args.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue())
+        }) as i32)
+    });
     return digits;
 }
 pub fn forward_pack_7(
@@ -78,18 +85,35 @@ pub fn forward_pack_7(
     let mut digits: i32 = 0;
     {
         digits = ({ (digits * 10) } + {
-            (({ chosen_overload_0(((args_0).clone()).bind_lvalue_const()) }) as i32)
+            (({
+                chosen_overload_0(
+                    ((((args_0.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
+                )
+            }) as i32)
         });
         {
             digits = ({ (digits * 10) } + {
-                (({ chosen_overload_1(((args_1).clone()).bind_rvalue()) }) as i32)
+                (({
+                    chosen_overload_1(
+                        ((((args_1.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+                    )
+                }) as i32)
             });
             {
                 digits = ({ (digits * 10) } + {
-                    (({ chosen_overload_2(((args_2).clone()).bind_lvalue_const()) }) as i32)
+                    (({
+                        chosen_overload_2(
+                            ((((args_2.as_pointer()).clone()).bind_lvalue()).clone())
+                                .bind_lvalue_const(),
+                        )
+                    }) as i32)
                 });
                 digits = ({ (digits * 10) } + {
-                    (({ chosen_overload_3(((args_3).clone()).bind_rvalue()) }) as i32)
+                    (({
+                        chosen_overload_3(
+                            ((((args_3.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+                        )
+                    }) as i32)
                 })
             }
         }
@@ -98,8 +122,14 @@ pub fn forward_pack_7(
 }
 impl Pair {
     pub fn constructor_1_1(this: Ptr<Self>, x: LvalueRef<Tracked>, y: RvalueRef<Tracked>) {
-        Tracked::constructor_2(field_ptr!(this, a), ((x).clone()).bind_lvalue_const());
-        Tracked::constructor_3(field_ptr!(this, b), ((y).clone()).bind_rvalue());
+        Tracked::constructor_2(
+            field_ptr!(this, a),
+            ((((x.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue_const(),
+        );
+        Tracked::constructor_3(
+            field_ptr!(this, b),
+            ((((y.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
+        );
     }
 }
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
@@ -141,8 +171,8 @@ pub fn forward_pack_into_ctor_8(
 ) {
     Pair::constructor_1_1(
         __return.clone(),
-        ((args_0).clone()).bind_lvalue(),
-        ((args_1).clone()).bind_rvalue(),
+        ((((args_0.as_pointer()).clone()).bind_lvalue()).clone()).bind_lvalue(),
+        ((((args_1.as_pointer()).clone()).bind_lvalue()).clone()).bind_rvalue(),
     );
     return;
 }
