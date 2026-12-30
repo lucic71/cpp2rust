@@ -126,7 +126,10 @@ unsafe fn main_0() -> i32 {
                 (&raw mut __tmp_4).write(CxxVector::begin((&mut values).bind_lvalue()))
             ))
             .bind_lvalue_const(),
-            (&(1_isize)).bind_lvalue_const(),
+            (&mut (1_isize))
+                .bind_parameter_object()
+                .as_ptr()
+                .bind_lvalue_const(),
         )
     });
     object!(const_middle, (RandomAccessIterator<u32>), |const_middle| {

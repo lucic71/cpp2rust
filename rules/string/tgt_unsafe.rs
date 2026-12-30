@@ -88,9 +88,13 @@ unsafe fn f7(ret: *mut Vec<libc::c_char>, a0: *const libc::c_char, a1: usize) {
 // TODO: this does not care for a1
 use std::io::Read;
 
-unsafe fn f8(ret: *mut Vec<libc::c_char>, a0: *mut std::fs::File, a1: *mut std::fs::File) {
+unsafe fn f8(
+    ret: *mut Vec<libc::c_char>,
+    a0: ParameterObject<*mut std::fs::File>,
+    a1: ParameterObject<*mut std::fs::File>,
+) {
     let mut __bytes: Vec<u8> = Vec::new();
-    (&*a0)
+    (&**a0)
         .read_to_end(&mut __bytes)
         .expect("couldn't read the file");
     let mut __buf: Vec<libc::c_char> = __bytes.iter().map(|&b| b as libc::c_char).collect();

@@ -39,23 +39,23 @@ fn f5(a0: libcc2rs::StrongOrdering, a1: libcc2rs::StrongOrdering) -> bool {
         && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
 }
 
-fn f6(a0: libcc2rs::StrongOrdering, a1: i32) -> bool {
+fn f6(a0: libcc2rs::StrongOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_eq(a0)
 }
 
-fn f7(a0: libcc2rs::StrongOrdering, a1: i32) -> bool {
+fn f7(a0: libcc2rs::StrongOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lt(a0)
 }
 
-fn f8(a0: libcc2rs::StrongOrdering, a1: i32) -> bool {
+fn f8(a0: libcc2rs::StrongOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gt(a0)
 }
 
-fn f9(a0: libcc2rs::StrongOrdering, a1: i32) -> bool {
+fn f9(a0: libcc2rs::StrongOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lteq(a0)
 }
 
-fn f10(a0: libcc2rs::StrongOrdering, a1: i32) -> bool {
+fn f10(a0: libcc2rs::StrongOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gteq(a0)
 }
 
@@ -103,43 +103,43 @@ fn f19(a0: libcc2rs::PartialOrdering, a1: libcc2rs::PartialOrdering) -> bool {
         && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
 }
 
-fn f20(a0: libcc2rs::WeakOrdering, a1: i32) -> bool {
+fn f20(a0: libcc2rs::WeakOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_eq(a0)
 }
 
-fn f21(a0: libcc2rs::WeakOrdering, a1: i32) -> bool {
+fn f21(a0: libcc2rs::WeakOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lt(a0)
 }
 
-fn f22(a0: libcc2rs::WeakOrdering, a1: i32) -> bool {
+fn f22(a0: libcc2rs::WeakOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gt(a0)
 }
 
-fn f23(a0: libcc2rs::WeakOrdering, a1: i32) -> bool {
+fn f23(a0: libcc2rs::WeakOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lteq(a0)
 }
 
-fn f24(a0: libcc2rs::WeakOrdering, a1: i32) -> bool {
+fn f24(a0: libcc2rs::WeakOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gteq(a0)
 }
 
-fn f25(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
+fn f25(a0: libcc2rs::PartialOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_eq(a0)
 }
 
-fn f26(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
+fn f26(a0: libcc2rs::PartialOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lt(a0)
 }
 
-fn f27(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
+fn f27(a0: libcc2rs::PartialOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gt(a0)
 }
 
-fn f28(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
+fn f28(a0: libcc2rs::PartialOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_lteq(a0)
 }
 
-fn f29(a0: libcc2rs::PartialOrdering, a1: i32) -> bool {
+fn f29(a0: libcc2rs::PartialOrdering, a1: ParameterObject<i32>) -> bool {
     libcc2rs::is_gteq(a0)
 }
 

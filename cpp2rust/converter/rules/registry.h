@@ -86,15 +86,14 @@ bool IsLibcPassthrough(clang::ASTContext &ctx, const clang::Expr *expr);
 
 const clang::FunctionDecl *GetRuleFunction(const clang::Expr *expr);
 
-std::vector<clang::Expr *> GetRuleArgs(clang::ASTContext &ctx,
-                                       clang::Expr *expr, clang::Expr **args,
+std::vector<clang::Expr *> GetRuleArgs(clang::Expr *expr, clang::Expr **args,
                                        unsigned num_args);
 
-bool ParamBindsReference(clang::ASTContext &ctx, const clang::Expr *expr,
-                         unsigned index);
+bool ParamBindsReference(const clang::Expr *expr, unsigned index);
 
-bool ParamIsParameterObject(clang::ASTContext &ctx, const clang::Expr *expr,
-                            unsigned index);
+// Whether the rule of expr declares parameter index as an object of a type
+// that is passed through a parameter object.
+bool ParamIsParameterObject(const clang::Expr *expr, unsigned index);
 
 // The parameter of the rule of expr that is the forwarding reference of
 // generic n (Tn &&a), if there is one.

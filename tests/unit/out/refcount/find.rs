@@ -245,8 +245,8 @@ fn main_0() -> i32 {
                     {
                         (__tmp_14,) => {
                             {
-                                let __it = (temporary!(__tmp_15, {
-                                    let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+                                let __it = (temporary!(
+                                    __tmp_15,
                                     Addition::addition(
                                         (__tmp_15.as_pointer()),
                                         (temporary!(
@@ -256,9 +256,12 @@ fn main_0() -> i32 {
                                             ))
                                         ))
                                         .bind_lvalue_const(),
-                                        __n.as_pointer().bind_lvalue_const(),
+                                        ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                                            .bind_parameter_object()
+                                            .as_pointer()
+                                            .bind_lvalue_const()
                                     )
-                                }))
+                                ))
                                 .bind_parameter_object();
                                 let __last = (temporary!(
                                     __tmp_17,
@@ -289,8 +292,8 @@ fn main_0() -> i32 {
                     }
                 ))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_18, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((3_isize)));
+                (temporary!(
+                    __tmp_18,
                     Addition::addition(
                         (__tmp_18.as_pointer()),
                         (temporary!(
@@ -299,9 +302,12 @@ fn main_0() -> i32 {
                                 .write(CxxVector::begin((w.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(3_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             ))
         )
@@ -322,8 +328,8 @@ fn main_0() -> i32 {
                     {
                         (__tmp_21,) => {
                             {
-                                let __it = (temporary!(__tmp_22, {
-                                    let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+                                let __it = (temporary!(
+                                    __tmp_22,
                                     Addition::addition(
                                         (__tmp_22.as_pointer()),
                                         (temporary!(
@@ -333,9 +339,12 @@ fn main_0() -> i32 {
                                             ))
                                         ))
                                         .bind_lvalue_const(),
-                                        __n.as_pointer().bind_lvalue_const(),
+                                        ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                                            .bind_parameter_object()
+                                            .as_pointer()
+                                            .bind_lvalue_const()
                                     )
-                                }))
+                                ))
                                 .bind_parameter_object();
                                 let __last = (temporary!(
                                     __tmp_24,
@@ -392,8 +401,8 @@ fn main_0() -> i32 {
                     {
                         (__tmp_27,) => {
                             {
-                                let __it = (temporary!(__tmp_28, {
-                                    let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+                                let __it = (temporary!(
+                                    __tmp_28,
                                     Addition::addition(
                                         (__tmp_28.as_pointer()),
                                         (temporary!(
@@ -403,12 +412,15 @@ fn main_0() -> i32 {
                                             ))
                                         ))
                                         .bind_lvalue_const(),
-                                        __n.as_pointer().bind_lvalue_const(),
+                                        ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                                            .bind_parameter_object()
+                                            .as_pointer()
+                                            .bind_lvalue_const()
                                     )
-                                }))
+                                ))
                                 .bind_parameter_object();
-                                let __last = (temporary!(__tmp_30, {
-                                    let __n: Value<isize> = Rc::new(RefCell::new((4_isize)));
+                                let __last = (temporary!(
+                                    __tmp_30,
                                     Addition::addition(
                                         (__tmp_30.as_pointer()),
                                         (temporary!(
@@ -418,9 +430,12 @@ fn main_0() -> i32 {
                                             ))
                                         ))
                                         .bind_lvalue_const(),
-                                        __n.as_pointer().bind_lvalue_const(),
+                                        ((Rc::new(RefCell::new(4_isize))).as_pointer())
+                                            .bind_parameter_object()
+                                            .as_pointer()
+                                            .bind_lvalue_const()
                                     )
-                                }))
+                                ))
                                 .bind_parameter_object();
                                 while NotEqualComparable::is_not_equal(
                                     __it.as_pointer().bind_lvalue_const(),
@@ -445,8 +460,8 @@ fn main_0() -> i32 {
                     }
                 ))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_32, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((4_isize)));
+                (temporary!(
+                    __tmp_32,
                     Addition::addition(
                         (__tmp_32.as_pointer()),
                         (temporary!(
@@ -455,9 +470,12 @@ fn main_0() -> i32 {
                                 .write(CxxVector::begin((w.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(4_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             ))
         )
@@ -530,8 +548,8 @@ fn main_0() -> i32 {
                     }
                 ))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_38, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+                (temporary!(
+                    __tmp_38,
                     Addition::addition(
                         (__tmp_38.as_pointer()),
                         (temporary!(
@@ -540,9 +558,12 @@ fn main_0() -> i32 {
                                 .write(CxxVector::begin((p.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             ))
         )

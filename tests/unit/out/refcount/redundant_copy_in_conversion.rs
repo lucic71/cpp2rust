@@ -136,19 +136,18 @@ fn main_0() -> i32 {
     ));
     object!(middle, (RandomAccessIterator<u32>), |middle| {
         temporary!(__tmp_5: Value<RandomAccessIterator<u32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        {
-            let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
-            Addition::addition(
-                (middle.clone()),
-                (temporary!(
-                    __tmp_5,
-                    (__tmp_5.as_pointer())
-                        .write(CxxVector::begin((values.as_pointer()).bind_lvalue()))
-                ))
+        Addition::addition(
+            (middle.clone()),
+            (temporary!(
+                __tmp_5,
+                (__tmp_5.as_pointer()).write(CxxVector::begin((values.as_pointer()).bind_lvalue()))
+            ))
+            .bind_lvalue_const(),
+            ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                .bind_parameter_object()
+                .as_pointer()
                 .bind_lvalue_const(),
-                __n.as_pointer().bind_lvalue_const(),
-            )
-        }
+        )
     });
     object!(const_middle, (RandomAccessIterator<u32>), |const_middle| {
         Constructor::construct(

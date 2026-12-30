@@ -117,7 +117,10 @@ unsafe fn main_0() -> i32 {
     let mut ra: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
         &mut (*((SubtractionAssignment::subtraction_assignment(
             (&mut a).bind_lvalue(),
-            (&(3_isize)).bind_lvalue_const(),
+            (&mut (3_isize))
+                .bind_parameter_object()
+                .as_ptr()
+                .bind_lvalue_const(),
         ))
         .as_ptr() as *mut RandomAccessIterator<i32>)),
     );
@@ -147,7 +150,10 @@ unsafe fn main_0() -> i32 {
     let mut rd: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
         &mut (*((AdditionAssignment::addition_assignment(
             (&mut a).bind_lvalue(),
-            (&(2_isize)).bind_lvalue_const(),
+            (&mut (2_isize))
+                .bind_parameter_object()
+                .as_ptr()
+                .bind_lvalue_const(),
         ))
         .as_ptr() as *mut RandomAccessIterator<i32>)),
     );

@@ -6981,7 +6981,7 @@ std::string Converter::ConvertPlaceholder(clang::Expr *expr, clang::Expr *arg,
     // A parameter object is initialized by a prvalue, and bound to.
     if (clang::isa<clang::MaterializeTemporaryExpr>(arg) ||
         (arg->isPRValue() &&
-         RuleRegistry::ParamBindsReference(ctx_, expr, ph_ctx.arg_idx))) {
+         RuleRegistry::ParamBindsReference(expr, ph_ctx.arg_idx))) {
       return CreateTemporary(
                  arg, ctx_.getLValueReferenceType(
                           ph_ctx.implicit_convert_to.value_or(arg->getType())))
@@ -7078,7 +7078,7 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
   // pointer to it, and an object by a pointer to it. The temporaries that
   // objects are bound to live until the end of the statement, like those of
   // the C++ arguments.
-  auto all_args = RuleRegistry::GetRuleArgs(ctx_, expr, args, num_args);
+  auto all_args = RuleRegistry::GetRuleArgs(expr, args, num_args);
 
   bool temporaries_in_place = tgt_ir->isFlatExpression();
   ScopedValue in_place(rule_temporaries_in_place_, temporaries_in_place);
@@ -7111,8 +7111,7 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
     // The rule takes the value of a transparent union.
     auto *arg = IgnoreTransparentUnion(all_args[i]);
     auto type = arg->getType();
-    bool by_value =
-        arg->isPRValue() && !tgt_ir->takesAddress(ctx_, expr, i, arg);
+    bool by_value = arg->isPRValue() && !tgt_ir->takesAddress(expr, i, arg);
     all_by_value &= by_value;
     if (!by_value && arg->isPRValue()) {
       arg = new (ctx_) clang::MaterializeTemporaryExpr(type, arg, false);
@@ -7315,8 +7314,7 @@ std::string Converter::ConvertIRFragment(
               is_receiver ? -1 : ((int)arg_idx - HasReceiver(expr)),
           .is_receiver = is_receiver,
           .is_cpp_ptr = is_cpp_ptr,
-          .binds_reference =
-              RuleRegistry::ParamBindsReference(ctx_, expr, arg_idx),
+          .binds_reference = RuleRegistry::ParamBindsReference(expr, arg_idx),
       };
       // A value is read in a block, which ends its borrows before the rule
       // accesses what they borrow, unless it may point to a temporary, which
@@ -7332,7 +7330,7 @@ std::string Converter::ConvertIRFragment(
               RuleRegistry::GetParamReferenceMarker(ctx_, expr, arg_idx, arg)) {
         value = std::format("({}).{}()", value,
                             TranslationRule::GetBindMethod(*marker));
-      } else if (RuleRegistry::ParamIsParameterObject(ctx_, expr, arg_idx)) {
+      } else if (RuleRegistry::ParamIsParameterObject(expr, arg_idx)) {
         value = std::format("({}).bind_parameter_object()", value);
       } else {
         value = std::format("({})", value);

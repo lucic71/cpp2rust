@@ -257,7 +257,10 @@ pub unsafe fn test_12() {
                                 .write(CxxVector::begin_const((&mut v).bind_lvalue_const()))
                         ))
                         .bind_lvalue_const(),
-                        (&(2_isize)).bind_lvalue_const()
+                        (&mut (2_isize))
+                            .bind_parameter_object()
+                            .as_ptr()
+                            .bind_lvalue_const()
                     )
                 ))
                 .bind_lvalue_const(),

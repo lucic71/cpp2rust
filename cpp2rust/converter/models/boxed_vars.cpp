@@ -345,7 +345,7 @@ private:
     if (!rule) {
       return;
     }
-    auto all_args = RuleRegistry::GetRuleArgs(ctx_, expr, args, num_args);
+    auto all_args = RuleRegistry::GetRuleArgs(expr, args, num_args);
     auto bound = rule->argsToBind(ctx_, expr, all_args,
                                   /*temporaries_in_place=*/false);
     for (unsigned i = 0; i < all_args.size(); ++i) {
@@ -364,7 +364,7 @@ private:
       if (MovesFromArg(expr, i, all_args[i])) {
         continue;
       }
-      if (!rule->takesAddress(ctx_, expr, i, arg) ||
+      if (!rule->takesAddress(expr, i, arg) ||
           rule->takesTemporaryAddress(ctx_, expr, i, arg)) {
         AddValueUse(arg);
       } else if (arg->isGLValue()) {

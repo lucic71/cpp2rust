@@ -105,36 +105,42 @@ unsafe fn f12<T1: CppBidirectionalIterator<T2>, T2>(ret: *mut T1, a0: LvalueRef<
     PostfixDecrement::postfix_decrement(ret, a0)
 }
 
-unsafe fn f13<T1: CppRandomAccessIterator<T2>, T2>(a0: LvalueRef<T1>, a1: isize) -> LvalueRef<T1> {
-    AdditionAssignment::addition_assignment(a0, (&a1).bind_lvalue_const())
+unsafe fn f13<T1: CppRandomAccessIterator<T2>, T2>(
+    a0: LvalueRef<T1>,
+    a1: ParameterObject<isize>,
+) -> LvalueRef<T1> {
+    AdditionAssignment::addition_assignment(a0, a1.as_ptr().bind_lvalue_const())
 }
 
-unsafe fn f14<T1: CppRandomAccessIterator<T2>, T2>(a0: LvalueRef<T1>, a1: isize) -> LvalueRef<T1> {
-    SubtractionAssignment::subtraction_assignment(a0, (&a1).bind_lvalue_const())
+unsafe fn f14<T1: CppRandomAccessIterator<T2>, T2>(
+    a0: LvalueRef<T1>,
+    a1: ParameterObject<isize>,
+) -> LvalueRef<T1> {
+    SubtractionAssignment::subtraction_assignment(a0, a1.as_ptr().bind_lvalue_const())
 }
 
 unsafe fn f15<T1: CppRandomAccessIterator<T2>, T2>(
     ret: *mut T1,
     a0: LvalueRef<Const<T1>>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) {
-    Addition::addition(ret, a0, (&a1).bind_lvalue_const())
+    Addition::addition(ret, a0, a1.as_ptr().bind_lvalue_const())
 }
 
 unsafe fn f16<T1: CppRandomAccessIterator<T2>, T2>(
     ret: *mut T1,
-    a0: isize,
+    a0: ParameterObject<isize>,
     a1: LvalueRef<Const<T1>>,
 ) {
-    Addition::addition(ret, a1, (&a0).bind_lvalue_const())
+    Addition::addition(ret, a1, a0.as_ptr().bind_lvalue_const())
 }
 
 unsafe fn f17<T1: CppRandomAccessIterator<T2>, T2>(
     ret: *mut T1,
     a0: LvalueRef<Const<T1>>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) {
-    Subtraction::subtraction(ret, a0, (&a1).bind_lvalue_const())
+    Subtraction::subtraction(ret, a0, a1.as_ptr().bind_lvalue_const())
 }
 
 unsafe fn f18<T1: CppRandomAccessIterator<T2>, T2>(
@@ -146,8 +152,11 @@ unsafe fn f18<T1: CppRandomAccessIterator<T2>, T2>(
     __r
 }
 
-unsafe fn f19<T1: CppRandomAccessIterator<T2>, T2>(a0: LvalueRef<Const<T1>>, a1: isize) -> *mut T2 {
-    Subscripting::subscripting(a0, (&a1).bind_lvalue_const()).as_ptr()
+unsafe fn f19<T1: CppRandomAccessIterator<T2>, T2>(
+    a0: LvalueRef<Const<T1>>,
+    a1: ParameterObject<isize>,
+) -> *mut T2 {
+    Subscripting::subscripting(a0, a1.as_ptr().bind_lvalue_const()).as_ptr()
 }
 
 unsafe fn f20<T1: CppRandomAccessIterator<T2>, T2>(

@@ -607,16 +607,14 @@ const TranslationRule::ExprRule *GetExprRule(clang::ASTContext &ctx,
   return Search(ctx, expr).first;
 }
 
-std::vector<clang::Expr *> GetRuleArgs(clang::ASTContext &ctx,
-                                       clang::Expr *expr, clang::Expr **args,
+std::vector<clang::Expr *> GetRuleArgs(clang::Expr *expr, clang::Expr **args,
                                        unsigned num_args) {
   auto all_args = BuildUnifiedArgs(expr, args, num_args);
   for (unsigned i = 0; i < all_args.size(); ++i) {
     auto *copy =
         clang::dyn_cast<clang::CXXConstructExpr>(all_args[i]->IgnoreImplicit());
     if (copy && copy->getConstructor()->isCopyOrMoveConstructor() &&
-        ParamBindsReference(ctx, expr, i) &&
-        !ParamIsParameterObject(ctx, expr, i)) {
+        ParamBindsReference(expr, i) && !ParamIsParameterObject(expr, i)) {
       all_args[i] = copy->getArg(0);
     }
   }
@@ -688,17 +686,15 @@ std::optional<unsigned> GetForwardingParam(const clang::Expr *expr,
   }
 }
 
-bool ParamBindsReference(clang::ASTContext &ctx, const clang::Expr *expr,
-                         unsigned index) {
+bool ParamBindsReference(const clang::Expr *expr, unsigned index) {
   return !GetParamReference(expr, index).isNull() ||
-         ParamIsParameterObject(ctx, expr, index);
+         ParamIsParameterObject(expr, index);
 }
 
-bool ParamIsParameterObject(clang::ASTContext &ctx, const clang::Expr *expr,
-                            unsigned index) {
-  auto rule = Search(ctx, expr).first;
-  assert(rule && "expression must have a translation rule");
-  return index < rule->params.size() && rule->params[index].is_parameter_object;
+bool ParamIsParameterObject(const clang::Expr *expr, unsigned index) {
+  auto type = GetDeclaredParamType(expr, index);
+  return !type.isNull() && !type->getAs<clang::PackExpansionType>() &&
+         (UsesReturnSlot(type) || IsDependentValue(type));
 }
 
 std::optional<TranslationRule::ReferenceMarker>
@@ -728,10 +724,7 @@ bool ParamTakesPointerValue(const clang::Expr *expr, unsigned index) {
   if (HasReceiver(const_cast<clang::Expr *>(expr)) && index == 0) {
     return true;
   }
-  auto match = findExpr(expr);
-  assert(match.rule_decl && "expression must have a translation rule");
-  if (auto &params = match.rule_decl->rule.params;
-      index < params.size() && params[index].is_parameter_object) {
+  if (ParamIsParameterObject(expr, index)) {
     return false;
   }
   auto type = GetDeclaredParamType(expr, index);

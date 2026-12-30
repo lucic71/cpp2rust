@@ -115,13 +115,13 @@ fn main_0() -> i32 {
     object!(a, (RandomAccessIterator<i32>), |a| (a.clone())
         .write(CxxVector::end((w.as_pointer()).bind_lvalue())));
     let ra: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
-        (({
-            let __n: Value<isize> = Rc::new(RefCell::new((3_isize)));
-            SubtractionAssignment::subtraction_assignment(
-                (a.as_pointer()).bind_lvalue(),
-                __n.as_pointer().bind_lvalue_const(),
-            )
-        })
+        ((SubtractionAssignment::subtraction_assignment(
+            (a.as_pointer()).bind_lvalue(),
+            ((Rc::new(RefCell::new(3_isize))).as_pointer())
+                .bind_parameter_object()
+                .as_pointer()
+                .bind_lvalue_const(),
+        ))
         .as_pointer()),
     );
     assert!(
@@ -141,13 +141,13 @@ fn main_0() -> i32 {
             && ((Indirection::indirection((a.as_pointer()).bind_lvalue_const()).read()) == 20))
     );
     let rd: LvalueRef<RandomAccessIterator<i32>> = <LvalueRef<RandomAccessIterator<i32>>>::bind(
-        (({
-            let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
-            AdditionAssignment::addition_assignment(
-                (a.as_pointer()).bind_lvalue(),
-                __n.as_pointer().bind_lvalue_const(),
-            )
-        })
+        ((AdditionAssignment::addition_assignment(
+            (a.as_pointer()).bind_lvalue(),
+            ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                .bind_parameter_object()
+                .as_pointer()
+                .bind_lvalue_const(),
+        ))
         .as_pointer()),
     );
     assert!(

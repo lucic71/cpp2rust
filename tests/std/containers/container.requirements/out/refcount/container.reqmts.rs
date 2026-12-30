@@ -348,8 +348,8 @@ pub fn test_12() {
         temporary!(__tmp_3: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (Cpp17EqualityComparable::is_equal(
-                (temporary!(__tmp_1, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+                (temporary!(
+                    __tmp_1,
                     Addition::addition(
                         (__tmp_1.as_pointer()),
                         (temporary!(
@@ -359,9 +359,12 @@ pub fn test_12() {
                             ))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const(),
                 (temporary!(
                     __tmp_3,

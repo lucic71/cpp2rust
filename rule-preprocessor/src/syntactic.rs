@@ -23,11 +23,6 @@ fn path_segment(ty: &ast::Type) -> Option<(String, ast::PathSegment)> {
     Some((segment.name_ref()?.text().to_string(), segment))
 }
 
-fn is_parameter_object(ty: &ast::Type) -> bool {
-    path_segment(ty)
-        .is_some_and(|(name, _)| name == "ParameterObject" || name == "ParameterObjectUnsafe")
-}
-
 fn defaulted_types(ty: &ast::Type, generic_names: &[String]) -> Vec<DefaultedType> {
     let Some((_, segment)) = path_segment(ty) else {
         return Vec::new();
@@ -537,7 +532,6 @@ impl<'a> FragmentCtx<'a> {
 struct ParamInfo {
     name: String,
     ty: String,
-    is_parameter_object: bool,
     is_va_args: bool,
     is_ret: bool,
 }
@@ -577,7 +571,6 @@ impl<'a> FnIrBuilder<'a> {
             params.push(ParamInfo {
                 name,
                 ty: type_text(&ty),
-                is_parameter_object: is_parameter_object(&ty),
                 is_va_args,
                 is_ret,
             });
@@ -599,7 +592,6 @@ impl<'a> FnIrBuilder<'a> {
                 ty: ty_str,
                 derives: Vec::new(),
                 generic: None,
-                is_parameter_object: false,
             })
         }
     }
@@ -700,7 +692,6 @@ impl<'a> FnIrBuilder<'a> {
                         generic: generic_names
                             .contains(&p.ty)
                             .then(|| p.ty[1..].parse().unwrap_or(0)),
-                        is_parameter_object: p.is_parameter_object,
                     },
                 )
             })
@@ -806,7 +797,6 @@ impl<'a> TypeIrBuilder<'a> {
                 ty: ty.syntax().text().to_string(),
                 derives: Vec::new(),
                 generic: None,
-                is_parameter_object: false,
             },
         }
     }

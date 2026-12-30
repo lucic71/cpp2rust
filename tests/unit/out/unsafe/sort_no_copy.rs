@@ -350,7 +350,10 @@ unsafe fn main_0() -> i32 {
                         (&raw mut __tmp_9).write(CxxVector::begin((&mut vec_).bind_lvalue()))
                     ))
                     .bind_lvalue_const(),
-                    (&(1_isize)).bind_lvalue_const()
+                    (&mut (1_isize))
+                        .bind_parameter_object()
+                        .as_ptr()
+                        .bind_lvalue_const()
                 )
             ))
             .bind_parameter_object(),
@@ -592,7 +595,10 @@ unsafe fn main_0() -> i32 {
                                 .write(CxxVector::begin((&mut bag_vec).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        (&(1_isize)).bind_lvalue_const()
+                        (&mut (1_isize))
+                            .bind_parameter_object()
+                            .as_ptr()
+                            .bind_lvalue_const()
                     )
                 ))
                 .bind_lvalue_const()
@@ -654,7 +660,10 @@ unsafe fn main_0() -> i32 {
                                 .write(CxxVector::begin((&mut bag_vec).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        (&(2_isize)).bind_lvalue_const()
+                        (&mut (2_isize))
+                            .bind_parameter_object()
+                            .as_ptr()
+                            .bind_lvalue_const()
                     )
                 ))
                 .bind_lvalue_const()

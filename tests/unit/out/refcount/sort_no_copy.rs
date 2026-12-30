@@ -331,8 +331,8 @@ fn main_0() -> i32 {
         temporary!(__tmp_8: Value<RandomAccessIterator<Tracked> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_10: Value<RandomAccessIterator<Tracked> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         stable_sort(
-            (temporary!(__tmp_8, {
-                let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+            (temporary!(
+                __tmp_8,
                 Addition::addition(
                     (__tmp_8.as_pointer()),
                     (temporary!(
@@ -341,9 +341,12 @@ fn main_0() -> i32 {
                             .write(CxxVector::begin((vec_.as_pointer()).bind_lvalue()))
                     ))
                     .bind_lvalue_const(),
-                    __n.as_pointer().bind_lvalue_const(),
+                    ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                        .bind_parameter_object()
+                        .as_pointer()
+                        .bind_lvalue_const()
                 )
-            }))
+            ))
             .bind_parameter_object(),
             (temporary!(
                 __tmp_10,
@@ -581,8 +584,8 @@ fn main_0() -> i32 {
                     );
                 }))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_19, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+                (temporary!(
+                    __tmp_19,
                     Addition::addition(
                         (__tmp_19.as_pointer()),
                         (temporary!(
@@ -591,9 +594,12 @@ fn main_0() -> i32 {
                                 .write(CxxVector::begin((bag_vec.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             ))
         )
@@ -649,8 +655,8 @@ fn main_0() -> i32 {
                     );
                 }))
                 .bind_lvalue_const(),
-                (temporary!(__tmp_24, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((2_isize)));
+                (temporary!(
+                    __tmp_24,
                     Addition::addition(
                         (__tmp_24.as_pointer()),
                         (temporary!(
@@ -659,9 +665,12 @@ fn main_0() -> i32 {
                                 .write(CxxVector::begin((bag_vec.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(2_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             ))
         )

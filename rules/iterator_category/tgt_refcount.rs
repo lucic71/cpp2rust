@@ -109,45 +109,40 @@ fn f12<T1: CppBidirectionalIterator<T2>, T2: ByteRepr>(ret: Ptr<T1>, a0: LvalueR
 
 fn f13<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     a0: LvalueRef<T1>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) -> LvalueRef<T1> {
-    let __n: Value<isize> = Rc::new(RefCell::new(a1));
-    AdditionAssignment::addition_assignment(a0, __n.as_pointer().bind_lvalue_const())
+    AdditionAssignment::addition_assignment(a0, a1.as_pointer().bind_lvalue_const())
 }
 
 fn f14<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     a0: LvalueRef<T1>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) -> LvalueRef<T1> {
-    let __n: Value<isize> = Rc::new(RefCell::new(a1));
-    SubtractionAssignment::subtraction_assignment(a0, __n.as_pointer().bind_lvalue_const())
+    SubtractionAssignment::subtraction_assignment(a0, a1.as_pointer().bind_lvalue_const())
 }
 
 fn f15<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     ret: Ptr<T1>,
     a0: LvalueRef<Const<T1>>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) {
-    let __n: Value<isize> = Rc::new(RefCell::new(a1));
-    Addition::addition(ret, a0, __n.as_pointer().bind_lvalue_const())
+    Addition::addition(ret, a0, a1.as_pointer().bind_lvalue_const())
 }
 
 fn f16<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     ret: Ptr<T1>,
-    a0: isize,
+    a0: ParameterObject<isize>,
     a1: LvalueRef<Const<T1>>,
 ) {
-    let __n: Value<isize> = Rc::new(RefCell::new(a0));
-    Addition::addition(ret, a1, __n.as_pointer().bind_lvalue_const())
+    Addition::addition(ret, a1, a0.as_pointer().bind_lvalue_const())
 }
 
 fn f17<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     ret: Ptr<T1>,
     a0: LvalueRef<Const<T1>>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) {
-    let __n: Value<isize> = Rc::new(RefCell::new(a1));
-    Subtraction::subtraction(ret, a0, __n.as_pointer().bind_lvalue_const())
+    Subtraction::subtraction(ret, a0, a1.as_pointer().bind_lvalue_const())
 }
 
 fn f18<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
@@ -161,10 +156,9 @@ fn f18<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
 
 fn f19<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(
     a0: LvalueRef<Const<T1>>,
-    a1: isize,
+    a1: ParameterObject<isize>,
 ) -> Ptr<T2> {
-    let __n: Value<isize> = Rc::new(RefCell::new(a1));
-    Subscripting::subscripting(a0, __n.as_pointer().bind_lvalue_const()).as_pointer()
+    Subscripting::subscripting(a0, a1.as_pointer().bind_lvalue_const()).as_pointer()
 }
 
 fn f20<T1: CppRandomAccessIterator<T2>, T2: ByteRepr>(

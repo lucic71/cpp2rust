@@ -217,7 +217,7 @@ fn f13<T1: CppInputIterator<T2>, T2: ByteRepr>(
     ret: Ptr<Ptr<::std::fs::File>>,
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: Ptr<::std::fs::File>,
+    a2: ParameterObject<Ptr<::std::fs::File>>,
 ) where
     <T1 as Indirection>::IndirectionResult: ConvertibleTo<i8>,
 {
@@ -236,11 +236,11 @@ fn f13<T1: CppInputIterator<T2>, T2: ByteRepr>(
         __bytes.push(__c.as_pointer().read() as u8);
         PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
     }
-    a2.with(|__out| {
+    a2.read().with(|__out| {
         let mut __out: &::std::fs::File = __out;
         __out.write_all(&__bytes)
     });
-    ret.write(a2)
+    ret.write(a2.read())
 }
 
 fn f16<T1: LessThanComparable>(

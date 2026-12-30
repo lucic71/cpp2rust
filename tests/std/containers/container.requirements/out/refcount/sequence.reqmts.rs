@@ -304,8 +304,8 @@ pub fn test_4() {
                 __tmp_11,
                 Constructor::construct(
                     (__tmp_11.as_pointer()),
-                    ((temporary!(__tmp_12, {
-                        let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+                    ((temporary!(
+                        __tmp_12,
                         Addition::addition(
                             (__tmp_12.as_pointer()),
                             (temporary!(
@@ -314,9 +314,12 @@ pub fn test_4() {
                                     .write(CxxVector::begin((v.as_pointer()).bind_lvalue()))
                             ))
                             .bind_lvalue_const(),
-                            __n.as_pointer().bind_lvalue_const(),
+                            ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                                .bind_parameter_object()
+                                .as_pointer()
+                                .bind_lvalue_const()
                         )
-                    }))
+                    ))
                     .bind_lvalue_const(),)
                 )
             ))
@@ -325,8 +328,8 @@ pub fn test_4() {
                 __tmp_14,
                 Constructor::construct(
                     (__tmp_14.as_pointer()),
-                    ((temporary!(__tmp_15, {
-                        let __n: Value<isize> = Rc::new(RefCell::new((3_isize)));
+                    ((temporary!(
+                        __tmp_15,
                         Addition::addition(
                             (__tmp_15.as_pointer()),
                             (temporary!(
@@ -335,9 +338,12 @@ pub fn test_4() {
                                     .write(CxxVector::begin((v.as_pointer()).bind_lvalue()))
                             ))
                             .bind_lvalue_const(),
-                            __n.as_pointer().bind_lvalue_const(),
+                            ((Rc::new(RefCell::new(3_isize))).as_pointer())
+                                .bind_parameter_object()
+                                .as_pointer()
+                                .bind_lvalue_const()
                         )
-                    }))
+                    ))
                     .bind_lvalue_const(),)
                 )
             ))
@@ -350,8 +356,8 @@ pub fn test_4() {
         assert!(
             ((Cpp17EqualityComparable::is_equal(
                 (it.as_pointer()).bind_lvalue_const(),
-                (temporary!(__tmp_17, {
-                    let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+                (temporary!(
+                    __tmp_17,
                     Addition::addition(
                         (__tmp_17.as_pointer()),
                         (temporary!(
@@ -360,9 +366,12 @@ pub fn test_4() {
                                 .write(CxxVector::begin((v.as_pointer()).bind_lvalue()))
                         ))
                         .bind_lvalue_const(),
-                        __n.as_pointer().bind_lvalue_const(),
+                        ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                            .bind_parameter_object()
+                            .as_pointer()
+                            .bind_lvalue_const()
                     )
-                }))
+                ))
                 .bind_lvalue_const()
             )) && ((Indirection::indirection((it.as_pointer()).bind_lvalue_const()).read()) == 4))
         )
@@ -440,8 +449,8 @@ pub fn test_4() {
                         __tmp_26,
                         Constructor::construct(
                             (__tmp_26.as_pointer()),
-                            ((temporary!(__tmp_27, {
-                                let __n: Value<isize> = Rc::new(RefCell::new((1_isize)));
+                            ((temporary!(
+                                __tmp_27,
                                 Addition::addition(
                                     (__tmp_27.as_pointer()),
                                     (temporary!(
@@ -451,9 +460,12 @@ pub fn test_4() {
                                         ))
                                     ))
                                     .bind_lvalue_const(),
-                                    __n.as_pointer().bind_lvalue_const(),
+                                    ((Rc::new(RefCell::new(1_isize))).as_pointer())
+                                        .bind_parameter_object()
+                                        .as_pointer()
+                                        .bind_lvalue_const()
                                 )
-                            }))
+                            ))
                             .bind_lvalue_const(),)
                         )
                     ))

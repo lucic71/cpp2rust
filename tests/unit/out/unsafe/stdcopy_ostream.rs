@@ -38,6 +38,7 @@ unsafe fn main_0() -> i32 {
         {
             temporary!(__tmp_1: RandomAccessIterator<libc::c_char> = ZeroInitialization::zero_init());
             temporary!(__tmp_3: RandomAccessIterator<libc::c_char> = ZeroInitialization::zero_init());
+            temporary!(__tmp_5: *mut ::std::fs::File = ZeroInitialization::zero_init());
             {
                 let mut __v: *mut ::std::fs::File = ZeroInitialization::zero_init();
                 match (
@@ -57,22 +58,24 @@ unsafe fn main_0() -> i32 {
                             ))
                         }) as *mut RandomAccessIterator<libc::c_char>),
                     ),
-                    {
-                        {
-                            let mut __v: *mut ::std::fs::File = ZeroInitialization::zero_init();
-                            (&raw mut __v).write((&mut ofs).bind_lvalue().as_ptr());
-                            __v
-                        }
-                    },
+                    <LvalueRef<*mut ::std::fs::File>>::bind(
+                        (temporary!(
+                            __tmp_5,
+                            (&raw mut __tmp_5).write((&mut ofs).bind_lvalue().as_ptr())
+                        ) as *mut *mut ::std::fs::File),
+                    ),
                 ) {
-                    (__tmp_0, __tmp_2, mut __tmp_4) => {
+                    (__tmp_0, __tmp_2, __tmp_4) => {
                         let __it = (__tmp_0.as_ptr() as *mut RandomAccessIterator<libc::c_char>)
                             .bind_parameter_object()
                             .as_ptr();
                         let __last = (__tmp_2.as_ptr() as *mut RandomAccessIterator<libc::c_char>)
                             .bind_parameter_object()
                             .as_ptr();
-                        let __out = &mut *(__tmp_4);
+                        let __out = &mut *(__tmp_4.as_ptr() as *mut *mut ::std::fs::File)
+                            .bind_parameter_object()
+                            .as_ptr()
+                            .read();
                         let mut __bytes: Vec<u8> = Vec::new();
                         while NotEqualComparable::is_not_equal(
                             __it.bind_lvalue_const(),
@@ -85,7 +88,10 @@ unsafe fn main_0() -> i32 {
                             PrefixIncrement::prefix_increment(__it.bind_lvalue());
                         }
                         __out.write_all(&__bytes);
-                        (&raw mut __v).write((__tmp_4))
+                        (&raw mut __v).write(
+                            *(__tmp_4.as_ptr() as *mut *mut ::std::fs::File)
+                                .bind_parameter_object(),
+                        )
                     }
                 };
             }

@@ -147,14 +147,19 @@ fn f2(a0: LvalueRef<Const<Vec<i8>>>) -> usize {
     a0.as_pointer().with(|__v| __v.len() - 1)
 }
 
-fn f8(ret: Ptr<Vec<i8>>, a0: Ptr<std::fs::File>, a1: Ptr<std::fs::File>) {
+fn f8(
+    ret: Ptr<Vec<i8>>,
+    a0: ParameterObject<Ptr<std::fs::File>>,
+    a1: ParameterObject<Ptr<std::fs::File>>,
+) {
     use std::io::Read;
     let mut __bytes: Vec<u8> = Vec::new();
-    a0.with(|__f| {
-        let mut __f: &std::fs::File = __f;
-        __f.read_to_end(&mut __bytes)
-    })
-    .expect("couldn't read the file");
+    a0.read()
+        .with(|__f| {
+            let mut __f: &std::fs::File = __f;
+            __f.read_to_end(&mut __bytes)
+        })
+        .expect("couldn't read the file");
     __bytes.push(0);
     ret.write(CChar::from_byte_vec(__bytes))
 }

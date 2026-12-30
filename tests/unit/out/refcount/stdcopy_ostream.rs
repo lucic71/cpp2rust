@@ -31,6 +31,7 @@ fn main_0() -> i32 {
         {
             temporary!(__tmp_1: Value<RandomAccessIterator<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             temporary!(__tmp_3: Value<RandomAccessIterator<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            temporary!(__tmp_5: Value<Ptr<::std::fs::File> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             {
                 let __v: Value<Ptr<::std::fs::File>> =
                     Rc::new(RefCell::new(ZeroInitialization::zero_init()));
@@ -51,16 +52,12 @@ fn main_0() -> i32 {
                                 .to_last()
                         ))
                     )),
-                    {
-                        {
-                            let __v: Value<Ptr<::std::fs::File>> =
-                                Rc::new(RefCell::new(ZeroInitialization::zero_init()));
-                            (__v.as_pointer()).write((ofs.as_pointer()).bind_lvalue().as_pointer());
-                            Rc::try_unwrap(__v).ok().unwrap().into_inner()
-                        }
-                    },
+                    <LvalueRef<Ptr<::std::fs::File>>>::bind(temporary!(
+                        __tmp_5,
+                        (__tmp_5.as_pointer()).write((ofs.as_pointer()).bind_lvalue().as_pointer())
+                    )),
                 ) {
-                    (__tmp_0, __tmp_2, mut __tmp_4) => {
+                    (__tmp_0, __tmp_2, __tmp_4) => {
                         let __it = ((__tmp_0.as_pointer()).clone()).bind_parameter_object();
                         let __last = ((__tmp_2.as_pointer()).clone()).bind_parameter_object();
                         let mut __bytes: Vec<u8> = Vec::new();
@@ -81,11 +78,18 @@ fn main_0() -> i32 {
                             __bytes.push(__c.as_pointer().read() as u8);
                             PrefixIncrement::prefix_increment(__it.as_pointer().bind_lvalue());
                         }
-                        ((__tmp_4).clone()).with(|__out| {
-                            let mut __out: &::std::fs::File = __out;
-                            __out.write_all(&__bytes)
-                        });
-                        (__v.as_pointer()).write(((__tmp_4).clone()))
+                        ((__tmp_4.as_pointer()).clone())
+                            .bind_parameter_object()
+                            .read()
+                            .with(|__out| {
+                                let mut __out: &::std::fs::File = __out;
+                                __out.write_all(&__bytes)
+                            });
+                        (__v.as_pointer()).write(
+                            ((__tmp_4.as_pointer()).clone())
+                                .bind_parameter_object()
+                                .read(),
+                        )
                     }
                 };
             }

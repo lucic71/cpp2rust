@@ -35,8 +35,6 @@ TypeInfo ParseTypeInfoJSON(const llvm::json::Object &obj) {
     info.type = ty->str();
   if (auto v = obj.getInteger("generic"))
     info.generic = *v;
-  if (auto v = obj.getBoolean("is_parameter_object"))
-    info.is_parameter_object = *v;
   if (auto *arr = obj.getArray("derives")) {
     for (const auto &elem : *arr) {
       if (auto s = elem.getAsString())
@@ -351,12 +349,12 @@ bool ExprRule::isFlatExpression() const {
   });
 }
 
-bool ExprRule::takesAddress(clang::ASTContext &ctx, const clang::Expr *expr,
-                            unsigned i, const clang::Expr *arg) const {
+bool ExprRule::takesAddress(const clang::Expr *expr, unsigned i,
+                            const clang::Expr *arg) const {
   if (i >= params.size()) {
     return false;
   }
-  if (!RuleRegistry::ParamBindsReference(ctx, expr, i)) {
+  if (!RuleRegistry::ParamBindsReference(expr, i)) {
     return false;
   }
   return !arg->getType()->isPointerType() ||
@@ -368,7 +366,7 @@ bool ExprRule::takesTemporaryAddress(clang::ASTContext &ctx,
                                      const clang::Expr *arg) const {
   auto *call = clang::dyn_cast<clang::CallExpr>(expr);
   unsigned receiver = call && HasReceiver(const_cast<clang::CallExpr *>(call));
-  return call && i >= receiver && takesAddress(ctx, expr, i, arg) &&
+  return call && i >= receiver && takesAddress(expr, i, arg) &&
          GetRefBindingTempType(ctx, call, i - receiver).has_value();
 }
 
@@ -385,8 +383,6 @@ void GenericFragment::dump() const { log() << "  generic: " << n << '\n'; }
 
 void TypeInfo::dump() const {
   log() << type;
-  if (is_parameter_object)
-    log() << " [parameter_object]";
   for (const auto &d : derives)
     log() << " +" << d;
 }

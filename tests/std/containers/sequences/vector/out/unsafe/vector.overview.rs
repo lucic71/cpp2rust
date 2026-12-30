@@ -168,7 +168,10 @@ pub unsafe fn test_8() {
     assert!(((Indirection::indirection((&mut it).bind_lvalue_const()).read()) == (2)));
     AdditionAssignment::addition_assignment(
         (&mut it).bind_lvalue(),
-        (&(2_isize)).bind_lvalue_const(),
+        (&mut (2_isize))
+            .bind_parameter_object()
+            .as_ptr()
+            .bind_lvalue_const(),
     );
     {
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
@@ -203,7 +206,10 @@ pub unsafe fn test_9() {
     assert!(((Indirection::indirection((&mut it).bind_lvalue_const()).read()) == (2)));
     AdditionAssignment::addition_assignment(
         (&mut it).bind_lvalue(),
-        (&(2_isize)).bind_lvalue_const(),
+        (&mut (2_isize))
+            .bind_parameter_object()
+            .as_ptr()
+            .bind_lvalue_const(),
     );
     {
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());

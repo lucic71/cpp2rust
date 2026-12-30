@@ -193,13 +193,13 @@ unsafe fn f13<T1: CppInputIterator<T2>, T2>(
     ret: *mut *mut ::std::fs::File,
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
-    a2: *mut ::std::fs::File,
+    a2: ParameterObject<*mut ::std::fs::File>,
 ) where
     <T1 as Indirection>::IndirectionResult: ConvertibleTo<libc::c_char>,
 {
     let __it = a0.as_ptr();
     let __last = a1.as_ptr();
-    let __out = &mut *a2;
+    let __out = &mut *a2.as_ptr().read();
     let mut __bytes: Vec<u8> = Vec::new();
     while NotEqualComparable::is_not_equal(__it.bind_lvalue_const(), __last.bind_lvalue_const()) {
         let mut __c: libc::c_char = 0;
@@ -209,7 +209,7 @@ unsafe fn f13<T1: CppInputIterator<T2>, T2>(
         PrefixIncrement::prefix_increment(__it.bind_lvalue());
     }
     __out.write_all(&__bytes);
-    ret.write(a2)
+    ret.write(*a2)
 }
 
 unsafe fn f16<T1: LessThanComparable>(

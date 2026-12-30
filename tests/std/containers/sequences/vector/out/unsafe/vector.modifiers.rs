@@ -406,7 +406,10 @@ pub unsafe fn test_6() {
                                         .write(CxxVector::begin((&mut v).bind_lvalue()))
                                 ))
                                 .bind_lvalue_const(),
-                                (&(1_isize)).bind_lvalue_const()
+                                (&mut (1_isize))
+                                    .bind_parameter_object()
+                                    .as_ptr()
+                                    .bind_lvalue_const()
                             )
                         ))
                         .bind_lvalue_const(),)
@@ -427,7 +430,10 @@ pub unsafe fn test_6() {
                                         .write(CxxVector::begin((&mut v).bind_lvalue()))
                                 ))
                                 .bind_lvalue_const(),
-                                (&(3_isize)).bind_lvalue_const()
+                                (&mut (3_isize))
+                                    .bind_parameter_object()
+                                    .as_ptr()
+                                    .bind_lvalue_const()
                             )
                         ))
                         .bind_lvalue_const(),)
