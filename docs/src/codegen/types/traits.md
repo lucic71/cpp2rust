@@ -125,36 +125,35 @@ assignment.
 Lets a value of the type be passed through C variadic arguments (see
 [Variadic Functions](../../runtime/va-args.md)).
 
-### TypeTraits
+### Type traits
 
-Every C++ record also gets
+`IsNothrowMoveConstructible`, `IsCopyConstructible` and `IsThreeWayComparable`
+are requirements whose only member is an alias template named `Type`:
 
-```rust
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
+```cpp
+// rules/requirements/type.traits.cpp
+namespace IsNothrowMoveConstructible {
+template <class Self>
+using Type = typename std::is_nothrow_move_constructible<Self>::type;
+} // namespace IsNothrowMoveConstructible
 ```
 
-where each attribute is present only when clang evaluates the corresponding
-C++ property to true for the class: `std::is_nothrow_constructible<T, T &&>`,
-`std::is_constructible<T, const T &>`, and the concept
-`std::three_way_comparable<T>`. The derive implements
-`IsNothrowMoveConstructible`, `IsCopyConstructible` and
-`IsThreeWayComparable`, each with `type Type = TrueType` or `FalseType`, which
-rule shims can use to choose between code paths at compile time. `Item`, with
-a user copy constructor and a defaulted `operator<=>`, gets
+They are not derived. When a rule that the program uses bounds a class by one
+of them, the converter instantiates the alias for that class and emits the
+impl with the result, `TrueType` or `FalseType` (see
+[Requirement impls](#requirement-impls)):
 
 ```rust
-#[derive(TypeTraits)]
-#[is_copy_constructible]
-#[is_three_way_comparable]
-#[derive(CppRecord, Memberwise, MoveAssignable)]
-#[memberwise(copy_assign)]
-pub struct Item {
-    pub id: i32,
+impl IsNothrowMoveConstructible for Item {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Item {
+    type Type = TrueType;
 }
 ```
+
+Rule shims use the associated type to choose between code paths at compile
+time, as `std::move_if_noexcept` does.
 
 ## Written trait impls
 
@@ -513,9 +512,11 @@ the rules.
 
 ## IteratorTraits
 
-For a user class for which `std::iterator_traits<T>` has an
-`iterator_category`, the converter emits `impl IteratorTraits` with the five
-member types of `std::iterator_traits<T>`, in a fixed order. Given
+`IteratorTraits` is a requirement with five alias templates, one per member
+type of `std::iterator_traits<T>`
+(`rules/requirements/iterator.cpp17.cpp`). When a rule that the program uses
+bounds a user class by it, the converter emits `impl IteratorTraits` with the
+five types, in the order of the aliases. Given
 
 ```cpp
 struct It {

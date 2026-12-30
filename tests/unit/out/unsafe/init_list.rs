@@ -9,18 +9,12 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn f_0(mut list: ParameterObject<CxxInitializerList<i32>>) {}
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Pair {
     pub a: i32,
     pub b: i32,
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Holder {
     pub p: Pair,
@@ -42,9 +36,6 @@ pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
     return (((*p).a) + ((*p).b));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Seven {
     pub v: i32,

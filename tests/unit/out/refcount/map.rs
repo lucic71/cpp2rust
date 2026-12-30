@@ -15,9 +15,6 @@ pub fn bar_1(x: LvalueRef<u32>) {
 pub fn inc_2(x: LvalueRef<i32>) {
     x.with_mut(|__v| __v.postfix_inc());
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(8)]
 pub struct Point {

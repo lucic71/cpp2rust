@@ -8,8 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct SafePointer {
@@ -33,9 +31,6 @@ impl SafePointer {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Pair {
     pub x: i32,
@@ -413,9 +408,6 @@ pub unsafe fn unique_ptr_that_wraps_container_3() {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Point {
     pub x: i32,
@@ -428,9 +420,6 @@ impl Point {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct SelfPointer {
     pub self_: *mut SelfPointer,
@@ -441,9 +430,6 @@ impl SelfPointer {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Incremented {
     pub n: i32,
@@ -455,7 +441,7 @@ impl Incremented {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct MoveCounter {
     pub moves: i32,
 }
@@ -468,9 +454,6 @@ impl MoveCounter {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct DestroyCounter {
@@ -488,9 +471,6 @@ impl Destructible for DestroyCounter {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Text {
     pub constant: bool,

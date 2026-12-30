@@ -12,9 +12,6 @@ pub fn foo_0(mut a: i32, mut b: i32) -> i32 {
 pub fn baz_1(mut a: Ptr<i32>, mut b: Ptr<i32>) -> bool {
     return ({ a } == { b });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct Bar {
@@ -54,9 +51,6 @@ pub fn shifted_8(mut x: i32, mut y: i32) -> i32 {
 pub fn first_9(r: Ptr<Box<[i32]>>) -> i32 {
     return (elem!(decay_copy((r).clone().bind_lvalue()), 0).read());
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct Holder_int_ {

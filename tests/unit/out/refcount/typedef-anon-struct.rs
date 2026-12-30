@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct Outer_RunInfo {
@@ -17,9 +14,6 @@ pub struct Outer_RunInfo {
     #[offset(4)]
     pub num_extra_zero_runs: i32,
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
@@ -66,6 +60,12 @@ fn main_0() -> i32 {
             == 2)
     );
     return 0;
+}
+impl IsNothrowMoveConstructible for Outer_RunInfo {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Outer_RunInfo {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Outer_RunInfo {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

@@ -14,9 +14,6 @@ impl p1_template_constructor_from_own_type_Probe {
         field!(this, value).write((u.with(|__s| __s.value) + 1));
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct p1_template_constructor_from_own_type_Probe {
@@ -43,9 +40,6 @@ pub fn test_0() {
     );
     assert!(({ (*converted.borrow()).value } == 23));
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct p1_implicit_conversion_by_constructor_Meters {
@@ -98,9 +92,6 @@ pub fn test_1() {
     );
     assert!((({ (*moved.borrow()).first.value } == 6) && ({ (*moved.borrow()).second } == 7_i64)));
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct p2_explicit_constructor_Celsius {
@@ -142,18 +133,12 @@ pub fn test_2() {
         (({ (*converted.borrow()).first.degrees } == 5) && ({ (*converted.borrow()).second } == 6))
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct p2_explicit_constructor_and_conversion_function_Source {
     #[offset(0)]
     pub value: i32,
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct p2_explicit_constructor_and_conversion_function_Target {

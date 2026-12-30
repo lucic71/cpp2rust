@@ -35,9 +35,6 @@ pub unsafe fn test_0() {
     assert!(((CxxVector::size((&mut v).bind_lvalue_const())) == (2_usize)));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p1_erase_records_Item {
     pub key: i32,
@@ -150,18 +147,12 @@ pub unsafe fn test_4() {
     assert!(((CxxVector::size((&mut v).bind_lvalue_const())) == (2_usize)));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p2_erase_if_function_object_Item {
     pub key: i32,
     pub payload: i32,
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p2_erase_if_function_object_KeyIs {
     pub key: i32,
@@ -235,9 +226,6 @@ pub unsafe fn test_5() {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p2_erase_if_int_result_Remainder {
     pub divisor: i32,
@@ -323,11 +311,23 @@ impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
         )
     }
 }
+impl IsNothrowMoveConstructible for p1_erase_records_Item {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p1_erase_records_Item {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for p1_erase_records_Item {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         __return.write((*args));
     }
+}
+impl IsNothrowMoveConstructible for p2_erase_if_function_object_Item {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p2_erase_if_function_object_Item {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

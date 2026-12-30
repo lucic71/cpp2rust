@@ -9,9 +9,6 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static copies_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct Tracked {
@@ -59,8 +56,6 @@ pub fn operator_lt_1(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>)
 pub fn greater_2(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
     return ({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign)]
 #[byte_size(4)]
@@ -79,9 +74,6 @@ impl MoveOnly {
 pub fn operator_lt_3(a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>) -> bool {
     return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
@@ -984,6 +976,12 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         );
     }
 }
+impl IsNothrowMoveConstructible for Tracked {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Tracked {
+    type Type = TrueType;
+}
 impl Constructor<(RvalueRef<Self>,)> for Bag {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
@@ -992,6 +990,12 @@ impl Constructor<(RvalueRef<Self>,)> for Bag {
             ((args.as_pointer()).clone()).bind_rvalue(),
         );
     }
+}
+impl IsNothrowMoveConstructible for MoveOnly {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for MoveOnly {
+    type Type = FalseType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Tracked {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

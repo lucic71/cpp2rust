@@ -9,8 +9,6 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut copies_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct p4_2_elements_from_initializer_clauses_S {
@@ -29,8 +27,6 @@ impl p4_2_elements_from_initializer_clauses_S {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p4_2_elements_from_initializer_clauses_Pair {
@@ -70,8 +66,6 @@ impl p4_2_elements_from_initializer_clauses_Pair {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p4_2_elements_from_initializer_clauses_Mixed {
@@ -105,8 +99,6 @@ impl p4_2_elements_from_initializer_clauses_Mixed {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p4_2_elements_from_initializer_clauses_Outer {
@@ -146,8 +138,6 @@ impl p4_2_elements_from_initializer_clauses_Outer {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct p4_2_elements_from_initializer_clauses_Holder {
@@ -393,8 +383,6 @@ pub unsafe fn test_4() {
 }
 pub static mut copies_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct p4_2_array_elements_from_initializer_clauses_S {
@@ -413,8 +401,6 @@ impl p4_2_array_elements_from_initializer_clauses_S {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p4_2_array_elements_from_initializer_clauses_Pair {
@@ -458,8 +444,6 @@ impl p4_2_array_elements_from_initializer_clauses_Pair {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p4_2_array_elements_from_initializer_clauses_WithArray {
@@ -627,8 +611,6 @@ pub unsafe fn test_7() {
 }
 pub static mut copies_8: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct p5_2_remaining_elements_from_empty_list_S {
@@ -647,8 +629,6 @@ impl p5_2_remaining_elements_from_empty_list_S {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct p5_2_remaining_elements_from_empty_list_Pair {

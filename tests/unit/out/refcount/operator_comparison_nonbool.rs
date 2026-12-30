@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct X {
@@ -33,18 +30,12 @@ pub fn operator_le_4(mut a: X, mut b: X) -> i32 {
 pub fn operator_ge_5(mut a: X, mut b: X) -> i32 {
     return if (a.v >= b.v) { 7 } else { 0 };
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Result {
     #[offset(0)]
     pub r: i32,
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Custom {
@@ -59,9 +50,6 @@ impl Custom {
         };
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Mixed {
@@ -92,10 +80,6 @@ impl Mixed {
         };
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(1)]
 pub struct MyBool {
@@ -111,9 +95,6 @@ impl MyBool {
         return this.with(|__s| __s.value);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Boolish {
@@ -134,8 +115,6 @@ pub fn operator_lt_7(mut a: Boolish, mut b: Boolish) -> MyBool {
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
     };
 }
-#[derive(TypeTraits)]
-#[is_three_way_comparable]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(1)]
@@ -159,9 +138,6 @@ thread_local!(
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
     }));
 );
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct RefInt {

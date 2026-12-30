@@ -8,17 +8,11 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Inner {
     pub x: i32,
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Explicit {
@@ -39,9 +33,6 @@ impl Destructible for Explicit {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Implicit {
     pub v: i32,
@@ -49,8 +40,6 @@ pub struct Implicit {
     pub arr: [i32; 2],
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign)]
 pub struct DefaultCopyUserMove {
@@ -77,9 +66,6 @@ impl MoveAssignable for DefaultCopyUserMove {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct UserCopyDefaultMove {
@@ -107,8 +93,6 @@ impl CopyAssignable for UserCopyDefaultMove {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct Buffer {
@@ -141,8 +125,6 @@ impl Buffer {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct Owner {
@@ -168,9 +150,6 @@ impl Owner {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Copyable {
@@ -185,8 +164,6 @@ impl Copyable {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct Holder {
@@ -212,7 +189,7 @@ pub unsafe fn same_0(a: LvalueRef<Const<Explicit>>, b: LvalueRef<Const<Explicit>
         && (((*a).arr[(1) as usize]) == ((*b).arr[(1) as usize]));
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct SeesThis {
     pub self_: *mut SeesThis,
 }
@@ -251,7 +228,7 @@ impl Default for SeesThis {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct HasSeesThis {
     pub s: SeesThis,
@@ -264,7 +241,7 @@ impl HasSeesThis {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct Counted_int_ {
     pub v: i32,
     pub moves: i32,
@@ -295,7 +272,7 @@ impl Default for Counted_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct HasCounted {
     pub c: Counted_int_,
@@ -315,8 +292,6 @@ impl HasCounted {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct CtorSeesThis {
     pub self_: *mut CtorSeesThis,
@@ -359,8 +334,6 @@ impl MoveAssignable for CtorSeesThis {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct HasCtorSeesThis {
@@ -388,8 +361,6 @@ impl HasCtorSeesThis {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct InitsCtorSeesThis {
@@ -423,8 +394,6 @@ impl InitsCtorSeesThis {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct OutOfLineDefaulted {
@@ -447,7 +416,7 @@ impl OutOfLineDefaulted {
 impl OutOfLineDefaulted {}
 impl OutOfLineDefaulted {}
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible)]
+#[derive(CppRecord, Destructible)]
 pub struct OutOfLineAssign {
     pub s: SeesThis,
     pub v: i32,
@@ -893,6 +862,18 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<Self>,), OrphanRul
             __p
         });
     }
+}
+impl IsNothrowMoveConstructible for Explicit {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Explicit {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for Buffer {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Buffer {
+    type Type = FalseType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Explicit {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

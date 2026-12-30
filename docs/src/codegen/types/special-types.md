@@ -142,9 +142,9 @@ comes from the type rule of `std::array`.
 
 ## User-defined iterators
 
-For a user class for which `std::iterator_traits<T>` has an
-`iterator_category`, the converter emits an `IteratorTraits` impl with the
-five member types of `std::iterator_traits<T>`:
+For a user class that a rule in use bounds by `IteratorTraits`, the converter
+emits an `IteratorTraits` impl with the five member types of
+`std::iterator_traits<T>`:
 
 ```cpp
 struct Input {

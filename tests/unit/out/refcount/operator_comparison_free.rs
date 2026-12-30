@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct S {
@@ -39,9 +36,6 @@ pub fn operator_lt_6(a: LvalueRef<Const<S>>, mut b: i32) -> bool {
 pub fn operator_lt_7(mut a: i32, b: LvalueRef<Const<S>>) -> bool {
     return ({ a } < { b.with(|__s| __s.v) });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct V {

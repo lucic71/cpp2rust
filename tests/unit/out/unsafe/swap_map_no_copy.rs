@@ -9,9 +9,6 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut copies_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct Tracked {
     pub v: i32,
@@ -55,9 +52,6 @@ impl Default for Tracked {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Pair {
@@ -100,9 +94,6 @@ impl Default for Pair {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Arrays {
@@ -157,8 +148,6 @@ pub static mut copy_only_copies_1: std::cell::LazyCell<i32> =
 pub static mut copy_only_dtors_2: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, MoveAssignable)]
 pub struct CopyOnly {
     pub v: i32,
@@ -190,8 +179,6 @@ impl CopyAssignable for CopyOnly {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct CopyOnlyPair {
@@ -224,9 +211,6 @@ pub static mut moves_3: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| u
 pub static mut move_assigns_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut moved_dtors_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord)]
 pub struct Moved {
     pub v: i32,
@@ -269,9 +253,6 @@ impl Destructible for Moved {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MovedPair {
@@ -308,8 +289,6 @@ pub unsafe fn swapped_once_6() -> bool {
     return ok;
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 pub struct Owner {
@@ -785,6 +764,12 @@ impl Constructor<()> for Tracked {
         let () = __args;
         __return.write(<Self>::default());
     }
+}
+impl IsNothrowMoveConstructible for Tracked {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Tracked {
+    type Type = TrueType;
 }
 impl Constructor<(RvalueRef<Self>,)> for Pair {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

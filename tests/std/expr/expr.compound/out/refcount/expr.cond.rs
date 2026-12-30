@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct p7_4_pointer_to_member_and_null_HasTwoInts {
@@ -51,8 +48,6 @@ pub fn test_1() {
 thread_local!(
     pub static constructed_2: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -85,8 +80,6 @@ pub fn pick_4(__return: Ptr<p7_1_class_prvalue_operands_S>, mut first: bool) {
 pub fn read_5(s: LvalueRef<Const<p7_1_class_prvalue_operands_S>>) -> i32 {
     return s.with(|__s| __s.value);
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 #[byte_size(4)]

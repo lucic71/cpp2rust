@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(12)]
 pub struct p2_push_back_nothrow_move_Element {
@@ -94,8 +91,6 @@ pub fn test_0() {
                 == 0))
     );
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(12)]
 pub struct p2_push_back_throwing_move_copyable_Element {
@@ -186,7 +181,7 @@ pub fn test_1() {
                 == 0))
     );
 }
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(8)]
 pub struct p2_push_back_throwing_move_not_copyable_Element {
     #[offset(0)]
@@ -262,8 +257,6 @@ pub fn test_2() {
                 == 1))
     );
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct p2_push_back_vector_of_vectors_Element {
@@ -338,8 +331,6 @@ thread_local!(
 thread_local!(
     pub static assignments_5: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, MoveAssignable)]
 #[byte_size(4)]
 pub struct p5_erase_range_counts_Element {
@@ -490,6 +481,30 @@ fn main_0() -> i32 {
     ({ test_6() });
     return 0;
 }
+impl IsNothrowMoveConstructible for p2_push_back_nothrow_move_Element {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p2_push_back_nothrow_move_Element {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for p2_push_back_throwing_move_copyable_Element {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for p2_push_back_throwing_move_copyable_Element {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for p2_push_back_throwing_move_not_copyable_Element {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for p2_push_back_throwing_move_not_copyable_Element {
+    type Type = FalseType;
+}
+impl IsNothrowMoveConstructible for p5_erase_range_counts_Element {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for p5_erase_range_counts_Element {
+    type Type = TrueType;
+}
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_nothrow_move_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
@@ -549,6 +564,12 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for p5_erase_range_counts_Element {
             ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
+}
+impl IsNothrowMoveConstructible for p2_push_back_vector_of_vectors_Element {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for p2_push_back_vector_of_vectors_Element {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_push_back_vector_of_vectors_Element {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

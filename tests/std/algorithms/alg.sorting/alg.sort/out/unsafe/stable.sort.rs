@@ -8,9 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p4_function_pointer_Item {
     pub key: i32,
@@ -118,9 +115,6 @@ pub unsafe fn test_1() {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p4_function_object_Descending {
     __empty: u8,
@@ -173,9 +167,6 @@ pub unsafe fn test_2() {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p4_int_result_ByRemainder {
     pub divisor: i32,
@@ -260,6 +251,12 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
             (args_2.as_ptr() as *mut i32).bind_lvalue_const(),
         )
     }
+}
+impl IsNothrowMoveConstructible for p4_function_pointer_Item {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p4_function_pointer_Item {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

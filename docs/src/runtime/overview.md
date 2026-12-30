@@ -151,14 +151,12 @@ The proc macros, defined in `libcc2rs-macros/src` and re-exported by `lib.rs`:
   `DefaultConstructible`, `CopyConstructible`, `MoveConstructible`,
   `CopyAssignable`, `MoveAssignable`, `Memberwise`, `Swappable`, `Destructible`,
   `Trivial`, `TriviallyCopyable`, `TriviallyDefaultConstructible`,
-  `TriviallyDestructible`, and their `...Unsafe` twins, and `TypeTraits`)
+  `TriviallyDestructible`, and their `...Unsafe` twins)
   implement those traits for a translated struct.
 
 A translated class carries several of them at once:
 
 ```rust
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(8)]

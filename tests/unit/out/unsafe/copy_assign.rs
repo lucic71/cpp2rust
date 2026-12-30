@@ -9,8 +9,6 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut assigns_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, MoveAssignable)]
 pub struct Partial {
     pub v: i32,
@@ -41,9 +39,6 @@ impl CopyAssignable for Partial {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(
     Copy,
     Clone,
@@ -84,9 +79,6 @@ impl Default for NonConstAssign {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Destructible, TriviallyDestructible, MoveAssignable)]
 pub struct RefQualified {
     pub mark: i32,
@@ -112,8 +104,6 @@ impl Default for RefQualified {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Holder {
@@ -148,8 +138,6 @@ impl Holder {
 }
 pub static mut copies_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct CopyCounted {
@@ -165,8 +153,6 @@ impl CopyCounted {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 pub struct HasCopyCounted {
@@ -200,8 +186,6 @@ impl HasCopyCounted {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, MoveAssignable)]
 pub struct ExplicitOperatorCall {
     pub w: CxxVector<i32>,
@@ -226,8 +210,6 @@ impl CopyAssignable for ExplicitOperatorCall {
 }
 pub static mut swap_copies_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct Swapped {
     pub v: i32,
@@ -272,8 +254,6 @@ impl MoveAssignable for Swapped {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct HoldsSwapped {
@@ -294,9 +274,6 @@ impl HoldsSwapped {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Destructible, TriviallyDestructible)]
 pub struct VoidAssign {
     pub x: i32,
@@ -328,9 +305,6 @@ impl Default for VoidAssign {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(
     Copy, Clone, VaArg, CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable,
 )]

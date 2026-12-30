@@ -16,8 +16,6 @@ pub unsafe fn test_0() {
     assert!(((value) == (2)));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p6_forward_like_Movable {
     pub value: i32,
@@ -35,8 +33,6 @@ impl p6_forward_like_Movable {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p6_forward_like_Holder {
     pub member: p6_forward_like_Movable,
@@ -92,7 +88,7 @@ pub unsafe fn test_3() {
     assert!((((moved.value) == (1)) && ((holder.member.value) == (0))));
 }
 #[repr(C)]
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p9_move_Movable {
     pub value: i32,
 }
@@ -154,8 +150,6 @@ pub unsafe fn test_4() {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p10_forward_in_template_A {
     pub value: i32,
@@ -213,9 +207,6 @@ pub unsafe fn test_7() {
     assert!(((a.value) == (0)));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p11_move_if_noexcept_NoexceptMove {
     pub value: i32,
@@ -239,8 +230,6 @@ impl p11_move_if_noexcept_NoexceptMove {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 pub struct p11_move_if_noexcept_ThrowingMove {
     pub value: i32,
@@ -300,5 +289,17 @@ unsafe fn main_0() -> i32 {
     test_7();
     test_8();
     return 0;
+}
+impl IsNothrowMoveConstructible for p11_move_if_noexcept_NoexceptMove {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p11_move_if_noexcept_NoexceptMove {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for p11_move_if_noexcept_ThrowingMove {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for p11_move_if_noexcept_ThrowingMove {
+    type Type = TrueType;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -8,9 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_int_ {
@@ -49,9 +46,6 @@ impl MyContainer_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_char_ {
@@ -90,9 +84,6 @@ impl MyContainer_char_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_float_ {
@@ -131,9 +122,6 @@ impl MyContainer_float_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Boxed_short_ {
     pub value: i16,
@@ -148,9 +136,6 @@ impl Boxed_short_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Boxed_int_ {
     pub value: i32,
@@ -165,9 +150,6 @@ impl Boxed_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Boxed_long_ {
     pub value: i64,
@@ -182,9 +164,6 @@ impl Boxed_long_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Outer_int__Inner_int_ {
     pub t: i32,
@@ -197,9 +176,6 @@ impl Outer_int__Inner_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Outer_int_ {
     pub v: i32,
@@ -211,9 +187,6 @@ impl Outer_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Outer_long__Inner_int_ {
     pub t: i64,
@@ -226,9 +199,6 @@ impl Outer_long__Inner_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Outer_long__Inner_char_ {
     pub t: i64,
@@ -241,9 +211,6 @@ impl Outer_long__Inner_char_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Outer_long_ {
     pub v: i64,
@@ -255,9 +222,6 @@ impl Outer_long_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Elem {
     pub i: i32,
@@ -368,6 +332,12 @@ unsafe fn main_0() -> i32 {
     MyContainer_float_::pop_back(LvalueRef::bind(&raw mut fmc));
     assert!((MyContainer_float_::empty(LvalueRef::bind(&raw const fmc),)));
     return 0;
+}
+impl IsNothrowMoveConstructible for Elem {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Elem {
+    type Type = TrueType;
 }
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Lt {
@@ -21,9 +18,6 @@ impl Lt {
         return ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) });
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Eq {
@@ -36,10 +30,6 @@ impl Eq {
         return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Cmp {
@@ -62,9 +52,6 @@ impl Cmp {
         return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Free {
@@ -77,9 +64,6 @@ pub fn operator_lt_0(a: LvalueRef<Const<Free>>, b: LvalueRef<Const<Free>>) -> bo
 pub fn operator_eq_1(a: LvalueRef<Const<Free>>, b: LvalueRef<Const<Free>>) -> bool {
     return ({ a.with(|__s| __s.v) } == { b.with(|__s| __s.v) });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Wrapped_int_ {
@@ -644,11 +628,23 @@ impl Constructor<(RvalueRef<Self>,)> for Lt {
         __return.write(args.read());
     }
 }
+impl IsNothrowMoveConstructible for Lt {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Lt {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for Lt {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for Eq {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Eq {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Eq {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
@@ -656,11 +652,23 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Eq {
         __return.write(args.read());
     }
 }
+impl IsNothrowMoveConstructible for Cmp {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Cmp {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for Cmp {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for Free {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Free {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Free {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

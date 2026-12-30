@@ -24,9 +24,6 @@ the unsafe model produces
 
 ```rust
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub union Number {
     pub i: i32,
@@ -48,9 +45,6 @@ let mut u3: Number = u;
 and the refcount model produces
 
 ```rust
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(VaArg, FnPtrArg, Trivial, ByteRepr, Clone, ZeroInitialization)]
 #[byte_size(4)]
 pub struct Number {
@@ -85,8 +79,6 @@ let u2: Value<Number> = Rc::new(RefCell::new({
 }));
 let u3: Value<Number> = Rc::new(RefCell::new((*u.borrow()).clone()));
 ```
-
-(The `#[derive(TypeTraits)]` group is emitted in C++ only.)
 
 ## Unsafe model
 

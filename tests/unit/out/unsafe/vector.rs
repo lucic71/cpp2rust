@@ -8,18 +8,12 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct S {
     pub x: i32,
 }
 pub unsafe fn copy_0(mut copy_vector: ParameterObject<CxxVector<i32>>) {}
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Foo {
@@ -37,9 +31,6 @@ impl Foo {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Wrapped {
     pub v: i32,
@@ -997,6 +988,12 @@ unsafe fn main_0() -> i32 {
         );
     }
     return 0;
+}
+impl IsNothrowMoveConstructible for Wrapped {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Wrapped {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<i32>,)> for Wrapped {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {

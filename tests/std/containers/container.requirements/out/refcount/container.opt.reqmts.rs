@@ -148,9 +148,6 @@ pub fn test_0() {
         })
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct p4_less_than_comparable_elements_Key {
@@ -297,10 +294,6 @@ pub fn test_1() {
         ))))
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct p4_user_three_way_elements_Version {
@@ -619,6 +612,12 @@ fn main_0() -> i32 {
     ({ test_4() });
     return 0;
 }
+impl IsThreeWayComparable for p4_less_than_comparable_elements_Key {
+    type Type = FalseType;
+}
+impl IsThreeWayComparable for p4_user_three_way_elements_Version {
+    type Type = TrueType;
+}
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     for p4_user_three_way_elements_Version
 {
@@ -660,11 +659,23 @@ impl ThreeWayComparable for p4_user_three_way_elements_Version {
         })
     }
 }
+impl IsNothrowMoveConstructible for p4_less_than_comparable_elements_Key {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p4_less_than_comparable_elements_Key {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_less_than_comparable_elements_Key {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for p4_user_three_way_elements_Version {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p4_user_three_way_elements_Version {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_user_three_way_elements_Version {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

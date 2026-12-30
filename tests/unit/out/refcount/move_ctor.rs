@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct MoveOnly {
     #[offset(0)]
@@ -21,7 +21,7 @@ impl MoveOnly {
         field!(o, v).write(0);
     }
 }
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct ConstMove {
     #[offset(0)]
@@ -43,8 +43,6 @@ impl Default for ConstMove {
         { ConstMove { mark: 0 } }
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(12)]
 pub struct ThrowingMove {
@@ -73,9 +71,6 @@ impl ThrowingMove {
         field!(o, v).write(0);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(12)]
 pub struct NoexceptMove {
@@ -266,6 +261,24 @@ fn main_0() -> i32 {
                 == 0))
     );
     return 0;
+}
+impl IsNothrowMoveConstructible for ThrowingMove {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for ThrowingMove {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for NoexceptMove {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for NoexceptMove {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for MoveOnly {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for MoveOnly {
+    type Type = FalseType;
 }
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

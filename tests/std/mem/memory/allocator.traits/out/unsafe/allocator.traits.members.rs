@@ -8,9 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Alloc_Counted_ {
     pub id: i32,
@@ -35,9 +32,6 @@ impl Default for Alloc_Counted_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct Alloc_int_ {
     pub id: i32,
@@ -66,9 +60,6 @@ pub static mut copies_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| 
 pub static mut moves_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut destroyed_3: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord)]
 pub struct Counted {
     pub v: i32,
@@ -222,9 +213,6 @@ pub static mut allocator_constructed_9: std::cell::LazyCell<i32> =
 pub static mut allocator_destroyed_10: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
 pub struct FullAlloc_int_ {
     pub id: i32,
@@ -278,9 +266,6 @@ impl Default for FullAlloc_int_ {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_construct_member_Input {
     pub p: *mut i32,
@@ -318,13 +303,6 @@ impl p6_construct_member_Input {
         let this = (this.as_ptr() as *const p6_construct_member_Input);
         return (((*this).p) != ((*other).p));
     }
-}
-impl IteratorTraits for p6_construct_member_Input {
-    type DifferenceType = isize;
-    type ValueType = i32;
-    type Pointer = *mut i32;
-    type Reference = LvalueRef<i32>;
-    type IteratorCategory = InputIteratorTag;
 }
 pub unsafe fn test_11() {
     object!(v, (CxxVector<i32, FullAlloc_int_>), |v| {
@@ -380,17 +358,11 @@ pub unsafe fn test_11() {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut allocator_constructed_9)) == (3)));
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_construct_member_not_constructible_Point {
     pub x: i32,
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_
 {
@@ -511,6 +483,13 @@ impl Cpp17AllocatorConstruct<i32, (LvalueRef<i32>,)> for FullAlloc_int_ {
         __return.write((*args));
     }
 }
+impl IteratorTraits for p6_construct_member_Input {
+    type DifferenceType = isize;
+    type ValueType = i32;
+    type Pointer = *mut i32;
+    type Reference = LvalueRef<i32>;
+    type IteratorCategory = InputIteratorTag;
+}
 impl Cpp17AllocatorDestroy<Counted> for Alloc_Counted_ {}
 impl Cpp17Allocator for Alloc_Counted_ {
     type ValueType = Counted;
@@ -538,6 +517,12 @@ impl Constructor<()> for Alloc_Counted_ {
         let () = __args;
         __return.write(<Self>::default());
     }
+}
+impl IsNothrowMoveConstructible for Counted {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Counted {
+    type Type = TrueType;
 }
 impl Cpp17AllocatorConstruct<Counted, (RvalueRef<Counted>,)> for Alloc_Counted_ {
     unsafe fn construct_at(
@@ -744,6 +729,12 @@ impl PostfixIncrement<LvalueRef<Self>> for p6_construct_member_Input {
 }
 impl Constructor<(LvalueRef<Const<Self >>,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( __return: *mut Self , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; __return .write ( ( * args ) ) ;
 } }
+impl IsNothrowMoveConstructible for p6_construct_member_not_constructible_Point {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p6_construct_member_not_constructible_Point {
+    type Type = TrueType;
+}
 impl Cpp17AllocatorConstruct<p6_construct_member_not_constructible_Point , (RvalueRef<p6_construct_member_not_constructible_Point >,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct_at ( __return: *mut p6_construct_member_not_constructible_Point , mut a: LvalueRef<Self >, __args: (RvalueRef<p6_construct_member_not_constructible_Point >,) ) { let (mut args,) = __args; __return .write ( ( * args ) ) ;
 } }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p6_construct_member_not_constructible_Point {

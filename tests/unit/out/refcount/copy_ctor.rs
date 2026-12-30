@@ -9,8 +9,6 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static copies_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -27,8 +25,6 @@ impl Counted {
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -52,8 +48,6 @@ impl Default for NonConst {
         { NonConst { mark: 0 } }
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -70,8 +64,6 @@ impl Ignored {
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 #[byte_size(12)]
@@ -115,9 +107,6 @@ impl Holder {
         }
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct Box_int_ {
@@ -135,9 +124,6 @@ impl Box_int_ {
         field!(this, val).write({ (*_a0.upgrade().deref()).val });
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct Owner {
@@ -159,8 +145,6 @@ impl Owner {
         );
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -178,8 +162,6 @@ impl OutOfLine {
     }
 }
 impl OutOfLine {}
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, MoveAssignable)]
 #[byte_size(4)]
 pub struct Tracked {
@@ -227,8 +209,6 @@ pub fn make_3(__return: Ptr<Counted>, mut v: i32) {
     );
     return;
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(8)]
 pub struct SelfPtr {
@@ -247,14 +227,9 @@ impl SelfPtr {
         field!(this, self_).write((this).clone());
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(1)]
 pub struct EmptyBase {}
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign, copy_assign)]
 #[byte_size(4)]
@@ -510,6 +485,12 @@ fn main_0() -> i32 {
     );
     return 0;
 }
+impl IsNothrowMoveConstructible for Counted {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Counted {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Self>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Self>,)) {
         let (args,) = __args;
@@ -518,6 +499,12 @@ impl Constructor<(LvalueRef<Self>,)> for Counted {
             ((args.as_pointer()).clone()).bind_lvalue_const(),
         );
     }
+}
+impl IsNothrowMoveConstructible for SelfPtr {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for SelfPtr {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

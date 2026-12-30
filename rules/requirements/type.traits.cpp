@@ -54,6 +54,18 @@ typename std::add_lvalue_reference<Self>::type forward_lvalue(Self &v) {
 }
 } // namespace ForwardLvalue
 
+// [meta.unary.prop]
+namespace IsNothrowMoveConstructible {
+template <class Self>
+using Type = typename std::is_nothrow_move_constructible<Self>::type;
+} // namespace IsNothrowMoveConstructible
+
+// [meta.unary.prop]
+namespace IsCopyConstructible {
+template <class Self>
+using Type = typename std::is_copy_constructible<Self>::type;
+} // namespace IsCopyConstructible
+
 } // namespace cpp2rust_requirements
 
 namespace cpp2rust_concepts {

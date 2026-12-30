@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(8)]
 pub struct Foo {
@@ -65,9 +62,6 @@ pub fn test_0() {
                 == 7))
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(
     Copy,
     Clone,
@@ -178,6 +172,12 @@ fn main_0() -> i32 {
     ({ test_1() });
     return 0;
 }
+impl IsNothrowMoveConstructible for Foo {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Foo {
+    type Type = TrueType;
+}
 impl Constructor<()> for Foo {
     fn construct(__return: Ptr<Self>, __args: ()) {
         let () = __args;
@@ -189,6 +189,12 @@ impl Constructor<(RvalueRef<Self>,)> for Foo {
         let (args,) = __args;
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for p18_copy_insertable_only_Fixed {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for p18_copy_insertable_only_Fixed {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p18_copy_insertable_only_Fixed {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

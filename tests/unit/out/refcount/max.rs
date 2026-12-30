@@ -22,8 +22,6 @@ pub fn pick_3(mut i: i32) -> LvalueRef<i32> {
         decay_copy(xs_1.with(|v| v.as_pointer()).bind_lvalue()).offset(i),
     );
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]

@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct NoCopy {
     #[offset(0)]
@@ -29,7 +29,7 @@ impl MoveAssignable for NoCopy {
         return <LvalueRef<NoCopy>>::bind((this).clone());
     }
 }
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct PrivateCopy {
     #[offset(0)]
@@ -57,7 +57,7 @@ impl Default for PrivateCopy {
         { PrivateCopy { v: 0 } }
     }
 }
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
+#[derive(CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
 pub struct Immovable {
     #[offset(0)]
@@ -73,7 +73,7 @@ impl Default for Immovable {
         { Immovable { v: 0 } }
     }
 }
-#[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible, Memberwise)]
+#[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise)]
 #[memberwise(move_assign)]
 #[byte_size(8)]
 pub struct Container {
@@ -92,8 +92,6 @@ impl Container {
         field!(this, tag).write({ (*_a0.upgrade().deref()).tag });
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(move_assign)]
 #[byte_size(24)]
