@@ -335,7 +335,8 @@ replaced by the translation of its binding:
   `T1 = std::vector<int>` becomes `CxxVector<i32>`;
 - a reference type becomes a marker, `LvalueRef<i32>`,
   `LvalueRef<Const<i32>>`, `RvalueRef<i32>`;
-- an integer becomes its value, other values the translation of the constant.
+- an integer becomes its value (`std::array<int, 4>` prints as
+  `CxxArray<i32, 4>`), other values the translation of the constant.
 
 The replacement is textual and takes any `T` followed by one digit, so target
 type strings must not contain such a pair for another reason, and type rules

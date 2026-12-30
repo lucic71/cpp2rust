@@ -9,12 +9,19 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub unsafe fn unused_param_0(mut x: i32) {}
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct NonTrivial {
     pub data: CxxVector<i32>,
 }
 impl NonTrivial {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<NonTrivial>>) {
+        let _a0 = (_a0.as_ptr() as *const NonTrivial);
+        Constructor::construct(
+            (&raw mut (*this).data),
+            ((&(*_a0).data).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<NonTrivial>) {
         let _a0 = (_a0.as_ptr() as *mut NonTrivial);
         Constructor::construct((&raw mut (*this).data), ((&mut (*_a0).data).bind_rvalue(),));

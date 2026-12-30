@@ -32,7 +32,7 @@ impl Counter {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct S {
     pub tag: i32,
@@ -47,6 +47,15 @@ impl S {
             let _k: i32 = (*this).tag;
             Counter::add(LvalueRef::bind(&raw mut (*this).c), _k)
         });
+    }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<S>>) {
+        let _a0 = (_a0.as_ptr() as *const S);
+        (&raw mut (*this).tag).write((*_a0).tag);
+        (&raw mut (*this).c).write((*_a0).c);
+        (&raw mut (*this).arr).write(std::array::from_fn::<_, 2, _>(|__i: usize| {
+            (*_a0).arr[(__i)]
+        }));
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<S>) {
         let _a0 = (_a0.as_ptr() as *mut S);

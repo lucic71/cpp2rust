@@ -135,10 +135,14 @@ pub unsafe fn min_max_three_way_0() {
             })
             .n) == (2)))
     );
-    let mut e: [Descending; 2] = ([Descending { n: 1 }, Descending { n: 2 }]);
-    let mut f: [Descending; 2] = ([Descending { n: 1 }, Descending { n: 3 }]);
+    let mut e: CxxArray<Descending, 2> = CxxArray {
+        elems: ([Descending { n: 1 }, Descending { n: 2 }]),
+    };
+    let mut f: CxxArray<Descending, 2> = CxxArray {
+        elems: ([Descending { n: 1 }, Descending { n: 3 }]),
+    };
     assert!(
-        ((((&(*{
+        (((((*{
             let __a: *const _ = (&mut e);
             let __b: *const _ = (&mut f);
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
@@ -146,10 +150,11 @@ pub unsafe fn min_max_three_way_0() {
             } else {
                 __a
             }
-        }))[(1_usize)]
+        })
+        .elems[(1_usize)])
             .n)
             == (2))
-            && (((&(*{
+            && ((((*{
                 let __a: *const _ = (&mut e);
                 let __b: *const _ = (&mut f);
                 if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
@@ -157,7 +162,8 @@ pub unsafe fn min_max_three_way_0() {
                 } else {
                     __a
                 }
-            }))[(1_usize)]
+            })
+            .elems[(1_usize)])
                 .n)
                 == (3)))
     );

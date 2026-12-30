@@ -124,33 +124,37 @@ pub fn min_max_three_way_0() {
             .with(|__s| __s.n)
                 == 2))
     );
-    let e: Value<Box<[Descending]>> = Rc::new(RefCell::new(Box::<[Descending]>::from(
-        ([Descending { n: 1 }, Descending { n: 2 }]),
-    )));
-    let f: Value<Box<[Descending]>> = Rc::new(RefCell::new(Box::<[Descending]>::from(
-        ([Descending { n: 1 }, Descending { n: 3 }]),
-    )));
+    let e: Value<CxxArray<Descending, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[Descending]>::from(([Descending { n: 1 }, Descending { n: 2 }])),
+    }));
+    let f: Value<CxxArray<Descending, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[Descending]>::from(([Descending { n: 1 }, Descending { n: 3 }])),
+    }));
     assert!(
-        ((elem!(
-            (libcc2rs::max(
+        ((CxxArray::data(
+            &((libcc2rs::max(
                 (e.as_pointer()).bind_lvalue_const(),
                 (f.as_pointer()).bind_lvalue_const()
             ))
+            .const_cast())
+            .bind_lvalue_const()
+            .as_pointer()
             .const_cast()
-            .decay(),
-            1_usize
         )
+        .offset((1_usize))
         .with(|__s| __s.n)
             == 2)
-            && (elem!(
-                (libcc2rs::min(
+            && (CxxArray::data(
+                &((libcc2rs::min(
                     (e.as_pointer()).bind_lvalue_const(),
                     (f.as_pointer()).bind_lvalue_const()
                 ))
+                .const_cast())
+                .bind_lvalue_const()
+                .as_pointer()
                 .const_cast()
-                .decay(),
-                1_usize
             )
+            .offset((1_usize))
             .with(|__s| __s.n)
                 == 3))
     );

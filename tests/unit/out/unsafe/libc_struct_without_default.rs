@@ -8,25 +8,35 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct UserDefined {
-    pub a: [i32; 1],
+    pub a: CxxArray<i32, 1>,
     pub v: CxxVector<i32>,
 }
 impl UserDefined {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<UserDefined>>) {
+        let _a0 = (_a0.as_ptr() as *const UserDefined);
+        Constructor::construct(
+            (&raw mut (*this).a),
+            ((&raw const *(&(*_a0).a)).bind_lvalue_const(),),
+        );
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<UserDefined>) {
         let _a0 = (_a0.as_ptr() as *mut UserDefined);
         for __i in 0..1 {
             Constructor::construct(
-                &raw mut (*(&raw mut (*this).a))[__i],
-                ((&raw mut ((&mut (*_a0)).a)[__i]).bind_rvalue(),),
+                &raw mut (*(&raw mut (*this).a)).elems[__i],
+                ((&raw mut ((*_a0).a).elems[__i]).bind_rvalue(),),
             );
         }
         Constructor::construct((&raw mut (*this).v), ((&mut (*_a0).v).bind_rvalue(),));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
-        (&raw mut (*this).a).write(std::array::from_fn::<_, 1, _>(|_| 0_i32));
+        (&raw mut (*this).a).write(CxxArray {
+            elems: std::array::from_fn::<_, 1, _>(|_| 0_i32),
+        });
         Constructor::construct((&raw mut (*this).v), ());
     }
 }
@@ -63,8 +73,8 @@ unsafe fn main_0() -> i32 {
     st.st_size = (1024 as ::libc::off_t);
     assert!(((st.st_size) == (1024 as ::libc::off_t)));
     object!(ud, UserDefined::constructor_1());
-    ud.a[(0_usize)] = 3;
-    assert!(((ud.a[(0_usize)]) == (3)));
+    ((ud.a).elems[(0_usize)]) = 3;
+    assert!((((ud.a).elems[(0_usize)]) == (3)));
     assert!((((ud.v).size()) == (0_usize)));
     let mut filt: FieldIsLibcType = <FieldIsLibcType>::default();
     filt.addr.sa_family = (2 as libc::sa_family_t);

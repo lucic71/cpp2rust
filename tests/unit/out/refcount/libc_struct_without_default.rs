@@ -6,37 +6,54 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct UserDefined {
     #[offset(0)]
     #[byte_size(4)]
-    #[array_len(1)]
-    pub a: Box<[i32]>,
+    pub a: CxxArray<i32, 1>,
     #[offset(8)]
     #[byte_size(24)]
     pub v: CxxVector<i32>,
 }
 impl UserDefined {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<UserDefined>>) {
+        let _a0 = _a0.const_cast();
+        {
+            (field_ptr!(this, a)).write(ZeroInitialization::zero_init());
+            let __p: Ptr<i32> = CxxArray::data(&(field_ptr!(this, a)));
+            let __from: Ptr<i32> = CxxArray::data(
+                &(field_ptr!(_a0, a))
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .const_cast(),
+            );
+            for __i in 0..1 {
+                Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_lvalue_const(),));
+            }
+        };
+        CxxVector::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0, v)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<UserDefined>) {
         let _a0 = _a0.as_pointer();
         {
-            (field_ptr!(this, a)).write((0..1).map(|_| ZeroInitialization::zero_init()).collect());
-            let __p: Ptr<i32> = (field_ptr!(this, a)).decay();
+            (field_ptr!(this, a)).write(ZeroInitialization::zero_init());
+            let __p: Ptr<i32> = CxxArray::data(&(field_ptr!(this, a)));
+            let __from: Ptr<i32> = CxxArray::data(&(field_ptr!(_a0, a)).bind_rvalue().as_pointer());
             for __i in 0..1 {
-                Constructor::construct(
-                    __p.offset(__i),
-                    ((field_ref!(_a0, a).decay()).offset(__i).bind_rvalue(),),
-                );
+                Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
             }
         };
         CxxVector::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));
     }
     pub fn constructor_1(this: Ptr<Self>) {
-        field!(this, a).write(Box::<[i32]>::from(std::array::from_fn::<_, 1, _>(|_| {
-            0_i32
-        })));
+        field!(this, a).write(CxxArray {
+            elems: Box::<[i32]>::from(std::array::from_fn::<_, 1, _>(|_| 0_i32)),
+        });
         CxxVector::construct((field_ptr!(this, v)), ());
     }
 }
@@ -73,8 +90,15 @@ fn main_0() -> i32 {
     (*st.borrow_mut()).st_size = (1024 as ::libc::off_t);
     assert!(({ (*st.borrow()).st_size } == (1024 as ::libc::off_t)));
     object!(ud, UserDefined::constructor_1());
-    elem!(field_ref!(ud.as_pointer(), a).decay(), 0_usize).write(3);
-    assert!(((elem!(field_ref!(ud.as_pointer(), a).decay(), 0_usize).read()) == 3));
+    CxxArray::data(&(field_ptr!(ud.as_pointer(), a)).bind_lvalue().as_pointer())
+        .offset((0_usize))
+        .write(3);
+    assert!(
+        ((CxxArray::data(&(field_ptr!(ud.as_pointer(), a)).bind_lvalue().as_pointer())
+            .offset((0_usize))
+            .read())
+            == 3)
+    );
     assert!(({ (((*ud.borrow()).v).size() == 0_usize) }));
     let mut filt: FieldIsLibcType = <FieldIsLibcType>::default();
     filt.addr.sa_family = 2_u16;

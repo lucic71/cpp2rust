@@ -30,13 +30,21 @@ pub struct Grid {
     pub cells: [[i32; 3]; 2],
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Bag {
     pub n: i32,
     pub items: CxxVector<i32>,
 }
 impl Bag {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Bag>>) {
+        let _a0 = (_a0.as_ptr() as *const Bag);
+        (&raw mut (*this).n).write((*_a0).n);
+        Constructor::construct(
+            (&raw mut (*this).items),
+            ((&(*_a0).items).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Bag>) {
         let _a0 = (_a0.as_ptr() as *mut Bag);
         (&raw mut (*this).n).write((*_a0).n);

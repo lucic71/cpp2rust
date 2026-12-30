@@ -14,12 +14,19 @@ pub struct Outer_RunInfo {
     pub num_extra_zero_runs: i32,
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Outer {
     pub runs: CxxVector<Outer_RunInfo>,
 }
 impl Outer {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Outer>>) {
+        let _a0 = (_a0.as_ptr() as *const Outer);
+        Constructor::construct(
+            (&raw mut (*this).runs),
+            ((&(*_a0).runs).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
         let _a0 = (_a0.as_ptr() as *mut Outer);
         Constructor::construct((&raw mut (*this).runs), ((&mut (*_a0).runs).bind_rvalue(),));

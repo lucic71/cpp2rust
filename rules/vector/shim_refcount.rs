@@ -512,7 +512,11 @@ impl<
     }
 }
 
-impl<T: ByteRepr, A: ByteRepr> ByteRepr for CxxVector<T, A> {}
+impl<T: ByteRepr, A: ByteRepr> ByteRepr for CxxVector<T, A> {
+    fn byte_size() -> usize {
+        std::mem::size_of::<Self>()
+    }
+}
 
 impl<T: ByteRepr, A> crate::IsNothrowMoveConstructible for CxxVector<T, A> {
     type Type = crate::TrueType;

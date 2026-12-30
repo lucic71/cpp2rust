@@ -192,7 +192,7 @@ impl Owner {
         field!(this, p).write(None);
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct Copyable {
@@ -201,6 +201,13 @@ pub struct Copyable {
     pub data: CxxVector<i32>,
 }
 impl Copyable {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Copyable>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, data)),
+            ((field_ptr!(_a0, data)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Copyable>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(
@@ -755,8 +762,10 @@ fn main_0() -> i32 {
             .bind_parameter_object(),),
         );
     });
-    let c2: Value<Copyable> = Rc::new(RefCell::new((*c1.borrow()).clone()));
-    let _dtor_c2 = DestroyGuard::new(&c2);
+    object!(
+        c2,
+        Copyable::constructor_2(LvalueRef::bind(c1.as_pointer()))
+    );
     object!(
         c3,
         Copyable::constructor_3(RvalueRef::bind(c1.as_pointer()))

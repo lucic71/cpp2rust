@@ -65,7 +65,7 @@ unsafe fn main_0() -> i32 {
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
     let mut carr2: [i32; 3] = [1, 0_i32, 0_i32];
-    let mut arr: [i32; 3] = ([1, 2, 3]);
+    let mut arr: CxxArray<i32, 3> = CxxArray { elems: ([1, 2, 3]) };
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_),
         (

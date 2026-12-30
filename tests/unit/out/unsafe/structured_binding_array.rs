@@ -26,17 +26,17 @@ unsafe fn main_0() -> i32 {
     (*__decomp_1)[(2) as usize] += (*__decomp_1)[(1) as usize];
     assert!(((arr[(0) as usize]) == (7)));
     assert!(((arr[(2) as usize]) == (5)));
-    let mut std_arr: [i32; 3] = ([4, 5, 6]);
-    let mut last: i32 = ((std_arr)[2]);
-    ((std_arr)[0]) = 8;
-    let __decomp_2: *mut [i32; 3] = &mut std_arr;
-    let p: *mut i32 = &raw mut (&mut (*__decomp_2))[0];
-    let q: *mut i32 = &raw mut (&mut (*__decomp_2))[1];
-    let r: *mut i32 = &raw mut (&mut (*__decomp_2))[2];
+    let mut std_arr: CxxArray<i32, 3> = CxxArray { elems: ([4, 5, 6]) };
+    let mut last: i32 = ((std_arr).elems[2]);
+    ((std_arr).elems[0]) = 8;
+    let __decomp_2: *mut CxxArray<i32, 3> = &mut std_arr;
+    let p: *mut i32 = &mut (*__decomp_2).elems[0];
+    let q: *mut i32 = &mut (*__decomp_2).elems[1];
+    let r: *mut i32 = &mut (*__decomp_2).elems[2];
     (*q) += 10;
     assert!(((last) == (6)));
-    assert!(((std_arr[(0_usize)]) == (8)));
-    assert!(((std_arr[(1_usize)]) == (15)));
+    assert!((((std_arr).elems[(0_usize)]) == (8)));
+    assert!((((std_arr).elems[(1_usize)]) == (15)));
     assert!(((*r) == (6)));
     return 0;
 }

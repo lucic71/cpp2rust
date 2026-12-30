@@ -29,7 +29,7 @@ impl S {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct T {
     pub v: CxxVector<i32>,
@@ -38,6 +38,10 @@ impl T {
     pub unsafe fn size(this: LvalueRef<Const<Self>>) -> i32 {
         let this = (this.as_ptr() as *const T);
         return ((((*this).v).size()) as i32);
+    }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<T>>) {
+        let _a0 = (_a0.as_ptr() as *const T);
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<T>) {
         let _a0 = (_a0.as_ptr() as *mut T);

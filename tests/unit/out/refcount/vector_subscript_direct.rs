@@ -20,7 +20,7 @@ impl Point {
         return (this.with(|__s| __s.x) + this.with(|__s| __s.y));
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Holder {
@@ -32,6 +32,17 @@ pub struct Holder {
     pub points: CxxVector<Point>,
 }
 impl Holder {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Holder>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, values)),
+            ((field_ptr!(_a0, values)).bind_lvalue_const(),),
+        );
+        CxxVector::construct(
+            (field_ptr!(this, points)),
+            ((field_ptr!(_a0, points)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(
@@ -206,9 +217,24 @@ fn main_0() -> i32 {
             && ((({ (*(grid).element((1_usize)).upgrade().deref()).element((0_usize)) }).read())
                 == 8))
     );
-    let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([4, 5, 6]))));
-    (*a.borrow_mut())[1_usize] = ({ (*a.borrow())[0_usize] } + { (*a.borrow())[2_usize] });
-    assert!(({ (*a.borrow())[1_usize] } == 10));
+    let a: Value<CxxArray<i32, 3>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(([4, 5, 6])),
+    }));
+    let __rhs = ((CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
+        .offset((0_usize))
+        .read())
+        + (CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
+            .offset((2_usize))
+            .read()));
+    CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
+        .offset((1_usize))
+        .write(__rhs);
+    assert!(
+        ((CxxArray::data(&(a.as_pointer()).bind_lvalue().as_pointer())
+            .offset((1_usize))
+            .read())
+            == 10)
+    );
     return 0;
 }
 impl IsNothrowMoveConstructible for Point {

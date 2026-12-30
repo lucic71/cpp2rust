@@ -168,6 +168,7 @@ pub mod unsafe_model {
     pub use crate::CppRecordUnsafe as CppRecord;
     pub use crate::CvUnsafe as Cv;
     pub use crate::CxxAllocatorUnsafe as CxxAllocator;
+    pub use crate::CxxArrayUnsafe as CxxArray;
     pub use crate::CxxInitializerListUnsafe as CxxInitializerList;
     pub use crate::CxxPairUnsafe as CxxPair;
     pub use crate::CxxVectorUnsafe as CxxVector;

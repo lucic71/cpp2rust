@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_int_ {
@@ -37,6 +37,13 @@ impl MyContainer_int_ {
         let item = item.const_cast();
         CxxVector::push_back((field_ptr!(this, vec_)).bind_lvalue(), (item.read()));
     }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_int_>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0, vec_)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_int_>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(
@@ -48,7 +55,7 @@ impl MyContainer_int_ {
         CxxVector::construct((field_ptr!(this, vec_)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_char_ {
@@ -79,6 +86,13 @@ impl MyContainer_char_ {
         let item = item.const_cast();
         CxxVector::push_back((field_ptr!(this, vec_)).bind_lvalue(), (item.read()));
     }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_char_>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0, vec_)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_char_>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(
@@ -90,7 +104,7 @@ impl MyContainer_char_ {
         CxxVector::construct((field_ptr!(this, vec_)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct MyContainer_float_ {
@@ -120,6 +134,13 @@ impl MyContainer_float_ {
         let this = this.as_pointer();
         let item = item.const_cast();
         CxxVector::push_back((field_ptr!(this, vec_)).bind_lvalue(), (item.read()));
+    }
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<MyContainer_float_>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, vec_)),
+            ((field_ptr!(_a0, vec_)).bind_lvalue_const(),),
+        );
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<MyContainer_float_>) {
         let _a0 = _a0.as_pointer();

@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct Node {
@@ -17,6 +17,14 @@ pub struct Node {
     pub children: CxxVector<Node>,
 }
 impl Node {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Node>>) {
+        let _a0 = _a0.const_cast();
+        field!(this, value).write(_a0.with(|__s| __s.value));
+        CxxVector::construct(
+            (field_ptr!(this, children)),
+            ((field_ptr!(_a0, children)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Node>) {
         let _a0 = _a0.as_pointer();
         field!(this, value).write({ (*_a0.upgrade().deref()).value });
@@ -121,8 +129,10 @@ pub fn recursive_types_1() {
         (field_ptr!(root.as_pointer(), children)).bind_lvalue(),
         (child.as_pointer()).bind_lvalue_const(),
     );
-    let copy: Value<Node> = Rc::new(RefCell::new((*root.borrow()).clone()));
-    let _dtor_copy = DestroyGuard::new(&copy);
+    object!(
+        copy,
+        Node::constructor_2(LvalueRef::bind(root.as_pointer()))
+    );
     field!(
         ({
             ((*({ ((*copy.borrow()).children).element((1_usize)) })
@@ -194,7 +204,7 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.const_cast();
-        __return.write((*args.upgrade().deref()).clone());
+        Node::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Odd {

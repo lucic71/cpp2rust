@@ -66,11 +66,34 @@ The stream expression itself (`std::cout`) is translated by its rule.
 Operands that are byte strings are written with `.write_all(...)` on the same
 stream instead of being formatted.
 
-## `std::array` fields
+## `std::array`
 
-In the refcount model the `#[array_len(...)]` attribute of a field counts a
-`std::array<T, N>` as an array dimension of length `N`, like a built-in
-array, so that `zero_init()` can size it.
+`std::array<T, N>` has no special handling in the converter. Its type rule
+maps it to `CxxArray<T, N>`, a struct of the `rules/array` shims whose only
+field holds the elements as a built-in array does: a `Box<[T]>` in the
+refcount model and a `[T; N]` in the unsafe model. In the refcount model the
+length of a built-in array is not part of its type, so `N` in `CxxArray` is
+what gives a zero-initialized `std::array` field its `N` elements:
+
+```rust
+// rules/array/shim_refcount.rs
+#[derive(CppRecord)]
+#[byte_size((N * <T as ByteRepr>::byte_size()).max(1))]
+pub struct CxxArray<T, const N: usize> {
+    #[offset(0)]
+    #[byte_size(N * <T as ByteRepr>::byte_size())]
+    #[array_len(N)]
+    pub elems: Box<[T]>,
+}
+```
+
+```rust
+// rules/array/shim_unsafe.rs
+#[repr(transparent)]
+pub struct CxxArrayUnsafe<T, const N: usize> {
+    pub elems: [T; N],
+}
+```
 
 ## User-defined iterators
 

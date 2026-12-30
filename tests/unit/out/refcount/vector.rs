@@ -15,7 +15,7 @@ pub struct S {
 pub fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) {
     let copy_vector = copy_vector.as_pointer();
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Foo {
@@ -27,6 +27,17 @@ pub struct Foo {
     pub b: CxxVector<i32>,
 }
 impl Foo {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Foo>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, a)),
+            ((field_ptr!(_a0, a)).bind_lvalue_const(),),
+        );
+        CxxVector::construct(
+            (field_ptr!(this, b)),
+            ((field_ptr!(_a0, b)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Foo>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct((field_ptr!(this, a)), ((field_ptr!(_a0, a)).bind_rvalue(),));

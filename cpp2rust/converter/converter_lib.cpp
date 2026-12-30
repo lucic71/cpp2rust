@@ -640,16 +640,13 @@ static bool HasUserCopyConstructor(
     auto *record = type->getBaseElementTypeUnsafe()->getAsRecordDecl();
     return record && HasUserCopyConstructor(record, visited);
   };
-  // A library type, such as std::vector<T>, copies the objects of its type
-  // arguments.
+  // A standard library type is copied by the rule of its copy constructor.
+  auto is_std = [](clang::QualType type) {
+    auto *record = type->getBaseElementTypeUnsafe()->getAsRecordDecl();
+    return record && !IsUserDefinedDecl(record) && record->isInStdNamespace();
+  };
   if (!IsUserDefinedDecl(cxx)) {
-    auto *spec = clang::dyn_cast<clang::ClassTemplateSpecializationDecl>(cxx);
-    return spec && llvm::any_of(spec->getTemplateArgs().asArray(),
-                                [&](const clang::TemplateArgument &arg) {
-                                  return arg.getKind() ==
-                                             clang::TemplateArgument::Type &&
-                                         has(arg.getAsType());
-                                });
+    return false;
   }
   return llvm::any_of(cxx->ctors(),
                       [](const clang::CXXConstructorDecl *ctor) {
@@ -659,7 +656,7 @@ static bool HasUserCopyConstructor(
          llvm::any_of(cxx->bases(),
                       [&](const auto &base) { return has(base.getType()); }) ||
          llvm::any_of(cxx->fields(), [&](const clang::FieldDecl *field) {
-           return has(field->getType());
+           return has(field->getType()) || is_std(field->getType());
          });
 }
 

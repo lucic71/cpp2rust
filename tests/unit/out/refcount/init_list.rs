@@ -64,7 +64,9 @@ fn main_0() -> i32 {
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
     let mut carr2: [i32; 3] = [1, 0_i32, 0_i32];
-    let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([1, 2, 3]))));
+    let arr: Value<CxxArray<i32, 3>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(([1, 2, 3])),
+    }));
     object!(mut vec_, (CxxVector<i32>), |vec_| CxxVector::construct(
         (vec_),
         (((Rc::new(RefCell::new(CxxInitializerList::new(

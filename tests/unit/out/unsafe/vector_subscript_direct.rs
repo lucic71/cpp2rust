@@ -20,13 +20,24 @@ impl Point {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Holder {
     pub values: CxxVector<i32>,
     pub points: CxxVector<Point>,
 }
 impl Holder {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Holder>>) {
+        let _a0 = (_a0.as_ptr() as *const Holder);
+        Constructor::construct(
+            (&raw mut (*this).values),
+            ((&(*_a0).values).bind_lvalue_const(),),
+        );
+        Constructor::construct(
+            (&raw mut (*this).points),
+            ((&(*_a0).points).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
         Constructor::construct(
@@ -170,9 +181,9 @@ unsafe fn main_0() -> i32 {
         (((*(*(grid).element((0_usize))).element((1_usize))) == (8))
             && ((*(*(grid).element((1_usize))).element((0_usize))) == (8)))
     );
-    let mut a: [i32; 3] = ([4, 5, 6]);
-    a[(1_usize)] = ((a[(0_usize)]) + (a[(2_usize)]));
-    assert!(((a[(1_usize)]) == (10)));
+    let mut a: CxxArray<i32, 3> = CxxArray { elems: ([4, 5, 6]) };
+    ((a).elems[(1_usize)]) = (((a).elems[(0_usize)]) + ((a).elems[(2_usize)]));
+    assert!((((a).elems[(1_usize)]) == (10)));
     return 0;
 }
 impl IsNothrowMoveConstructible for Point {

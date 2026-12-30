@@ -7,7 +7,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn unused_param_0(mut x: i32) {}
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
 pub struct NonTrivial {
@@ -16,6 +16,13 @@ pub struct NonTrivial {
     pub data: CxxVector<i32>,
 }
 impl NonTrivial {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<NonTrivial>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, data)),
+            ((field_ptr!(_a0, data)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<NonTrivial>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(

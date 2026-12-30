@@ -6,7 +6,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct Elem {
@@ -21,6 +21,17 @@ pub struct Elem {
     pub coeffs: CxxVector<i16>,
 }
 impl Elem {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Elem>>) {
+        let _a0 = _a0.const_cast();
+        field!(this, id).write(_a0.with(|__s| __s.id));
+        field!(this, hist).write(Box::<[_]>::from(std::array::from_fn::<_, 4, _>(
+            |__i: usize| (*_a0.upgrade().deref()).hist[(__i) as usize],
+        )));
+        CxxVector::construct(
+            (field_ptr!(this, coeffs)),
+            ((field_ptr!(_a0, coeffs)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Elem>) {
         let _a0 = _a0.as_pointer();
         field!(this, id).write({ (*_a0.upgrade().deref()).id });
@@ -38,7 +49,7 @@ impl Elem {
         CxxVector::construct((field_ptr!(this, coeffs)), ());
     }
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(88)]
 pub struct State {
@@ -50,8 +61,7 @@ pub struct State {
     pub grid: Box<[Box<[i32]>]>,
     #[offset(28)]
     #[byte_size(12)]
-    #[array_len(3)]
-    pub arr: Box<[i32]>,
+    pub arr: CxxArray<i32, 3>,
     #[offset(40)]
     #[byte_size(24)]
     pub elems: CxxVector<Elem>,
@@ -60,6 +70,38 @@ pub struct State {
     pub rows: CxxVector<CxxVector<i32>>,
 }
 impl State {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<State>>) {
+        let _a0 = _a0.const_cast();
+        field!(this, count).write(_a0.with(|__s| __s.count));
+        field!(this, grid).write(Box::<[_]>::from(std::array::from_fn::<_, 2, _>(
+            |__i: usize| {
+                Box::<[_]>::from(std::array::from_fn::<_, 3, _>(|__i2: usize| {
+                    (*_a0.upgrade().deref()).grid[(__i) as usize][(__i2) as usize]
+                }))
+            },
+        )));
+        {
+            (field_ptr!(this, arr)).write(ZeroInitialization::zero_init());
+            let __p: Ptr<i32> = CxxArray::data(&(field_ptr!(this, arr)));
+            let __from: Ptr<i32> = CxxArray::data(
+                &(field_ptr!(_a0, arr))
+                    .bind_lvalue_const()
+                    .as_pointer()
+                    .const_cast(),
+            );
+            for __i in 0..3 {
+                Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_lvalue_const(),));
+            }
+        };
+        CxxVector::construct(
+            (field_ptr!(this, elems)),
+            ((field_ptr!(_a0, elems)).bind_lvalue_const(),),
+        );
+        CxxVector::construct(
+            (field_ptr!(this, rows)),
+            ((field_ptr!(_a0, rows)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<State>) {
         let _a0 = _a0.as_pointer();
         field!(this, count).write({ (*_a0.upgrade().deref()).count });
@@ -71,14 +113,12 @@ impl State {
             },
         )));
         {
-            (field_ptr!(this, arr))
-                .write((0..3).map(|_| ZeroInitialization::zero_init()).collect());
-            let __p: Ptr<i32> = (field_ptr!(this, arr)).decay();
+            (field_ptr!(this, arr)).write(ZeroInitialization::zero_init());
+            let __p: Ptr<i32> = CxxArray::data(&(field_ptr!(this, arr)));
+            let __from: Ptr<i32> =
+                CxxArray::data(&(field_ptr!(_a0, arr)).bind_rvalue().as_pointer());
             for __i in 0..3 {
-                Constructor::construct(
-                    __p.offset(__i),
-                    ((field_ref!(_a0, arr).decay()).offset(__i).bind_rvalue(),),
-                );
+                Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
             }
         };
         CxxVector::construct(
@@ -97,9 +137,9 @@ impl State {
                 .map(|_| (0..3).map(|_| 0_i32).collect::<Box<[i32]>>())
                 .collect::<Box<[Box<[i32]>]>>(),
         );
-        field!(this, arr).write(Box::<[i32]>::from(std::array::from_fn::<_, 3, _>(|_| {
-            0_i32
-        })));
+        field!(this, arr).write(CxxArray {
+            elems: Box::<[i32]>::from(std::array::from_fn::<_, 3, _>(|_| 0_i32)),
+        });
         CxxVector::construct((field_ptr!(this, elems)), ());
         CxxVector::construct((field_ptr!(this, rows)), ());
     }
@@ -135,7 +175,9 @@ pub fn fill_1(mut s: Ptr<State>) {
             i.prefix_inc();
         }
     }
-    elem!(field_ref!(s, arr).decay(), 1_usize).write(7);
+    CxxArray::data(&(field_ptr!(s, arr)).bind_lvalue().as_pointer())
+        .offset((1_usize))
+        .write(7);
     CxxVector::resize((field_ptr!(s, elems)).bind_lvalue(), (3_usize));
     {
         let mut i: i32 = 0;
@@ -255,9 +297,9 @@ fn main_0() -> i32 {
                 .map(|_| (0..3).map(|_| 0_i32).collect::<Box<[i32]>>())
                 .collect::<Box<[Box<[i32]>]>>(),
         );
-        (field_ptr!(s.clone(), arr)).write(Box::<[i32]>::from(std::array::from_fn::<_, 3, _>(
-            |_| 0_i32,
-        )));
+        (field_ptr!(s.clone(), arr)).write(CxxArray {
+            elems: Box::<[i32]>::from(std::array::from_fn::<_, 3, _>(|_| 0_i32)),
+        });
         CxxVector::construct((field_ptr!(s.clone(), elems)), ());
         CxxVector::construct((field_ptr!(s.clone(), rows)), ());
     });
@@ -268,7 +310,12 @@ fn main_0() -> i32 {
                 && (({ sum_0(array_field_ptr!(s.as_pointer(), grid).offset(1).decay(), 3) }) == 12)
         })
     );
-    assert!(((elem!(field_ref!(s.as_pointer(), arr).decay(), 1_usize).read()) == 7));
+    assert!(
+        ((CxxArray::data(&(field_ptr!(s.as_pointer(), arr)).bind_lvalue().as_pointer())
+            .offset((1_usize))
+            .read())
+            == 7)
+    );
     let mut e: Ptr<Elem> = ({ ((*s.borrow()).elems).element((2_usize)) });
     let mut h: Ptr<i32> = array_field_ptr!(e, hist);
     let mut c: Ptr<i16> = ({ ((*e.upgrade().deref()).coeffs).element((1_usize)) });
@@ -328,8 +375,7 @@ fn main_0() -> i32 {
         .read())
             == 9)
     );
-    let t: Value<State> = Rc::new(RefCell::new((*s.borrow()).clone()));
-    let _dtor_t = DestroyGuard::new(&t);
+    object!(t, State::constructor_2(LvalueRef::bind(s.as_pointer())));
     array_elem!(({ ((*t.borrow()).elems).element((2_usize)) }), hist, 0).write(100);
     (*t.borrow_mut()).grid[(0) as usize][(0) as usize] = 100;
     ({
@@ -366,7 +412,9 @@ fn main_0() -> i32 {
     );
     let mut p: Ptr<State> = (t.as_pointer());
     let __rhs = ({ (*p.upgrade().deref()).grid[(1) as usize][(1) as usize] } + {
-        (elem!(field_ref!(p, arr).decay(), 1_usize).read())
+        (CxxArray::data(&(field_ptr!(p, arr)).bind_lvalue().as_pointer())
+            .offset((1_usize))
+            .read())
     });
     array_elem!(
         ({ ((*p.upgrade().deref()).elems).element((0_usize)) }),
@@ -425,8 +473,18 @@ fn main_0() -> i32 {
         })
     );
     assert!(
-        (((elem!(field_ref!(moved.as_pointer(), arr).decay(), 1_usize).read()) == 7)
-            && ((elem!(field_ref!(t.as_pointer(), arr).decay(), 1_usize).read()) == 7))
+        (((CxxArray::data(
+            &(field_ptr!(moved.as_pointer(), arr))
+                .bind_lvalue()
+                .as_pointer()
+        )
+        .offset((1_usize))
+        .read())
+            == 7)
+            && ((CxxArray::data(&(field_ptr!(t.as_pointer(), arr)).bind_lvalue().as_pointer())
+                .offset((1_usize))
+                .read())
+                == 7))
     );
     object!(assigned, (State), |assigned| {
         (field_ptr!(assigned.clone(), count)).write(0_i32);
@@ -435,9 +493,9 @@ fn main_0() -> i32 {
                 .map(|_| (0..3).map(|_| 0_i32).collect::<Box<[i32]>>())
                 .collect::<Box<[Box<[i32]>]>>(),
         );
-        (field_ptr!(assigned.clone(), arr)).write(Box::<[i32]>::from(
-            std::array::from_fn::<_, 3, _>(|_| 0_i32),
-        ));
+        (field_ptr!(assigned.clone(), arr)).write(CxxArray {
+            elems: Box::<[i32]>::from(std::array::from_fn::<_, 3, _>(|_| 0_i32)),
+        });
         CxxVector::construct((field_ptr!(assigned.clone(), elems)), ());
         CxxVector::construct((field_ptr!(assigned.clone(), rows)), ());
     });
@@ -463,98 +521,191 @@ fn main_0() -> i32 {
         })
     );
     assert!(
-        (((elem!(field_ref!(assigned.as_pointer(), arr).decay(), 1_usize).read()) == 7)
-            && ((elem!(field_ref!(moved.as_pointer(), arr).decay(), 1_usize).read()) == 7))
+        (((CxxArray::data(
+            &(field_ptr!(assigned.as_pointer(), arr))
+                .bind_lvalue()
+                .as_pointer()
+        )
+        .offset((1_usize))
+        .read())
+            == 7)
+            && ((CxxArray::data(
+                &(field_ptr!(moved.as_pointer(), arr))
+                    .bind_lvalue()
+                    .as_pointer()
+            )
+            .offset((1_usize))
+            .read())
+                == 7))
     );
-    let ca: Value<Box<[Counted]>> =
-        Rc::new(RefCell::new(Box::<[Counted]>::from(std::array::from_fn::<
-            _,
-            3,
-            _,
-        >(|_| {
+    let ca: Value<CxxArray<Counted, 3>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[Counted]>::from(std::array::from_fn::<_, 3, _>(|_| {
             <Counted>::default_constructed()
-        }))));
-    (*ca.borrow_mut())[1_usize].v = 5;
-    object!(cb, (Box<[Counted]>), |cb| {
-        (cb.clone()).write((0..3).map(|_| ZeroInitialization::zero_init()).collect());
-        let __p: Ptr<Counted> = (cb.clone()).decay();
+        })),
+    }));
+    field!(
+        CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer()).offset((1_usize)),
+        v
+    )
+    .write(5);
+    object!(cb, (CxxArray<Counted, 3>), |cb| {
+        (cb.clone()).write(ZeroInitialization::zero_init());
+        let __p: Ptr<Counted> = CxxArray::data(&(cb.clone()));
+        let __from: Ptr<Counted> = CxxArray::data(&(ca.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..3 {
-            Constructor::construct(__p.offset(__i), ((ca.decay()).offset(__i).bind_rvalue(),));
+            Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
         }
     });
     assert!(
         ((((moves_3.with(|rc| *rc.borrow()) == 3) && (copies_2.with(|rc| *rc.borrow()) == 0))
-            && ({ (*cb.borrow())[1_usize].v } == 5))
-            && ({ (*ca.borrow())[1_usize].v } == -1_i32))
+            && (CxxArray::data(&(cb.as_pointer()).bind_lvalue().as_pointer())
+                .offset((1_usize))
+                .with(|__s| __s.v)
+                == 5))
+            && (CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer())
+                .offset((1_usize))
+                .with(|__s| __s.v)
+                == -1_i32))
     );
-    object!(cc, (Box<[Counted]>), |cc| {
-        (cc.clone()).write((0..3).map(|_| ZeroInitialization::zero_init()).collect());
-        let __p: Ptr<Counted> = (cc.clone()).decay();
+    object!(cc, (CxxArray<Counted, 3>), |cc| {
+        (cc.clone()).write(ZeroInitialization::zero_init());
+        let __p: Ptr<Counted> = CxxArray::data(&(cc.clone()));
+        let __from: Ptr<Counted> = CxxArray::data(
+            &(cb.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .const_cast(),
+        );
         for __i in 0..3 {
-            Constructor::construct(
-                __p.offset(__i),
-                ((cb.decay()).offset(__i).bind_lvalue_const(),),
-            );
+            Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_lvalue_const(),));
         }
     });
     assert!(
-        (((copies_2.with(|rc| *rc.borrow()) == 3) && ({ (*cc.borrow())[1_usize].v } == 5))
-            && ({ (*cb.borrow())[1_usize].v } == 5))
+        (((copies_2.with(|rc| *rc.borrow()) == 3)
+            && (CxxArray::data(&(cc.as_pointer()).bind_lvalue().as_pointer())
+                .offset((1_usize))
+                .with(|__s| __s.v)
+                == 5))
+            && (CxxArray::data(&(cb.as_pointer()).bind_lvalue().as_pointer())
+                .offset((1_usize))
+                .with(|__s| __s.v)
+                == 5))
     );
     assert!((3 == 3_usize));
-    (*cc.borrow_mut())[2_usize].v = 8;
+    field!(
+        CxxArray::data(&(cc.as_pointer()).bind_lvalue().as_pointer()).offset((2_usize)),
+        v
+    )
+    .write(8);
     {
+        let __to: Ptr<Counted> = CxxArray::data(&(cb.as_pointer()).bind_lvalue().as_pointer());
+        let __from: Ptr<Counted> = CxxArray::data(
+            &(cc.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .const_cast(),
+        );
         for __i in 0..3 {
-            assign!(*(cb.as_pointer()).decay().offset(__i) = *(cc.decay()).offset(__i));
+            assign!(*__to.offset(__i) = *__from.offset(__i));
         }
-        (cb.as_pointer())
+        (cb.as_pointer()).bind_lvalue().as_pointer()
     };
     assert!(
         (((copy_assigns_4.with(|rc| *rc.borrow()) == 3)
             && (move_assigns_5.with(|rc| *rc.borrow()) == 0))
-            && ({ (*cb.borrow())[2_usize].v } == 8))
+            && (CxxArray::data(&(cb.as_pointer()).bind_lvalue().as_pointer())
+                .offset((2_usize))
+                .with(|__s| __s.v)
+                == 8))
     );
     {
+        let __to: Ptr<Counted> = CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer());
+        let __from: Ptr<Counted> = CxxArray::data(&(cb.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..3 {
-            assign!(*(ca.as_pointer()).decay().offset(__i) = RvalueRef(*(cb.decay()).offset(__i)));
+            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
         }
-        (ca.as_pointer())
+        (ca.as_pointer()).bind_lvalue().as_pointer()
     };
     assert!(
-        (((move_assigns_5.with(|rc| *rc.borrow()) == 3) && ({ (*ca.borrow())[2_usize].v } == 8))
-            && ({ (*cb.borrow())[2_usize].v } == -1_i32))
+        (((move_assigns_5.with(|rc| *rc.borrow()) == 3)
+            && (CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer())
+                .offset((2_usize))
+                .with(|__s| __s.v)
+                == 8))
+            && (CxxArray::data(&(cb.as_pointer()).bind_lvalue().as_pointer())
+                .offset((2_usize))
+                .with(|__s| __s.v)
+                == -1_i32))
     );
     assert!(
         (((moves_3.with(|rc| *rc.borrow()) == 3) && (copies_2.with(|rc| *rc.borrow()) == 3))
             && (copy_assigns_4.with(|rc| *rc.borrow()) == 3))
     );
-    let va: Value<Box<[CxxVector<i32>]>> = Rc::new(RefCell::new(Box::<[CxxVector<i32>]>::from(
-        std::array::from_fn::<_, 2, _>(|_| CxxVector::zero_init()),
-    )));
+    let va: Value<CxxArray<CxxVector<i32>, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[CxxVector<i32>]>::from(std::array::from_fn::<_, 2, _>(|_| {
+            CxxVector::zero_init()
+        })),
+    }));
     let _dtor_va = DestroyGuard::new(&va);
-    CxxVector::push_back((va.decay().offset(0_usize)).bind_lvalue(), (1));
-    object!(vb, (Box<[CxxVector<i32>]>), |vb| {
-        (vb.clone()).write((0..2).map(|_| ZeroInitialization::zero_init()).collect());
-        let __p: Ptr<CxxVector<i32>> = (vb.clone()).decay();
+    CxxVector::push_back(
+        (CxxArray::data(&(va.as_pointer()).bind_lvalue().as_pointer()).offset((0_usize)))
+            .bind_lvalue(),
+        (1),
+    );
+    object!(vb, (CxxArray<CxxVector<i32>, 2>), |vb| {
+        (vb.clone()).write(ZeroInitialization::zero_init());
+        let __p: Ptr<CxxVector<i32>> = CxxArray::data(&(vb.clone()));
+        let __from: Ptr<CxxVector<i32>> =
+            CxxArray::data(&(va.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..2 {
-            Constructor::construct(__p.offset(__i), ((va.decay()).offset(__i).bind_rvalue(),));
+            Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_rvalue(),));
         }
     });
     assert!(
-        ({ (((*vb.borrow())[0_usize]).size() == 1_usize) && (((*va.borrow())[0_usize]).empty()) })
+        ({
+            ((*CxxArray::data(&(vb.as_pointer()).bind_lvalue().as_pointer())
+                .offset((0_usize))
+                .upgrade()
+                .deref())
+            .size()
+                == 1_usize)
+                && ((*CxxArray::data(&(va.as_pointer()).bind_lvalue().as_pointer())
+                    .offset((0_usize))
+                    .upgrade()
+                    .deref())
+                .empty())
+        })
     );
-    let vc: Value<Box<[CxxVector<i32>]>> = Rc::new(RefCell::new(Box::<[CxxVector<i32>]>::from(
-        std::array::from_fn::<_, 2, _>(|_| CxxVector::zero_init()),
-    )));
+    let vc: Value<CxxArray<CxxVector<i32>, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[CxxVector<i32>]>::from(std::array::from_fn::<_, 2, _>(|_| {
+            CxxVector::zero_init()
+        })),
+    }));
     let _dtor_vc = DestroyGuard::new(&vc);
     {
+        let __to: Ptr<CxxVector<i32>> =
+            CxxArray::data(&(vc.as_pointer()).bind_lvalue().as_pointer());
+        let __from: Ptr<CxxVector<i32>> =
+            CxxArray::data(&(vb.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..2 {
-            assign!(*(vc.as_pointer()).decay().offset(__i) = RvalueRef(*(vb.decay()).offset(__i)));
+            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
         }
-        (vc.as_pointer())
+        (vc.as_pointer()).bind_lvalue().as_pointer()
     };
     assert!(
-        ({ (((*vc.borrow())[0_usize]).size() == 1_usize) && (((*vb.borrow())[0_usize]).empty()) })
+        ({
+            ((*CxxArray::data(&(vc.as_pointer()).bind_lvalue().as_pointer())
+                .offset((0_usize))
+                .upgrade()
+                .deref())
+            .size()
+                == 1_usize)
+                && ((*CxxArray::data(&(vb.as_pointer()).bind_lvalue().as_pointer())
+                    .offset((0_usize))
+                    .upgrade()
+                    .deref())
+                .empty())
+        })
     );
     return 0;
 }
@@ -588,7 +739,7 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.const_cast();
-        __return.write((*args.upgrade().deref()).clone());
+        Elem::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
 }
 impl Constructor<()> for Elem {

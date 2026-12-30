@@ -22,7 +22,7 @@ pub struct Writer {
     #[byte_size(4)]
     pub chunk: Chunk,
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(48)]
 pub struct JPEGData {
@@ -34,6 +34,17 @@ pub struct JPEGData {
     pub app_data: CxxVector<CxxVector<u8>>,
 }
 impl JPEGData {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<JPEGData>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, com_data)),
+            ((field_ptr!(_a0, com_data)).bind_lvalue_const(),),
+        );
+        CxxVector::construct(
+            (field_ptr!(this, app_data)),
+            ((field_ptr!(_a0, app_data)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<JPEGData>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct(
@@ -282,7 +293,7 @@ pub fn emplace_ref_self_read_16(values: LvalueRef<CxxVector<i64>>) -> LvalueRef<
         (({ (*values.upgrade().deref()).front() }).read()),
     ));
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct Bytes {
@@ -295,6 +306,16 @@ pub struct Bytes {
     pub b: Box<[u8]>,
 }
 impl Bytes {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Bytes>>) {
+        let _a0 = _a0.const_cast();
+        CxxVector::construct(
+            (field_ptr!(this, v)),
+            ((field_ptr!(_a0, v)).bind_lvalue_const(),),
+        );
+        field!(this, b).write(Box::<[_]>::from(std::array::from_fn::<_, 3, _>(
+            |__i: usize| (*_a0.upgrade().deref()).b[(__i) as usize],
+        )));
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Bytes>) {
         let _a0 = _a0.as_pointer();
         CxxVector::construct((field_ptr!(this, v)), ((field_ptr!(_a0, v)).bind_rvalue(),));

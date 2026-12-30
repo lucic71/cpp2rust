@@ -8,13 +8,21 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Node {
     pub value: i32,
     pub children: CxxVector<Node>,
 }
 impl Node {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Node>>) {
+        let _a0 = (_a0.as_ptr() as *const Node);
+        (&raw mut (*this).value).write((*_a0).value);
+        Constructor::construct(
+            (&raw mut (*this).children),
+            ((&(*_a0).children).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Node>) {
         let _a0 = (_a0.as_ptr() as *mut Node);
         (&raw mut (*this).value).write((*_a0).value);
@@ -106,8 +114,7 @@ pub unsafe fn recursive_types_1() {
         (&mut root.children).bind_lvalue(),
         (&mut child).bind_lvalue_const(),
     );
-    let mut copy: Node = root.clone();
-    let _dtor_copy = DestroyGuard::new(&raw mut copy);
+    object!(copy, Node::constructor_2(LvalueRef::bind(&root)));
     (*((*(copy.children).element((1_usize))).children).element((0_usize))).value = 10;
     assert!(
         (((sum_0(LvalueRef::bind(&root),)) == (14)) && ((sum_0(LvalueRef::bind(&copy),)) == (19)))
@@ -167,7 +174,7 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args).clone());
+        Node::constructor_2(__return, LvalueRef::bind(args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Odd {

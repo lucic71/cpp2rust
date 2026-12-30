@@ -39,7 +39,7 @@ pub struct Grid {
     #[array_len(2, 3)]
     pub cells: Box<[Box<[i32]>]>,
 }
-#[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
 pub struct Bag {
@@ -50,6 +50,14 @@ pub struct Bag {
     pub items: CxxVector<i32>,
 }
 impl Bag {
+    pub fn constructor_2(this: Ptr<Self>, _a0: LvalueRef<Const<Bag>>) {
+        let _a0 = _a0.const_cast();
+        field!(this, n).write(_a0.with(|__s| __s.n));
+        CxxVector::construct(
+            (field_ptr!(this, items)),
+            ((field_ptr!(_a0, items)).bind_lvalue_const(),),
+        );
+    }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Bag>) {
         let _a0 = _a0.as_pointer();
         field!(this, n).write({ (*_a0.upgrade().deref()).n });

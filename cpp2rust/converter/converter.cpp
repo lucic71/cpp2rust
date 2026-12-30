@@ -5542,7 +5542,7 @@ bool Converter::VisitCXXConstructExpr(clang::CXXConstructExpr *expr) {
     return false;
   }
 
-  // A library type copies the objects it holds with their copy constructors.
+  // A copy constructor that is not translated, of a class that has no Clone.
   if (IsPassThroughConstructor(ctor) && ctor->isCopyConstructor() &&
       HasUserCopyConstructor(ctor->getParent())) {
     EmitFresh(ConvertCopyThroughPointer(ConvertPointer(expr->getArg(0))));

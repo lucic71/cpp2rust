@@ -156,27 +156,33 @@ pub type Level = i32;
 pub const Level_kLow: Level = 0;
 pub const Level_kHigh: Level = 1;
 pub unsafe fn max_arrays_10() {
-    let mut a: [Reversed; 2] = ([Reversed { n: 1 }, Reversed { n: 2 }]);
-    let mut b: [Reversed; 2] = ([Reversed { n: 1 }, Reversed { n: 3 }]);
-    object!(largest, ([Reversed; 2]), |largest| Constructor::construct(
-        (largest),
-        ((&raw const *({
-            let __a: *const _ = (&mut a);
-            let __b: *const _ = (&mut b);
-            if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
-                __b
-            } else {
-                __a
-            }
-        }))
-            .bind_lvalue_const(),)
-    ));
+    let mut a: CxxArray<Reversed, 2> = CxxArray {
+        elems: ([Reversed { n: 1 }, Reversed { n: 2 }]),
+    };
+    let mut b: CxxArray<Reversed, 2> = CxxArray {
+        elems: ([Reversed { n: 1 }, Reversed { n: 3 }]),
+    };
+    object!(largest, (CxxArray<Reversed, 2>), |largest| {
+        Constructor::construct(
+            (largest),
+            ((&raw const *({
+                let __a: *const _ = (&mut a);
+                let __b: *const _ = (&mut b);
+                if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
+                    __b
+                } else {
+                    __a
+                }
+            }))
+                .bind_lvalue_const(),),
+        )
+    });
     assert!(
-        (((largest[(1_usize)].n) == (2))
+        (((((largest).elems[(1_usize)]).n) == (2))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut less_calls_9)) == (4)))
     );
     assert!(
-        (((&(*{
+        ((((*{
             let __a: *const _ = (&mut a);
             let __b: *const _ = (&mut b);
             if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
@@ -184,14 +190,15 @@ pub unsafe fn max_arrays_10() {
             } else {
                 __a
             }
-        }))[(1_usize)]
+        })
+        .elems[(1_usize)])
             .n)
             == (3))
     );
-    let mut c: [i32; 2] = ([1, 5]);
-    let mut d: [i32; 2] = ([1, 7]);
+    let mut c: CxxArray<i32, 2> = CxxArray { elems: ([1, 5]) };
+    let mut d: CxxArray<i32, 2> = CxxArray { elems: ([1, 7]) };
     assert!(
-        ((((&(*{
+        ((((*{
             let __a: *const _ = (&mut c);
             let __b: *const _ = (&mut d);
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
@@ -199,9 +206,10 @@ pub unsafe fn max_arrays_10() {
             } else {
                 __a
             }
-        }))[(1_usize)])
+        })
+        .elems[(1_usize)])
             == (7))
-            && (((&(*{
+            && (((*{
                 let __a: *const _ = (&mut c);
                 let __b: *const _ = (&mut d);
                 if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
@@ -209,7 +217,8 @@ pub unsafe fn max_arrays_10() {
                 } else {
                     __a
                 }
-            }))[(1_usize)])
+            })
+            .elems[(1_usize)])
                 == (5)))
     );
     assert!(

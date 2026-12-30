@@ -949,7 +949,7 @@ const char *f6(const char *a0, int a1) { return strchr(a0, a1); }
 
   ```rust
   // rules/array/tgt_refcount.rs
-  fn f2<T1: ByteRepr, const T2: usize>(a0: &Box<[T1]>) -> usize {
+  fn f2<T1: ByteRepr, const T2: usize>(a0: &CxxArray<T1, T2>) -> usize {
       T2
   }
   ```

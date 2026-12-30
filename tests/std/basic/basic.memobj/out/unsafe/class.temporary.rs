@@ -403,7 +403,7 @@ pub unsafe fn test_22() {
     assert!((((id) == (3)) && ((count_4()) == (1))));
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct p4_pointer_into_argument_temporary_Text {
     pub chars: CxxVector<libc::c_char>,
@@ -428,6 +428,16 @@ impl p4_pointer_into_argument_temporary_Text {
     pub unsafe fn data(this: LvalueRef<Const<Self>>) -> *const libc::c_char {
         let this = (this.as_ptr() as *const p4_pointer_into_argument_temporary_Text);
         return ((*this).chars).data();
+    }
+    pub unsafe fn constructor_3(
+        this: *mut Self,
+        _a0: LvalueRef<Const<p4_pointer_into_argument_temporary_Text>>,
+    ) {
+        let _a0 = (_a0.as_ptr() as *const p4_pointer_into_argument_temporary_Text);
+        Constructor::construct(
+            (&raw mut (*this).chars),
+            ((&(*_a0).chars).bind_lvalue_const(),),
+        );
     }
     pub unsafe fn constructor_4(
         this: *mut Self,

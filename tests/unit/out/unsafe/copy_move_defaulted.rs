@@ -157,12 +157,19 @@ impl Owner {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Copyable {
     pub data: CxxVector<i32>,
 }
 impl Copyable {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Copyable>>) {
+        let _a0 = (_a0.as_ptr() as *const Copyable);
+        Constructor::construct(
+            (&raw mut (*this).data),
+            ((&(*_a0).data).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Copyable>) {
         let _a0 = (_a0.as_ptr() as *mut Copyable);
         Constructor::construct((&raw mut (*this).data), ((&mut (*_a0).data).bind_rvalue(),));
@@ -642,8 +649,7 @@ unsafe fn main_0() -> i32 {
             ),
         );
     });
-    let mut c2: Copyable = c1.clone();
-    let _dtor_c2 = DestroyGuard::new(&raw mut c2);
+    object!(c2, Copyable::constructor_2(LvalueRef::bind(&c1)));
     object!(c3, Copyable::constructor_3(RvalueRef::bind(&mut c1)));
     assert!(((((c2.data).size()) == (2_usize)) && (((c3.data).size()) == (2_usize))));
     assert!(((c1.data).empty()));

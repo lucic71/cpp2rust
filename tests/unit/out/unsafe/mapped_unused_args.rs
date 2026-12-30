@@ -11,26 +11,33 @@ pub unsafe fn bump_0(mut calls: *mut i32, mut delta: i32) -> i32 {
     (*calls) += delta;
     return (*calls);
 }
-pub unsafe fn pick_1(a: LvalueRef<[i32; 1]>, mut calls: *mut i32) -> LvalueRef<[i32; 1]> {
-    let a = (a.as_ptr() as *mut [i32; 1]);
+pub unsafe fn pick_1(
+    a: LvalueRef<CxxArray<i32, 1>>,
+    mut calls: *mut i32,
+) -> LvalueRef<CxxArray<i32, 1>> {
+    let a = (a.as_ptr() as *mut CxxArray<i32, 1>);
     (*calls).prefix_inc();
     return LvalueRef::bind(a);
 }
 pub static mut global_calls_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub static mut global_array_3: std::cell::LazyCell<[i32; 1]> =
-    std::cell::LazyCell::new(|| unsafe { std::array::from_fn::<_, 1, _>(|_| 0_i32) });
-pub unsafe fn global_pick_4() -> LvalueRef<[i32; 1]> {
+pub static mut global_array_3: std::cell::LazyCell<CxxArray<i32, 1>> =
+    std::cell::LazyCell::new(|| unsafe {
+        CxxArray {
+            elems: std::array::from_fn::<_, 1, _>(|_| 0_i32),
+        }
+    });
+pub unsafe fn global_pick_4() -> LvalueRef<CxxArray<i32, 1>> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut global_calls_2)).prefix_inc();
     return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_array_3)));
 }
 pub static mut global_size_5: std::cell::LazyCell<usize> = std::cell::LazyCell::new(|| unsafe {
-    match ((((global_pick_4()).as_ptr() as *mut [i32; 1]) as *const [i32; 1]),) {
+    match ((((global_pick_4()).as_ptr() as *mut CxxArray<i32, 1>) as *const CxxArray<i32, 1>),) {
         (__tmp_0,) => 1,
     }
 });
-pub unsafe fn make_array_6(__return: *mut [i32; 3], mut calls: *mut i32) {
+pub unsafe fn make_array_6(__return: *mut CxxArray<i32, 3>, mut calls: *mut i32) {
     (*calls).prefix_inc();
-    __return.write(([1, 2, 3]));
+    __return.write(CxxArray { elems: ([1, 2, 3]) });
     return;
 }
 pub unsafe fn tag_7(mut calls: *mut i32) -> *const libc::c_char {
@@ -53,11 +60,13 @@ unsafe fn main_0() -> i32 {
         (size),
         (*std::cell::LazyCell::force_mut(&mut *&raw mut global_calls_2)),
     );
-    let mut a: [i32; 1] = std::array::from_fn::<_, 1, _>(|_| 0_i32);
+    let mut a: CxxArray<i32, 1> = CxxArray {
+        elems: std::array::from_fn::<_, 1, _>(|_| 0_i32),
+    };
     let mut calls: i32 = 0;
     let mut n: usize = match (
-        (((pick_1(LvalueRef::bind(&mut a), (&mut calls as *mut i32))).as_ptr() as *mut [i32; 1])
-            as *const [i32; 1]),
+        (((pick_1(LvalueRef::bind(&mut a), (&mut calls as *mut i32))).as_ptr()
+            as *mut CxxArray<i32, 1>) as *const CxxArray<i32, 1>),
     ) {
         (__tmp_1,) => 1,
     };
@@ -79,11 +88,11 @@ unsafe fn main_0() -> i32 {
     );
     calls = 0;
     {
-        temporary!(__tmp_5: [i32; 3] = ZeroInitialization::zero_init());
+        temporary!(__tmp_5: CxxArray<i32, 3> = ZeroInitialization::zero_init());
         n = match ((temporary!(
             __tmp_5,
             make_array_6(&raw mut __tmp_5, (&mut calls as *mut i32),)
-        ) as *const [i32; 3]),)
+        ) as *const CxxArray<i32, 3>),)
         {
             (__tmp_4,) => 3,
         }

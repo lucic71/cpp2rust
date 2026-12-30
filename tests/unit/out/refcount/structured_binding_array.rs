@@ -28,19 +28,35 @@ fn main_0() -> i32 {
     };
     assert!(({ ((*arr.borrow())[(0) as usize] == 7) }));
     assert!(({ ((*arr.borrow())[(2) as usize] == 5) }));
-    let std_arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([4, 5, 6]))));
-    let mut last: i32 = (std_arr.decay().offset((2) as isize).read());
-    std_arr.decay().write(8);
-    let __decomp_2: Ptr<Box<[i32]>> = std_arr.as_pointer();
-    let p: Ptr<i32> = __decomp_2.decay();
-    let q: Ptr<i32> = __decomp_2.decay().offset((1) as isize);
-    let r: Ptr<i32> = __decomp_2.decay().offset((2) as isize);
+    let std_arr: Value<CxxArray<i32, 3>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(([4, 5, 6])),
+    }));
+    let mut last: i32 = (CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
+        .offset(2)
+        .read());
+    CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
+        .offset(0)
+        .write(8);
+    let __decomp_2: Ptr<CxxArray<i32, 3>> = std_arr.as_pointer();
+    let p: Ptr<i32> = CxxArray::data(&((__decomp_2).clone()).bind_lvalue().as_pointer()).offset(0);
+    let q: Ptr<i32> = CxxArray::data(&((__decomp_2).clone()).bind_lvalue().as_pointer()).offset(1);
+    let r: Ptr<i32> = CxxArray::data(&((__decomp_2).clone()).bind_lvalue().as_pointer()).offset(2);
     {
         q.with_mut(|__v| *__v = *__v + 10)
     };
     assert!((last == 6));
-    assert!(({ (*std_arr.borrow())[0_usize] } == 8));
-    assert!(({ (*std_arr.borrow())[1_usize] } == 15));
+    assert!(
+        ((CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
+            .offset((0_usize))
+            .read())
+            == 8)
+    );
+    assert!(
+        ((CxxArray::data(&(std_arr.as_pointer()).bind_lvalue().as_pointer())
+            .offset((1_usize))
+            .read())
+            == 15)
+    );
     assert!(((r.read()) == 6));
     return 0;
 }

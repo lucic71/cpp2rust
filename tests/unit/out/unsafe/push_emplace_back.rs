@@ -19,13 +19,24 @@ pub struct Writer {
     pub chunk: Chunk,
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct JPEGData {
     pub com_data: CxxVector<CxxVector<u8>>,
     pub app_data: CxxVector<CxxVector<u8>>,
 }
 impl JPEGData {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<JPEGData>>) {
+        let _a0 = (_a0.as_ptr() as *const JPEGData);
+        Constructor::construct(
+            (&raw mut (*this).com_data),
+            ((&(*_a0).com_data).bind_lvalue_const(),),
+        );
+        Constructor::construct(
+            (&raw mut (*this).app_data),
+            ((&(*_a0).app_data).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<JPEGData>) {
         let _a0 = (_a0.as_ptr() as *mut JPEGData);
         Constructor::construct(
@@ -247,13 +258,18 @@ pub unsafe fn emplace_ref_self_read_16(values: LvalueRef<CxxVector<i64>>) -> Lva
     ));
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Bytes {
     pub v: CxxVector<CxxVector<u8>>,
     pub b: [u8; 3],
 }
 impl Bytes {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Bytes>>) {
+        let _a0 = (_a0.as_ptr() as *const Bytes);
+        Constructor::construct((&raw mut (*this).v), ((&(*_a0).v).bind_lvalue_const(),));
+        (&raw mut (*this).b).write(std::array::from_fn::<_, 3, _>(|__i: usize| (*_a0).b[(__i)]));
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Bytes>) {
         let _a0 = (_a0.as_ptr() as *mut Bytes);
         Constructor::construct((&raw mut (*this).v), ((&mut (*_a0).v).bind_rvalue(),));

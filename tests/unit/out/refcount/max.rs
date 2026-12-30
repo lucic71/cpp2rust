@@ -116,71 +116,82 @@ pub type Level = i32;
 pub const Level_kLow: Level = 0;
 pub const Level_kHigh: Level = 1;
 pub fn max_arrays_10() {
-    let a: Value<Box<[Reversed]>> = Rc::new(RefCell::new(Box::<[Reversed]>::from(
-        ([Reversed { n: 1 }, Reversed { n: 2 }]),
-    )));
-    let b: Value<Box<[Reversed]>> = Rc::new(RefCell::new(Box::<[Reversed]>::from(
-        ([Reversed { n: 1 }, Reversed { n: 3 }]),
-    )));
-    object!(largest, (Box<[Reversed]>), |largest| match ((libcc2rs::max(
-        (a.as_pointer()).bind_lvalue_const(),
-        (b.as_pointer()).bind_lvalue_const()
-    ))
-    .const_cast(),)
-    {
-        (__tmp_0,) => {
-            {
-                (largest.clone()).write((0..2).map(|_| ZeroInitialization::zero_init()).collect());
-                let __p: Ptr<Reversed> = (largest.clone()).decay();
-                for __i in 0..2 {
-                    Constructor::construct(
-                        __p.offset(__i),
-                        ((__tmp_0.decay()).offset(__i).bind_lvalue_const(),),
-                    );
-                }
-            }
+    let a: Value<CxxArray<Reversed, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[Reversed]>::from(([Reversed { n: 1 }, Reversed { n: 2 }])),
+    }));
+    let b: Value<CxxArray<Reversed, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[Reversed]>::from(([Reversed { n: 1 }, Reversed { n: 3 }])),
+    }));
+    object!(largest, (CxxArray<Reversed, 2>), |largest| {
+        (largest.clone()).write(ZeroInitialization::zero_init());
+        let __p: Ptr<Reversed> = CxxArray::data(&(largest.clone()));
+        let __from: Ptr<Reversed> = CxxArray::data(
+            &((libcc2rs::max(
+                (a.as_pointer()).bind_lvalue_const(),
+                (b.as_pointer()).bind_lvalue_const(),
+            ))
+            .const_cast())
+            .bind_lvalue_const()
+            .as_pointer()
+            .const_cast(),
+        );
+        for __i in 0..2 {
+            Constructor::construct(__p.offset(__i), (__from.offset(__i).bind_lvalue_const(),));
         }
     });
     assert!(
-        (({ { (*largest.borrow())[1_usize] }.n } == 2)
+        ((CxxArray::data(&(largest.as_pointer()).bind_lvalue().as_pointer())
+            .offset((1_usize))
+            .with(|__s| __s.n)
+            == 2)
             && (less_calls_9.with(|rc| *rc.borrow()) == 4))
     );
     assert!(
-        (elem!(
-            (libcc2rs::min(
+        (CxxArray::data(
+            &((libcc2rs::min(
                 (a.as_pointer()).bind_lvalue_const(),
                 (b.as_pointer()).bind_lvalue_const()
             ))
+            .const_cast())
+            .bind_lvalue_const()
+            .as_pointer()
             .const_cast()
-            .decay(),
-            1_usize
         )
+        .offset((1_usize))
         .with(|__s| __s.n)
             == 3)
     );
-    let c: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([1, 5]))));
-    let d: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([1, 7]))));
+    let c: Value<CxxArray<i32, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(([1, 5])),
+    }));
+    let d: Value<CxxArray<i32, 2>> = Rc::new(RefCell::new(CxxArray {
+        elems: Box::<[i32]>::from(([1, 7])),
+    }));
     assert!(
-        (((elem!(
-            (libcc2rs::max(
+        (((CxxArray::data(
+            &((libcc2rs::max(
                 (c.as_pointer()).bind_lvalue_const(),
                 (d.as_pointer()).bind_lvalue_const()
             ))
+            .const_cast())
+            .bind_lvalue_const()
+            .as_pointer()
             .const_cast()
-            .decay(),
-            1_usize
         )
+        .offset((1_usize))
         .read())
             == 7)
-            && ((elem!(
-                (libcc2rs::min(
+            && ((CxxArray::data(
+                &((libcc2rs::min(
                     (c.as_pointer()).bind_lvalue_const(),
                     (d.as_pointer()).bind_lvalue_const()
                 ))
+                .const_cast())
+                .bind_lvalue_const()
+                .as_pointer()
                 .const_cast()
-                .decay(),
-                1_usize
             )
+            .offset((1_usize))
             .read())
                 == 5))
     );
@@ -261,13 +272,13 @@ fn main_0() -> i32 {
     assert!((((((r1 + r2) + r3) + r4) + r5) == 56));
     let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 7, 7, 3])));
     object!(max, (Ptr<i32>), |max| {
+        temporary!(__tmp_0: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_1: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
-            let __it = (temporary!(__tmp_1 = Rc::new(RefCell::new(values.decay()))))
+            let __it = (temporary!(__tmp_0 = Rc::new(RefCell::new(values.decay()))))
                 .bind_parameter_object();
             let __last =
-                (temporary!(__tmp_2 = Rc::new(RefCell::new(values.decay().offset((4) as isize)))))
+                (temporary!(__tmp_1 = Rc::new(RefCell::new(values.decay().offset((4) as isize)))))
                     .bind_parameter_object();
             object!(__best, Ptr<i32>, |__this| Constructor::construct(
                 __this,
@@ -314,22 +325,22 @@ fn main_0() -> i32 {
     );
     calls_0.with(|rc| *rc.borrow_mut() = 0);
     {
+        temporary!(__tmp_2: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_4: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_5: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        temporary!(__tmp_6: Value<Bag > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (((libcc2rs::max(
-                (temporary!(__tmp_3, ({ make_5(__tmp_3.as_pointer(), 1,) }))).bind_lvalue_const(),
-                (temporary!(__tmp_4, ({ make_5(__tmp_4.as_pointer(), 2,) }))).bind_lvalue_const()
+                (temporary!(__tmp_2, ({ make_5(__tmp_2.as_pointer(), 1,) }))).bind_lvalue_const(),
+                (temporary!(__tmp_3, ({ make_5(__tmp_3.as_pointer(), 2,) }))).bind_lvalue_const()
             ))
             .const_cast()
             .with(|__s| __s.n)
                 == 2)
                 && ((libcc2rs::min(
-                    (temporary!(__tmp_5, ({ make_5(__tmp_5.as_pointer(), 1,) })))
+                    (temporary!(__tmp_4, ({ make_5(__tmp_4.as_pointer(), 1,) })))
                         .bind_lvalue_const(),
-                    (temporary!(__tmp_6, ({ make_5(__tmp_6.as_pointer(), 2,) })))
+                    (temporary!(__tmp_5, ({ make_5(__tmp_5.as_pointer(), 2,) })))
                         .bind_lvalue_const()
                 ))
                 .const_cast()

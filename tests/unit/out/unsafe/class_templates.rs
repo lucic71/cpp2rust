@@ -8,7 +8,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_int_ {
     vec_: CxxVector<i32>,
@@ -36,6 +36,13 @@ impl MyContainer_int_ {
         let item = (item.as_ptr() as *const i32);
         CxxVector::push_back((&mut (*this).vec_).bind_lvalue(), (*item));
     }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<MyContainer_int_>>) {
+        let _a0 = (_a0.as_ptr() as *const MyContainer_int_);
+        Constructor::construct(
+            (&raw mut (*this).vec_),
+            ((&(*_a0).vec_).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_int_>) {
         let _a0 = (_a0.as_ptr() as *mut MyContainer_int_);
         Constructor::construct((&raw mut (*this).vec_), ((&mut (*_a0).vec_).bind_rvalue(),));
@@ -45,7 +52,7 @@ impl MyContainer_int_ {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_char_ {
     vec_: CxxVector<libc::c_char>,
@@ -73,6 +80,13 @@ impl MyContainer_char_ {
         let item = (item.as_ptr() as *const libc::c_char);
         CxxVector::push_back((&mut (*this).vec_).bind_lvalue(), (*item));
     }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<MyContainer_char_>>) {
+        let _a0 = (_a0.as_ptr() as *const MyContainer_char_);
+        Constructor::construct(
+            (&raw mut (*this).vec_),
+            ((&(*_a0).vec_).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_char_>) {
         let _a0 = (_a0.as_ptr() as *mut MyContainer_char_);
         Constructor::construct((&raw mut (*this).vec_), ((&mut (*_a0).vec_).bind_rvalue(),));
@@ -82,7 +96,7 @@ impl MyContainer_char_ {
     }
 }
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
+#[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct MyContainer_float_ {
     vec_: CxxVector<f32>,
@@ -109,6 +123,13 @@ impl MyContainer_float_ {
         let this = (this.as_ptr() as *mut MyContainer_float_);
         let item = (item.as_ptr() as *const f32);
         CxxVector::push_back((&mut (*this).vec_).bind_lvalue(), (*item));
+    }
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<MyContainer_float_>>) {
+        let _a0 = (_a0.as_ptr() as *const MyContainer_float_);
+        Constructor::construct(
+            (&raw mut (*this).vec_),
+            ((&(*_a0).vec_).bind_lvalue_const(),),
+        );
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<MyContainer_float_>) {
         let _a0 = (_a0.as_ptr() as *mut MyContainer_float_);

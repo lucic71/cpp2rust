@@ -8,12 +8,20 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(Clone, VaArg, CppRecord, Destructible, CopyAssignable, MoveAssignable)]
+#[derive(CppRecord, Destructible)]
 pub struct Holder {
     pub ref_: *mut CxxVector<i32>,
     pub vec_: CxxVector<i32>,
 }
 impl Holder {
+    pub unsafe fn constructor_2(this: *mut Self, _a0: LvalueRef<Const<Holder>>) {
+        let _a0 = (_a0.as_ptr() as *const Holder);
+        (&raw mut (*this).ref_).write((*_a0).ref_);
+        Constructor::construct(
+            (&raw mut (*this).vec_),
+            ((&(*_a0).vec_).bind_lvalue_const(),),
+        );
+    }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
         (&raw mut (*this).ref_).write((*_a0).ref_);

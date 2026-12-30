@@ -88,7 +88,7 @@ The pieces, in the order they are emitted for a record:
    otherwise. In the refcount model each field has `#[offset(N)]` with its C++
    byte offset, `#[byte_size(N)]` unless its type is an integer, `float` or
    `double`, and `#[array_len(a, b, ...)]` with one length per dimension when
-   it is an array or a `std::array`.
+   it is an array.
 6. `impl Name { ... }` with constructors and non-virtual methods.
 7. One `impl Trait for Name` per special member that the class defines (see
    below).
