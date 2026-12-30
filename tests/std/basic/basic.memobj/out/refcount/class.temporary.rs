@@ -1373,7 +1373,10 @@ pub fn test_62() {
         temporary!(__tmp_69: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_69, ({ make_7(__tmp_69.as_pointer(), 1,) }));
-            assign!(target = __tmp_69)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(target.as_pointer()),
+                LvalueRef::bind(__tmp_69.as_pointer()),
+            )
         })
     };
     assert!(
@@ -1387,7 +1390,10 @@ pub fn test_62() {
         temporary!(__tmp_70: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_70, Tracked::constructor_1(__tmp_70.as_pointer(), 2));
-            assign!(target = __tmp_70)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(target.as_pointer()),
+                LvalueRef::bind(__tmp_70.as_pointer()),
+            )
         })
     };
     assert!(

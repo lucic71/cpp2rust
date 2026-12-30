@@ -335,8 +335,8 @@ generates for a requirement (see [Traits](./traits.md)). The exceptions:
 A call to a user-defined operator is a call to the method or function that the
 operator was translated to, `V::operator_add(LvalueRef::bind(&raw const a),
 LvalueRef::bind(&b))`, with the receiver and the arguments passed as described
-below. The copy and move assignment operators of a class are called through the
-`assign!` macro.
+below. The copy and move assignment operators of a class are called the same way,
+as `CopyAssignable::copy_assign` and `MoveAssignable::move_assign`.
 
 ## References
 

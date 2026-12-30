@@ -82,7 +82,7 @@ pub unsafe fn shuffle_1(mut x: i32) -> i32 {
     object!(b, S::constructor_3(RvalueRef::bind(&mut a)));
     assert!(((a.v).empty()));
     object!(c, S::constructor_1(1));
-    assign!(c = RvalueRef(b));
+    <S as MoveAssignable>::move_assign(LvalueRef::bind(&raw mut c), RvalueRef::bind(&mut b));
     assert!(((b.v).empty()));
     object!(t, (T), |t| {
         Constructor::construct(
@@ -95,7 +95,7 @@ pub unsafe fn shuffle_1(mut x: i32) -> i32 {
     });
     object!(u, T::constructor_3(RvalueRef::bind(&mut t)));
     object!(w, T::constructor_1());
-    assign!(w = RvalueRef(u));
+    <T as MoveAssignable>::move_assign(LvalueRef::bind(&raw mut w), RvalueRef::bind(&mut u));
     assert!(
         ((((T::size(LvalueRef::bind(&raw const t),)) == (0))
             && ((T::size(LvalueRef::bind(&raw const u),)) == (0)))

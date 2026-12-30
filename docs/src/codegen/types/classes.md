@@ -9,7 +9,7 @@ what each one provides.
 All the Rust shown here is copied from converter output. The names
 `LvalueRef`, `RvalueRef`, `Const`, `ParameterObject`, `ReferenceBinding`,
 `Constructor`, `CopyAssignable`, `MoveAssignable`, `Destructible`,
-`DestroyGuard`, `ZeroInitialization`, `object!`, `assign!`, `temporary!`,
+`DestroyGuard`, `ZeroInitialization`, `object!`, `temporary!`,
 `field!` and `field_ptr!` are hardcoded in the converter and must exist in the
 runtime library under exactly these spellings. Both models use the same
 spelling: the refcount model imports `libcc2rs::*`, and the unsafe model
@@ -573,26 +573,21 @@ objects with static storage. Library containers written as rules must call
 
 ## Assignment
 
-Assigning a class object with `=` uses the user's or the derived assignment
-operator through `assign!`:
+Assigning a class object with `=` calls the user's or the derived assignment
+operator, like any other operator call:
 
 ```cpp
 b = a;
 b = std::move(c);
-*p = a;
 ```
 
 ```rust
-assign!(b = a);
-assign!(b = RvalueRef(c));
-assign!(*p = a);
+<T as CopyAssignable>::copy_assign(LvalueRef::bind(b.as_pointer()), LvalueRef::bind(a.as_pointer()));
+<T as MoveAssignable>::move_assign(LvalueRef::bind(b.as_pointer()), RvalueRef::bind(c.as_pointer()));
 ```
 
-Both models emit the same text. `assign!(dst = src)` calls
-`CopyAssignable::copy_assign(ReferenceBinding::bind_lvalue(<pointer to dst>), LvalueRef::bind(<pointer to src>))`,
-and with `RvalueRef(src)` it calls `MoveAssignable::move_assign` with
-`RvalueRef::bind`. Assigning a trivially copyable class whose assignment is
-trivial is a plain Rust assignment.
+Assigning a trivially copyable class whose assignment is trivial is a plain
+Rust assignment.
 
 A user-written `operator=` with the canonical signature (takes `const T &` or
 `T &&`, returns `T &`, not virtual, not deleted, the only one of its kind)

@@ -130,8 +130,8 @@ on the right-hand side, such as `InputIteratorTag`, come from type rules.
 A call that a rule translates to its first argument unchanged, such as
 `std::move(x)` or `std::forward<T>(x)`, is looked through by the converter
 when it decides whether an expression designates an existing object or a
-temporary. This is why `b = std::move(c)` is emitted as
-`assign!(b = RvalueRef(c))` with `c` itself as the operand.
+temporary. This is why `b = std::move(c)` binds `c` itself as the source of
+the move assignment.
 
 ## `std::is_constant_evaluated`
 

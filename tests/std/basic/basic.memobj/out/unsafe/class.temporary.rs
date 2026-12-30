@@ -1303,7 +1303,10 @@ pub unsafe fn test_62() {
         temporary!(__tmp_73: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_73, make_7(&raw mut __tmp_73, 1,));
-            assign!(target = __tmp_73)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(&raw mut target),
+                LvalueRef::bind(&mut __tmp_73),
+            )
         })
     };
     assert!(
@@ -1315,7 +1318,10 @@ pub unsafe fn test_62() {
         temporary!(__tmp_74: Tracked = ZeroInitialization::zero_init());
         ({
             temporary!(__tmp_74, Tracked::constructor_1(&raw mut __tmp_74, 2));
-            assign!(target = __tmp_74)
+            <Tracked as CopyAssignable>::copy_assign(
+                LvalueRef::bind(&raw mut target),
+                LvalueRef::bind(&mut __tmp_74),
+            )
         })
     };
     assert!(

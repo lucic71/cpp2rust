@@ -609,7 +609,7 @@ They bind from `*mut T` and `&mut T`, and a reference to const also from
 
 ## Objects
 
-`object.rs` and the `assign!` and `temporary!` macros implement the lifetime of
+`object.rs` and the `temporary!` macro implement the lifetime of
 a C++ object of class type: its storage is zero-initialized, a constructor runs
 on a pointer to the storage, and the destructor runs at the end of the scope.
 The constructors and destructors themselves are the requirement traits
@@ -658,20 +658,13 @@ for a variable that it initializes without `object!`, as
 `let _dtor_a2 = DestroyGuard::new(&a2);`. `DestroyGuardUnsafe` is the same over
 a `*mut T`.
 
-### assign! and temporary!
-
-`assign!(a = b)` calls the C++ copy assignment of the class
-(`CopyAssignable::copy_assign`), and `assign!(a = RvalueRef(b))` the move
-assignment (`MoveAssignable::move_assign`). Each operand is a variable
-(`Value<T>`), a reference (`Ptr<T>`), or `*p` for the object that pointer `p`
-points to. The source is evaluated first, and the result is what `operator=`
-returns.
+### temporary!
 
 `temporary!` declares and constructs a C++ temporary. Its storage is declared at
 the start of the full-expression, with a guard that destroys it at the end of
 the full-expression only if it was constructed, and it is constructed where C++
 evaluates it (see [Temporary Materialization](../codegen/temporaries.md)).
-`assign_unsafe!` and `temporary_unsafe!` are the same in the unsafe model, where
+`temporary_unsafe!` is the same in the unsafe model, where
 the result of `temporary_unsafe!` is `&mut t`.
 
 ### ObjectAccess

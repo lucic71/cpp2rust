@@ -92,7 +92,10 @@ pub fn shuffle_1(mut x: i32) -> i32 {
     object!(b, S::constructor_3(RvalueRef::bind(a.as_pointer())));
     assert!(({ ((*a.borrow()).v).empty() }));
     object!(c, S::constructor_1(1));
-    assign!(c = RvalueRef(b));
+    <S as MoveAssignable>::move_assign(
+        LvalueRef::bind(c.as_pointer()),
+        RvalueRef::bind(b.as_pointer()),
+    );
     assert!(({ ((*b.borrow()).v).empty() }));
     object!(t, (T), |t| {
         CxxVector::construct(
@@ -107,7 +110,10 @@ pub fn shuffle_1(mut x: i32) -> i32 {
     });
     object!(u, T::constructor_3(RvalueRef::bind(t.as_pointer())));
     object!(w, T::constructor_1());
-    assign!(w = RvalueRef(u));
+    <T as MoveAssignable>::move_assign(
+        LvalueRef::bind(w.as_pointer()),
+        RvalueRef::bind(u.as_pointer()),
+    );
     assert!(
         (((({ T::size(LvalueRef::bind(t.as_pointer()),) }) == 0)
             && (({ T::size(LvalueRef::bind(u.as_pointer()),) }) == 0))

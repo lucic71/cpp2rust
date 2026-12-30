@@ -111,7 +111,7 @@ The proc macros, defined in `libcc2rs-macros/src` and re-exported by `lib.rs`:
 
 - `goto_block!`, `goto!`, `switch!`: see [Control Flow Macros](./control-flow.md).
 - `lambda!`, `lambda_unsafe!`: see [Lambdas](./fn-ptr.md#lambdas).
-- `assign!`, `temporary!` and their `_unsafe` twins: see
+- `temporary!` and its `_unsafe` twin: see
   [Objects](./rc.md#objects).
 - `operators!`, `operators_unsafe!`: implement the operator and comparison
   requirement traits for a type from one closure per operator.
