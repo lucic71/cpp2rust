@@ -91,8 +91,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_2,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_2).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -118,8 +120,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_5,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_5).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -145,8 +149,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_8,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_8).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -168,8 +174,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_11,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_11).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -213,8 +221,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_13,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_13).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -235,8 +245,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_17,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_17).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -265,8 +277,10 @@ fn main_0() -> i32 {
         ),)
         {
             (__tmp_20,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_20).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };
@@ -308,20 +322,23 @@ fn main_0() -> i32 {
         temporary!(__tmp_24: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(
             __tmp_24 = Rc::new(RefCell::new(
-                (CxxVector::element((strings.as_pointer()).bind_lvalue(), (index.postfix_inc())))
-                    .with(|__s: &Vec<i8>| {
-                        let mut __tmp1 = __s[(1_usize)
-                            ..::std::cmp::min((1_usize) + (2_usize), __s.len().saturating_sub(1))]
-                            .to_vec();
-                        __tmp1.push(0);
-                        __tmp1
-                    })
+                ((CxxVector::element((strings.as_pointer()).bind_lvalue(), (index.postfix_inc())))
+                    .as_pointer())
+                .with(|__s: &Vec<i8>| {
+                    let mut __tmp1 = __s[(1_usize)
+                        ..::std::cmp::min((1_usize) + (2_usize), __s.len().saturating_sub(1))]
+                        .to_vec();
+                    __tmp1.push(0);
+                    __tmp1
+                })
             ))
         ),)
         {
             (__tmp_23,) => {
-                (*out.borrow_mut()) =
+                let __value: Vec<i8> =
                     ((__tmp_23).clone()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+                (out.as_pointer()).write(__value);
+                (out.as_pointer()).bind_lvalue()
             }
         }
     };

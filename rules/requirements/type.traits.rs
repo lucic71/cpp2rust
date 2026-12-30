@@ -9,7 +9,9 @@ use std::rc::Rc;
 use crate::fn_ptr::{FnPtr, FnSig};
 use crate::member_ptr::DataMemberPointer;
 use crate::rc::{AsPointer, Ptr, Value};
-use crate::reference::{Const, LvalueRef, LvalueRefUnsafe, RvalueRef, RvalueRefUnsafe};
+use crate::reference::{
+    Const, Cv, CvUnsafe, LvalueRef, LvalueRefUnsafe, RvalueRef, RvalueRefUnsafe, Volatile,
+};
 use crate::reinterpret::ByteRepr;
 use crate::void::AnyPtr;
 use crate::*;
@@ -227,6 +229,12 @@ pub trait AddRvalueReference {
 // [meta.trans.other]
 pub type Conditional<B, X, Y> = <B as BoolConstant>::Conditional<X, Y>;
 
+pub trait Decay {
+    type Type;
+}
+
+pub type DecayT<T> = <T as Decay>::Type;
+
 pub trait RemoveCvref {
     type Type;
 }
@@ -273,6 +281,30 @@ scalar_types!(impl_bool_trait!(IsNothrowMoveConstructible = TrueType));
 scalar_types!(impl_bool_trait!(IsCopyConstructible = TrueType));
 
 scalar_types!(impl_bool_trait!(IsThreeWayComparable = TrueType));
+
+macro_rules! impl_decay {
+    ($($([$($param:tt)*] $ty:ty => $decayed:ty),+ $(,)?)?; $($([$($self_param:tt)*] $self_ty:ty),+ $(,)?)?) => {
+        $($(impl<$($param)*> Decay for $ty {
+            type Type = $decayed;
+        })+)?
+        $($(impl<$($self_param)*> Decay for $self_ty {
+            type Type = $self_ty;
+        })+)?
+    };
+}
+
+scalar_types!(impl_decay!());
+
+impl_decay!(
+    [T: Decay] Const<T> => T::Type,
+    [T: Decay] Volatile<T> => T::Type,
+    [T: Cv<Object: Decay>] LvalueRef<T> => DecayT<T::Object>,
+    [T: Cv<Object: Decay>] RvalueRef<T> => DecayT<T::Object>,
+    [T: CvUnsafe<Object: Decay>] LvalueRefUnsafe<T> => DecayT<T::Object>,
+    [T: CvUnsafe<Object: Decay>] RvalueRefUnsafe<T> => DecayT<T::Object>,
+    [T] Box<[T]> => Ptr<T>,
+    [T, const N: usize] [T; N] => *mut T;
+);
 
 // [array.overview]
 impl<T: IsNothrowMoveConstructible, const N: usize> IsNothrowMoveConstructible for [T; N] {

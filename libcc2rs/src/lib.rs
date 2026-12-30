@@ -237,6 +237,8 @@ pub mod unsafe_model {
     pub use crate::UnaryMinusUnsafe as UnaryMinus;
     pub use crate::UnaryPlusUnsafe as UnaryPlus;
     pub use crate::ValueInitializationUnsafe as ValueInitialization;
+    pub use crate::VectorBoolIteratorUnsafe as VectorBoolIterator;
+    pub use crate::VectorBoolReferenceUnsafe as VectorBoolReference;
     pub use crate::WeaklyEqualityComparableWithUnsafe as WeaklyEqualityComparableWith;
     pub use crate::ZeroInitializationUnsafe as ZeroInitialization;
     pub use crate::assign_unsafe as assign;
@@ -247,8 +249,11 @@ pub mod unsafe_model {
     pub use crate::c_malloc_unsafe as c_malloc;
     pub use crate::c_realloc_unsafe as c_realloc;
     pub use crate::c_stderr_unsafe as c_stderr;
+    pub use crate::c_stderr_var_unsafe as c_stderr_var;
     pub use crate::c_stdin_unsafe as c_stdin;
+    pub use crate::c_stdin_var_unsafe as c_stdin_var;
     pub use crate::c_stdout_unsafe as c_stdout;
+    pub use crate::c_stdout_var_unsafe as c_stdout_var;
     pub use crate::c_strdup_unsafe as c_strdup;
     pub use crate::cerr_unsafe as cerr;
     pub use crate::cin_unsafe as cin;

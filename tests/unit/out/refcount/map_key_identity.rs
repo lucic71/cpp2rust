@@ -73,24 +73,29 @@ fn main_0() -> i32 {
         (*distinct.borrow_mut()).subscript((distinct_a.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     field!(a, value).write(11);
     let a_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(
         Map::find((distinct.as_pointer()), &(distinct_a.as_pointer())),
     ));
-    let mut a_value: Ptr<Mapped> =
-        ((*Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
+    let mut a_value: Ptr<Mapped> = (({
+        (*Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
             .as_pointer()
             .upgrade()
             .deref())
         .1
-        .as_pointer());
+        .as_pointer()
+        .bind_lvalue_const()
+    })
+    .as_pointer());
     ok = { ((ok as i32) & ((default_constructions_0.with(|rc| *rc.borrow()) == 1) as i32)) != 0 };
     let b: Ptr<Mapped> = ({
         (*distinct.borrow_mut()).subscript((distinct_b.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     field!(b, value).write(22);
     let b_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(
         Map::find((distinct.as_pointer()), &(distinct_b.as_pointer())),
@@ -146,11 +151,15 @@ fn main_0() -> i32 {
     ok = {
         ((ok as i32)
             & (({
-                ((*Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
+                (({
+                    (*Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .1
                     .as_pointer()
-                    .upgrade()
-                    .deref())
-                .1
+                    .bind_lvalue_const()
+                })
                 .as_pointer())
             } == { (a_value).clone() }) as i32))
             != 0
@@ -159,7 +168,13 @@ fn main_0() -> i32 {
         ((ok as i32)
             & ((Indirection::indirection((a_it.as_pointer()).bind_lvalue_const())
                 .as_pointer()
-                .with(|__s| (*(__s).1.borrow()).value)
+                .with(|__s| {
+                    (*((__s).1.as_pointer().bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .value
+                })
                 == 11) as i32))
             != 0
     };
@@ -187,17 +202,47 @@ fn main_0() -> i32 {
             if (distinct_count == 0_usize) {
                 ok = {
                     ((ok as i32)
-                        & ((({ (*(*entry.upgrade().deref()).0.borrow()).order } == 1)
-                            && ({ (*(*entry.upgrade().deref()).1.borrow()).value } == 11))
-                            as i32))
+                        & (((({
+                            (*entry.upgrade().deref())
+                                .0
+                                .as_pointer()
+                                .bind_lvalue_const()
+                        })
+                        .as_pointer()
+                        .with(|__s| __s.order)
+                            == 1)
+                            && (({
+                                (*entry.upgrade().deref())
+                                    .1
+                                    .as_pointer()
+                                    .bind_lvalue_const()
+                            })
+                            .as_pointer()
+                            .with(|__s| __s.value)
+                                == 11)) as i32))
                         != 0
                 };
             } else if (distinct_count == 1_usize) {
                 ok = {
                     ((ok as i32)
-                        & ((({ (*(*entry.upgrade().deref()).0.borrow()).order } == 2)
-                            && ({ (*(*entry.upgrade().deref()).1.borrow()).value } == 22))
-                            as i32))
+                        & (((({
+                            (*entry.upgrade().deref())
+                                .0
+                                .as_pointer()
+                                .bind_lvalue_const()
+                        })
+                        .as_pointer()
+                        .with(|__s| __s.order)
+                            == 2)
+                            && (({
+                                (*entry.upgrade().deref())
+                                    .1
+                                    .as_pointer()
+                                    .bind_lvalue_const()
+                            })
+                            .as_pointer()
+                            .with(|__s| __s.value)
+                                == 22)) as i32))
                         != 0
                 };
             }
@@ -231,20 +276,24 @@ fn main_0() -> i32 {
         (*equivalent.borrow_mut()).subscript((equivalent_a.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     field!(first, value).write(31);
     let first_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
         Rc::new(RefCell::new(Map::find(
             (equivalent.as_pointer()),
             &(equivalent_a.as_pointer()),
         )));
-    let mut first_value: Ptr<Mapped> =
-        ((*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
+    let mut first_value: Ptr<Mapped> = (({
+        (*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
             .as_pointer()
             .upgrade()
             .deref())
         .1
-        .as_pointer());
+        .as_pointer()
+        .bind_lvalue_const()
+    })
+    .as_pointer());
     ok = {
         ((ok as i32)
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_equivalent + 1)) as i32))
@@ -254,7 +303,8 @@ fn main_0() -> i32 {
         (*equivalent.borrow_mut()).subscript((equivalent_b.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     let mut reused: bool =
         (default_constructions_0.with(|rc| *rc.borrow()) == (before_equivalent + 1));
     ok = { ((ok as i32) & (reused as i32)) != 0 };
@@ -304,11 +354,15 @@ fn main_0() -> i32 {
         ok = {
             ((ok as i32)
                 & (({
-                    ((*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
+                    (({
+                        (*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
+                        .1
                         .as_pointer()
-                        .upgrade()
-                        .deref())
-                    .1
+                        .bind_lvalue_const()
+                    })
                     .as_pointer())
                 } == { (first_value).clone() }) as i32))
                 != 0
@@ -317,7 +371,13 @@ fn main_0() -> i32 {
             ((ok as i32)
                 & (((Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
                     .as_pointer()
-                    .with(|__s| (*(__s).1.borrow()).value)
+                    .with(|__s| {
+                        (*((__s).1.as_pointer().bind_lvalue_const())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
+                        .value
+                    })
                     == 31)
                     && (second.with(|__s| __s.value) == 31)) as i32))
                 != 0
@@ -337,9 +397,24 @@ fn main_0() -> i32 {
                         .as_pointer();
                 ok = {
                     ((ok as i32)
-                        & ((({ (*(*entry.upgrade().deref()).0.borrow()).order } == 3)
-                            && ({ (*(*entry.upgrade().deref()).1.borrow()).value } == 31))
-                            as i32))
+                        & (((({
+                            (*entry.upgrade().deref())
+                                .0
+                                .as_pointer()
+                                .bind_lvalue_const()
+                        })
+                        .as_pointer()
+                        .with(|__s| __s.order)
+                            == 3)
+                            && (({
+                                (*entry.upgrade().deref())
+                                    .1
+                                    .as_pointer()
+                                    .bind_lvalue_const()
+                            })
+                            .as_pointer()
+                            .with(|__s| __s.value)
+                                == 31)) as i32))
                         != 0
                 };
                 equivalent_count.prefix_inc();
@@ -364,7 +439,8 @@ fn main_0() -> i32 {
     let later: Ptr<Mapped> = ({
         (*equivalent.borrow_mut())
             .subscript((later_key.as_pointer()), || <Mapped>::default_constructed())
-    });
+    })
+    .as_pointer();
     field!(later, value).write(41);
     ok = {
         ((ok as i32)
@@ -389,11 +465,15 @@ fn main_0() -> i32 {
         ok = {
             ((ok as i32)
                 & (({
-                    ((*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
+                    (({
+                        (*Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
+                        .1
                         .as_pointer()
-                        .upgrade()
-                        .deref())
-                    .1
+                        .bind_lvalue_const()
+                    })
                     .as_pointer())
                 } == { (first_value).clone() }) as i32))
                 != 0
@@ -402,7 +482,13 @@ fn main_0() -> i32 {
             ((ok as i32)
                 & ((Indirection::indirection((first_it.as_pointer()).bind_lvalue_const())
                     .as_pointer()
-                    .with(|__s| (*(__s).1.borrow()).value)
+                    .with(|__s| {
+                        (*((__s).1.as_pointer().bind_lvalue_const())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
+                        .value
+                    })
                     == 31) as i32))
                 != 0
         };
@@ -426,20 +512,24 @@ fn main_0() -> i32 {
         (*matching.borrow_mut()).subscript((matching_a.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     field!(matched, value).write(51);
     let matched_it: Value<BidirectionalIterator<(Value<Key>, Value<Mapped>)>> =
         Rc::new(RefCell::new(Map::find(
             (matching.as_pointer()),
             &(matching_a.as_pointer()),
         )));
-    let mut matched_value: Ptr<Mapped> =
-        ((*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
+    let mut matched_value: Ptr<Mapped> = (({
+        (*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
             .as_pointer()
             .upgrade()
             .deref())
         .1
-        .as_pointer());
+        .as_pointer()
+        .bind_lvalue_const()
+    })
+    .as_pointer());
     ok = {
         ((ok as i32)
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_matching + 1)) as i32))
@@ -449,7 +539,8 @@ fn main_0() -> i32 {
         (*matching.borrow_mut()).subscript((matching_b.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     ok = {
         ((ok as i32)
             & ((default_constructions_0.with(|rc| *rc.borrow()) == (before_matching + 1)) as i32))
@@ -473,11 +564,15 @@ fn main_0() -> i32 {
     ok = {
         ((ok as i32)
             & (({
-                ((*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
+                (({
+                    (*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .1
                     .as_pointer()
-                    .upgrade()
-                    .deref())
-                .1
+                    .bind_lvalue_const()
+                })
                 .as_pointer())
             } == { (matched_value).clone() }) as i32))
             != 0
@@ -486,7 +581,13 @@ fn main_0() -> i32 {
         ((ok as i32)
             & ((Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
                 .as_pointer()
-                .with(|__s| (*(__s).1.borrow()).value)
+                .with(|__s| {
+                    (*((__s).1.as_pointer().bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .value
+                })
                 == 51) as i32))
             != 0
     };
@@ -494,7 +595,8 @@ fn main_0() -> i32 {
         (*matching.borrow_mut()).subscript((matching_c.as_pointer()), || {
             <Mapped>::default_constructed()
         })
-    });
+    })
+    .as_pointer();
     field!(other, value).write(61);
     ok = {
         ((ok as i32)
@@ -518,11 +620,15 @@ fn main_0() -> i32 {
     ok = {
         ((ok as i32)
             & (({
-                ((*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
+                (({
+                    (*Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .1
                     .as_pointer()
-                    .upgrade()
-                    .deref())
-                .1
+                    .bind_lvalue_const()
+                })
                 .as_pointer())
             } == { (matched_value).clone() }) as i32))
             != 0
@@ -531,7 +637,13 @@ fn main_0() -> i32 {
         ((ok as i32)
             & ((Indirection::indirection((matched_it.as_pointer()).bind_lvalue_const())
                 .as_pointer()
-                .with(|__s| (*(__s).1.borrow()).value)
+                .with(|__s| {
+                    (*((__s).1.as_pointer().bind_lvalue_const())
+                        .as_pointer()
+                        .upgrade()
+                        .deref())
+                    .value
+                })
                 == 51) as i32))
             != 0
     };

@@ -14,9 +14,11 @@ use crate::{
     Predicate, PrefixIncrement, PropagateCopyAssignment, PropagateMoveAssignment, PropagateSwap,
     Ptr, RandomAccessIterator, ReferenceBinding, RvalueRef, StrongOrdering, Swappable,
     SynthThreeWay, SynthThreeWayResult, ThreeWayComparable, TrueType, Value, ZeroInitialization,
-    is_neq, move_if_noexcept, record_from_repr, synth_three_way,
+    is_neq, iterator_copy_move, move_if_noexcept, record_from_repr, step_operators,
+    synth_three_way,
 };
 use std::cell::RefCell;
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 // std::vector<T, A> in the refcount model. The elements are in an array of
@@ -50,38 +52,42 @@ impl<T: ByteRepr, A: ByteRepr> CxxVector<T, A> {
         this.as_pointer().with(|v| v.start.clone())
     }
 
-    pub fn element(this: LvalueRef<Self>, n: usize) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.offset(n))
+    pub fn element(this: LvalueRef<Self>, n: usize) -> LvalueRef<T> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.offset(n)))
     }
 
-    pub fn element_const(this: LvalueRef<Const<Self>>, n: usize) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.offset(n))
+    pub fn element_const(this: LvalueRef<Const<Self>>, n: usize) -> LvalueRef<Const<T>> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.offset(n)))
     }
 
-    pub fn at(this: LvalueRef<Self>, n: usize) -> Ptr<T> {
-        this.as_pointer()
-            .with(|v| checked_element(&v.start, v.len, n))
+    pub fn at(this: LvalueRef<Self>, n: usize) -> LvalueRef<T> {
+        LvalueRef::bind(
+            this.as_pointer()
+                .with(|v| checked_element(&v.start, v.len, n)),
+        )
     }
 
-    pub fn at_const(this: LvalueRef<Const<Self>>, n: usize) -> Ptr<T> {
-        this.as_pointer()
-            .with(|v| checked_element(&v.start, v.len, n))
+    pub fn at_const(this: LvalueRef<Const<Self>>, n: usize) -> LvalueRef<Const<T>> {
+        LvalueRef::bind(
+            this.as_pointer()
+                .with(|v| checked_element(&v.start, v.len, n)),
+        )
     }
 
-    pub fn front(this: LvalueRef<Self>) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.clone())
+    pub fn front(this: LvalueRef<Self>) -> LvalueRef<T> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.clone()))
     }
 
-    pub fn front_const(this: LvalueRef<Const<Self>>) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.clone())
+    pub fn front_const(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<T>> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.clone()))
     }
 
-    pub fn back(this: LvalueRef<Self>) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.offset(v.len - 1))
+    pub fn back(this: LvalueRef<Self>) -> LvalueRef<T> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.offset(v.len - 1)))
     }
 
-    pub fn back_const(this: LvalueRef<Const<Self>>) -> Ptr<T> {
-        this.as_pointer().with(|v| v.start.offset(v.len - 1))
+    pub fn back_const(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<T>> {
+        LvalueRef::bind(this.as_pointer().with(|v| v.start.offset(v.len - 1)))
     }
 
     pub fn begin(this: LvalueRef<Self>) -> RandomAccessIterator<T> {
@@ -200,14 +206,17 @@ impl<
         Self::emplace_back_with(this, |alloc, p| move_insert_at(alloc, p, value));
     }
 
-    pub fn emplace_back<O, Args>(this: LvalueRef<Self>, args: Args) -> Ptr<T>
+    pub fn emplace_back<O, Args>(this: LvalueRef<Self>, args: Args) -> LvalueRef<T>
     where
         T: Cpp17EmplaceConstructible<A, Args, O> + Cpp17MoveInsertable<A>,
     {
         Self::emplace_back_with(this, |alloc, p| emplace_at::<O, _, _, _>(alloc, p, args))
     }
 
-    fn emplace_back_with(this: LvalueRef<Self>, construct: impl FnOnce(Ptr<A>, Ptr<T>)) -> Ptr<T>
+    fn emplace_back_with(
+        this: LvalueRef<Self>,
+        construct: impl FnOnce(Ptr<A>, Ptr<T>),
+    ) -> LvalueRef<T>
     where
         T: Cpp17MoveInsertable<A>,
     {
@@ -217,7 +226,7 @@ impl<
         if len < cap {
             construct(alloc, start.offset(len));
             Self::set_len(LvalueRef::bind(this.clone()), len + 1);
-            return start.offset(len);
+            return LvalueRef::bind(start.offset(len));
         }
         // The new element is constructed before the others are moved, since
         // its arguments may refer to them.
@@ -232,7 +241,7 @@ impl<
             len + 1,
             new_cap,
         );
-        new_start.offset(len)
+        LvalueRef::bind(new_start.offset(len))
     }
 
     pub fn emplace<O, Args>(
@@ -250,7 +259,7 @@ impl<
         Self::insert_with(LvalueRef::bind(this.clone()), p, 1, |dst| {
             emplace_at::<O, _, _, _>(alloc.clone(), dst, args.take().unwrap())
         });
-        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p))
+        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p).as_pointer())
     }
 
     pub fn insert(
@@ -294,7 +303,7 @@ impl<
             first,
             last,
         );
-        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p))
+        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p).as_pointer())
     }
 
     pub fn insert_fill(
@@ -316,7 +325,7 @@ impl<
                 LvalueRef::<Const<T>>::bind(value.as_pointer()),
             )
         });
-        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p))
+        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p).as_pointer())
     }
 
     pub fn insert_list(
@@ -344,7 +353,7 @@ impl<
             );
             k += 1;
         });
-        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p))
+        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p).as_pointer())
     }
 
     pub fn erase(
@@ -568,6 +577,10 @@ impl<T: ByteRepr, A> crate::IsNothrowMoveConstructible for CxxVector<T, A> {
 
 impl<T: ByteRepr, A> crate::IsCopyConstructible for CxxVector<T, A> {
     type Type = crate::TrueType;
+}
+
+impl<T: ByteRepr, A> crate::Decay for CxxVector<T, A> {
+    type Type = Self;
 }
 
 impl<T: ByteRepr, A> crate::IsThreeWayComparable for CxxVector<T, A> {
@@ -1164,7 +1177,7 @@ impl<
         Self::insert_with(LvalueRef::bind(this.clone()), p, 1, |dst| {
             (construct.take().unwrap())(alloc.clone(), dst)
         });
-        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p))
+        RandomAccessIterator::Vec(Self::element(LvalueRef::bind(this), p).as_pointer())
     }
 
     // [vector.capacity]/18: appends sz - size() copies of c to the sequence.
@@ -1578,6 +1591,10 @@ impl<T: crate::IsCopyConstructible> crate::IsCopyConstructible for Vec<T> {
     type Type = T::Type;
 }
 
+impl<T> crate::Decay for Vec<T> {
+    type Type = Self;
+}
+
 impl<T: 'static> FnPtrArg for Vec<T> {
     #[inline]
     fn to_repr(self) -> ArgRepr {
@@ -1610,3 +1627,155 @@ impl<T: CopyConstructible + ZeroInitialization + ByteRepr> CopyAssignable for Ve
         this
     }
 }
+
+pub struct VectorBoolReference {
+    element: Ptr<bool>,
+}
+
+impl VectorBoolReference {
+    pub fn new(element: Ptr<bool>) -> Self {
+        Self { element }
+    }
+
+    pub fn operator_bool(this: LvalueRef<Const<Self>>) -> bool {
+        this.as_pointer().with(|r| r.element.clone()).read()
+    }
+
+    pub fn assign(this: LvalueRef<Self>, value: bool) -> LvalueRef<Self> {
+        this.as_pointer().with(|r| r.element.clone()).write(value);
+        this
+    }
+
+    pub fn assign_const(this: LvalueRef<Const<Self>>, value: bool) -> LvalueRef<Const<Self>> {
+        this.as_pointer().with(|r| r.element.clone()).write(value);
+        this
+    }
+
+    pub fn flip(this: LvalueRef<Self>) {
+        let element = this.as_pointer().with(|r| r.element.clone());
+        element.write(!element.read());
+    }
+}
+
+impl Default for VectorBoolReference {
+    fn default() -> Self {
+        Self::new(Ptr::null())
+    }
+}
+
+impl ZeroInitialization for VectorBoolReference {
+    fn zero_init() -> Self {
+        Self::default()
+    }
+}
+
+impl ByteRepr for VectorBoolReference {}
+
+impl Constructor<(LvalueRef<Const<Self>>,)> for VectorBoolReference {
+    fn construct(this: Ptr<Self>, (src,): (LvalueRef<Const<Self>>,)) {
+        this.write(Self::new(src.as_pointer().with(|r| r.element.clone())));
+    }
+}
+
+impl Constructor<(RvalueRef<Self>,)> for VectorBoolReference {
+    fn construct(this: Ptr<Self>, (src,): (RvalueRef<Self>,)) {
+        this.write(Self::new(src.as_pointer().with(|r| r.element.clone())));
+    }
+}
+
+impl CopyAssignable for VectorBoolReference {
+    fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
+        Self::assign(this, Self::operator_bool(src))
+    }
+}
+
+impl MoveAssignable for VectorBoolReference {
+    fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self> {
+        Self::assign(this, src.as_pointer().with(|r| r.element.clone()).read())
+    }
+}
+
+impl Destructible for VectorBoolReference {
+    fn destroy(_this: LvalueRef<Self>) {}
+}
+
+pub struct VectorBoolIterator<R> {
+    element: Ptr<bool>,
+    reference: PhantomData<R>,
+}
+
+impl<R> VectorBoolIterator<R> {
+    fn new(element: Ptr<bool>) -> Self {
+        Self {
+            element,
+            reference: PhantomData,
+        }
+    }
+
+    pub fn from_vector_iterator(it: RandomAccessIterator<bool>) -> Self {
+        let RandomAccessIterator::Vec(element) = it;
+        Self::new(element)
+    }
+}
+
+impl<R> Default for VectorBoolIterator<R> {
+    fn default() -> Self {
+        Self::new(Ptr::null())
+    }
+}
+
+impl<R> ZeroInitialization for VectorBoolIterator<R> {
+    fn zero_init() -> Self {
+        Self::default()
+    }
+}
+
+impl<R: 'static> ByteRepr for VectorBoolIterator<R> {}
+
+impl<R: 'static> Constructor<()> for VectorBoolIterator<R> {
+    fn construct(this: Ptr<Self>, _: ()) {
+        this.write(Self::default());
+    }
+}
+
+impl Constructor<(LvalueRef<Const<VectorBoolIterator<VectorBoolReference>>>,)>
+    for VectorBoolIterator<bool>
+{
+    fn construct(
+        this: Ptr<Self>,
+        (src,): (LvalueRef<Const<VectorBoolIterator<VectorBoolReference>>>,),
+    ) {
+        this.write(Self::new(src.as_pointer().with(|it| it.element.clone())));
+    }
+}
+
+impl<R> IteratorTraits for VectorBoolIterator<R> {
+    type DifferenceType = isize;
+    type ValueType = bool;
+    type Pointer = Ptr<R>;
+    type Reference = R;
+    type IteratorCategory = InputIteratorTag;
+}
+
+iterator_copy_move!(<T: 'static> VectorBoolIterator<T>, |it| VectorBoolIterator::new(it.element.clone()));
+
+step_operators!(increment VectorBoolIterator<T>, |it| it.element = it.element.offset(1));
+
+crate::operators!(
+    VectorBoolIterator<VectorBoolReference>,
+    indirection = |this| -> VectorBoolReference {
+        VectorBoolReference::new(this.with(|it| it.element.clone()))
+    },
+);
+
+crate::operators!(
+    VectorBoolIterator<bool>,
+    indirection = |this| -> bool { this.with(|it| it.element.clone()).read() },
+);
+
+crate::operators!(
+    <R: 'static, S: 'static> VectorBoolIterator<R>,
+    VectorBoolIterator<S>,
+    is_equal = |this, rhs| this.with(|a| rhs.with(|b| a.element == b.element)),
+    is_not_equal = |this, rhs| this.with(|a| rhs.with(|b| a.element != b.element)),
+);

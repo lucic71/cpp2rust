@@ -16,8 +16,10 @@ use crate::{
     RandomAccessIteratorUnsafe, ReferenceBinding, RvalueRefUnsafe, StrongOrdering, SwappableUnsafe,
     SynthThreeWayResultUnsafe, SynthThreeWayUnsafe, ThreeWayComparableUnsafe, TrueType,
     ZeroInitializationUnsafe, copy_constructed_unsafe, grown_capacity, is_neq,
-    move_if_noexcept_unsafe, record_from_repr, synth_three_way_unsafe,
+    iterator_copy_move_unsafe, move_if_noexcept_unsafe, record_from_repr, step_operators_unsafe,
+    synth_three_way_unsafe,
 };
+use std::marker::PhantomData;
 
 // std::vector<T, A> in the unsafe model. The elements are in an allocation of
 // `cap` objects from alloc, of which the first `len` are alive and the others
@@ -67,58 +69,64 @@ impl<T, A> CxxVectorUnsafe<T, A> {
 
     /// # Safety
     /// `this` points to a live vector with more than `n` elements.
-    pub unsafe fn element(this: LvalueRefUnsafe<Self>, n: usize) -> *mut T {
+    pub unsafe fn element(this: LvalueRefUnsafe<Self>, n: usize) -> LvalueRefUnsafe<T> {
         let this = this.as_ptr();
-        unsafe { (*this).start.add(n) }
+        unsafe { LvalueRefUnsafe::bind((*this).start.add(n)) }
     }
 
     /// # Safety
     /// `this` points to a live vector with more than `n` elements.
-    pub unsafe fn element_const(this: LvalueRefUnsafe<Const<Self>>, n: usize) -> *const T {
+    pub unsafe fn element_const(
+        this: LvalueRefUnsafe<Const<Self>>,
+        n: usize,
+    ) -> LvalueRefUnsafe<Const<T>> {
         let this = this.as_const_ptr();
-        unsafe { (*this).start.add(n).cast_const() }
+        unsafe { LvalueRefUnsafe::bind((*this).start.add(n)) }
     }
 
     /// # Safety
     /// `this` points to a live vector.
-    pub unsafe fn at(this: LvalueRefUnsafe<Self>, n: usize) -> *mut T {
+    pub unsafe fn at(this: LvalueRefUnsafe<Self>, n: usize) -> LvalueRefUnsafe<T> {
         let this = this.as_ptr();
-        unsafe { checked_element_unsafe((*this).start, (*this).len, n) }
+        unsafe { LvalueRefUnsafe::bind(checked_element_unsafe((*this).start, (*this).len, n)) }
     }
 
     /// # Safety
     /// `this` points to a live vector.
-    pub unsafe fn at_const(this: LvalueRefUnsafe<Const<Self>>, n: usize) -> *const T {
+    pub unsafe fn at_const(
+        this: LvalueRefUnsafe<Const<Self>>,
+        n: usize,
+    ) -> LvalueRefUnsafe<Const<T>> {
         let this = this.as_const_ptr();
-        unsafe { checked_element_unsafe((*this).start, (*this).len, n).cast_const() }
+        unsafe { LvalueRefUnsafe::bind(checked_element_unsafe((*this).start, (*this).len, n)) }
     }
 
     /// # Safety
     /// `this` points to a live, nonempty vector.
-    pub unsafe fn front(this: LvalueRefUnsafe<Self>) -> *mut T {
+    pub unsafe fn front(this: LvalueRefUnsafe<Self>) -> LvalueRefUnsafe<T> {
         let this = this.as_ptr();
-        unsafe { (*this).start }
+        unsafe { LvalueRefUnsafe::bind((*this).start) }
     }
 
     /// # Safety
     /// `this` points to a live, nonempty vector.
-    pub unsafe fn front_const(this: LvalueRefUnsafe<Const<Self>>) -> *const T {
+    pub unsafe fn front_const(this: LvalueRefUnsafe<Const<Self>>) -> LvalueRefUnsafe<Const<T>> {
         let this = this.as_const_ptr();
-        unsafe { (*this).start.cast_const() }
+        unsafe { LvalueRefUnsafe::bind((*this).start) }
     }
 
     /// # Safety
     /// `this` points to a live, nonempty vector.
-    pub unsafe fn back(this: LvalueRefUnsafe<Self>) -> *mut T {
+    pub unsafe fn back(this: LvalueRefUnsafe<Self>) -> LvalueRefUnsafe<T> {
         let this = this.as_ptr();
-        unsafe { (*this).start.add((*this).len - 1) }
+        unsafe { LvalueRefUnsafe::bind((*this).start.add((*this).len - 1)) }
     }
 
     /// # Safety
     /// `this` points to a live, nonempty vector.
-    pub unsafe fn back_const(this: LvalueRefUnsafe<Const<Self>>) -> *const T {
+    pub unsafe fn back_const(this: LvalueRefUnsafe<Const<Self>>) -> LvalueRefUnsafe<Const<T>> {
         let this = this.as_const_ptr();
-        unsafe { (*this).start.add((*this).len - 1).cast_const() }
+        unsafe { LvalueRefUnsafe::bind((*this).start.add((*this).len - 1)) }
     }
 
     /// # Safety
@@ -285,7 +293,10 @@ impl<
 
     /// # Safety
     /// `this` points to a live vector, and `args` refer to live objects.
-    pub unsafe fn emplace_back<O, Args>(this: LvalueRefUnsafe<Self>, args: Args) -> *mut T
+    pub unsafe fn emplace_back<O, Args>(
+        this: LvalueRefUnsafe<Self>,
+        args: Args,
+    ) -> LvalueRefUnsafe<T>
     where
         T: Cpp17EmplaceConstructibleUnsafe<A, Args, O> + Cpp17MoveInsertableUnsafe<A>,
     {
@@ -302,7 +313,7 @@ impl<
     unsafe fn emplace_back_with(
         this: LvalueRefUnsafe<Self>,
         construct: impl FnOnce(*mut A, *mut T),
-    ) -> *mut T
+    ) -> LvalueRefUnsafe<T>
     where
         T: Cpp17MoveInsertableUnsafe<A>,
     {
@@ -314,7 +325,7 @@ impl<
                 prepare_unsafe(start.add(len));
                 construct(alloc, start.add(len));
                 (*this).len = len + 1;
-                return start.add(len);
+                return LvalueRefUnsafe::bind(start.add(len));
             }
             // The new element is constructed before the others are moved,
             // since its arguments may refer to them.
@@ -325,7 +336,7 @@ impl<
             relocate_unsafe(alloc, start, new_start, len);
             deallocate_with_unsafe(alloc, start, cap);
             Self::set(LvalueRefUnsafe::bind(this), new_start, len + 1, new_cap);
-            new_start.add(len)
+            LvalueRefUnsafe::bind(new_start.add(len))
         }
     }
 
@@ -746,6 +757,10 @@ impl<T, A> crate::IsNothrowMoveConstructible for CxxVectorUnsafe<T, A> {
 
 impl<T, A> crate::IsCopyConstructible for CxxVectorUnsafe<T, A> {
     type Type = crate::TrueType;
+}
+
+impl<T, A> crate::Decay for CxxVectorUnsafe<T, A> {
+    type Type = Self;
 }
 
 impl<T, A> crate::IsThreeWayComparable for CxxVectorUnsafe<T, A> {
@@ -2037,3 +2052,178 @@ impl<T: CopyConstructibleUnsafe> CopyAssignableUnsafe for Vec<T> {
         this
     }
 }
+
+pub struct VectorBoolReferenceUnsafe {
+    element: *mut bool,
+}
+
+impl VectorBoolReferenceUnsafe {
+    pub fn new(element: *mut bool) -> Self {
+        Self { element }
+    }
+
+    /// # Safety
+    /// `this` refers to a live object, whose element is alive.
+    pub unsafe fn operator_bool(this: LvalueRefUnsafe<Const<Self>>) -> bool {
+        unsafe { (*this.as_const_ptr()).element.read() }
+    }
+
+    /// # Safety
+    /// `this` refers to a live object, whose element is alive.
+    pub unsafe fn assign(this: LvalueRefUnsafe<Self>, value: bool) -> LvalueRefUnsafe<Self> {
+        unsafe { (*this.as_ptr()).element.write(value) };
+        this
+    }
+
+    /// # Safety
+    /// `this` refers to a live object, whose element is alive.
+    pub unsafe fn assign_const(
+        this: LvalueRefUnsafe<Const<Self>>,
+        value: bool,
+    ) -> LvalueRefUnsafe<Const<Self>> {
+        unsafe { (*this.as_const_ptr()).element.write(value) };
+        this
+    }
+
+    /// # Safety
+    /// `this` refers to a live object, whose element is alive.
+    pub unsafe fn flip(this: LvalueRefUnsafe<Self>) {
+        unsafe {
+            let element = (*this.as_ptr()).element;
+            element.write(!element.read());
+        }
+    }
+}
+
+impl Default for VectorBoolReferenceUnsafe {
+    fn default() -> Self {
+        Self::new(std::ptr::null_mut())
+    }
+}
+
+impl ZeroInitializationUnsafe for VectorBoolReferenceUnsafe {
+    unsafe fn zero_init() -> Self {
+        Self::default()
+    }
+}
+
+impl ByteRepr for VectorBoolReferenceUnsafe {}
+
+impl ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)> for VectorBoolReferenceUnsafe {
+    unsafe fn construct(this: *mut Self, (src,): (LvalueRefUnsafe<Const<Self>>,)) {
+        unsafe { this.write(Self::new((*src.as_const_ptr()).element)) }
+    }
+}
+
+impl ConstructorUnsafe<(RvalueRefUnsafe<Self>,)> for VectorBoolReferenceUnsafe {
+    unsafe fn construct(this: *mut Self, (src,): (RvalueRefUnsafe<Self>,)) {
+        unsafe { this.write(Self::new((*src.as_ptr()).element)) }
+    }
+}
+
+impl CopyAssignableUnsafe for VectorBoolReferenceUnsafe {
+    unsafe fn copy_assign(
+        this: LvalueRefUnsafe<Self>,
+        src: LvalueRefUnsafe<Const<Self>>,
+    ) -> LvalueRefUnsafe<Self> {
+        unsafe { Self::assign(this, Self::operator_bool(src)) }
+    }
+}
+
+impl MoveAssignableUnsafe for VectorBoolReferenceUnsafe {
+    unsafe fn move_assign(
+        this: LvalueRefUnsafe<Self>,
+        src: RvalueRefUnsafe<Self>,
+    ) -> LvalueRefUnsafe<Self> {
+        unsafe { Self::assign(this, (*src.as_ptr()).element.read()) }
+    }
+}
+
+impl DestructibleUnsafe for VectorBoolReferenceUnsafe {
+    unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
+}
+
+pub struct VectorBoolIteratorUnsafe<R> {
+    element: *mut bool,
+    reference: PhantomData<R>,
+}
+
+impl<R> VectorBoolIteratorUnsafe<R> {
+    fn new(element: *mut bool) -> Self {
+        Self {
+            element,
+            reference: PhantomData,
+        }
+    }
+
+    pub fn from_vector_iterator(it: RandomAccessIteratorUnsafe<bool>) -> Self {
+        let RandomAccessIteratorUnsafe::Vec(element) = it;
+        Self::new(element)
+    }
+}
+
+impl<R> Default for VectorBoolIteratorUnsafe<R> {
+    fn default() -> Self {
+        Self::new(std::ptr::null_mut())
+    }
+}
+
+impl<R> ZeroInitializationUnsafe for VectorBoolIteratorUnsafe<R> {
+    unsafe fn zero_init() -> Self {
+        Self::default()
+    }
+}
+
+impl<R: 'static> ByteRepr for VectorBoolIteratorUnsafe<R> {}
+
+impl<R: 'static> ConstructorUnsafe<()> for VectorBoolIteratorUnsafe<R> {
+    unsafe fn construct(this: *mut Self, _: ()) {
+        unsafe { this.write(Self::default()) }
+    }
+}
+
+impl
+    ConstructorUnsafe<
+        (LvalueRefUnsafe<Const<VectorBoolIteratorUnsafe<VectorBoolReferenceUnsafe>>>,),
+    > for VectorBoolIteratorUnsafe<bool>
+{
+    unsafe fn construct(
+        this: *mut Self,
+        (src,): (LvalueRefUnsafe<Const<VectorBoolIteratorUnsafe<VectorBoolReferenceUnsafe>>>,),
+    ) {
+        unsafe { this.write(Self::new((*src.as_const_ptr()).element)) }
+    }
+}
+
+impl<R> IteratorTraits for VectorBoolIteratorUnsafe<R> {
+    type DifferenceType = isize;
+    type ValueType = bool;
+    type Pointer = *mut R;
+    type Reference = R;
+    type IteratorCategory = InputIteratorTag;
+}
+
+iterator_copy_move_unsafe!(VectorBoolIteratorUnsafe<T>, |it| {
+    VectorBoolIteratorUnsafe::new(it.element)
+});
+
+step_operators_unsafe!(increment VectorBoolIteratorUnsafe<T>, |it| it.element = it.element.wrapping_add(1));
+
+crate::operators_unsafe!(
+    VectorBoolIteratorUnsafe<VectorBoolReferenceUnsafe>,
+    indirection = |this| -> VectorBoolReferenceUnsafe {
+        unsafe { VectorBoolReferenceUnsafe::new((*this).element) }
+    },
+);
+
+crate::operators_unsafe!(
+    VectorBoolIteratorUnsafe<bool>,
+    indirection = |this| -> bool { unsafe { (*this).element.read() } },
+);
+
+crate::operators_unsafe!(
+    <R: 'static, S: 'static> VectorBoolIteratorUnsafe<R>,
+    VectorBoolIteratorUnsafe<S>,
+    is_equal = |this, rhs| unsafe { (*this).element == (*rhs).element },
+    is_not_equal = |this, rhs| unsafe { (*this).element != (*rhs).element },
+);

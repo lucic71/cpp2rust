@@ -15,18 +15,22 @@ fn main_0() -> i32 {
         (0..(2_usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
     )))));
     let _dtor_g = DestroyGuard::new(&g);
-    (g.as_pointer())
+    ((g.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
         .offset((0_usize))
-        .write(11);
-    (g.as_pointer())
+        .bind_lvalue())
+    .as_pointer()
+    .write(11);
+    ((g.as_pointer())
         .bind_lvalue_const()
         .as_pointer()
         .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
         .offset((1_usize))
-        .write(12);
+        .bind_lvalue())
+    .as_pointer()
+    .write(12);
     let mut g_ptr: Ptr<i32> = ({ (*g.borrow()).decay() });
     elem!(g_ptr, 0).write(13);
     elem!(g_ptr, 1).write(14);
@@ -36,12 +40,14 @@ fn main_0() -> i32 {
             .as_pointer()
             .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
             .offset((0_usize))
+            .bind_lvalue()
             .read())
             + ((g.as_pointer())
                 .bind_lvalue_const()
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((1_usize))
+                .bind_lvalue()
                 .read()))
             == 27)
     );

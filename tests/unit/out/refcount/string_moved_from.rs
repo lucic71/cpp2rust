@@ -105,10 +105,11 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_assigned = DestroyGuard::new(&assigned);
-    match (long_word.as_pointer(),) {
-        (__tmp_0,) => {
-            (*assigned.borrow_mut()) = (__tmp_0).with_mut(|__v| std::mem::replace(__v, vec![0]));
-        }
+    {
+        let __value: Vec<i8> =
+            (long_word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+        (assigned.as_pointer()).write(__value);
+        (assigned.as_pointer()).bind_lvalue()
     };
     ({
         print_moved_from_0(
@@ -125,11 +126,11 @@ fn main_0() -> i32 {
     let _dtor_short_word = DestroyGuard::new(&short_word);
     let assigned_short: Value<Vec<i8>> = Rc::new(RefCell::new(vec![0]));
     let _dtor_assigned_short = DestroyGuard::new(&assigned_short);
-    match (short_word.as_pointer(),) {
-        (__tmp_1,) => {
-            (*assigned_short.borrow_mut()) =
-                (__tmp_1).with_mut(|__v| std::mem::replace(__v, vec![0]));
-        }
+    {
+        let __value: Vec<i8> =
+            (short_word.as_pointer()).with_mut(|__v| std::mem::replace(__v, vec![0]));
+        (assigned_short.as_pointer()).write(__value);
+        (assigned_short.as_pointer()).bind_lvalue()
     };
     ({
         print_moved_from_0(
@@ -138,12 +139,16 @@ fn main_0() -> i32 {
             LvalueRef::bind(assigned_short.as_pointer()),
         )
     });
-    word.with_mut(|__b0| {
-        (*__b0).pop();
-        (Ptr::<i8>::from_string_literal(b"again"))
-            .with_slice((5_usize), |__s| (*__b0).extend_from_slice(__s));
-        (*__b0).push(0);
-    });
+    {
+        let __bytes =
+            (Ptr::<i8>::from_string_literal(b"again")).with_slice((5_usize), |__s| __s.to_vec());
+        (word.as_pointer()).with_mut(|__v| {
+            __v.pop();
+            __v.extend_from_slice(&__bytes);
+            __v.push(0);
+        });
+        (word.as_pointer()).bind_lvalue()
+    };
     printf!(
         b"reuse: %zu %s\n",
         ((*word.borrow()).len() - 1),
@@ -153,10 +158,10 @@ fn main_0() -> i32 {
         return_local_1(local.clone())
     }));
     object!(parameter, (Vec<i8>), |parameter| {
-        temporary!(__tmp_2: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+        temporary!(__tmp_0: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(
-                __tmp_2 = Rc::new(RefCell::new({
+                __tmp_0 = Rc::new(RefCell::new({
                     let mut __bytes =
                         (Ptr::<i8>::from_string_literal(b"returned parameter")).to_c_bytes();
                     __bytes.push(0);
@@ -165,7 +170,7 @@ fn main_0() -> i32 {
             );
             return_parameter_2(
                 parameter.clone(),
-                ParameterObject::bind(__tmp_2.as_pointer()),
+                ParameterObject::bind(__tmp_0.as_pointer()),
             )
         })
     });
@@ -186,12 +191,16 @@ fn main_0() -> i32 {
             LvalueRef::bind(reference.as_pointer()),
         )
     });
-    source.with_mut(|__b0| {
-        (*__b0).pop();
-        (Ptr::<i8>::from_string_literal(b"rvalue reference"))
-            .with_slice((16_usize), |__s| (*__b0).extend_from_slice(__s));
-        (*__b0).push(0);
-    });
+    {
+        let __bytes = (Ptr::<i8>::from_string_literal(b"rvalue reference"))
+            .with_slice((16_usize), |__s| __s.to_vec());
+        (source.as_pointer()).with_mut(|__v| {
+            __v.pop();
+            __v.extend_from_slice(&__bytes);
+            __v.push(0);
+        });
+        (source.as_pointer()).bind_lvalue()
+    };
     object!(rvalue_reference, (Vec<i8>), |rvalue_reference| ({
         return_rvalue_reference_4(
             rvalue_reference.clone(),

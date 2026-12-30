@@ -28,6 +28,10 @@ impl<T> crate::IsCopyConstructible for CxxAllocatorUnsafe<T> {
     type Type = crate::TrueType;
 }
 
+impl<T> crate::Decay for CxxAllocatorUnsafe<T> {
+    type Type = Self;
+}
+
 impl<T, C: ConstructorUnsafe<Args>, Args> crate::Cpp17AllocatorConstructUnsafe<C, Args>
     for CxxAllocatorUnsafe<T>
 {

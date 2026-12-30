@@ -6,8 +6,8 @@
 use crate::{
     Addition, AdditionAssignment, ByteRepr, Const, CopyAssignable, CopyConstructible,
     DefaultConstructible, Destructible, EqualityComparable, Indirection, LvalueRef, MapNode,
-    PostfixDecrement, PostfixIncrement, PrefixDecrement, PrefixIncrement, Ptr, RemoveCvref,
-    Subscripting, Subtraction, SubtractionAssignment, Swappable, TotallyOrdered, Value,
+    PostfixDecrement, PostfixIncrement, PrefixDecrement, PrefixIncrement, Ptr, Subscripting,
+    Subtraction, SubtractionAssignment, Swappable, TotallyOrdered, Value,
 };
 use std::rc::Rc;
 
@@ -17,7 +17,8 @@ pub trait CppIterator<T: ByteRepr>:
     + Destructible
     + Swappable
     + ByteRepr
-    + Indirection<IndirectionResult: RemoveCvref<Type = T>>
+    + IteratorTraits<ValueType = T>
+    + Indirection
     + PrefixIncrement<PrefixIncrementResult = LvalueRef<Self>>
     + PostfixIncrement<PostfixIncrementResult = Self>
 {
@@ -29,7 +30,8 @@ impl<I, T: ByteRepr> CppIterator<T> for I where
         + Destructible
         + Swappable
         + ByteRepr
-        + Indirection<IndirectionResult: RemoveCvref<Type = T>>
+        + IteratorTraits<ValueType = T>
+        + Indirection
         + PrefixIncrement<PrefixIncrementResult = LvalueRef<Self>>
         + PostfixIncrement<PostfixIncrementResult = Self>
 {
@@ -43,9 +45,15 @@ pub trait CppOutputIterator<T: ByteRepr>: CppIterator<T> {}
 
 impl<I, T: ByteRepr> CppOutputIterator<T> for I where I: CppIterator<T> {}
 
-pub trait CppForwardIterator<T: ByteRepr>: CppInputIterator<T> + DefaultConstructible {}
+pub trait CppForwardIterator<T: ByteRepr>:
+    CppInputIterator<T> + DefaultConstructible + Indirection<IndirectionResult = LvalueRef<T>>
+{
+}
 
-impl<I, T: ByteRepr> CppForwardIterator<T> for I where I: CppInputIterator<T> + DefaultConstructible {}
+impl<I, T: ByteRepr> CppForwardIterator<T> for I where
+    I: CppInputIterator<T> + DefaultConstructible + Indirection<IndirectionResult = LvalueRef<T>>
+{
+}
 
 pub trait CppBidirectionalIterator<T: ByteRepr>:
     CppForwardIterator<T>
@@ -187,6 +195,8 @@ macro_rules! step_operators {
     };
 }
 
+pub(crate) use step_operators;
+
 macro_rules! bidirectional_operators {
     ($ty:ty, |$it:ident| deref: $deref:expr, next: $next:expr, prev: $prev:expr) => {
         crate::operators!(
@@ -247,6 +257,8 @@ macro_rules! iterator_copy_move {
         }
     };
 }
+
+pub(crate) use iterator_copy_move;
 
 pub enum BidirectionalIterator<T> {
     Map(Value<MapNode<T>>),

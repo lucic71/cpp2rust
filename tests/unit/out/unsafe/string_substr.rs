@@ -107,6 +107,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -138,6 +139,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -167,6 +169,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -200,6 +203,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -259,6 +263,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -284,6 +289,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -319,6 +325,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(
@@ -362,10 +369,12 @@ unsafe fn main_0() -> i32 {
         {
             (out) = std::mem::replace(
                 &mut (*(temporary!(
-                    __tmp_18 = match ((&mut *CxxVector::element(
+                    __tmp_18 = match ((((CxxVector::element(
                         (&mut strings).bind_lvalue(),
                         (index.postfix_inc())
-                    ) as *const Vec<libc::c_char>),)
+                    ))
+                    .as_ptr() as *mut Vec<libc::c_char>)
+                        as *const Vec<libc::c_char>),)
                     {
                         (__tmp_19,) => {
                             {
@@ -384,6 +393,7 @@ unsafe fn main_0() -> i32 {
                 ))),
                 vec![0],
             );
+            (&raw mut (out)).bind_lvalue()
         }
     };
     libc::printf(

@@ -52,25 +52,31 @@ pub fn fft_3(
         )))));
     let _dtor_y = DestroyGuard::new(&y);
     if (N == 1) {
-        (y.as_pointer())
+        ((y.as_pointer())
             .bind_lvalue_const()
             .as_pointer()
             .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
             .offset((0_usize))
-            .write(Complex {
-                re: ((a).clone())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                    .offset((0_usize))
-                    .with(|__s| __s.re),
-                img: ((a).clone())
-                    .bind_lvalue_const()
-                    .as_pointer()
-                    .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                    .offset((0_usize))
-                    .with(|__s| __s.img),
-            });
+            .bind_lvalue())
+        .as_pointer()
+        .write(Complex {
+            re: (((a).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                .offset((0_usize))
+                .bind_lvalue())
+            .as_pointer()
+            .with(|__s| __s.re),
+            img: (((a).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                .offset((0_usize))
+                .bind_lvalue())
+            .as_pointer()
+            .with(|__s| __s.img),
+        });
         __return.write((*y.borrow_mut()).take());
         return;
     }
@@ -91,12 +97,14 @@ pub fn fft_3(
                     re: (alpha).cos(),
                     img: (alpha).sin(),
                 };
-                (w.as_pointer())
+                ((w.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(__rhs);
+                    .bind_lvalue())
+                .as_pointer()
+                .write(__rhs);
             }
             i.postfix_inc();
         }
@@ -119,44 +127,56 @@ pub fn fft_3(
         let mut i: i32 = 0;
         'loop_: while (i < (N / 2)) {
             'for_body: {
-                (A0.as_pointer())
+                ((A0.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(Complex {
-                        re: ((a).clone())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset(((i * 2) as usize))
-                            .with(|__s| __s.re),
-                        img: ((a).clone())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset(((i * 2) as usize))
-                            .with(|__s| __s.img),
-                    });
-                (A1.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()
+                .write(Complex {
+                    re: (((a).clone())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset(((i * 2) as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.re),
+                    img: (((a).clone())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset(((i * 2) as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.img),
+                });
+                ((A1.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(Complex {
-                        re: ((a).clone())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset((((i * 2) + 1) as usize))
-                            .with(|__s| __s.re),
-                        img: ((a).clone())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset((((i * 2) + 1) as usize))
-                            .with(|__s| __s.img),
-                    });
+                    .bind_lvalue())
+                .as_pointer()
+                .write(Complex {
+                    re: (((a).clone())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset((((i * 2) + 1) as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.re),
+                    img: (((a).clone())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset((((i * 2) + 1) as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.img),
+                });
             }
             i.postfix_inc();
         }
@@ -174,83 +194,97 @@ pub fn fft_3(
                 let mut yk: Complex = ({
                     Sum_1(
                         {
-                            (*(y0.as_pointer())
+                            (*((y0.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                                 .offset((k as usize))
-                                .upgrade()
-                                .deref())
+                                .bind_lvalue())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
                         },
                         ({
                             Product_0(
                                 {
-                                    (*(w.as_pointer())
+                                    (*((w.as_pointer())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                                         .offset((k as usize))
-                                        .upgrade()
-                                        .deref())
+                                        .bind_lvalue())
+                                    .as_pointer()
+                                    .upgrade()
+                                    .deref())
                                 },
                                 {
-                                    (*(y1.as_pointer())
+                                    (*((y1.as_pointer())
                                         .bind_lvalue_const()
                                         .as_pointer()
                                         .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                                         .offset((k as usize))
-                                        .upgrade()
-                                        .deref())
+                                        .bind_lvalue())
+                                    .as_pointer()
+                                    .upgrade()
+                                    .deref())
                                 },
                             )
                         }),
                     )
                 });
-                (y.as_pointer())
+                ((y.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset((k as usize))
-                    .write(Complex {
-                        re: yk.re,
-                        img: yk.img,
-                    });
+                    .bind_lvalue())
+                .as_pointer()
+                .write(Complex {
+                    re: yk.re,
+                    img: yk.img,
+                });
                 let mut yk_n2: Complex = ({
                     Sum_1(
                         {
-                            (*(y0.as_pointer())
+                            (*((y0.as_pointer())
                                 .bind_lvalue_const()
                                 .as_pointer()
                                 .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                                 .offset((k as usize))
-                                .upgrade()
-                                .deref())
+                                .bind_lvalue())
+                            .as_pointer()
+                            .upgrade()
+                            .deref())
                         },
                         ({
                             Neg_2(
                                 ({
                                     Product_0(
                                         {
-                                            (*(w.as_pointer())
+                                            (*((w.as_pointer())
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .with(|__p: &Option<Value<Box<[Complex]>>>| {
                                                     __p.decay()
                                                 })
                                                 .offset((k as usize))
-                                                .upgrade()
-                                                .deref())
+                                                .bind_lvalue())
+                                            .as_pointer()
+                                            .upgrade()
+                                            .deref())
                                         },
                                         {
-                                            (*(y1.as_pointer())
+                                            (*((y1.as_pointer())
                                                 .bind_lvalue_const()
                                                 .as_pointer()
                                                 .with(|__p: &Option<Value<Box<[Complex]>>>| {
                                                     __p.decay()
                                                 })
                                                 .offset((k as usize))
-                                                .upgrade()
-                                                .deref())
+                                                .bind_lvalue())
+                                            .as_pointer()
+                                            .upgrade()
+                                            .deref())
                                         },
                                     )
                                 }),
@@ -258,15 +292,17 @@ pub fn fft_3(
                         }),
                     )
                 });
-                (y.as_pointer())
+                ((y.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset(((k + (N / 2)) as usize))
-                    .write(Complex {
-                        re: yk_n2.re,
-                        img: yk_n2.img,
-                    });
+                    .bind_lvalue())
+                .as_pointer()
+                .write(Complex {
+                    re: yk_n2.re,
+                    img: yk_n2.img,
+                });
             }
             k.postfix_inc();
         }
@@ -294,15 +330,17 @@ fn main_0() -> i32 {
         let mut i: i32 = 0;
         'loop_: while (i < N) {
             'for_body: {
-                (a.as_pointer())
+                ((a.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(Complex {
-                        re: ((i as f64) + 1_f64),
-                        img: 0_f64,
-                    });
+                    .bind_lvalue())
+                .as_pointer()
+                .write(Complex {
+                    re: ((i as f64) + 1_f64),
+                    img: 0_f64,
+                });
             }
             i.postfix_inc();
         }
@@ -322,34 +360,42 @@ fn main_0() -> i32 {
         let mut i: i32 = 0;
         'loop_: while (i < N) {
             'for_body: {
-                (reals.as_pointer())
+                ((reals.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(
-                        ((((b.as_pointer())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset((i as usize))
-                            .with(|__s| __s.re))
-                        .round()) as i32),
-                    );
-                (imgs.as_pointer())
+                    .bind_lvalue())
+                .as_pointer()
+                .write(
+                    (((((b.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset((i as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.re))
+                    .round()) as i32),
+                );
+                ((imgs.as_pointer())
                     .bind_lvalue_const()
                     .as_pointer()
                     .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                     .offset((i as usize))
-                    .write(
-                        ((((b.as_pointer())
-                            .bind_lvalue_const()
-                            .as_pointer()
-                            .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
-                            .offset((i as usize))
-                            .with(|__s| __s.img))
-                        .round()) as i32),
-                    );
+                    .bind_lvalue())
+                .as_pointer()
+                .write(
+                    (((((b.as_pointer())
+                        .bind_lvalue_const()
+                        .as_pointer()
+                        .with(|__p: &Option<Value<Box<[Complex]>>>| __p.decay())
+                        .offset((i as usize))
+                        .bind_lvalue())
+                    .as_pointer()
+                    .with(|__s| __s.img))
+                    .round()) as i32),
+                );
             }
             i.prefix_inc();
         }
@@ -360,6 +406,7 @@ fn main_0() -> i32 {
             .as_pointer()
             .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
             .offset((0_usize))
+            .bind_lvalue()
             .read())
             == 10)
             && (((imgs.as_pointer())
@@ -367,6 +414,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((0_usize))
+                .bind_lvalue()
                 .read())
                 == 0))
             && (((reals.as_pointer())
@@ -374,6 +422,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((1_usize))
+                .bind_lvalue()
                 .read())
                 == -2_i32))
             && (((imgs.as_pointer())
@@ -381,6 +430,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((1_usize))
+                .bind_lvalue()
                 .read())
                 == 2))
             && (((reals.as_pointer())
@@ -388,6 +438,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((2_usize))
+                .bind_lvalue()
                 .read())
                 == -2_i32))
             && (((imgs.as_pointer())
@@ -395,6 +446,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((2_usize))
+                .bind_lvalue()
                 .read())
                 == 0))
             && (((reals.as_pointer())
@@ -402,6 +454,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((3_usize))
+                .bind_lvalue()
                 .read())
                 == -2_i32))
             && (((imgs.as_pointer())
@@ -409,6 +462,7 @@ fn main_0() -> i32 {
                 .as_pointer()
                 .with(|__p: &Option<Value<Box<[i32]>>>| __p.decay())
                 .offset((3_usize))
+                .bind_lvalue()
                 .read())
                 == -2_i32))
     );

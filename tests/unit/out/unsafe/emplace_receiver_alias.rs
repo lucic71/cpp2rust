@@ -43,17 +43,21 @@ unsafe fn main_0() -> i32 {
     CxxVector::reserve((&mut rows).bind_lvalue(), (2_usize));
     let mut calls: i32 = 0;
     let mut alias: *mut CxxVector<CxxVector<i32>> = (&mut rows as *mut CxxVector<CxxVector<i32>>);
-    &mut *CxxVector::emplace_back(
+    CxxVector::emplace_back(
         (select_rows_0(alias, (&mut calls as *mut i32))).bind_lvalue(),
         (
             <RvalueRef<*mut i32>>::bind(
                 &mut (CxxVector::data(
-                    (&mut *CxxVector::element((alias).bind_lvalue(), (0_usize))).bind_lvalue(),
+                    ((CxxVector::element((alias).bind_lvalue(), (0_usize))).as_ptr()
+                        as *mut CxxVector<i32>)
+                        .bind_lvalue(),
                 )),
             ),
             <RvalueRef<*mut i32>>::bind(
                 &mut (CxxVector::data(
-                    (&mut *CxxVector::element((alias).bind_lvalue(), (0_usize))).bind_lvalue(),
+                    ((CxxVector::element((alias).bind_lvalue(), (0_usize))).as_ptr()
+                        as *mut CxxVector<i32>)
+                        .bind_lvalue(),
                 )
                 .offset((3) as isize)),
             ),
@@ -63,10 +67,13 @@ unsafe fn main_0() -> i32 {
         c"calls=%d size=%zu last=%d\n".as_ptr() as *const libc::c_char,
         (calls),
         (CxxVector::size((&mut rows).bind_lvalue_const())),
-        (*CxxVector::element(
-            (&mut *CxxVector::element((&mut rows).bind_lvalue(), (1_usize))).bind_lvalue(),
+        (CxxVector::element(
+            ((CxxVector::element((&mut rows).bind_lvalue(), (1_usize))).as_ptr()
+                as *mut CxxVector<i32>)
+                .bind_lvalue(),
             (2_usize),
-        )),
+        )
+        .read()),
     );
     0
 }

@@ -114,6 +114,10 @@ impl<K, T> crate::IsCopyConstructible for MapUnsafe<K, T> {
     type Type = crate::TrueType;
 }
 
+impl<K, T> crate::Decay for MapUnsafe<K, T> {
+    type Type = Self;
+}
+
 impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructibleUnsafe>
     MapUnsafe<K, (K, V)>
 {
@@ -227,13 +231,13 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
         }
     }
 
-    fn mapped(node: *mut MapNodeUnsafe<(K, V)>) -> *mut V {
-        unsafe { &raw mut (*MapNodeUnsafe::value(node)).1 }
+    fn mapped(node: *mut MapNodeUnsafe<(K, V)>) -> LvalueRefUnsafe<V> {
+        unsafe { LvalueRefUnsafe::bind(&raw mut (*MapNodeUnsafe::value(node)).1) }
     }
 
     // operator[] with a key that is copied, and a value made by new_value, if
     // inserted.
-    pub fn subscript(&mut self, key: &K, new_value: impl FnOnce() -> V) -> *mut V
+    pub fn subscript(&mut self, key: &K, new_value: impl FnOnce() -> V) -> LvalueRefUnsafe<V>
     where
         K: CopyConstructibleUnsafe,
     {
@@ -251,7 +255,11 @@ impl<K: LessThanComparableUnsafe, V> MapUnsafe<K, (K, V)> {
     ///
     /// # Safety
     /// `key` must point to a live key.
-    pub unsafe fn subscript_move(&mut self, key: *mut K, new_value: impl FnOnce() -> V) -> *mut V
+    pub unsafe fn subscript_move(
+        &mut self,
+        key: *mut K,
+        new_value: impl FnOnce() -> V,
+    ) -> LvalueRefUnsafe<V>
     where
         K: MoveConstructibleUnsafe,
     {

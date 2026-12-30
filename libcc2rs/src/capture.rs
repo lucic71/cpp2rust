@@ -23,7 +23,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::fn_ptr::{FnPtr, FnSig};
-use crate::rc::{AsPointer, Decay, Ptr, Value};
+use crate::rc::{AsPointer, DecayPointer, Ptr, Value};
 use crate::reinterpret::ByteRepr;
 use crate::{
     CopyConstructible, CopyConstructibleUnsafe, Destructible, DestructibleUnsafe,

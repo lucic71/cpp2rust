@@ -30,6 +30,10 @@ impl<T> crate::IsCopyConstructible for Option<Value<T>> {
     type Type = crate::FalseType;
 }
 
+impl<T> crate::Decay for Option<Value<T>> {
+    type Type = Self;
+}
+
 impl<T> crate::IsNothrowMoveConstructible for Option<Box<T>> {
     type Type = crate::TrueType;
 }
@@ -38,12 +42,20 @@ impl<T> crate::IsCopyConstructible for Option<Box<T>> {
     type Type = crate::FalseType;
 }
 
+impl<T> crate::Decay for Option<Box<T>> {
+    type Type = Self;
+}
+
 impl<T> crate::IsNothrowMoveConstructible for Option<Box<[T]>> {
     type Type = crate::TrueType;
 }
 
 impl<T> crate::IsCopyConstructible for Option<Box<[T]>> {
     type Type = crate::FalseType;
+}
+
+impl<T> crate::Decay for Option<Box<[T]>> {
+    type Type = Self;
 }
 
 // TODO: destroy the owned object; this destructor does nothing.
