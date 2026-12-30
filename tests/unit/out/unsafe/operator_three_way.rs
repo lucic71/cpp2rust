@@ -8,10 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct S {
     pub v: i32,
@@ -38,10 +34,6 @@ impl S {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Defaulted {
     pub n: i32,
@@ -72,10 +64,6 @@ impl Defaulted {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Descending {
     pub n: i32,
@@ -229,6 +217,9 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
         ));
     }
+}
+impl IsThreeWayComparable for Descending {
+    type Type = TrueType;
 }
 impl ThreeWayComparable for Descending {
     type Category = libcc2rs::StrongOrdering;

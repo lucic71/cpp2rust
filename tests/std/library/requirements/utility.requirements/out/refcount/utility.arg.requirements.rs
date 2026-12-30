@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table28_equal_operator_Ticket {
@@ -206,10 +203,6 @@ pub fn test_0() {
         ))
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(1)]
 pub struct table28_result_convertible_to_bool_Truth {
@@ -222,9 +215,6 @@ impl table28_result_convertible_to_bool_Truth {
         return this.with(|__s| __s.value);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table28_result_convertible_to_bool_Ticket {
@@ -243,9 +233,6 @@ impl table28_result_convertible_to_bool_Ticket {
         };
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table28_result_convertible_to_bool_Badge {
@@ -467,9 +454,6 @@ pub fn test_1() {
 thread_local!(
     pub static less_calls_2: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct table29_member_operator_Version {
@@ -680,9 +664,6 @@ pub fn test_3() {
             == 8)
     );
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table29_other_operator_shapes_Weight {
@@ -698,9 +679,6 @@ impl table29_other_operator_shapes_Weight {
         return (this.with(|__s| __s.grams) < other.grams);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table29_other_operator_shapes_Height {
@@ -715,9 +693,6 @@ pub fn operator_lt_4(
     let rhs = rhs.const_cast();
     return ({ lhs.with(|__s| __s.millimeters) } < { rhs.with(|__s| __s.millimeters) });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table29_other_operator_shapes_Depth {
@@ -737,10 +712,6 @@ impl table29_other_operator_shapes_Depth {
         ));
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table29_other_operator_shapes_Length {
@@ -870,10 +841,6 @@ pub fn test_5() {
         )
     };
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(1)]
 pub struct table29_result_convertible_to_bool_Truth {
@@ -886,9 +853,6 @@ impl table29_result_convertible_to_bool_Truth {
         return this.with(|__s| __s.value);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct table29_result_convertible_to_bool_Priority {
@@ -1056,9 +1020,6 @@ pub fn test_6() {
         )
     };
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct pairs_spec_p3_members_order_pairs_Rank {
@@ -1351,12 +1312,24 @@ impl ConvertibleTo<bool> for table29_result_convertible_to_bool_Truth {
         __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
     }
 }
+impl IsNothrowMoveConstructible for table28_equal_operator_Ticket {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for table28_equal_operator_Ticket {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_equal_operator_Ticket {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.const_cast();
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for table28_result_convertible_to_bool_Ticket {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for table28_result_convertible_to_bool_Ticket {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bool_Ticket {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
@@ -1365,6 +1338,12 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bo
         __return.write(args.read());
     }
 }
+impl IsNothrowMoveConstructible for table28_result_convertible_to_bool_Badge {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for table28_result_convertible_to_bool_Badge {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bool_Badge {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
@@ -1372,12 +1351,24 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for table28_result_convertible_to_bo
         __return.write(args.read());
     }
 }
+impl IsNothrowMoveConstructible for table29_member_operator_Version {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for table29_member_operator_Version {
+    type Type = TrueType;
+}
 impl Constructor<(RvalueRef<Self>,)> for table29_member_operator_Version {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         __return.write(args.read());
     }
+}
+impl IsNothrowMoveConstructible for table29_result_convertible_to_bool_Priority {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for table29_result_convertible_to_bool_Priority {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table29_result_convertible_to_bool_Priority {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

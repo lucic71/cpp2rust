@@ -629,6 +629,40 @@ clang::NamespaceDecl *GetOptionalClauses(clang::NamespaceDecl *requirement) {
   return nullptr;
 }
 
+std::vector<std::pair<clang::TypeAliasTemplateDecl *, clang::QualType>>
+GetRequirementAliases(clang::Sema &sema, const RequirementImpl &impl) {
+  auto &ctx = sema.Context;
+  const auto &types = impl.types;
+  std::vector<std::pair<clang::TypeAliasTemplateDecl *, clang::QualType>>
+      aliases;
+  for (auto *decl : impl.trait->decls()) {
+    auto *alias = llvm::dyn_cast<clang::TypeAliasTemplateDecl>(decl);
+    if (!alias) {
+      continue;
+    }
+    auto loc = alias->getLocation();
+    clang::TemplateArgumentListInfo args(loc, loc);
+    auto *params = alias->getTemplateParameters();
+    auto count = params->hasParameterPack()
+                     ? types.size()
+                     : std::min<size_t>(params->size(), types.size());
+    for (auto type : llvm::ArrayRef(types).take_front(count)) {
+      args.addArgument(
+          clang::TemplateArgumentLoc(clang::TemplateArgument(type),
+                                     ctx.getTrivialTypeSourceInfo(type, loc)));
+    }
+    auto type = sema.CheckTemplateIdType(
+        clang::ElaboratedTypeKeyword::None, clang::TemplateName(alias), loc,
+        args, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
+    if (type.isNull()) {
+      llvm::report_fatal_error(llvm::Twine("the requirement alias ") +
+                               alias->getName() + " is not met");
+    }
+    aliases.emplace_back(alias, type);
+  }
+  return aliases;
+}
+
 std::vector<clang::QualType>
 GetRequirementTypes(const clang::FunctionDecl *method) {
   std::vector<clang::QualType> types;

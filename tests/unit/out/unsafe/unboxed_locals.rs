@@ -15,9 +15,6 @@ pub unsafe fn inc_1(r: LvalueRef<i32>) {
     (*r).prefix_inc();
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Pair {
     pub first: i32,
@@ -65,9 +62,6 @@ pub unsafe trait Shape {
     unsafe fn scale(&mut self, factor: i32) -> i32;
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Destructible, CopyAssignable, MoveAssignable)]
 pub struct Square {
     pub side: i32,
@@ -79,8 +73,6 @@ impl Square {
 }
 pub static mut destroyed_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct Digit {
@@ -104,8 +96,6 @@ impl Destructible for Digit {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct Position {
@@ -582,6 +572,18 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
             __p
         });
     }
+}
+impl IsNothrowMoveConstructible for Digit {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Digit {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for Position {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Position {
+    type Type = TrueType;
 }
 impl Constructor<(RvalueRef<Self>,)> for Digit {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

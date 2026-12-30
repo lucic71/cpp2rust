@@ -33,9 +33,6 @@ the unsafe model produces
 
 ```rust
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Point {
     pub x: i32,
@@ -56,9 +53,6 @@ impl Point {
 and the refcount model produces
 
 ```rust
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct Point {
@@ -86,25 +80,23 @@ The pieces, in the order they are emitted for a record:
    structs (see [Naming](./naming.md)).
 2. `#[repr(C)]`, or `#[repr(C, align(N))]` for an over-aligned record, in the
    unsafe model only.
-3. `#[derive(TypeTraits)]` with its helper attributes, for C++ records only (see
-   [Traits](./traits.md#typetraits)).
-4. The main `#[derive(...)]` list (see [Traits](./traits.md#the-derive-list)),
+3. The main `#[derive(...)]` list (see [Traits](./traits.md#the-derive-list)),
    followed by `#[memberwise(...)]` when `Memberwise` is derived.
-5. In the refcount model, `#[byte_size(N)]` with `sizeof` of the record, and
+4. In the refcount model, `#[byte_size(N)]` with `sizeof` of the record, and
    `#[byte_align(N)]` when its alignment is above 16.
-6. The struct. A field is `pub` when it is public in C++ and private
+5. The struct. A field is `pub` when it is public in C++ and private
    otherwise. In the refcount model each field has `#[offset(N)]` with its C++
    byte offset, `#[byte_size(N)]` unless its type is an integer, `float` or
    `double`, and `#[array_len(a, b, ...)]` with one length per dimension when
    it is an array or a `std::array`.
-7. `impl Name { ... }` with constructors and non-virtual methods.
-8. One `impl Trait for Name` per special member that the class defines (see
+6. `impl Name { ... }` with constructors and non-virtual methods.
+7. One `impl Trait for Name` per special member that the class defines (see
    below).
-9. `impl IteratorTraits for Name` when `std::iterator_traits<Name>` has an
-   `iterator_category` (see
-   [Special-cased Library Types](./special-types.md#user-defined-iterators)).
-10. `impl Default for Name` when the class has a converted default constructor
-    (see [Default constructors](#default-constructors)).
+8. The impls of the requirements that the rules in use bound the class by,
+   such as `impl IteratorTraits for Name` (see
+   [Traits](./traits.md#requirement-impls)).
+9. `impl Default for Name` when the class has a converted default constructor
+   (see [Default constructors](#default-constructors)).
 
 An empty struct that still occupies a byte gets a private field
 `__empty: u8` in the unsafe model; the refcount model emits `pub struct E {}`

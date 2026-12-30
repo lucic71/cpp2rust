@@ -123,7 +123,7 @@ The proc macros, defined in `libcc2rs-macros/src` and re-exported by `lib.rs`:
   `DefaultConstructible`, `CopyConstructible`, `MoveConstructible`,
   `CopyAssignable`, `MoveAssignable`, `Memberwise`, `Swappable`, `Destructible`,
   `Trivial`, `TriviallyCopyable`, `TriviallyDefaultConstructible`,
-  `TriviallyDestructible`, `TypeTraits`, and their `...Unsafe` twins) implement
+  `TriviallyDestructible`, and their `...Unsafe` twins) implement
   those traits for a translated struct.
 
 The [libc shims](./libc-shims.md) page describes shims under `rules/`, not the

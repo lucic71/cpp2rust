@@ -8,9 +8,6 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, VaArg, CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Node {
@@ -32,9 +29,6 @@ impl Node {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 pub struct Even {
@@ -57,8 +51,6 @@ impl Even {
     }
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct Odd {
@@ -159,6 +151,18 @@ unsafe fn main_0() -> i32 {
     recursive_types_1();
     return 0;
 }
+impl IsNothrowMoveConstructible for Node {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Node {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for Odd {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Odd {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
@@ -172,6 +176,12 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Odd {
         let args = (args.as_ptr() as *const Self);
         Odd::constructor_2(__return, LvalueRef::bind(args));
     }
+}
+impl IsNothrowMoveConstructible for Even {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Even {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Even {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

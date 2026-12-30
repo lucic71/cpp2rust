@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Clone, CppRecord, VaArg, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(32)]
@@ -33,9 +30,6 @@ impl Node {
         CxxVector::construct((field_ptr!(this, children)), ());
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise)]
 #[memberwise(copy_assign, move_assign)]
 #[byte_size(24)]
@@ -63,8 +57,6 @@ impl Even {
         CxxVector::construct((field_ptr!(this, next)), ());
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(32)]
@@ -186,6 +178,18 @@ fn main_0() -> i32 {
     ({ recursive_types_1() });
     return 0;
 }
+impl IsNothrowMoveConstructible for Node {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Node {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for Odd {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Odd {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
@@ -199,6 +203,12 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Odd {
         let args = args.const_cast();
         Odd::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
+}
+impl IsNothrowMoveConstructible for Even {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Even {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Even {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

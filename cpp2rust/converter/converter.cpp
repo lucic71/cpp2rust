@@ -637,30 +637,8 @@ Converter::GetRequirementTraitPath(const RuleRegistry::RequirementImpl &impl) {
 
 void Converter::EmitRequirementAliases(
     const RuleRegistry::RequirementImpl &impl) {
-  const auto &types = impl.types;
-  for (auto *decl : impl.trait->decls()) {
-    auto *alias = llvm::dyn_cast<clang::TypeAliasTemplateDecl>(decl);
-    if (!alias) {
-      continue;
-    }
-    auto loc = alias->getLocation();
-    clang::TemplateArgumentListInfo args(loc, loc);
-    auto *params = alias->getTemplateParameters();
-    auto count = params->hasParameterPack()
-                     ? types.size()
-                     : std::min<size_t>(params->size(), types.size());
-    for (auto type : llvm::ArrayRef(types).take_front(count)) {
-      args.addArgument(
-          clang::TemplateArgumentLoc(clang::TemplateArgument(type),
-                                     ctx_.getTrivialTypeSourceInfo(type, loc)));
-    }
-    auto type = GetSema().CheckTemplateIdType(
-        clang::ElaboratedTypeKeyword::None, clang::TemplateName(alias), loc,
-        args, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
-    if (type.isNull()) {
-      llvm::report_fatal_error(llvm::Twine("the requirement alias ") +
-                               alias->getName() + " is not met");
-    }
+  for (auto [alias, type] :
+       RuleRegistry::GetRequirementAliases(GetSema(), impl)) {
     StrCat(std::format("type {} = {};", alias->getName().str(),
                        GetRequirementArgAsString(type)));
   }
@@ -1332,29 +1310,8 @@ void Converter::EmitRustStructOrUnion(clang::RecordDecl *decl) {
     ConvertVirtualMethods(cxx);
     DeclareRecordTraits(cxx);
     AddAssignmentTraits(cxx);
-    EmitIteratorTraits(cxx);
   }
   AddDefaultTrait(decl);
-}
-
-void Converter::EmitIteratorTraits(const clang::CXXRecordDecl *decl) {
-  auto *traits = RuleDecls::IteratorTraits(
-      *sema_, ctx_.getCanonicalTagType(decl), decl->getLocation());
-  if (!traits) {
-    return;
-  }
-  static constexpr const char *kAssociatedTypes[] = {
-      "DifferenceType", "ValueType", "Pointer", "Reference",
-      "IteratorCategory"};
-  StrCat(keyword::kImpl, "IteratorTraits for", GetRecordName(decl));
-  PushBrace impl_brace(*this);
-  for (auto [name, member] :
-       llvm::zip_equal(kAssociatedTypes, RuleDecls::kIteratorTraitsMembers)) {
-    StrCat(
-        std::format("type {} = {};", name,
-                    GetRequirementArgAsString(RuleDecls::IteratorTraitsMember(
-                        *sema_, traits, member))));
-  }
 }
 
 void Converter::AddAssignmentTraits(const clang::CXXRecordDecl *decl) {
@@ -1499,12 +1456,6 @@ std::string Converter::DestroyMembers(const clang::CXXRecordDecl *decl) {
 }
 
 void Converter::EmitDerives(const clang::RecordDecl *decl) {
-  if (clang::isa<clang::CXXRecordDecl>(decl)) {
-    StrCat("#[derive(TypeTraits)]");
-    for (auto *attribute : GetTrueTypeTraits(decl)) {
-      StrCat(std::format("#[{}]", attribute));
-    }
-  }
   StrCat("#[derive(");
   for (auto *attr : GetStructAttributes(decl)) {
     StrCat(attr, ',');
@@ -6610,25 +6561,6 @@ void Converter::ConvertDefaultValue(const clang::CXXRecordDecl *decl,
     ConvertFieldInit(field, GetFieldInitializer(definition, field));
     StrCat(token::kComma);
   }
-}
-
-std::vector<const char *>
-Converter::GetTrueTypeTraits(const clang::RecordDecl *decl) {
-  auto type = ctx_.getCanonicalTagType(decl);
-  std::vector<const char *> attributes;
-  if (EvaluateTypeTrait(GetSema(), clang::TT_IsNothrowConstructible,
-                        {type, ctx_.getRValueReferenceType(type)})) {
-    attributes.push_back("is_nothrow_move_constructible");
-  }
-  if (EvaluateTypeTrait(
-          GetSema(), clang::TT_IsConstructible,
-          {type, ctx_.getLValueReferenceType(type.withConst())})) {
-    attributes.push_back("is_copy_constructible");
-  }
-  if (SatisfiesStdConcept(GetSema(), "three_way_comparable", {type})) {
-    attributes.push_back("is_three_way_comparable");
-  }
-  return attributes;
 }
 
 void Converter::ConvertFieldInit(const clang::FieldDecl *field,

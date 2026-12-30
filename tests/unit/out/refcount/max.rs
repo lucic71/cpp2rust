@@ -20,8 +20,6 @@ pub fn pick_3(mut i: i32) -> LvalueRef<i32> {
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
     return LvalueRef::bind(xs_1.with(|v| v.decay()).offset(i));
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -95,9 +93,6 @@ pub fn max_references_8() {
 thread_local!(
     pub static less_calls_9: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Reversed {
@@ -368,6 +363,9 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
         );
     }
+}
+impl IsThreeWayComparable for Reversed {
+    type Type = FalseType;
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Reversed {
     type EqualResult = bool;

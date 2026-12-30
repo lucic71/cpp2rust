@@ -6,9 +6,6 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(4)]
 pub struct Degrees {
@@ -20,10 +17,6 @@ impl Degrees {
         field!(this, value).write(v);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
-#[is_three_way_comparable]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Reading {
@@ -36,18 +29,12 @@ impl Reading {
         return ((this.with(|__s| __s.raw_) as i64) * 10_i64);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(4)]
 pub struct Counter {
     #[offset(0)]
     pub hits: i32,
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(8)]
 pub struct Observer {
@@ -68,9 +55,6 @@ impl Observer {
         field!(this, mutated).write(false);
     }
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, TriviallyCopyable)]
 #[byte_size(8)]
 pub struct Entry {
@@ -376,12 +360,24 @@ fn main_0() -> i32 {
     );
     return 0;
 }
+impl IsNothrowMoveConstructible for Degrees {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Degrees {
+    type Type = TrueType;
+}
 impl Constructor<(LvalueRef<i32>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         Degrees::constructor_1(__return.clone(), (args.read()));
     }
+}
+impl IsNothrowMoveConstructible for Observer {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Observer {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<Counter>,)> for Observer {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Counter>,)) {
@@ -396,6 +392,12 @@ impl Constructor<(LvalueRef<Const<Counter>>,)> for Observer {
         let args = args.const_cast();
         Observer::constructor_2(__return.clone(), LvalueRef::bind((args).clone()));
     }
+}
+impl IsNothrowMoveConstructible for Entry {
+    type Type = TrueType;
+}
+impl IsCopyConstructible for Entry {
+    type Type = TrueType;
 }
 impl Constructor<(LvalueRef<CxxPair<i32, i32>>,)> for Entry {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<CxxPair<i32, i32>>,)) {

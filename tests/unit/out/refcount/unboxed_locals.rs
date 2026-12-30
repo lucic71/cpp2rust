@@ -15,9 +15,6 @@ pub fn inc_1(r: LvalueRef<i32>) {
         __v.prefix_inc();
     });
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(8)]
 pub struct Pair {
@@ -71,9 +68,6 @@ pub fn countdown_4(mut n: i32, mut step: i32) -> i32 {
 pub trait Shape {
     fn scale(&mut self, factor: i32) -> i32;
 }
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, CppRecord, VaArg, Destructible, CopyAssignable, MoveAssignable)]
 #[byte_size(16)]
 pub struct Square {
@@ -88,8 +82,6 @@ impl Square {
 thread_local!(
     pub static destroyed_5: Value<i32> = Rc::new(RefCell::new(0));
 );
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(4)]
@@ -115,8 +107,6 @@ impl Destructible for Digit {
         });
     }
 }
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 #[byte_size(16)]
@@ -628,6 +618,18 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
             __p
         });
     }
+}
+impl IsNothrowMoveConstructible for Digit {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Digit {
+    type Type = TrueType;
+}
+impl IsNothrowMoveConstructible for Position {
+    type Type = FalseType;
+}
+impl IsCopyConstructible for Position {
+    type Type = TrueType;
 }
 impl Constructor<(RvalueRef<Self>,)> for Digit {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

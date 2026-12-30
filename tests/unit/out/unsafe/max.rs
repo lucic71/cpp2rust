@@ -20,8 +20,6 @@ pub unsafe fn pick_3(mut i: i32) -> LvalueRef<i32> {
     );
 }
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_copy_constructible]
 #[derive(CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable)]
 #[memberwise(copy_assign)]
 pub struct Bag {
@@ -137,9 +135,6 @@ pub unsafe fn max_references_8() {
 }
 pub static mut less_calls_9: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
-#[derive(TypeTraits)]
-#[is_nothrow_move_constructible]
-#[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Reversed {
     pub n: i32,
@@ -504,6 +499,9 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             LvalueRef::bind(b),
         ));
     }
+}
+impl IsThreeWayComparable for Reversed {
+    type Type = FalseType;
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Reversed {
     type EqualResult = bool;
