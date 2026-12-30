@@ -18,11 +18,11 @@ into the `cpp2rust` binary.
 ## How the build drives them
 
 CMake globs `rules/*` when it configures, so a new rule directory, a new source
-file in one, or a new `shim.rs` needs no change to any build file. The steps,
+file in one, or a new `shim_refcount.rs` needs no change to any build file. The steps,
 in dependency order:
 
 1. `libcc2rs` is built by cargo. Its `build.rs` generates a file that declares
-   every `rules/<dir>/shim.rs` and every `rules/requirements/*.rs` as a module
+   every `rules/<dir>/shim_refcount.rs` and every `rules/requirements/*.rs` as a module
    of the crate and re-exports it (see [Shims](./format.md#shims)). A compile
    error in a shim is thus an error of `libcc2rs`.
 2. For every `rules/<dir>` that has `src.c`, `src.cpp` or a `src_*.cpp`,
@@ -42,7 +42,7 @@ in dependency order:
    writes the Rules IR of that directory. This is the `preprocess-rust-rules`
    target.
 
-A change to a `shim.rs` or to a requirement `.rs` file rebuilds `libcc2rs`, the
+A change to a `shim_refcount.rs` or to a requirement `.rs` file rebuilds `libcc2rs`, the
 `rules` crate, the preprocessor, and the Rules IR of every directory.
 
 ## cpp-rule-indexer

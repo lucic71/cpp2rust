@@ -10,7 +10,7 @@ flags that `feof` and `ferror` report long after the read that set them.
 `std::fs::File` keeps no such state, so the refcount model translates `FILE *`
 as a `Ptr<CFile>`, a [libc shim](./libc-shims.md) that holds the file descriptor
 together with these two flags. `CFile` is not defined in the core: it is
-currently in `rules/stdio/shim.rs`, and `io.rs` uses `CFile::new(fd)`,
+currently in `rules/stdio/shim_refcount.rs`, and `io.rs` uses `CFile::new(fd)`,
 `CFile::read(&mut self, &mut [u8]) -> usize` and
 `CFile::write(&mut self, &[u8]) -> usize` from it. The standard streams are
 thread-local `Value<CFile>`s over descriptors 0, 1, and 2, returned as

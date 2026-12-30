@@ -15,7 +15,8 @@ source; nothing has to be registered anywhere. A rule directory contains:
 - `tgt_unsafe.rs`: the Rust side for the unsafe model.
 - `tgt_refcount.rs`: the Rust side for the reference counting model (optional,
   see [Model layering](#model-layering)).
-- `shim.rs`: Rust support code for the rules (optional, see [Shims](#shims)).
+- `shim_refcount.rs`, `shim_unsafe.rs`: Rust support code for the rules, per
+  model (optional, see [Shims](#shims)).
 
 Two subdirectories of `rules/` are not rule directories: `rules/src/`, the
 sources of the `rules` crate, and `rules/requirements/` (see
@@ -295,29 +296,32 @@ fine in any file; `#if __cplusplus` is not needed to select a standard.
 
 ## Shims
 
-`rules/<dir>/shim.rs` holds the Rust code that the rule targets of the
-directory need at run time and that is too large for a rule body: types, traits
-and their implementations, helper functions. It is not part of the `rules`
-crate. The build script of `libcc2rs` (`libcc2rs/build.rs`) compiles each
-`shim.rs` as a private module of the `libcc2rs` crate, named `rule_<dir>`, and
-re-exports all of its public items at the root of the crate:
+`rules/<dir>/shim_refcount.rs` and `rules/<dir>/shim_unsafe.rs` hold the Rust
+code that the rule targets of the directory need at run time and that is too large for a rule body: types, traits
+and their implementations, helper functions. `shim_refcount.rs` holds what the refcount model uses and starts with
+`#![forbid(unsafe_code)]`, so the compiler rejects any `unsafe` in it;
+`shim_unsafe.rs` holds the code of the unsafe model. They are not part of the
+`rules` crate. The build script of `libcc2rs` (`libcc2rs/build.rs`) compiles
+each one as a private module of the `libcc2rs` crate, named
+`rule_<dir>_refcount` or `rule_<dir>_unsafe`, and re-exports all of its public
+items at the root of the crate:
 
 ```rust
-// generated into libcc2rs for rules/pair/shim.rs
-#[path = "<repo>/rules/pair/shim.rs"]
-mod rule_pair;
+// generated into libcc2rs for rules/pair/shim_refcount.rs
+#[path = "<repo>/rules/pair/shim_refcount.rs"]
+mod rule_pair_refcount;
 #[allow(unused_imports)]
-pub use rule_pair::*;
+pub use rule_pair_refcount::*;
 ```
 
 Consequences for the author of a shim:
 
-- Inside `shim.rs`, `crate` is `libcc2rs`. The rest of the runtime library, and
+- Inside `shim_refcount.rs`, `crate` is `libcc2rs`. The rest of the runtime library, and
   the public items of every other shim and requirement file, are reached with
   `use crate::...`:
 
   ```rust
-  // rules/pair/shim.rs
+  // rules/pair/shim_refcount.rs
   use crate::{Const, LvalueRef, Ptr, Value};
 
   pub trait TupleElement<const N: usize> {
@@ -332,8 +336,12 @@ Consequences for the author of a shim:
   itself.
 - A shim cannot use anything from a `tgt_*.rs` file: `libcc2rs` is built before
   the `rules` crate.
-- The file must be named exactly `shim.rs`, one per rule directory. A new
-  `shim.rs` is picked up without any registration.
+- The files must be named exactly `shim_refcount.rs` and `shim_unsafe.rs`, at
+  most one of each per rule directory. A new one is picked up without any
+  registration.
+- The two files of a directory are separate modules: what `shim_unsafe.rs` uses
+  from `shim_refcount.rs` must be `pub` or `pub(crate)`, and is named through
+  `crate::`.
 
 ### The names of the two models
 
@@ -466,4 +474,4 @@ the target modules, is `pub struct OrphanRuleMarker;`
 (`rules/src/orphan_rule_marker.rs`), which a target file names as
 `crate::OrphanRuleMarker`.
 
-`shim.rs` files and `rules/requirements/*.rs` are not part of the `rules` crate.
+`shim_refcount.rs` files and `rules/requirements/*.rs` are not part of the `rules` crate.

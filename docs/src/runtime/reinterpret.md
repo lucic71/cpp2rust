@@ -29,7 +29,7 @@ C layout implements the trait with an empty impl, and reinterpreting it is
 caught at run time:
 
 ```rust
-// rules/fstream/shim.rs
+// rules/fstream/shim_refcount.rs
 impl ByteRepr for std::fs::File {}
 ```
 
@@ -45,7 +45,7 @@ The core implements the trait for:
   `*const T`, `*mut T`, `FnPtr<T>`, `VaArg`, and the unsafe reference types.
 
 Impls for library types, such as `Vec<T>` or the [libc shims](./libc-shims.md),
-are in the `shim.rs` files under `rules/`.
+are in the `shim_refcount.rs` files under `rules/`.
 
 ### derive(ByteRepr)
 

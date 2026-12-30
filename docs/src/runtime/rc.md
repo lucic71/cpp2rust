@@ -686,7 +686,7 @@ The core implements it for `Ptr<T>` and `LvalueRef<T>`, which borrow the object
 only during each call, and for `&mut Local<T>`, which is a plain borrow of an
 object that nothing else can reach. A shim may add an impl for `&mut T` of its
 own type so that rules written over Rust references type-check; the current
-`rules/vector/shim.rs` does so for `&mut CxxVector<T, A>`.
+`rules/vector/shim_refcount.rs` does so for `&mut CxxVector<T, A>`.
 `ObjectAccessUnsafe<T>` is its counterpart in the unsafe model, which gives the
 `*mut T` to the object.
 

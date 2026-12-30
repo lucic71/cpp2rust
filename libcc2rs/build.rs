@@ -8,7 +8,7 @@ fn main() {
     let rules_dir = crate_root.join("../rules").canonicalize().unwrap();
     let rule_shims_rs = PathBuf::from(env::var("OUT_DIR").unwrap()).join("rule_shims.rs");
 
-    // Collect all rules/<dir>/shim.rs files
+    // Collect all rules/<dir>/shim_refcount.rs and shim_unsafe.rs files
     let mut rule_dirs = Vec::new();
     for e in fs::read_dir(&rules_dir).unwrap().flatten() {
         let p = e.path();
@@ -19,7 +19,7 @@ fn main() {
     }
     rule_dirs.sort();
 
-    // Rebuild when a rule directory changes, so newly added shim.rs files are picked up
+    // Rebuild when a rule directory changes, so newly added shim files are picked up
     for d in &rule_dirs {
         println!("cargo:rerun-if-changed={}", d.display());
     }
@@ -27,25 +27,28 @@ fn main() {
 
     let mut buf = String::new();
     for d in rule_dirs {
-        let shim = d.join("shim.rs");
-        if !shim.is_file() {
-            continue;
+        for model in ["refcount", "unsafe"] {
+            let shim = d.join(format!("shim_{model}.rs"));
+            if !shim.is_file() {
+                continue;
+            }
+
+            let module_name = format!(
+                "rule_{}_{}",
+                d.file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace(['.', '-'], "_"),
+                model
+            );
+
+            buf.push_str(&format!(
+                "#[path = r#\"{}\"#]\nmod {};\n#[allow(unused_imports)]\npub use {}::*;\n",
+                shim.display(),
+                module_name,
+                module_name
+            ));
         }
-
-        let module_name = format!(
-            "rule_{}",
-            d.file_name()
-                .unwrap()
-                .to_string_lossy()
-                .replace(['.', '-'], "_")
-        );
-
-        buf.push_str(&format!(
-            "#[path = r#\"{}\"#]\nmod {};\n#[allow(unused_imports)]\npub use {}::*;\n",
-            shim.display(),
-            module_name,
-            module_name
-        ));
     }
 
     // Collect all rules/requirements/<section>.rs files

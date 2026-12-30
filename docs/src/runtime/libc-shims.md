@@ -3,7 +3,7 @@
 > [!NOTE]
 >
 > Nothing on this page is part of the core. The shims are defined in
-> `rules/<dir>/shim.rs`, next to the rules that use them, and are compiled into
+> `rules/<dir>/shim_refcount.rs`, next to the rules that use them, and are compiled into
 > `libcc2rs` by its build script (see [Overview](./overview.md#the-core-and-the-rules)).
 > The page describes the shims as they are now, as a guide to how a shim is
 > built on the core. The only shim that the core itself names is `CFile` (see
@@ -20,7 +20,7 @@ libc or nix type at the call boundary.
 `Stat` is a typical shim:
 
 ```rust
-// rules/stat/shim.rs
+// rules/stat/shim_refcount.rs
 #[derive(
     Clone,
     Record,
@@ -69,7 +69,7 @@ layout.
 
 ## The shim files
 
-Each shim lives next to the rules that use it, as `rules/<dir>/shim.rs`. The
+Each shim lives next to the rules that use it, as `rules/<dir>/shim_refcount.rs`. The
 libcc2rs build script finds every such file and includes it as a Rust module of
 the crate, re-exported at the crate root, so a shim refers to other runtime
 items through `crate::` and translated code reaches it as `libcc2rs::Stat`.

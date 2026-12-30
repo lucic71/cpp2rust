@@ -134,7 +134,7 @@ hardcoded in the rule-preprocessor (`rule-preprocessor/src/semantic.rs`), and
 `rules/Cargo.toml` lists the dependencies of the crate, so a new crate needs a
 change in both.
 
-`shim.rs` files and `rules/requirements/*.rs` are not part of the `rules` crate:
+`shim_refcount.rs` files and `rules/requirements/*.rs` are not part of the `rules` crate:
 they are modules of `libcc2rs`. Targets name their items `libcc2rs::Name`, and
 the files themselves name the rest of the runtime `crate::Name`. See
 [The two models](./writing-rules.md#the-two-models).

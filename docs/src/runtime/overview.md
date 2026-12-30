@@ -40,28 +40,29 @@ translated code and rules write `libcc2rs::Name` whatever the origin of `Name`:
 		CopyAssignable, ZeroInitialization, TriviallyCopyable, the
 		comparison and operator traits, the type traits) and their generic
 		impls, one file per section of the C++ standard.
-	rules/<dir>/shim.rs
+	rules/<dir>/shim_refcount.rs, rules/<dir>/shim_unsafe.rs
 		The types that library types are translated to (CxxVector, Map,
 		CFile, Stat, the iterators, and so on), next to the rules that
 		use them.
 
-`libcc2rs/build.rs` lists every `rules/<dir>/shim.rs` and every
+`libcc2rs/build.rs` lists every `rules/<dir>/shim_refcount.rs`,
+`rules/<dir>/shim_unsafe.rs` and
 `rules/requirements/*.rs` file, and writes `rule_shims.rs`, which `lib.rs`
-includes. Each file becomes a private module of the crate (`rule_<dir>` or
+includes. Each file becomes a private module of the crate (`rule_<dir>_refcount`, `rule_<dir>_unsafe` or
 `requirement_<section>`, with `.` and `-` in the name replaced by `_`) that is
 glob re-exported:
 
 ```rust
-#[path = ".../rules/vector/shim.rs"]
-mod rule_vector;
-pub use rule_vector::*;
+#[path = ".../rules/vector/shim_refcount.rs"]
+mod rule_vector_refcount;
+pub use rule_vector_refcount::*;
 ```
 
 So a shim or a requirement file is compiled as part of `libcc2rs`: it refers to
 core items and to items of other shims through `crate::`, it can use
 `pub(crate)` items of the core, and whatever it declares `pub` is visible to
 translated code as `libcc2rs::Name`. A new rule directory is picked up when it
-has a `shim.rs`; a directory without one adds nothing to the crate.
+has a shim file; a directory without one adds nothing to the crate.
 
 Names defined under `rules/` are not part of the core. These pages say so
 wherever they mention one.

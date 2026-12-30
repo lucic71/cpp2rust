@@ -19,7 +19,8 @@ rules/<name>/
 	src_cxx17_until_cxx20.cpp  rules for C++17 only
 	tgt_unsafe.rs              Rust targets of the unsafe model
 	tgt_refcount.rs            Rust targets of the refcount model
-	shim.rs                    Rust types and functions the targets call
+	shim_refcount.rs           Rust types and functions the refcount targets call
+	shim_unsafe.rs             Rust types and functions the unsafe targets call
 ```
 
 Only one source file and `tgt_unsafe.rs` are needed (`rules/assert` is `src.c`
@@ -152,7 +153,7 @@ fn f1<T1: HasMinMax>() -> T1 {
 `std::numeric_limits<int>::max()` becomes `<i32>::MAX`. `HasMinMax` is a helper
 trait defined in the same target file: a target file may contain other Rust
 items besides the rules, but only the bodies of the rules are emitted, so a
-helper the emitted code must name belongs in `shim.rs` instead (see
+helper the emitted code must name belongs in `shim_refcount.rs` instead (see
 [Shim types](#shim-types)). A helper function must not have a name that starts
 with `f` or `t`: every such function is taken as a rule.
 
@@ -366,7 +367,7 @@ that may access the same object, such as the copy constructor of an element that
 instead of a `&mut T`:
 
 ```rust
-// rules/vector/shim.rs
+// rules/vector/shim_refcount.rs
 pub fn push_back<S>(mut this: impl ObjectAccess<Self>, src: S) { ... }
 ```
 
@@ -380,7 +381,7 @@ implements `ObjectAccess<T>` only for `Ptr<T>`, `LvalueRef<T>` and
 `&mut Local<T>`, so each shim type adds its own:
 
 ```rust
-// rules/vector/shim.rs
+// rules/vector/shim_refcount.rs
 impl<T: ByteRepr, A: ByteRepr> ObjectAccess<CxxVector<T, A>> for &mut CxxVector<T, A> {
 ```
 
@@ -1079,7 +1080,7 @@ The details that matter when writing one:
   with a blanket `impl` in `rules/requirements/container.requirements.rs`.
 - The converter emits an `impl` only for the classes of the program. Every
   other type the rules can pass (primitives, pointers, shim types) needs an
-  `impl` written in Rust, next to the trait or in the `shim.rs` of the type.
+  `impl` written in Rust, next to the trait or in the `shim_refcount.rs` of the type.
 - A requirement is included in the translated program as text, like a rule,
   when a loaded rule has a bound of that name. A file may `#include` another
   requirement file of the directory (they use `#pragma once`); a file named
@@ -1092,7 +1093,7 @@ The details that matter when writing one:
 
 ### The two models
 
-`rules/requirements/*.rs` and every `shim.rs` are compiled as modules of the
+`rules/requirements/*.rs` and every `shim_refcount.rs` are compiled as modules of the
 `libcc2rs` crate and re-exported from its root, so:
 
 - inside them, other runtime items are `crate::Name`;
@@ -1120,10 +1121,10 @@ re-exports is written by hand in `libcc2rs/src/lib.rs`, outside `rules/`: a new
 
 ### Shim types
 
-A C++ class that needs its own Rust type gets it in `rules/<name>/shim.rs`:
+A C++ class that needs its own Rust type gets it in `rules/<name>/shim_refcount.rs`:
 
 ```rust
-// rules/vector/shim.rs
+// rules/vector/shim_refcount.rs
 pub struct CxxVector<T: ByteRepr, A = CxxAllocator<T>> { ... }
 
 impl<...> CxxVector<T, A> {
@@ -1142,7 +1143,8 @@ pub struct CxxVectorUnsafe<T, A = CxxAllocatorUnsafe<T>> { ... }
 
 To add one:
 
-1. Define the type, and its `Unsafe` twin, in `shim.rs`, with the operations as
+1. Define the type in `shim_refcount.rs`, and its `Unsafe` twin in
+   `shim_unsafe.rs`, with the operations as
    `pub` methods or functions. They are ordinary Rust: generic code calls user
    code through the requirement traits.
 2. Map the C++ type to it with a type rule, whose bounds are the requirements of
@@ -1156,4 +1158,4 @@ To add one:
 5. Add the `unsafe_model` re-export of the `Unsafe` twin.
 
 A shim may also be a helper function or trait with no C++ counterpart, such as
-`libcc2rs::max` and `LessThanOperand` in `rules/algorithm/shim.rs`.
+`libcc2rs::max` and `LessThanOperand` in `rules/algorithm/shim_refcount.rs`.

@@ -41,7 +41,7 @@ pointer is dereferenced.
 
 ## Iterators defined under rules
 
-At present, `rules/iterator_category/shim.rs` defines:
+At present, `rules/iterator_category/shim_refcount.rs` defines:
 
 - `RandomAccessIterator<T>` and `BidirectionalIterator<T>`, the iterator types
   that the vector and map shims return from `begin()` and `end()`, and their

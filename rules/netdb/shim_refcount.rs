@@ -1,0 +1,46 @@
+// Copyright (c) 2022-present INESC-ID.
+// Distributed under the MIT license that can be found in the LICENSE file.
+
+#![forbid(unsafe_code)]
+
+use crate::{
+    ByteRepr, CopyConstructible, DefaultConstructible, MoveConstructible, Ptr, Record, Sockaddr,
+    Swappable, TriviallyCopyable, TriviallyDefaultConstructible, ZeroInitialization,
+};
+use std::mem::{offset_of, size_of};
+
+#[derive(
+    Clone,
+    Record,
+    ByteRepr,
+    ZeroInitialization,
+    DefaultConstructible,
+    TriviallyDefaultConstructible,
+    CopyConstructible,
+    MoveConstructible,
+    Swappable,
+    TriviallyCopyable,
+)]
+#[byte_size(size_of::<::libc::addrinfo>())]
+pub struct Addrinfo {
+    #[offset(offset_of!(::libc::addrinfo, ai_flags))]
+    pub ai_flags: i32,
+    #[offset(offset_of!(::libc::addrinfo, ai_family))]
+    pub ai_family: i32,
+    #[offset(offset_of!(::libc::addrinfo, ai_socktype))]
+    pub ai_socktype: i32,
+    #[offset(offset_of!(::libc::addrinfo, ai_protocol))]
+    pub ai_protocol: i32,
+    #[offset(offset_of!(::libc::addrinfo, ai_addrlen))]
+    pub ai_addrlen: u32,
+    #[offset(offset_of!(::libc::addrinfo, ai_addr))]
+    pub ai_addr: Ptr<Sockaddr>,
+    #[offset(offset_of!(::libc::addrinfo, ai_canonname))]
+    pub ai_canonname: Ptr<i8>,
+    #[offset(offset_of!(::libc::addrinfo, ai_next))]
+    pub ai_next: Ptr<Addrinfo>,
+}
+
+impl ByteRepr for ::libc::addrinfo {}
+
+crate::impl_trivial_copy_move!(refcount: ::libc::addrinfo,);

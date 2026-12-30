@@ -4,7 +4,7 @@ Translation rules describe how C and C++ library APIs are mapped to Rust. They
 live in the `rules/` directory. Each rule directory `rules/<dir>/` pairs C or
 C++ source files (`src.c`, `src.cpp`, `src_cxxNN.cpp`, ...) with the Rust
 translation of each rule for each model (`tgt_unsafe.rs` and
-`tgt_refcount.rs`), and optionally with runtime support code (`shim.rs`).
+`tgt_refcount.rs`), and optionally with runtime support code (`shim_refcount.rs`).
 
 Every rule is expressed as ordinary, compilable C++ and Rust source code. Both
 sides are run through real compilers at build time, so a rule that does not
@@ -23,7 +23,8 @@ rules/
 		*.h				headers the sources above include
 		tgt_unsafe.rs			Rust side, unsafe model
 		tgt_refcount.rs			Rust side, refcount model
-		shim.rs				Rust support code, compiled into libcc2rs
+		shim_refcount.rs		Rust support code of the refcount model, compiled into libcc2rs
+		shim_unsafe.rs			Rust support code of the unsafe model, compiled into libcc2rs
 	requirements/
 		<section>.cpp			C++ requirements of the traits rules are bound by
 		<section>-cxxNN.cpp		the same, for C++NN and later
@@ -32,7 +33,7 @@ rules/
 
 Rules go through a build-time pipeline before `cpp2rust` can use them:
 
-1. `libcc2rs` is built. Its build script compiles every `rules/<dir>/shim.rs`
+1. `libcc2rs` is built. Its build script compiles every `rules/<dir>/shim_refcount.rs`
    and every `rules/requirements/<section>.rs` as a module inside the
    `libcc2rs` crate, so the rule targets can call them as `libcc2rs::...`.
 2. `cpp-rule-indexer` parses the C and C++ side of every rule directory and of
