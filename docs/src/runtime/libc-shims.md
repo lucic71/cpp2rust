@@ -75,7 +75,7 @@ the crate, re-exported at the crate root, so a shim refers to other runtime
 items through `crate::` and translated code reaches it as `libcc2rs::Stat`.
 
 The rule directories with libc shims (other rule directories have shims for C++
-library types, such as `vector`, `map` and `iterator_category`):
+library types):
 
 | Rule dir  | C types                                                                                          |
 | --------- | ------------------------------------------------------------------------------------------------ |

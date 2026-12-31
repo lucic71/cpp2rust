@@ -41,47 +41,25 @@ pointer is dereferenced.
 
 ## Iterators defined under rules
 
-At present, `rules/iterator_category/shim_refcount.rs` defines:
+The shim files under `rules/` define:
 
-- `RandomAccessIterator<T>` and `BidirectionalIterator<T>`, the iterator types
-  that the vector and map shims return from `begin()` and `end()`, and their
-  `...Unsafe` twins;
+- the iterator types that the container shims return from `begin()` and
+  `end()`, and their `...Unsafe` twins;
 - the category traits `CppIterator<T>`, `CppInputIterator<T>`,
   `CppForwardIterator<T>`, `CppBidirectionalIterator<T>` and
-  `CppRandomAccessIterator<T>`, the iterator tags and `IteratorTraits`;
+  `CppRandomAccessIterator<T>`, and the iterator tags;
 - `Iterator<I, S>`, the adapter that drives a range-based `for`.
 
 The operators of these iterators (`*`, `++`, `==`, `!=`, ...) are impls of the
 operator requirement traits of `rules/requirements`, which take their operands
 as [references](./rc.md#references). A range-based `for` hence keeps the two
-C++ iterators in `Value`s and binds references to them:
-
-```cpp
-std::vector<int> v;
-for (auto x : v)
-  sum += x;
-```
-
-```rust
-// tests/unit/out/refcount/foreach.rs
-let __begin1: Value<RandomAccessIterator<i32>> = Rc::new(RefCell::new((v).begin()));
-let __end1: Value<RandomAccessIterator<i32>> = Rc::new(RefCell::new((v).end()));
-'loop_: for _ in Iterator::new(
-    (__begin1.as_pointer()).bind_lvalue(),
-    (__end1.as_pointer()).bind_lvalue_const(),
-) {
-    let mut x: i32 =
-        ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
-            .as_pointer()
-            .read());
-    sum += x;
-}
-```
+C++ iterators in `Value`s, binds references to them, and passes the references
+to the adapter in a Rust `for` loop.
 
 `Iterator::new(begin: LvalueRef<I>, end: LvalueRef<Const<S>>)` is a Rust
 iterator whose items are `()`: each call of `next` increments `begin` with
 `PrefixIncrement` (except the first) and stops when `NotEqualComparable` says
 that it is no longer different from `end`. The loop body reads the element
-through `__begin1` itself. Because `Iterator` is glob-imported from `libcc2rs`,
-the bare name `Iterator` means this adapter in translated code; the core spells
-the standard trait as `std::iter::Iterator`.
+through the begin iterator itself, with `Indirection`. Because `Iterator` is
+glob-imported from `libcc2rs`, the bare name `Iterator` means this adapter in
+translated code; the core spells the standard trait as `std::iter::Iterator`.

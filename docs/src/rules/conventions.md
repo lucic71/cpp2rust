@@ -65,7 +65,7 @@ and rejects:
 
 - a `&` or `&mut` if C++ passes the parameter by value;
 - a `&mut` that is only read, or that is to a const object, except in the unsafe
-  model, where the pointers that a const `std::unique_ptr` gives are mutable;
+  model for a const object whose methods give mutable pointers;
 - a pointer or a reference marker whose address is not needed, because the body
   only accesses the object, or passes it to functions that take any
   `ObjectAccess`;
@@ -74,7 +74,7 @@ and rejects:
 - a value that is not moved, unless it is `Copy`;
 - a type of the form `impl Trait`.
 
-A C++ class that maps to a pointer, e.g., `std::reference_wrapper`, is a value.
+A C++ class that maps to a pointer is a value.
 
 The special parameters:
 
@@ -88,8 +88,8 @@ The special parameters:
 ## C++ pattern shape
 
 - An `fN` function body must be exactly one `return` statement. The indexer
-  rejects anything else. A function returning `void` still writes
-  `return o.push_back(value);`.
+  rejects anything else. A function returning `void` still writes `return`
+  before the call.
 - A rule is one declaration that must parse on its own inside the translated
   program, where the includes of the source file are not repeated. It may use
   the entities of the header it is about, and `<type_traits>` and `<utility>`.
@@ -105,8 +105,8 @@ The special parameters:
   `T &&` parameters).
 - Two rules must not match the same use equally well: that is a fatal error
   when the program is translated. A more specialized rule next to a general one
-  is fine (`rules/vector` has rules for `std::vector<bool>` next to those for
-  `std::vector<T1, T2>`).
+  is fine, e.g., a rule for a specialization of a class template next to the
+  rule for the template.
 
 ## Argument accesses
 

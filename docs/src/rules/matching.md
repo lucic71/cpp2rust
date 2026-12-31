@@ -22,10 +22,10 @@ The converter asks for an expression rule when it translates:
   conversion function;
 - a C++20 comparison that Clang rewrote (`a != b` from `operator==`, `a < b`
   from `operator<=>`), with the two operands as written;
-- a construction, a braced initialization of a class
-  (`std::array<int, 2>{1, 2}`), a `std::initializer_list`;
-- a member access (`p.first`, and members that are object-like macros such as
-  `st_mtime`);
+- a construction, a braced initialization of a class, the initializer list
+  object that a braced list creates;
+- a member access, including members that are object-like macros such as
+  `st_mtime`;
 - a reference to a declaration: a global variable, an enum constant, a
   function whose address is not taken;
 - an integer literal that comes from a macro (`EAGAIN`).
@@ -68,8 +68,8 @@ returns `T(args...)` for a dependent `T`:
 
 - if `T` is a template parameter, is a candidate for every construction of a
   library class;
-- if `T` is a member type such as `typename std::vector<T1, T2>::iterator`, is
-  keyed by the constructor of each class that the member type can name.
+- if `T` is a member type of a class template, is keyed by the constructor of
+  each class that the member type can name.
 
 A use is looked up under its own key, and also:
 
@@ -89,58 +89,38 @@ Type keys:
 
 A type rule is keyed by its pattern. A pattern that is a bare template
 parameter (`using t4 = It;`) is a candidate for every library class. A pattern
-that is a member type (`typename std::vector<T1, T2>::size_type`) is keyed by
-the class that qualifies it, and also by the implementation-internal classes
-that the member can resolve to. A use is looked up under the key of its
-canonical type, and, when it is spelled with a member typedef
-(`std::vector<int>::size_type`), under the class that owns the typedef.
+that is a member type of a class template is keyed by the class that qualifies
+it, and also by the implementation-internal classes that the member can resolve
+to. A use is looked up under the key of its canonical type, and, when it is
+spelled with a member typedef, under the class that owns the typedef.
 
 ## Matching an expression rule
 
-Take this rule and this use:
-
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-void f80(std::vector<T1, T2> &o, const T1 &value) {
-  return o.push_back(value);
-}
-
-template <typename T1, typename T2 = std::allocator<T1>>
-void f73(std::vector<T1, T2> &o, T1 &&value) {
-  return o.push_back(std::move(value));
-}
-```
-
-```cpp
-void add(std::vector<int> &v, int floor) { v.push_back(floor); }
-```
+A candidate is matched against a use in four steps:
 
 1. **Resolve the use** to what it refers to: the declaration that the call
-   calls (`std::vector<int>::push_back(const int &)`), the constructor, the
-   member, the referenced declaration, the macro name, or, for a braced
-   initialization, the class. Implicit casts, temporaries, elided copies and
-   explicit casts around the use are ignored.
+   calls, the constructor, the member, the referenced declaration, the macro
+   name, or, for a braced initialization, the class. Implicit casts,
+   temporaries, elided copies and explicit casts around the use are ignored.
 2. **Collect the operands** of the use: the object of a member call or member
    access first, as an lvalue of the class type (a pointer receiver `p->f()`
    counts as `*p`), then the arguments. Trailing default arguments that the
-   rule has no parameter for are dropped. Here: `v`, `floor`.
+   rule has no parameter for are dropped.
 3. **Deduce** the template arguments of the rule from the operands, exactly as
-   if the rule were called with them: `T1 = int`,
-   `T2 = std::allocator<int>`. If deduction fails the rule does not match.
+   if the rule were called with them. If deduction fails the rule does not
+   match.
 4. **Substitute** them into the expression that the rule returns and resolve
-   it. `f80` gives `o.push_back(value)` with a `const int &`, which calls
-   `push_back(const int &)`: the same declaration as the use, so `f80` matches.
-   For `f73` deduction already fails: `T1 &&` cannot take the lvalue `floor`
-   with `T1 = int`. For
-   `v.push_back(3)` it is the other way around: `f73` resolves to
-   `push_back(int &&)`, which is what the use calls, and `f80` resolves to the
-   other overload and is rejected.
+   it. The rule matches if the result is the same declaration as the one that
+   the use refers to.
 
 So overloads are told apart by Clang's own overload resolution, applied to the
-body of the rule. A rule author controls which overload a rule stands for
-through the parameter types and the expression of the source rule, not through
-its name or key.
+body of the rule. Take a member function with an overload for `const T &` and
+one for `T &&`, and one rule for each, whose parameter has that type. For an
+lvalue argument, deduction already fails for the `T1 &&` rule. For an rvalue
+argument, the `const T1 &` rule deduces, but its expression resolves to the
+other overload, and the rule is rejected. A rule author controls which overload
+a rule stands for through the parameter types and the expression of the source
+rule, not through its name or key.
 
 Rules that are not templates skip steps 3 and 4: the returned expression must
 refer to the same declaration as the use and, when both are calls, have the same
@@ -155,16 +135,16 @@ int f3(void) { return O_CREAT; }    // matches the literal that O_CREAT expands 
 
 ### Template parameters that operands cannot give
 
-Some parameters cannot be deduced from the operands, for example the result
-type of `std::make_unique<T1>(...)` or the `N` of `std::get<N>(t)`. Before
-deduction the converter fills the leading template parameters of the rule, in
-order, from:
+Some parameters cannot be deduced from the operands, for example a type or an
+integer that the use writes as an explicit template argument and that no
+parameter type mentions. Before deduction the converter fills the leading
+template parameters of the rule, in order, from:
 
 - the return type of the rule against the type of the use;
 - the explicit template arguments that the rule writes on its callee against
   the template arguments of the function that the use calls;
-- parameters whose type is a member type
-  (`typename std::vector<T1, T2>::const_iterator`) against the operand;
+- parameters whose type is a member type of a class template against the
+  operand;
 - the explicit template arguments written at the use, including integers.
 
 It stops at the first parameter it cannot fill, or at a parameter pack; the
@@ -203,10 +183,6 @@ for a typedef by name.
 ```cpp
 typedef size_t t2;                                   // rules/cstddef
 typedef int t90;                                     // rules/builtin_types
-template <typename T1, typename T2 = std::allocator<T1>>
-using t5 = std::vector<T1, T2>;                      // rules/vector
-template <typename T1, typename T2 = std::allocator<T1>>
-using t9 = typename std::vector<T1, T2>::size_type;  // rules/vector
 ```
 
 The type is first stripped of sugar down to the outermost typedef, then:
@@ -217,18 +193,18 @@ The type is first stripped of sugar down to the outermost typedef, then:
 - A rule that is not a template and whose pattern is not a typedef matches only
   a type that is not spelled with a typedef and is the same type, ignoring
   qualifiers (`t90` matches `int`).
-- An alias template whose pattern is a member type (`t9`) matches a type
-  spelled with a member typedef of that name whose class deduces the template
-  parameters (`std::vector<int>::size_type` gives `T1 = int`). If the type is
-  not spelled that way, it still matches when all template parameters of the
-  rule appear directly as arguments of the qualifying class, taking their
-  defaults, and the member then names the same type.
-- Any other alias template (`t5`) matches a type that is not spelled with a
-  typedef and from which the template parameters can be deduced. A pattern that
-  is a bare template parameter also accepts typedef spellings.
+- An alias template whose pattern is a member type of a class template matches
+  a type spelled with a member typedef of that name whose class deduces the
+  template parameters. If the type is not spelled that way, it still matches
+  when all template parameters of the rule appear directly as arguments of the
+  qualifying class, taking their defaults, and the member then names the same
+  type.
+- Any other alias template matches a type that is not spelled with a typedef
+  and from which the template parameters can be deduced. A pattern that is a
+  bare template parameter also accepts typedef spellings.
 - Template parameters that deduction leaves open take their default arguments;
   if a default does not apply (an `enable_if` that fails), the rule does not
-  match. This is how the rules keyed `*` select by iterator category.
+  match.
 
 Typedefs are peeled in this order:
 
@@ -246,9 +222,7 @@ Verified with `-std=c++23`, unsafe model:
 
 ```cpp
 typedef unsigned long word;
-std::size_t n = a.size();              // let mut n: usize
 unsigned long m = 1;                   // let mut m: u64
-std::vector<int>::size_type k = 2;     // let mut k: usize
 word w = 3;                            // let mut w: u64
 uint8_t byte = 4;                      // let mut byte: u8
 ```
@@ -258,9 +232,9 @@ template; between two alias templates, the one whose pattern is an instance of
 the other's wins. Otherwise translation stops:
 `type matches several rules, none more specialized`.
 
-A type rule whose target is just one of its generics (`fn t10<T1>() -> T1` for
-`typename std::vector<T1, T2>::value_type`) is transparent: the result is the
-rule of the type bound to that generic, with that rule's bindings.
+A type rule whose target is just one of its generics (`fn t10<T1>() -> T1`) is
+transparent: the result is the rule of the type bound to that generic, with
+that rule's bindings.
 
 ## Bindings
 
@@ -273,21 +247,7 @@ to the target.
 ### Generics that only the target has
 
 A target may declare a generic that the source does not have and use it as the
-type of a parameter:
-
-```cpp
-// rules/algorithm/src.cpp
-template <typename T1> const T1 &f17(const T1 &a, const T1 &b) {
-  return std::max(a, b);
-}
-```
-
-```rust
-// rules/algorithm/tgt_refcount.rs
-fn f17<T1: LessThanComparable, T2: LessThanOperand>(a0: T2, a1: T2) -> T2 {
-    libcc2rs::max(a0, a1)
-}
-```
+type of a parameter.
 
 For a call or a construction, such a generic is bound to what is passed to the
 parameters of that type: the C++ parameter type (`const int &`), or the object
@@ -303,49 +263,29 @@ any of these holds:
 - the parameter is a reference to non-const, unless the type is scalar and the
   arguments are distinct local variables.
 
-```cpp
-int clamp(int x, int lo, int hi) { return std::min(std::max(x, lo), hi); }
-const int &larger(const int &a, const int &b) { return std::max(a, b); }
-```
-
-```rust
-// tests/unit/out/refcount/max.rs
-return libcc2rs::min((libcc2rs::max((x), (lo))), (hi));          // T2 = i32
-return LvalueRef::bind(
-    (libcc2rs::max(
-        ((a).clone()).bind_lvalue_const(),                         // T2 = LvalueRef<Const<i32>>
-        ((b).clone()).bind_lvalue_const(),
-    ))
-    .const_cast(),
-);
-```
-
 A generic that is neither a source parameter nor the type of a parameter must
 be the argument of a bound on an iterator generic (a trait whose name ends in
 `Iterator`, or `CppArray`); it is then the element type of that iterator: the
-pointee of a pointer, the element of an array, else
-`std::iterator_traits<It>::value_type`.
+pointee of a pointer, the element of an array, else the `value_type` of the
+iterator traits of the type.
 
 ## Instantiating a target type
 
 The Rust type of a type rule is a string with `T1`...`T9` in it. Each `Tn` is
 replaced by the translation of its binding:
 
-- a type is translated recursively, through the type rules again, so
-  `T1 = std::vector<int>` becomes `CxxVector<i32>`;
+- a type is translated recursively, through the type rules again;
 - a reference type becomes a marker, `LvalueRef<i32>`,
   `LvalueRef<Const<i32>>`, `RvalueRef<i32>`;
-- an integer becomes its value (`std::array<int, 4>` prints as
-  `CxxArray<i32, 4>`), other values the translation of the constant.
+- an integer becomes its value, other values the translation of the constant.
 
 The replacement is textual and takes any `T` followed by one digit, so target
 type strings must not contain such a pair for another reason, and type rules
 are limited to nine generics.
 
 If the type ends in generics that are template parameters with default
-arguments, and the use takes those defaults, the shorter spelling is used:
-`std::vector<int>` prints as `CxxVector<i32>`, and
-`std::vector<int, MyAlloc<int>>` as `CxxVector<i32, MyAlloc<i32>>`.
+arguments, and the use takes those defaults, the shorter spelling, without
+those generics, is used.
 
 A type rule whose target type is `libcc2rs::IgnoreRule` matches but is not used
 to print the type, which is then translated structurally.
@@ -357,27 +297,16 @@ fragments), with generics substituted the same way.
 
 There is no diagnostic at translation time. The converter falls back to
 translating the construct as if it were user code, and the output does not
-compile:
-
-```cpp
-std::iota(v.begin(), v.end(), 0);   // no rule for std::iota
-std::list<int> l;                   // no rule for std::list
-```
-
-```rust
-iota_0(ParameterObject::bind(&mut __tmp_0), ParameterObject::bind(&mut __tmp_1), 0)
-let mut l: std_list_int__std_allocator_int__ = <std_list_int__std_allocator_int__>::default();
-```
-
-Neither `iota_0` nor `std_list_int__std_allocator_int__` is defined in the
-output. An undefined mangled name of this shape in the generated Rust means a
+compile: a library function is called under its name with a numeric suffix, and
+a library type is spelled as a mangled form of its C++ name. Neither is defined
+in the output. An undefined name of this shape in the generated Rust means a
 missing rule, or a rule that was not loaded or did not match.
 
 The exceptions are fatal:
 
 - a builtin type with no type rule: `no type rule for builtin type: ...`;
-- a braced initialization or `std::initializer_list` of a library class with no
-  rule fails an assertion.
+- a braced initialization or initializer list of a library class with no rule
+  fails an assertion.
 
 A rule whose target is declared in an `extern "C"` block and whose use refers
 to a declaration of a system header is not expanded either: the call is emitted

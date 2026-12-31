@@ -41,9 +41,8 @@ translated code and rules write `libcc2rs::Name` whatever the origin of `Name`:
 		comparison and operator traits, the type traits) and their generic
 		impls, one file per section of the C++ standard.
 	rules/<dir>/shim_refcount.rs, rules/<dir>/shim_unsafe.rs
-		The types that library types are translated to (CxxVector, Map,
-		CFile, Stat, the iterators, and so on), next to the rules that
-		use them.
+		The types that library types are translated to (CFile, Stat,
+		and so on), next to the rules that use them.
 
 `libcc2rs/build.rs` lists every `rules/<dir>/shim_refcount.rs`,
 `rules/<dir>/shim_unsafe.rs` and
@@ -53,9 +52,9 @@ includes. Each file becomes a private module of the crate (`rule_<dir>_refcount`
 glob re-exported:
 
 ```rust
-#[path = ".../rules/vector/shim_refcount.rs"]
-mod rule_vector_refcount;
-pub use rule_vector_refcount::*;
+#[path = ".../rules/stat/shim_refcount.rs"]
+mod rule_stat_refcount;
+pub use rule_stat_refcount::*;
 ```
 
 So a shim or a requirement file is compiled as part of `libcc2rs`: it refers to

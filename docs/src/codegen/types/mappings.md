@@ -27,7 +27,7 @@ the current rules produce.
 | `va_list`                        | `*const VaArg`                       | `Ptr<VaArg>`                                         |
 | lambda closure type              | `FnPtr<fn(A) -> R>`                  | `FnPtr<fn(A) -> R>`                                  |
 | generic lambda closure type      | `FnPtr<Generic>`                     | `FnPtr<Generic>`                                     |
-| `std::vector<T>` and other library types | by rule (`CxxVector<T>`)     | by rule (`CxxVector<T>`)                             |
+| library types                    | by rule                              | by rule                                              |
 
 Pointers to member functions are not supported.
 
@@ -76,11 +76,11 @@ let mut buf: [i8; 4] = b"abc\0".map(i8::from_byte);
 
 A record is spelled by its Rust name (see [Naming](./naming.md)). No rule is
 involved, and the converter does not register user types with the rules. A
-library type instantiated with a user type, such as `std::vector<Item>`, is
-translated by matching the rule for `std::vector<T1>` and substituting the
-converter's spelling of `Item` for `T1`: `CxxVector<Item>`. The Rust type
-that a rule maps to must therefore accept any translated user class as a
-type argument, subject to the trait bounds the rule declares (see
+library type instantiated with a user type is translated by matching the
+rule for the library template and substituting the converter's spelling of
+the user type for the rule's type parameter. The Rust type that a rule maps
+to must therefore accept any translated user class as a type argument,
+subject to the trait bounds the rule declares (see
 [Requirement impls](./traits.md#requirement-impls)).
 
 An enum is not a Rust `enum`. It is an alias of its underlying integer type

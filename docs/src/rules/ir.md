@@ -39,18 +39,7 @@ The part of a rule directory is an object with four fields:
 parsed as C++, of `src.cpp`, and of the `src_*.cpp` files. Both map a
 [key](./preprocessors.md#keys) to the list of rules that have it.
 
-A rule entry, here of `rules/array/src_until_cxx20.cpp`:
-
-```json
-{
-  "dir": "array",
-  "name": "f18",
-  "requires": ["std/array"],
-  "since": 11,
-  "until": 20,
-  "text": "template <typename T1, std::size_t T2>\nbool f18(const std::array<T1, T2> &a0, const std::array<T1, T2> &a1) {\n  return a0 >= a1;\n}\n"
-}
-```
+A rule entry is an object with these fields:
 
 - `dir`: the name of the rule directory.
 - `name`: the rule name.
@@ -67,25 +56,14 @@ is an `until`, `S < until`.
 
 `signatures` maps the name of each expression rule of the directory to how C++
 passes its parameters. It is only read by `rule-preprocessor`, and it is not
-merged into `c.json` and `cpp.json`. For
-`std::pair<T1, T2> &f13(std::pair<T1, T2> &dst, const std::pair<T1, T2> &src)`
-of `rules/pair/src.cpp`:
-
-```json
-"f13": {
-  "params": [
-    { "passing": "lvalue_ref", "types": ["t1"] },
-    { "passing": "const_lvalue_ref", "types": ["t1"] }
-  ],
-  "returns_ref": true
-}
-```
+merged into `c.json` and `cpp.json`. An entry has `params`, a list with one
+object per parameter, in order, and `returns_ref`:
 
 - `passing`: `value`, `lvalue_ref` (`T &`), `const_lvalue_ref` (`const T &`), or
   `rvalue_ref` (`T &&`). A parameter pack has the passing of its pattern.
 - `types` (optional): the names of the type rules, declared earlier in the same
-  file, of the class of the parameter (`t1` is `std::pair<T1, T2>`), or of the
-  member type that the parameter is of.
+  file, of the class of the parameter, or of the member type that the parameter
+  is of.
 - `returns_ref`: whether the return type of the rule is a reference.
 
 A requirement entry, here one of the two of `ThreeWayComparable`, from
@@ -248,28 +226,8 @@ The fragment kinds, each an object with one field:
 ### Bounds
 
 `bounds` lists every trait bound of the generic parameter list and of the
-`where` clause; lifetime bounds are left out. For `rules/pair/tgt_unsafe.rs`
-
-```rust
-fn f17<const T1: usize, T2, T3>(a0: &mut (T2, T3)) -> *mut <(T2, T3) as TupleElement<T1>>::Type
-where
-    (T2, T3): TupleElement<T1>,
-```
-
-the entry has:
-
-```json
-"generics": ["T1", "T2", "T3"],
-"bounds": [
-  {
-    "self": { "tuple": [ { "generic": 2 }, { "generic": 3 } ] },
-    "trait": "TupleElement",
-    "args": [ { "generic": 1 } ]
-  }
-]
-```
-
-and `T1: CopyConstructible` is
+`where` clause; lifetime bounds are left out. Each bound is an object with
+three fields; `T1: CopyConstructible` is
 `{ "self": { "generic": 1 }, "trait": "CopyConstructible", "args": [] }`.
 
 - `self`: the bounded type.
@@ -331,46 +289,9 @@ A type rule is its `TypeInfo`, with these fields added to the same object:
 - `generic`: N, if the mapped type is exactly the generic parameter `TN`.
 - `defaulted`: for a mapped type whose trailing type arguments are generic
   parameters of the rule, the spelling of the type with those arguments left
-  off, for each number of them.
-
-For `rules/pair/tgt_unsafe.rs`
-
-```rust
-fn t1<T1: DefaultConstructible, T2: DefaultConstructible>() -> (T1, T2) {
-    (<T1>::default_constructed(), <T2>::default_constructed())
-}
-```
-
-the entry is:
-
-```json
-"t1": {
-  "init": [
-    { "text": "(" },
-    { "generic_call": { "generic": 1, "method": "default_constructed", "args": [] } },
-    { "text": ", " },
-    { "generic_call": { "generic": 2, "method": "default_constructed", "args": [] } },
-    { "text": ")" }
-  ],
-  "generics": ["T1", "T2"],
-  "bounds": [
-    { "self": { "generic": 1 }, "trait": "DefaultConstructible", "args": [] },
-    { "self": { "generic": 2 }, "trait": "DefaultConstructible", "args": [] }
-  ],
-  "type": "(T1, T2)",
-  "derives": ["Cpp17InsertableFrom", "DefaultConstructible", "DefaultInitializable", "Destructible"]
-}
-```
-
-(`derives` is cut short here.) And for `t5` of `rules/vector/tgt_unsafe.rs`,
-which returns `CxxVector<T1, T2>`, where `T2` is the allocator:
-
-```json
-"defaulted": [
-  { "generics": [2], "type": "CxxVector<T1>" },
-  { "generics": [2, 1], "type": "CxxVector" }
-]
-```
+  off, for each number of them: a list of objects with `generics`, the numbers
+  of the generic parameters that are left off, and `type`, the shorter
+  spelling.
 
 ## In-memory form
 

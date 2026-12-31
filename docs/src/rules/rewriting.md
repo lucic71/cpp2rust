@@ -10,9 +10,6 @@ references and values; what the converter puts in their stead depends on the
 declared parameter type, on what the body does with the parameter, and on what
 the argument is at the use.
 
-All Rust on this page that is not a rule is output of the converter for the
-rules in the repository, with `-std=c++23`.
-
 ## Arguments
 
 The arguments of a rule are numbered like the parameters of the source rule:
@@ -49,33 +46,13 @@ expression.
 
 ### By the declared parameter type
 
-```cpp
-void add(std::vector<int> &v, int floor) {
-  v.push_back(floor);
-}
-```
-
-```rust
-// rules/vector/tgt_refcount.rs, same text in tgt_unsafe.rs
-fn f80<T1: ..., T2: ..., T3>(a0: &mut CxxVector<T1, T2>, a1: T3) {
-    CxxVector::push_back(a0, a1)
-}
-```
-
-```rust
-// refcount
-CxxVector::push_back(((v).clone()).bind_lvalue(), (floor));
-// unsafe
-CxxVector::push_back((v).bind_lvalue(), (floor));
-```
-
 | Declared parameter | What the placeholder becomes |
 | --- | --- |
 | `T` (a value) that the body moves | the value of the argument; an object of a user-defined class is copy or move constructed, as C++ would |
-| `&T` that the body reads | the object, read through whatever reaches it: `(*a).size()` in unsafe, `(*v.upgrade().deref()).size()` or `(*v.borrow()).size()` in refcount, `(v1).size()` for an unboxed local |
+| `&T` that the body reads | the object, read through whatever reaches it: `(*a)` in unsafe, `(*v.upgrade().deref())` or `(*v.borrow())` in refcount, `(v1)` for an unboxed local |
 | `&mut T` that the body modifies | the object as an lvalue; in refcount this is where the [rewrites below](#refcount-borrowing-the-object) apply |
 | `&T` or `&mut T` that the body passes on as a reference (`f(a0)`) | `&` or `&mut` of the object |
-| `&mut T` that the body passes to a function that also accepts a pointer (`impl ObjectAccess<T>` in the shim; the IR marks the parameter `accepts_pointer`) | a pointer to the object with `.bind_lvalue()`, as above; in refcount, `&mut local` instead when the argument is a local variable that no pointer is ever made to: `CxxVector::push_back((&mut v1), (1))` |
+| `&mut T` that the body passes to a function that also accepts a pointer (`impl ObjectAccess<T>` in the shim; the IR marks the parameter `accepts_pointer`) | a pointer to the object with `.bind_lvalue()`: `((v).clone()).bind_lvalue()` in refcount, `(v).bind_lvalue()` in unsafe; in refcount, `&mut local` instead when the argument is a local variable that no pointer is ever made to: `(&mut v1)` |
 | `Ptr<T>`, `*mut T`, `*const T` where C++ passes a reference | a pointer to the argument |
 | `LvalueRef<T>`, `LvalueRef<Const<T>>`, `RvalueRef<T>`, `RvalueRef<Const<T>>` | a pointer to the argument followed by `.bind_lvalue()`, `.bind_lvalue_const()`, `.bind_rvalue()`, `.bind_rvalue_const()` |
 | `ParameterObject<T>` | a pointer to the argument followed by `.bind_parameter_object()` |
@@ -152,22 +129,8 @@ access, and the argument is a C++ pointer or is reached through a pointer (a
 reference, a dereference), the call is emitted inside a closure over the
 pointee, typed with the declared parameter type:
 
-```cpp
-std::unique_ptr<int> steal(std::unique_ptr<int> &u) { return std::move(u); }
-```
-
 ```rust
-// rules/unique_ptr/tgt_refcount.rs
-fn f12<T1>(a0: &mut Option<Value<T1>>) -> Option<Value<T1>> {
-    a0.take()
-}
-```
-
-```rust
-// refcount
-__return.write(u.with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
-// unsafe
-__return.write((*u).take());
+<ptr>.with_mut(|__v: &mut <declared type>| __v.<method>(<arguments>))
 ```
 
 If the receiver has several placeholders the first one is used. With `borrow`
@@ -182,43 +145,22 @@ object is borrowed once around the whole body and every use of the parameter
 becomes `(*__bN)`. This applies to objects reached through a pointer and to
 boxed locals:
 
-```cpp
-void grow(std::string &s) { s.append(2, s[0]); }
-```
-
 ```rust
-// rules/string/tgt_refcount.rs
-fn f21(a0: &mut Vec<i8>, a1: usize, a2: i8) -> &mut Vec<i8> {
-    a0.pop();
-    a0.resize(a0.len() + a1, a2);
-    a0.push(0);
-    a0
-}
-```
-
-```rust
-{
-    let mut __tmp_0 = { (index!(s, 0_usize).read()) };
-    s.with_mut(|__b0| {
-        (*__b0).pop();
-        (*__b0).resize((*__b0).len() + (2_usize), (__tmp_0));
-        (*__b0).push(0);
-    })
-};
+<ptr>.with_mut(|__b0| { <body> })
 ```
 
 A boxed local whose result is used on the spot is not borrowed this way; each
-use then borrows separately, `(*local.borrow_mut()).pop();`.
+use then borrows separately, `(*local.borrow_mut())`.
 
 ### Evaluating the other arguments first
 
-The example above also shows the third rewrite. While the body holds a mutable
-borrow, evaluating another argument that borrows the same `RefCell` would
-panic. So the arguments that the body only reads are evaluated before the
-borrow and bound to variables, here `s[0]` into `__tmp_0`. Exempt are arguments
-that borrow nothing: constants, and the values of local scalars and of unboxed
-locals. An object is copied first only if the rule moves it; otherwise a
-pointer to it is taken first, if the rule takes one.
+While the body holds a mutable borrow, evaluating another argument that borrows
+the same `RefCell` would panic. So the arguments that the body only reads are
+evaluated before the borrow and bound to variables (`__tmp_0`, ...), in a block
+around the borrow. Exempt are arguments that borrow nothing: constants, and the
+values of local scalars and of unboxed locals. An object is copied first only
+if the rule moves it; otherwise a pointer to it is taken first, if the rule
+takes one.
 
 Both models also do this, independently of `RefCell`, for an argument that the
 body reads after a statement that modified a `&mut` parameter, when the two may
@@ -229,26 +171,6 @@ be the same object.
 A body that only assigns a parameter, `*a0 = <value>;`, optionally followed by
 returning `a0`, is translated like a C++ assignment to the argument: the value
 is computed first, then the object is borrowed and written.
-
-```cpp
-std::unique_ptr<int> p, q;
-p = std::move(q);
-```
-
-```rust
-// rules/unique_ptr/tgt_unsafe.rs
-fn f14<'a, T1>(a0: &'a mut Option<Box<T1>>, a1: &mut Option<Box<T1>>) -> &'a mut Option<Box<T1>> {
-    *a0 = a1.take();
-    a0
-}
-```
-
-```rust
-// refcount
-{ (*p.borrow_mut()) = { (*q.borrow_mut()).take() }; };
-// unsafe
-{ p = (q).take(); };
-```
 
 The value must not mention `a0` again, and the body must have no other
 statement.
@@ -263,16 +185,6 @@ target that returns a Rust reference (see
 [Registering the rules](./loading.md#registering-the-rules)). The converter
 picks a translation by how the result is used:
 
-```cpp
-std::size_t f(std::string &s) {
-  std::string local = "a";
-  local.append(2, 'x');                         // 1. result unused
-  std::string &r = s.append(2, 'y');            // 2. a pointer is needed
-  std::size_t n = local.append(1, 'z').size();  // 3. used on the spot
-  return r.size() + n;
-}
-```
-
 1. **Unused.** Only the effect is emitted.
 2. **A pointer to the object is needed.** In unsafe, when the address of the
    result is taken or a reference is bound to it, the reference becomes
@@ -280,41 +192,15 @@ std::size_t f(std::string &s) {
    unboxed local, or the address is taken, the effect is followed by a pointer
    to the argument itself; for an element, by the pointer to the elements of
    the argument offset by the index that the rule wrote between `[` and `]`.
-
-   ```rust
-   // refcount
-   let r: Ptr<Vec<i8>> = s.with_mut(|__b0| {
-       (*__b0).pop();
-       (*__b0).resize((*__b0).len() + (2_usize), ('y' as i8));
-       (*__b0).push(0);
-       s
-   });
-   // unsafe
-   let r: *mut Vec<libc::c_char> = {
-       (*s).splice(...);
-       &raw mut (*s)
-   };
-   ```
-
 3. **Used on the spot.** The body is emitted as a block that ends in the
    reference, and dereferenced. If the rule has no effect and no argument had
    to be bound, the operand of the reference is emitted directly.
 
-   ```rust
-   // unsafe
-   let mut n: usize = ((*{
-       (local).splice(...);
-       &mut (local)
-   })
-   .len() - 1);
-   ```
-
 A rule may also return a pointer type (`Ptr<T>`, `*mut T`); the converter then
 dereferences the result where the C++ expression is used as an object. A rule
-that returns a value or a generic where C++ returns a reference (as the
-refcount `std::max` does) has its result turned into a pointer with
-`.as_pointer()`, or `.const_cast()` for a reference to const, unless the
-generic was bound to the object type.
+that returns a value or a generic where C++ returns a reference has its result
+turned into a pointer with `.as_pointer()`, or `.const_cast()` for a reference
+to const, unless the generic was bound to the object type.
 
 ## Preprocessor-side rewrites
 

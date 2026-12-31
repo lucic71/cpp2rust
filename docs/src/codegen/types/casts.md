@@ -66,13 +66,13 @@ an explicit cast of an integer to `bool` is `(x != 0)`.
 
 ### Implicit conversions to `usize` and `isize`
 
-Typedefs that have a type rule, such as `size_t`, `ptrdiff_t` and the
-`size_type` of the containers, are translated as the rule says (`usize`,
-`isize`) rather than as the `u64`/`i64` of the `unsigned long`/`long` they are
-typedefs of; the type rule is looked up on the sugared type before it is
-desugared. This keeps rules and output free of `as usize` casts on lengths and
-indexes, but it splits one C type in two: clang inserts no conversion between
-`size_t` and `unsigned long`, while `usize` and `u64` do not mix in Rust. Given
+Typedefs that have a type rule, such as `size_t` and `ptrdiff_t`, are
+translated as the rule says (`usize`, `isize`) rather than as the `u64`/`i64`
+of the `unsigned long`/`long` they are typedefs of; the type rule is looked
+up on the sugared type before it is desugared. This keeps rules and output
+free of `as usize` casts on lengths and indexes, but it splits one C type in
+two: clang inserts no conversion between `size_t` and `unsigned long`, while
+`usize` and `u64` do not mix in Rust. Given
 
 ```cpp
 unsigned long take_ulong(unsigned long x);

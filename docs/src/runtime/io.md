@@ -46,26 +46,16 @@ and `c_fwrite_unsafe` are the same for `fwrite`.
 
 ## C++ Streams
 
-In the refcount model `cin`, `cout`, and `cerr` are translated as
-`Ptr<std::fs::File>` values over duplicates of the standard descriptors,
-returned by the `cin`, `cout`, and `cerr` functions. `Ptr<T>` implements
-`write_fmt` and `write_all` whenever `T: Write`, forwarding to the pointee
-through `with_mut`, so a chain of `<<` becomes a `write!`, and bytes can be
-written with `cout().write_all(..)`:
-
-```cpp
-std::cout << i << "s" << 'c' << std::endl;
-```
-
-```rust
-write!(libcc2rs::cout(), "{:}sc\n", i,);
-```
+In the refcount model the `cin`, `cout`, and `cerr` functions return
+`Ptr<std::fs::File>` values over duplicates of the standard descriptors.
+`Ptr<T>` implements `write_fmt` and `write_all` whenever `T: Write`, forwarding
+to the pointee through `with_mut`, so such a pointer can be the destination of
+a `write!`, and bytes can be written to it with `write_all`.
 
 In the unsafe model `cin_unsafe`, `cout_unsafe`, and `cerr_unsafe` return raw
 pointers to thread-local `std::fs::File` values. `istream_get(&mut File) -> i32`
-reads the next byte of a stream, or gives -1 at the end, as
-`std::istream::get`. C++ streams do not map fully onto `std::fs::File`, so this
-translation may change in the future.
+reads the next byte of a stream, or gives -1 at the end. C++ streams do not map
+fully onto `std::fs::File`, so these functions may change in the future.
 
 ## Formatting
 

@@ -96,10 +96,9 @@ rejects them); produce the result as a tail expression instead. The body is not
 emitted as a function of its own, so a `return` would not end the rule, it would
 return from whatever generated function the rule happens to be expanded in.
 
-When the pattern's type cannot be named, the rule uses a trailing return type:
-`rules/iomanip` writes
-`auto f1(int n) -> decltype(std::setw(n)) { return std::setw(n); }` because
-`std::setw` returns an unspecified type.
+When the pattern's type cannot be named, e.g., for a function that returns an
+unspecified type, the rule uses a trailing return type:
+`auto fN(...) -> decltype(expr) { return expr; }`.
 
 ## Methods
 
@@ -107,109 +106,39 @@ There is no special syntax for member functions: write a free function that
 takes the receiver as its first parameter and calls the method on it. On the
 Rust side the receiver is `a0`.
 
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-std::size_t f61(const std::vector<T1, T2> &o) {
-  return o.size();
-}
-```
-
-```rust
-// rules/vector/tgt_unsafe.rs
-fn f61<T1, T2>(a0: &CxxVector<T1, T2>) -> usize {
-    a0.size()
-}
-```
-
-`std::size_t n = v.size();` becomes `let mut n: usize = (v).size();`.
-
 Template rules use generic parameters named `T1`, `T2`, ... on both sides. The
-rule is written against the open template `std::vector<T1, T2>`, so a single
-rule covers every instantiation: when the input program calls `size()` on a
-`std::vector<int>`, clang deduces `T1 = int`, `T2 = std::allocator<int>`, and
-the target is emitted with the Rust types of those. See
+rule is written against the open class template, so a single rule covers every
+instantiation: clang deduces the template arguments from the receiver in the
+input program, and the target is emitted with the Rust types of those. See
 [Template parameters](#template-parameters).
 
-`T2` above is the allocator. The default argument of the Rust `CxxVector` is not
-relied on: the rule names both parameters.
+A template parameter that has a default argument in C++ is still named by the
+rule on both sides: a default argument of the Rust type is not relied on.
 
 ## Static member functions
 
-Call the static member on the class, with no receiver parameter:
+Call the static member on the class, with no receiver parameter.
 
-```cpp
-// rules/limits/src.cpp
-template <typename T1> T1 f1() { return std::numeric_limits<T1>::max(); }
-```
-
-```rust
-// rules/limits/tgt_unsafe.rs
-fn f1<T1: HasMinMax>() -> T1 {
-    <T1>::MAX
-}
-```
-
-`std::numeric_limits<int>::max()` becomes `<i32>::MAX`. `HasMinMax` is a helper
-trait defined in the same target file: a target file may contain other Rust
-items besides the rules, but only the bodies of the rules are emitted, so a
-helper the emitted code must name belongs in `shim_refcount.rs` instead (see
-[Shim types](#shim-types)). A helper function must not have a name that starts
-with `f` or `t`: every such function is taken as a rule.
+A target file may contain other Rust items besides the rules, such as a helper
+trait that the bound of a rule names, but only the bodies of the rules are
+emitted, so a helper the emitted code must name belongs in `shim_refcount.rs`
+instead (see [Shim types](#shim-types)). A helper function must not have a name
+that starts with `f` or `t`: every such function is taken as a rule.
 
 ## Constructors
 
 A constructor rule returns the type by value, one rule per overload. It has two
 forms on the Rust side.
 
-A rule that returns the object, for types that are plain Rust values:
-
-```cpp
-// rules/string/src.cpp
-std::string f7(const char *s, std::size_t n) { return std::string(s, n); }
-std::string f23() { return std::string(); }
-```
-
-```rust
-// rules/string/tgt_refcount.rs
-fn f23() -> Vec<i8> {
-    vec![0]
-}
-```
-
-`std::string t;` becomes
-`let t: Value<Vec<i8>> = Rc::new(RefCell::new(vec![0]));`.
+A rule that returns the object, for types that are plain Rust values: the Rust
+function returns the Rust type, and its body is the value. The converter uses
+the body as the initializer of the variable.
 
 A rule that constructs the object in the storage the converter gives it, through
 a first parameter named `ret`, and returns nothing. This is the form for a type
-whose constructors run user code or whose address matters:
-
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-std::vector<T1, T2> f63() {
-  return std::vector<T1, T2>();
-}
-```
-
-```rust
-// rules/vector/tgt_refcount.rs
-fn f63<T1: ByteRepr, T2: DefaultConstructible + ByteRepr>(ret: &mut CxxVector<T1, T2>) {
-    CxxVector::construct(ret, ())
-}
-
-// rules/vector/tgt_unsafe.rs
-unsafe fn f63<T1, T2: DefaultConstructible>(ret: *mut CxxVector<T1, T2>) {
-    Constructor::construct(ret, ())
-}
-```
-
-`std::vector<int> v;` is emitted as
-
-```rust
-object!(mut v, (CxxVector<i32>), |v| CxxVector::construct((v), ()));  // refcount
-object!(v, (CxxVector<i32>), |v| Constructor::construct((v), ()));    // unsafe
-```
+whose constructors run user code or whose address matters. The converter
+declares such a variable with the `object!` macro, and passes the rule body to
+it as a closure, with the storage in the position of `ret`.
 
 The rules of `ret`, which the rule-preprocessor checks:
 
@@ -218,24 +147,14 @@ The rules of `ret`, which the rule-preprocessor checks:
 - `ret` is a `&mut T` if the rule does not need the address of the result, and a
   `Ptr<T>` (refcount) or `*mut T` (unsafe) if it does. It must be one of these.
 - `ret` is not limited to constructors: any rule whose C++ side returns an
-  object by value may use it, e.g., `std::vector::get_allocator` and the
-  algorithms that return an iterator.
+  object by value may use it.
 
-Overloads that differ in value category are distinct rules: `rules/vector` has
-`f80` for `push_back(const T1 &)` and `f73` for `push_back(T1 &&)`, the latter
-written `return o.push_back(std::move(value));`.
+Overloads that differ in value category are distinct rules: one whose parameter
+is a `const T1 &`, and one whose parameter is a `T1 &&` and whose `return`
+expression passes it on as an rvalue.
 
-A destructor is a rule too, written as an explicit destructor call. It is needed
-for a type whose Rust `Drop` does not do the work, such as a container that
-destroys its elements through the allocator:
-
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-void f154(std::vector<T1, T2> &a0) {
-  return a0.~vector();
-}
-```
+A destructor is a rule too, written as an explicit destructor call on its
+parameter. It is needed for a type whose Rust `Drop` does not do the work.
 
 ## Taking references
 
@@ -243,88 +162,33 @@ The type of a parameter says what the rule does with the C++ object, and the
 converter decides how to pass it. For a parameter that is a reference in C++,
 the receiver included, it is:
 
-- `&T` if the rule only reads the object, e.g., `a0: &CxxVector<T1, T2>` for
-  `std::vector::size`.
-- `&mut T` if the rule modifies it, e.g., `a0: &mut CxxVector<T1, T2>` for
-  `std::vector::push_back`.
-- `T` if the rule moves it, e.g., `a1: Vec<i8>` for the source of the copy
-  assignment of `std::string`. The converter makes the copy. A scalar may be
-  taken by value too.
+- `&T` if the rule only reads the object.
+- `&mut T` if the rule modifies it.
+- `T` if the rule moves it. The converter makes the copy. A scalar may be taken
+  by value too.
 - `Ptr<T>`, `*mut T`, `LvalueRef<T>`, `LvalueRef<Const<T>>` or `RvalueRef<T>`
   only if the rule needs the address of the object: it keeps or returns it, or
   passes it to a function that takes such a type, e.g., a constructor or an
   assignment operator of `T`.
 - A generic type that only the Rust side has, if the parameter is only read, or
-  is what an object is copied or moved from:
+  is what an object is copied or moved from.
 
-```rust
-// rules/vector/tgt_unsafe.rs
-// void f80(std::vector<T1, T2> &o, const T1 &value) { return o.push_back(value); }
-unsafe fn f80<
-    T1: Cpp17Erasable<T2>
-        + Cpp17CopyInsertable<T2>
-        + Cpp17InsertableFrom<T2, T3>
-        + ZeroInitialization,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
-    T3,
->(
-    a0: &mut CxxVector<T1, T2>,
-    a1: T3,
-) {
-    CxxVector::push_back(a0, a1)
-}
-```
-
-`v.push_back(3)` on a local `std::vector<int>` is emitted as
-
-```rust
-CxxVector::push_back((&mut v), (3));                 // refcount
-CxxVector::push_back((&mut v).bind_lvalue(), (3));   // unsafe
-```
-
-`T3` is not a template parameter of the C++ rule. Such a generic is allowed only
+Such a generic is not a template parameter of the C++ rule. It is allowed only
 when it types a parameter (or is an argument of a bound on another generic), and
 the converter binds it to what it passes. That is the object itself if C++ code
-can't tell the difference, so `v.push_back(x)` needs no address of `x`, and the
+can't tell the difference, so that no address of the argument is needed, and the
 reference marker (`LvalueRef<Const<T>>`, ...) otherwise. It is the object if:
 
 - it is trivially copyable, or primitive if user code may implement a bound on
   it, e.g., `LessThanComparable`;
 - no bound relates it to another user-defined type, e.g., an allocator;
-- the result is only read, if the rule returns the generic type, as `std::max`
-  does;
-- the arguments are different local variables, if the parameter is a `T &`, as
-  those of `std::swap`, which are then passed as `&mut T`.
-
-`std::max` shows both outcomes:
-
-```cpp
-// rules/algorithm/src.cpp
-template <typename T1> const T1 &f17(const T1 &a, const T1 &b) {
-  return std::max(a, b);
-}
-```
-
-```rust
-// rules/algorithm/tgt_refcount.rs
-fn f17<T1: LessThanComparable, T2: LessThanOperand>(a0: T2, a1: T2) -> T2 {
-    libcc2rs::max(a0, a1)
-}
-```
-
-```rust
-// int m = std::max(1, 2);
-let mut m: i32 = libcc2rs::max((1), (2));
-// const Point &big = std::max(p, q);   (Point has a user operator<)
-let big: Ptr<Point> = (libcc2rs::max(
-    (p.as_pointer()).bind_lvalue_const(),
-    (q.as_pointer()).bind_lvalue_const(),
-))
-.const_cast();
-```
+- the result is only read, if the rule returns the generic type;
+- the arguments are different local variables, if the parameter is a `T &`;
+  they are then passed as `&mut T`.
 
 A rule that needs a reference to the object either way, e.g., to compare it with
-others, makes one with `T1::reference_from(a1)`, for `T1: ReferenceFrom<T3>`.
+others, makes one with `T1::reference_from(a1)`, for `T1: ReferenceFrom<T3>`,
+where `T3` is the generic type of `a1`.
 
 References are used as in any Rust function: `a0.len()`, `*a0 = a1`, `a0[a1]`,
 or `f(a0)` to pass them on, with `f(&mut *a0)` if `f` is generic and `a0` is
@@ -336,54 +200,22 @@ used again. The rule-preprocessor checks these types, see
 A C++ parameter passed by value is taken by value: a scalar as its Rust type, a
 class as the Rust type its type rule maps it to. A rule whose shim needs the
 parameter object itself takes a `ParameterObject<T>` instead, and the converter
-passes the argument with `.bind_parameter_object()`:
-
-```cpp
-// rules/algorithm/src.cpp
-template <typename T1, typename T2> void f6(T1 first, T1 last, T2 comp) {
-  return std::stable_sort(first, last, comp);
-}
-```
-
-```rust
-// rules/algorithm/tgt_refcount.rs
-fn f6<T1: CppRandomAccessIterator<T3>, T2, T3: ByteRepr>(
-    a0: ParameterObject<T1>,
-    a1: ParameterObject<T1>,
-    a2: ParameterObject<T2>,
-) where
-    T2: BinaryPredicate<LvalueRef<T3>, LvalueRef<T3>>,
-{
-    stable_sort(a0, a1, a2)
-}
-```
+passes the argument with `.bind_parameter_object()`.
 
 ### Objects that user code may access
 
 In the refcount model, an object that is not a local variable of its own is
-borrowed while the rule uses a `&mut T` to it. A function that runs user code
-that may access the same object, such as the copy constructor of an element that
-`std::vector::push_back` runs, takes an `impl ObjectAccess<T>` in the shim,
-instead of a `&mut T`:
-
-```rust
-// rules/vector/shim_refcount.rs
-pub fn push_back<S>(mut this: impl ObjectAccess<Self>, src: S) { ... }
-```
-
-The object is then only borrowed inside `with` and `with_mut`. Rules pass such
+borrowed while the rule uses a `&mut T` to it. A shim function that runs user
+code that may access the same object, such as the copy constructor of an element
+of a container, takes an `impl ObjectAccess<T>` instead of a `&mut T`. The
+object is then only borrowed inside `with` and `with_mut`. Rules pass such
 functions their `&mut T` parameter as usual. The converter passes a `&mut` to a
 local variable that no pointer is made to, which is then not boxed, and a
 pointer to the object otherwise. For that, the constructors of `T` take `ret` as
 `&mut T` too, and the shim of `T` implements `LocalObject` for `T` and
 `ObjectAccess<T>` for `&mut T`, so that the rules type-check. The core
 implements `ObjectAccess<T>` only for `Ptr<T>`, `LvalueRef<T>` and
-`&mut Local<T>`, so each shim type adds its own:
-
-```rust
-// rules/vector/shim_refcount.rs
-impl<T: ByteRepr, A: ByteRepr> ObjectAccess<CxxVector<T, A>> for &mut CxxVector<T, A> {
-```
+`&mut Local<T>`, so each shim type adds its own.
 
 In the unsafe model the trait is `ObjectAccessUnsafe<T>`, which the core
 implements for every `&mut T`, and a pointer is always passed.
@@ -397,211 +229,77 @@ const reference). Statements may come first. The rule is written against
 `&mut T` whatever the call-site argument is: an unboxed local, a value in a
 `Value`, or one reached through a `Ptr` or a raw pointer.
 
-```cpp
-// rules/string/src.cpp
-std::string &f4(std::string &s, const char *p, std::size_t n) {
-  return s.append(p, n);
-}
-
-char &f26(std::string &s, std::size_t pos) { return s.at(pos); }
-```
-
-```rust
-// rules/string/tgt_refcount.rs
-fn f4(a0: &mut Vec<i8>, a1: Ptr<i8>, a2: usize) -> &mut Vec<i8> {
-    let __s = a1.with_slice(a2, |__s| __s.to_vec());
-    a0.append_chars(&__s);
-    a0
-}
-
-fn f26(a0: &mut Vec<i8>, a1: usize) -> &mut i8 {
-    if a1 >= a0.len() - 1 {
-        panic!("out of bounds access")
-    }
-    &mut a0[a1]
-}
-```
-
 The converter decides what the reference becomes at each call site:
 
-- If the result is discarded, as in `s.append(p, n);`, only the statements are
-  emitted, without the trailing `let` statements whose variables only the
-  returned element uses, such as a `let __n` that computes its index. Those must
-  have no side effects.
-- If the result is the argument of another rule, as in
-  `s.append("cd", 2).append("ef", 2)`, the statements are emitted first and the
-  argument is passed to the other rule instead of the result:
-
-  ```rust
-  {
-      {
-          let __s =
-              (Ptr::<i8>::from_string_literal(b"cd")).with_slice((2_usize), |__s| __s.to_vec());
-          (*s.borrow_mut()).append_chars(&__s);
-      };
-      {
-          let __s =
-              (Ptr::<i8>::from_string_literal(b"ef")).with_slice((2_usize), |__s| __s.to_vec());
-          (*s.borrow_mut()).append_chars(&__s);
-      }
-  };
-  ```
-
+- If the result is discarded, only the statements are emitted, without the
+  trailing `let` statements whose variables only the returned element uses, such
+  as a `let __n` that computes its index. Those must have no side effects.
+- If the result is the argument of another rule, as in a chain of calls on the
+  same object, the statements are emitted first and the argument is passed to
+  the other rule instead of the result.
 - If the result is used as an object and the argument is a local that is not
-  boxed, the element itself is used. With `rules/array`'s
-  `fn f9<const T1: usize, T2>(a0: &mut Box<[T2]>) -> &mut T2 { &mut a0[T1] }`,
-  the unsafe model turns `std::get<1>(a) = 5` into `((a)[1]) = 5`.
+  boxed, the element itself is used.
 - Otherwise, the result is a pointer to the argument, or to its element: a `Ptr`
-  in the refcount model and a raw pointer in the unsafe model. `s.at(1) = 'x'`
-  on a `std::string &s` is, in the refcount model:
-
-  ```rust
-  {
-      if (1_usize) >= (*s.upgrade().deref()).len() - 1 {
-          panic!("out of bounds access")
-      }
-      s.decay().offset((1_usize) as isize)
-  }
-  .write(('x' as i8));
-  ```
+  in the refcount model and a raw pointer in the unsafe model.
 
 A rule that only assigns the object, `*a0 = ...; a0`, is translated like an
 assignment of the C++ code, which borrows the object only after the value is
-computed (`rules/string` `f29`: `*a0 = a1; a0`).
+computed.
 
 A rule that needs a lifetime, because it takes more than one reference, declares
-it as usual
-(`fn f30<'a>(a0: &'a mut Vec<i8>, a1: &mut Vec<i8>) -> &'a mut Vec<i8>`); the
+it as usual (`fn fN<'a>(a0: &'a mut T1, a1: &mut T1) -> &'a mut T1`); the
 rule-preprocessor drops lifetimes from the types it records.
 
 In the refcount model a Rust reference to anything else, which the converter
 can't make a pointer of, is a fatal error ("return a Ptr instead"). Such rules
-return a `Ptr`:
-
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-T1 &f123(std::vector<T1, T2> &o, std::size_t idx) {
-  return o.operator[](idx);
-}
-```
-
-```rust
-// rules/vector/tgt_refcount.rs
-fn f123<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>, a1: usize) -> Ptr<T1> {
-    a0.element(a1)
-}
-
-// rules/vector/tgt_unsafe.rs
-unsafe fn f123<'a, T1, T2>(a0: &CxxVector<T1, T2>, a1: usize) -> &'a mut T1 {
-    &mut *a0.element(a1)
-}
-```
-
-`int &r = v[0];` becomes `let r: Ptr<i32> = (v).element((0_usize));` and
-`let r: *mut i32 = &mut (*(v).element((0_usize)));`.
+return a `Ptr` in the refcount model. In the unsafe model they return a Rust
+reference that they make from a raw pointer, with a lifetime the rule declares.
 
 ## Operators
 
-Write the operator in its natural syntax, or with an explicit `operator` call:
-
-```cpp
-// rules/map/src.cpp
-template <typename T1, typename T2>
-T2 &f1(std::map<T1, T2> &o, const T1 &key) {
-  return o[key];
-}
-
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-bool f126(const std::vector<T1, T2> &a0, const std::vector<T1, T2> &a1) {
-  return a0 == a1;
-}
-
-// rules/string/src.cpp
-std::string &f29(std::string &dst, const std::string &src) { return dst = src; }
-```
+Write the operator in its natural syntax (`return a0[a1];`, `return a0 == a1;`,
+`return a0 = a1;`), or with an explicit `operator` call
+(`return a0.operator[](a1);`).
 
 The rule matches the uses that resolve to the same operator function as the
 rule's expression does. The other spellings in use:
 
-- Pre and post increment are `++a0` and `a0++` (`rules/iterator_category`).
-- A conversion operator is called explicitly: `a0.operator T1 &()` in
-  `rules/functional` matches the conversion of a `std::reference_wrapper<T1>`
-  back to a reference.
-- A field access is a rule keyed on the field:
-  `const T2 &f15(const std::pair<T1, T2> &a0) { return a0.second; }` in
-  `rules/pair`, with target `fn f15<T1, T2>(a0: (T1, T2)) -> T2 { a0.1 }`.
-  `int s = p.second;` becomes `let mut s: i32 = (p).1;`.
-- A dependent member template needs `template`:
-  `return a0.template emplace<T5...>(std::forward<T5>(a1)...);` (`rules/map`).
+- Pre and post increment are `++a0` and `a0++`.
+- A conversion operator is called explicitly: `a0.operator T1 &()` matches the
+  conversion of the class of `a0` to a reference.
+- A field access is a rule keyed on the field: the `return` expression is the
+  member access on the parameter, and the target gives the Rust expression for
+  the field.
+- A dependent member template needs the `template` keyword before its name.
 
 ## Callable arguments
 
 A callable parameter is a template parameter of the rule, taken by value as in
-the library: see `f6` in
-[Parameters passed by value](#parameters-passed-by-value). The target states
-what the callable must accept with a requirement bound,
+the library: see [Parameters passed by value](#parameters-passed-by-value). The
+target states what the callable must accept with a requirement bound, e.g.,
 `T2: BinaryPredicate<LvalueRef<T3>, LvalueRef<T3>>`, and the shim calls it
-through that trait. The converter passes a lambda or a function as an `FnPtr`:
+through that trait. The converter passes a lambda or a function as an `FnPtr`.
 
-```rust
-// std::stable_sort(v.begin(), v.end(), [](const int &a, const int &b) { return a > b; });
-stable_sort(
-    ((Rc::new(RefCell::new((v).begin()))).as_pointer()).bind_parameter_object(),
-    ((Rc::new(RefCell::new((v).end()))).as_pointer()).bind_parameter_object(),
-    ((Rc::new(RefCell::new(FnPtr::<
-        fn(LvalueRef<Const<i32>>, LvalueRef<Const<i32>>) -> bool,
-    >::new(
-        |a: LvalueRef<Const<i32>>, b: LvalueRef<Const<i32>>| -> bool { ... },
-    ))))
-    .as_pointer())
-    .bind_parameter_object(),
-);
-```
-
-`T3` is the element type of the iterator `T1`: a generic that the C++ side does
-not declare and that is an argument of a bound whose trait name ends with
-`Iterator` (here `T1: CppRandomAccessIterator<T3>`) is bound to the
-`value_type` of that iterator.
+A generic that the C++ side does not declare and that is an argument of a bound
+whose trait name ends with `Iterator` (e.g., `T1: CppRandomAccessIterator<T3>`)
+is bound to the `value_type` of that iterator, so `T3` above may be the element
+type of an iterator parameter of type `T1`.
 
 ## Iterators
 
-An iterator type gets a type rule that maps it to a shim type, e.g.,
-`std::vector<T>::iterator` to `RandomAccessIterator<T>`. Its operations are not
-written per container. `rules/iterator_category` has one set of rules for every
-iterator of a category, constrained with `std::enable_if` on
-`std::iterator_traits<T1>::iterator_category`:
+An iterator type gets a type rule that maps it to a shim type. Its operations
+are not written per container: one set of rules covers every iterator of a
+category. Such a rule is a template whose parameter is the iterator type `T1`
+itself, constrained on the iterator category of `T1` with a defaulted template
+parameter that fails to substitute for the other categories. The target bounds
+`T1` by the requirement trait of the category.
 
-```cpp
-// rules/iterator_category/src.cpp (constraint shortened)
-template <typename T1, typename T2 = typename std::iterator_traits<T1>::value_type,
-          typename = typename std::enable_if<...>::type>
-T1 &f6(T1 &a0) {
-  return ++a0;
-}
-```
-
-```rust
-// rules/iterator_category/tgt_refcount.rs
-fn f6<T1: CppIterator<T2>, T2: ByteRepr>(a0: LvalueRef<T1>) -> Ptr<T1> {
-    PrefixIncrement::prefix_increment(a0).as_pointer()
-}
-```
-
-`++it;` becomes
-`PrefixIncrement::prefix_increment((it.as_pointer()).bind_lvalue()).as_pointer();`.
 A template rule like this, whose pattern names no class, is keyed on "any
 class": it is a candidate for every such operation on a class in the program,
 and the constraint decides whether it applies.
 
-Dependent member types are named with `typename`:
-
-```cpp
-// rules/map/src.cpp
-template <typename T1, typename T2, typename T3, typename T4>
-using t4 = typename std::map<T1, T2, T3, T4>::size_type;
-```
+Dependent member types are named with `typename`, in the alias of a type rule
+as anywhere else.
 
 ## Types
 
@@ -633,27 +331,10 @@ fn t1() -> libcc2rs::Stat {
 `let st: Value<libcc2rs::Stat> = Rc::new(RefCell::new(Default::default()));`.
 
 A template type is an alias template, and the bounds of the Rust function are
-the requirements of the type (see [Requirements](#requirements)):
+the requirements of the type (see [Requirements](#requirements)).
 
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-using t5 = std::vector<T1, T2>;
-```
-
-```rust
-// rules/vector/tgt_refcount.rs
-fn t5<
-    T1: Cpp17Erasable<T2> + ByteRepr,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize> + ZeroInitialization,
->() -> CxxVector<T1, T2> {
-    CxxVector::zero_init()
-}
-```
-
-Reference and pointer variants of a type may be rules of their own:
-`rules/iostream` has `using t1 = std::ostream;`, `using t2 = std::ostream &;`
-and `using t3 = std::ostream *;`.
+Reference and pointer variants of a type may be rules of their own, each an
+alias of its own.
 
 Unlike an expression rule, a type rule may be repeated unchanged in
 `tgt_refcount.rs`: the check for duplicates only covers `fN` rules.
@@ -687,30 +368,11 @@ value, so `O_CREAT` in the input matches this rule by name. A macro without a
 rule is translated as its expansion (`F_GETFL`, which has no rule, becomes `3`).
 Enum constants and global variables are keyed on the declaration.
 
-A variable of class type, such as `std::cout` or `std::strong_ordering::less`,
-must be returned _by reference_. Returned by value, the pattern is a copy
-construction, so the rule would be keyed on the copy constructor instead of the
-variable:
-
-```cpp
-// rules/compare/src.cpp
-const std::strong_ordering &f1() { return std::strong_ordering::less; }
-```
-
-```rust
-// rules/compare/tgt_unsafe.rs
-fn f1() -> *const libcc2rs::StrongOrdering {
-    &raw const libcc2rs::STRONG_ORDERING_LESS
-}
-
-// rules/compare/tgt_refcount.rs
-fn f1() -> Ptr<StrongOrdering> {
-    libcc2rs::strong_ordering_less()
-}
-```
-
-`std::strong_ordering l = std::strong_ordering::less;` becomes, in the unsafe
-model, `let mut l: libcc2rs::StrongOrdering = (libcc2rs::STRONG_ORDERING_LESS);`.
+A variable of class type must be returned _by reference_. Returned by value, the
+pattern is a copy construction, so the rule would be keyed on the copy
+constructor instead of the variable. The target returns a pointer to the Rust
+object, a `*const T` in the unsafe model and a `Ptr<T>` in the refcount model,
+and the converter reads through it where the program uses the value.
 
 Literal macros are the only macros matched directly. Macros whose expansions are
 platform internals with no stable callee, such as `errno` or `FD_SET`, are first
@@ -762,40 +424,22 @@ system header.
 
 ## Constructing from forwarded arguments
 
-Functions like `emplace_back` forward their arguments to a constructor. The C++
-side forwards a pack, which must be the last parameter, and the Rust side takes
-it as a single value of a generic type, which a trait constructs the object
-from:
-
-```cpp
-// rules/unique_ptr/src_cxx14.cpp
-template <typename T1, typename... T2> std::unique_ptr<T1> f8(T2 &&...a0) {
-  return std::make_unique<T1>(std::forward<T2>(a0)...);
-}
-```
-
-```rust
-// rules/unique_ptr/tgt_unsafe.rs
-unsafe fn f8<T1: ConstructibleFrom<T2, OrphanRuleMarker> + ZeroInitialization, T2>(
-    a0: T2,
-) -> Option<Box<T1>> {
-    Some(new_object::<T1, _, _>(a0))
-}
-```
-
-A target file that names the marker has `use crate::OrphanRuleMarker;`.
+A function that forwards its arguments to a constructor takes them as a pack on
+the C++ side, which must be the last parameter and which the `return` expression
+forwards. The Rust side takes the pack as a single value of a generic type,
+which a trait constructs the object from: the parameter is `a0: T2`, with a
+bound such as `T1: ConstructibleFrom<T2, OrphanRuleMarker>` on the type that is
+constructed. A target file that names the marker has
+`use crate::OrphanRuleMarker;`.
 
 The pack is a tuple of references to the arguments, and the converter implements
 the trait for their types, with the constructor that clang selects. For
-`struct W { int a; W(int a, int b) : a(a + b) {} };` and
-`std::make_unique<W>(1, 2)`, the unsafe model emits:
+`struct W { int a; W(int a, int b) : a(a + b) {} };` constructed from `1` and
+`2`, the unsafe model passes
+`(<RvalueRef<i32>>::bind(&mut (1)), <RvalueRef<i32>>::bind(&mut (2)))` and
+emits:
 
 ```rust
-let mut w: Option<Box<W>> = Some(new_object::<W, _, _>((
-    <RvalueRef<i32>>::bind(&mut (1)),
-    <RvalueRef<i32>>::bind(&mut (2)),
-)));
-// ...
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<i32>, RvalueRef<i32>), OrphanRuleMarker> for W {
     unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<i32>, RvalueRef<i32>)) {
@@ -807,8 +451,7 @@ impl ConstructibleFrom<(RvalueRef<i32>, RvalueRef<i32>), OrphanRuleMarker> for W
 
 If C++ code can't tell the difference, the pack is the constructed object
 instead, which needs no implementation: `libcc2rs` implements these traits for
-`T` from `T`. For example, `std::make_unique<int>(8)` is
-`Some(new_object::<i32, _, _>(8))`. That is the case when:
+`T` from `T`. That is the case when:
 
 - the trait's requirement does nothing but construct the object with a new
   expression in the given storage;
@@ -834,57 +477,11 @@ and `src_cxx<N>_until_cxx<M>.cpp` combines both. Rule names stay unique across
 all the files of the directory, and the target files are not split: every name
 has its function in `tgt_unsafe.rs`.
 
-`operator<` of `std::array` is a function of its own until C++20, and is
-synthesized from `operator<=>` from C++20:
-
-```cpp
-// rules/array/src_until_cxx20.cpp
-template <typename T1, std::size_t T2>
-bool f15(const std::array<T1, T2> &a0, const std::array<T1, T2> &a1) {
-  return a0 < a1;
-}
-
-// rules/array/src_cxx20.cpp
-template <typename T1, std::size_t T2>
-bool f20(const std::array<T1, T2> &a0, const std::array<T1, T2> &a1) {
-  return a0 < a1;
-}
-```
-
-```rust
-// rules/array/tgt_refcount.rs
-fn f15<T1: LessThanComparable, const T2: usize>(
-    a0: LvalueRef<Const<Box<[T1]>>>,
-    a1: LvalueRef<Const<Box<[T1]>>>,
-) -> bool {
-    LessThanComparable::is_less(a0, a1)
-}
-
-fn f20<T1: LessThanComparable + IsThreeWayComparable + ByteRepr, const T2: usize>(
-    a0: LvalueRef<Const<Box<[T1]>>>,
-    a1: LvalueRef<Const<Box<[T1]>>>,
-) -> bool
-where
-    T1::Type: SynthThreeWay<T1>,
-{
-    is_lt(array_three_way(a0, a1))
-}
-```
-
-Compiled as C++23, `bool lt = a < a;` on a `std::array<int, 3>` uses `f20`:
-
-```rust
-let mut lt: bool = is_lt(array_three_way(
-    (a.as_pointer()).bind_lvalue_const(),
-    (a.as_pointer()).bind_lvalue_const(),
-));
-```
-
-Other examples: `emplace_back` returns `void` until C++17
-(`rules/vector/src_until_cxx17.cpp`) and a reference from C++17
-(`src_cxx17.cpp`); `std::make_unique` exists from C++14
-(`rules/unique_ptr/src_cxx14.cpp`); `std::random_shuffle` exists until C++17
-(`rules/algorithm/src_until_cxx17.cpp`).
+A function that is declared until some standard and synthesized from another
+one from that standard on, or whose return type changes with a standard, has a
+rule in each of the two files, under different names, and each rule has its own
+target. The pattern of the two rules may be the same expression: the file it is
+in decides which declaration it resolves to.
 
 ## Platform-specific rules
 
@@ -937,43 +534,22 @@ const char *f6(const char *a0, int a1) { return strchr(a0, a1); }
   generic of the same name stands for the same parameter. The converter
   substitutes `T<digit>` in the target, so a rule has at most 9.
 - A non-type template parameter is a `const Tn: usize` generic on the Rust side
-  and is used as a value:
-
-  ```cpp
-  // rules/array/src.cpp
-  template <typename T1, std::size_t T2>
-  std::size_t f2(const std::array<T1, T2> &o) {
-    return o.size();
-  }
-  ```
-
-  ```rust
-  // rules/array/tgt_refcount.rs
-  fn f2<T1: ByteRepr, const T2: usize>(a0: &CxxArray<T1, T2>) -> usize {
-      T2
-  }
-  ```
-
-  `a.size()` on a `std::array<int, 3>` becomes `3`.
-
-- A template parameter that the program gives explicitly comes first, as in
-  `std::get<T1>(a0)` of `rules/array` `f9`:
-  `template <std::size_t T1, typename T2, std::size_t T3> T2 &f9(std::array<T2, T3> &a0)`.
+  and is used as a value.
+- A template parameter that the program gives explicitly comes first.
 - Every generic the target uses must be declared by the C++ rule, or type a
   parameter, or be an argument of a bound on another generic. Anything else is a
   fatal error when the rule is used ("generic T3 used by the target but missing
   from src").
 - The Rust generics of an expression rule are numbered from `T1` without gaps;
   the rule-preprocessor checks this. Trailing template parameters that the
-  target does not use are left out (`f9` above has no `T3` on the Rust side).
-  Type rules are not checked: `rules/array/tgt_unsafe.rs` has `fn t6<T2>()`.
+  target does not use are left out. Type rules are not checked.
 
 ## Requirements
 
-A C++ template states what it requires of its arguments: `std::max` requires
-`T` to be _Cpp17LessThanComparable_, `std::vector<T, A>::push_back` requires `T`
-to be _Cpp17CopyInsertable_ into the vector. A rule states the same thing with
-the bounds of its target, and three pieces with the same name make it work.
+A C++ template states what it requires of its arguments, e.g., that a type is
+_Cpp17LessThanComparable_, or _Cpp17CopyInsertable_ into a container. A rule
+states the same thing with the bounds of its target, and three pieces with the
+same name make it work.
 
 **1. The Rust trait**, in `rules/requirements/<section>.rs`, is what shim code
 calls:
@@ -1014,7 +590,7 @@ void less(L a, R b) {
 ```
 
 **3. The bound** in a rule target names the trait:
-`fn f17<T1: LessThanComparable, ...>` for `std::max` above.
+`fn fN<T1: LessThanComparable, ...>`.
 
 When the converter uses a rule, it looks at each bound of the target whose trait
 has a C++ requirement of the same name. It instantiates every function template
@@ -1026,7 +602,6 @@ trait for it, translating each instantiated function as one trait method:
 
 ```rust
 // struct Point { int x; bool operator<(const Point &o) const { return x < o.x; } };
-// ... std::max(p, q) ...
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Point {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
@@ -1103,8 +678,8 @@ The details that matter when writing one:
   for its model.
 
 Each trait and shim type therefore exists twice, with the unsafe one suffixed
-`Unsafe` (`LessThanComparableUnsafe`, `CxxVectorUnsafe`), and
-`libcc2rs::unsafe_model` re-exports it under the plain name
+`Unsafe` (`LessThanComparableUnsafe`), and `libcc2rs::unsafe_model` re-exports
+it under the plain name
 (`pub use crate::LessThanComparableUnsafe as LessThanComparable;`). This list of
 re-exports is written by hand in `libcc2rs/src/lib.rs`, outside `rules/`: a new
 `XUnsafe` item needs a line there before unsafe targets can name it `X`.
@@ -1121,25 +696,9 @@ re-exports is written by hand in `libcc2rs/src/lib.rs`, outside `rules/`: a new
 
 ### Shim types
 
-A C++ class that needs its own Rust type gets it in `rules/<name>/shim_refcount.rs`:
-
-```rust
-// rules/vector/shim_refcount.rs
-pub struct CxxVector<T: ByteRepr, A = CxxAllocator<T>> { ... }
-
-impl<...> CxxVector<T, A> {
-    pub fn size(&self) -> usize {
-        self.len
-    }
-
-    pub fn push_back<S>(mut this: impl ObjectAccess<Self>, src: S)
-    where
-        T: Cpp17InsertableFrom<A, S> + Cpp17MoveInsertable<A>,
-    { ... }
-}
-
-pub struct CxxVectorUnsafe<T, A = CxxAllocatorUnsafe<T>> { ... }
-```
+A C++ class that needs its own Rust type gets it in
+`rules/<name>/shim_refcount.rs`, and the type of the unsafe model in
+`rules/<name>/shim_unsafe.rs`.
 
 To add one:
 
@@ -1157,5 +716,4 @@ To add one:
    only writes `impl`s for the classes of the program.
 5. Add the `unsafe_model` re-export of the `Unsafe` twin.
 
-A shim may also be a helper function or trait with no C++ counterpart, such as
-`libcc2rs::max` and `LessThanOperand` in `rules/algorithm/shim_refcount.rs`.
+A shim may also be a helper function or trait with no C++ counterpart.

@@ -124,7 +124,7 @@ let mut pf: Ptr<i32> = array_field_ptr!(s, a);
   element 0, and `&arr[i]` is `arr.decay().offset(i)`. An array field decays
   with `array_field_ptr!(p, a)`; a row of a two-dimensional array field is
   `array_field_ptr!(r, m).offset(2).decay()`.
-- A field whose type has a container type rule (e.g., `std::vector`) is
+- A field whose type has a container type rule is
   `field_ref!(p, v).as_pointer()`, or `field_ref!(p, v).decay()` when a pointer
   to the elements is wanted.
 - A string literal is `Ptr::<i8>::from_string_literal(b"...")` (the element type
@@ -206,14 +206,14 @@ Reads:
 - A whole record pointee, and a pointee that is not a plain scalar, is
   `(*p.upgrade().deref())`, cloned when it is copied:
   `let mut copy: S = (*s.upgrade().deref()).clone();`. A method that a rule
-  translates is called on it: `(*p.upgrade().deref()).element((0_usize))`.
+  translates is called on it.
 - A virtual method is called through `(*bp.upgrade().deref_mut()).f()` on a
   `PtrDyn`.
 - A local stored in a `Value` is read with `(*b.borrow())` and a field of it
   with `{ (*t1.borrow()).x }`; the block ends the borrow. A global is read with
   `g_0.with(|rc| *rc.borrow())`.
 - `p[i]` is `elem!(p, i).read()`, `p->a[i]` is `array_elem!(p, a, i).read()`, an
-  element of a vector field is `vec_elem!(p, v, i)`, and an element of a
+  element of a container field is `vec_elem!(p, v, i)`, and an element of a
   container reached through a pointer is `index!(ptr, i)`. An element of a local
   array is `(*a.borrow())[(i) as usize]`.
 
@@ -464,7 +464,7 @@ A call binds each reference argument and unwraps a reference result:
 
 ```cpp
 pick(a, b) = 9;
-int v = rd(a) + rd(3) + take(std::move(b));
+int v = rd(a) + rd(3);
 ```
 
 ```rust
@@ -475,7 +475,6 @@ int v = rd(a) + rd(3) + take(std::move(b));
     temporary!(__tmp_2 = 3);
     rd_1(LvalueRef::bind(&mut __tmp_2))
 } ...
-... take_2(RvalueRef::bind(&mut b)) ...
 // refcount
 ({
     pick_0(
@@ -490,15 +489,15 @@ int v = rd(a) + rd(3) + take(std::move(b));
     temporary!(__tmp_2 = Rc::new(RefCell::new(3)));
     rd_1(LvalueRef::bind(__tmp_2.as_pointer()))
 } ...
-... take_2(RvalueRef::bind(b.as_pointer())) ...
 ```
 
 In the unsafe model `bind` is given a Rust reference or a raw pointer (`&mut a`,
 `&a`, `&raw mut (*p)`, a `*mut T` variable); in the refcount model it is given a
-`Ptr<T>`. `std::move` and `std::forward` are transparent: the argument is bound
-as an `RvalueRef` only because the parameter is one. In the unsafe model, when
-two arguments name the same variable, they are evaluated first, into bindings
-such as `let _a: *mut i32 = &mut y;`, and the names are bound:
+`Ptr<T>`. A library call whose rule returns its argument is transparent: the
+argument is bound as an `RvalueRef` only because the parameter is one. In the
+unsafe model, when two arguments name the same variable, they are evaluated
+first, into bindings such as `let _a: *mut i32 = &mut y;`, and the names are
+bound:
 `twice_4(LvalueRef::bind(_a), _b)`.
 
 The object of a non-static member function is passed the same way, as the first
@@ -626,21 +625,6 @@ methods belong to the traits `ReferenceBinding` (`bind_lvalue`, `bind_rvalue`),
 `ConstReferenceBinding` (`bind_lvalue_const`, `bind_rvalue_const`) and
 `ParameterObjectBinding` (`bind_parameter_object`), which must be implemented
 for `*mut T`, `*const T`, `&mut T`, `&T` and `Ptr<T>`.
-
-```cpp
-std::vector<int> vec;
-vec.push_back(a);
-int &e = vec[0];
-```
-
-```rust
-// unsafe
-CxxVector::push_back((&mut vec_).bind_lvalue(), (a));
-let e: *mut i32 = &mut (*(vec_).element((0_usize)));
-// refcount
-CxxVector::push_back((&mut vec_), ({ (*a.borrow()) }));
-let e: Ptr<i32> = (vec_).element((0_usize));
-```
 
 A rule whose target returns a marker for a C++ reference result has the result
 unwrapped like that of a translated function: `((...).as_ptr() as *mut T)` in

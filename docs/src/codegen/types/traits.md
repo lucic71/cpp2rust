@@ -116,15 +116,9 @@ Lets a value of the type be passed through C variadic arguments (see
 ### Type traits
 
 `IsNothrowMoveConstructible`, `IsCopyConstructible` and `IsThreeWayComparable`
-are requirements whose only member is an alias template named `Type`:
-
-```cpp
-// rules/requirements/type.traits.cpp
-namespace IsNothrowMoveConstructible {
-template <class Self>
-using Type = typename std::is_nothrow_move_constructible<Self>::type;
-} // namespace IsNothrowMoveConstructible
-```
+are requirements whose only member is an alias template named `Type`
+(`rules/requirements/type.traits.cpp`), which evaluates the C++ type trait
+of that name for `Self`.
 
 They are not derived. When a rule that the program uses bounds a class by one
 of them, the converter instantiates the alias for that class and emits the
@@ -141,7 +135,7 @@ impl IsCopyConstructible for Item {
 ```
 
 Rule shims use the associated type to choose between code paths at compile
-time, as `std::move_if_noexcept` does.
+time.
 
 ## Written trait impls
 
@@ -170,9 +164,9 @@ requirement impls, described next.
 ## Requirement impls
 
 A library rule is generic Rust code with trait bounds, for example the rule
-for `std::vector<T>::push_back` needs to copy or move a `T` into the vector's
-storage. The converter does not know these traits. It learns them from the
-rules:
+of a container method that stores an element needs to copy or move a `T` into
+the container's storage. The converter does not know these traits. It learns
+them from the rules:
 
 - A requirement trait is declared in C++ as a namespace
   `cpp2rust_requirements::<Trait>` (in `rules/requirements/*.cpp`). Its
@@ -198,8 +192,9 @@ template <class Self, class... Args> void construct(Args &&...args) {
 }
 ```
 
-and a program that calls `v.push_back(Item(1))` on a `std::vector<Item>`,
-where `Item` has the copy constructor `constructor_3`, the unsafe model emits
+and a program that uses a rule whose bounds construct an `Item` from an
+rvalue and from a const lvalue `Item`, where `Item` has the copy constructor
+`constructor_3`, the unsafe model emits
 
 ```rust
 impl Constructor<(RvalueRef<Self>,)> for Item {
@@ -262,33 +257,9 @@ or concrete impls next to the trait definitions).
 Rust's orphan rule would reject an impl whose trait arguments forward to a
 library type. For a bound that passes a parameter pack through, the converter
 adds a last generic argument `OrphanRuleMarker` and declares
-`pub struct OrphanRuleMarker;` once in the output:
-
-```rust
-pub struct OrphanRuleMarker;
-impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRuleMarker> for Item {
-    unsafe fn emplace_construct(
-        a: LvalueRef<CxxAllocator<Self>>,
-        p: *mut Self,
-        __args: (RvalueRef<i32>,),
-    ) {
-        let (args,) = __args;
-        let a = (a.as_ptr() as *mut CxxAllocator<Self>);
-        let args = (args.as_ptr() as *mut i32);
-        &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Item::constructor_2(__p, (*args));
-            __p
-        });
-    }
-}
-```
-
-This one comes from `v.emplace_back(2)`: the requirement body is a
-`::new (p) Self(args...)` expression, which clang resolved to `Item(int)`.
-When two calls with the same argument types select different constructors,
-the tuple of the later one ends with `OverloadMarker::<N>` to keep the impls
-apart.
+`pub struct OrphanRuleMarker;` once in the output. When two calls with the
+same argument types select different constructors, the tuple of the later
+one ends with `OverloadMarker::<N>` to keep the impls apart.
 
 A requirement namespace can contain two nested namespaces. Templates in
 `optional_clauses` are instantiated only to check that they compile; a
@@ -305,25 +276,12 @@ rules.
 
 ## IteratorTraits
 
-`IteratorTraits` is a requirement with five alias templates, one per member
-type of `std::iterator_traits<T>`
-(`rules/requirements/iterator.cpp17.cpp`). When a rule that the program uses
-bounds a user class by it, the converter emits `impl IteratorTraits` with the
-five types, in the order of the aliases. Given
-
-```cpp
-struct It {
-  using iterator_category = std::forward_iterator_tag;
-  using value_type = int;
-  using difference_type = long;
-  using pointer = int *;
-  using reference = int &;
-  int *p;
-  ...
-};
-```
-
-the unsafe model produces
+`IteratorTraits` is a requirement with five alias templates
+(`rules/requirements/iterator.cpp17.cpp`), one per member type that a C++
+iterator declares: difference type, value type, pointer, reference and
+iterator category. When a rule that the program uses bounds a user class by
+it, the converter emits `impl IteratorTraits` with the five types, in the
+order of the aliases:
 
 ```rust
 impl IteratorTraits for Name {
@@ -335,4 +293,5 @@ impl IteratorTraits for Name {
 }
 ```
 
-with the five member types of `std::iterator_traits<T>`, in this order.
+The trait name and the five associated type names are hardcoded; the types
+on the right-hand side come from type rules.

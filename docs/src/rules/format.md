@@ -1,7 +1,7 @@
 # Rule Format
 
 A rule directory is a directory under `rules/`, usually named after the header
-or library it covers (`rules/unistd`, `rules/vector`, `rules/pair`, ...). The
+or library it covers (`rules/unistd`, `rules/fcntl`, `rules/stat`, ...). The
 build picks up every `rules/*` directory that has at least one C or C++ rule
 source; nothing has to be registered anywhere. A rule directory contains:
 
@@ -30,7 +30,7 @@ the rule kind:
 - `t1`, `t2`, ... are _type rules_: they map a C++ type to a Rust type.
 
 A rule name is the letter `f` or `t` followed by decimal digits only. A rule is
-identified by its directory and its name (`pair/f2`), so a name must be used
+identified by its directory and its name (`unistd/f4`), so a name must be used
 once across all the source files of a directory. Numbers need not be
 consecutive.
 
@@ -42,7 +42,7 @@ exceptions are `#include`s, preprocessor directives, and the two namespaces
 helper function, a `using namespace`, or a `struct`, is rejected:
 
 ```text
-ERROR: declaration 'helper' in rule dir pair is not a rule
+ERROR: declaration 'helper' in rule dir unistd is not a rule
 ```
 
 Only the source text of each rule is kept, not the file. A rule must therefore
@@ -111,49 +111,20 @@ with the translated `x` substituted for `a0`.
 
 Template parameters are named `T1`, `T2`, ... on both sides. On the C++ side
 they may be type or non-type parameters; on the Rust side, type or `const`
-generics, with their trait bounds:
+generics, with their trait bounds.
 
-```cpp
-// rules/pair/src.cpp
-template <typename T1, typename T2>
-std::pair<T1, T2> f2(const std::pair<T1, T2> &a0) {
-  return std::pair<T1, T2>(a0);
-}
-```
-
-```rust
-// rules/pair/tgt_unsafe.rs
-unsafe fn f2<T1: CopyConstructible, T2: CopyConstructible>(
-    ret: *mut (T1, T2),
-    a0: LvalueRef<Const<(T1, T2)>>,
-) {
-    Constructor::construct(ret, (a0,))
-}
-```
-
-The example also shows `ret`, the one parameter name other than `aN` that is
-allowed: a rule that constructs its result in storage that the caller provides
-takes it as a first parameter named `ret` and returns `()`. See
-[Writing Rules](./writing-rules.md) for when to use it.
+The one parameter name other than `aN` that is allowed is `ret`: a rule that
+constructs its result in storage that the caller provides takes it as a first
+parameter named `ret` and returns `()`. See
+[Writing Rules](./writing-rules.md#constructors) for when to use it.
 
 ## Type rules
 
 On the C++ side, a `tN` rule is a type alias (`using`, `typedef`, or an alias
 template). On the Rust side, it is a _zero-argument function_ whose return type
 is the mapped Rust type and whose body is a single expression, the initializer
-of a default value of that type:
-
-```cpp
-// rules/pair/src.cpp
-template <typename T1, typename T2> using t1 = std::pair<T1, T2>;
-```
-
-```rust
-// rules/pair/tgt_unsafe.rs
-fn t1<T1: DefaultConstructible, T2: DefaultConstructible>() -> (T1, T2) {
-    (<T1>::default_constructed(), <T2>::default_constructed())
-}
-```
+of a default value of that type. See [Types](./writing-rules.md#types) for an
+example.
 
 The body of a type rule must not contain statements, only the tail expression.
 
@@ -280,16 +251,10 @@ An input compiled as an older standard than C++11 counts as C++11. Any other
 file name that starts with `src_` and ends with `.cpp` is rejected
 (`ERROR: unexpected rule file ...`).
 
-```cpp
-// rules/new/src_cxx17.cpp
-template <typename T1> T1 *f5(T1 *a0) { return std::launder(a0); }
-```
-
 A pair of `src_cxxNN.cpp` and `src_until_cxxNN.cpp` files expresses an API that
-changed in C++NN. `rules/array` has the relational operators of `std::array` in
-`src_until_cxx20.cpp` (`f15` to `f18`), and their C++20 form, with `operator<=>`
-(`f20` to `f24`), in `src_cxx20.cpp`. The two files use different rule names,
-and `tgt_*.rs` has a function for each of them.
+changed in C++NN: the form it has before C++NN goes into the second file and
+the form it has from C++NN on into the first. The two files use different rule
+names, and `tgt_*.rs` has a function for each of them.
 
 Rule names are shared across all the files of a directory. Platform `#if`s are
 fine in any file; `#if __cplusplus` is not needed to select a standard.
@@ -307,29 +272,18 @@ each one as a private module of the `libcc2rs` crate, named
 items at the root of the crate:
 
 ```rust
-// generated into libcc2rs for rules/pair/shim_refcount.rs
-#[path = "<repo>/rules/pair/shim_refcount.rs"]
-mod rule_pair_refcount;
+// generated into libcc2rs for rules/<dir>/shim_refcount.rs
+#[path = "<repo>/rules/<dir>/shim_refcount.rs"]
+mod rule_<dir>_refcount;
 #[allow(unused_imports)]
-pub use rule_pair_refcount::*;
+pub use rule_<dir>_refcount::*;
 ```
 
 Consequences for the author of a shim:
 
 - Inside `shim_refcount.rs`, `crate` is `libcc2rs`. The rest of the runtime library, and
   the public items of every other shim and requirement file, are reached with
-  `use crate::...`:
-
-  ```rust
-  // rules/pair/shim_refcount.rs
-  use crate::{Const, LvalueRef, Ptr, Value};
-
-  pub trait TupleElement<const N: usize> {
-      type Type;
-      // ...
-  }
-  ```
-
+  `use crate::...`.
 - A public item `X` of a shim is `libcc2rs::X` for the rule targets and for the
   translated programs. Since every shim is re-exported at the same root, public
   names must be unique across all shims, all requirement files, and `libcc2rs`
@@ -348,7 +302,7 @@ Consequences for the author of a shim:
 Both models live in the one `libcc2rs` crate. By convention, the item of the
 refcount model has the plain name and that of the unsafe model has the suffix
 `Unsafe` (`_unsafe` for functions): `CopyConstructible` and
-`CopyConstructibleUnsafe`, `array_three_way` and `array_three_way_unsafe`.
+`CopyConstructibleUnsafe`, `cpp2rust_errno` and `cpp2rust_errno_unsafe`.
 
 The module `libcc2rs::unsafe_model` re-exports the whole root of the crate, and
 on top of that gives the unsafe items their plain names
@@ -362,7 +316,7 @@ has no alias there is only reachable under its suffixed name.
 ## Requirements
 
 A generic rule states what it needs from its type parameters as trait bounds,
-such as `T1: CopyConstructible` above. `rules/requirements/` defines these
+such as `T1: CopyConstructible`. `rules/requirements/` defines these
 traits, in two halves that are named after the subclause of the C++ standard
 that they come from:
 

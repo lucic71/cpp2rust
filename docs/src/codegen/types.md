@@ -13,7 +13,6 @@ Given
 struct Item {
   int id;
   char name[8];
-  std::vector<int> refs;
 };
 
 int count(Item &item) { return item.id; }
@@ -26,7 +25,6 @@ the unsafe model produces (attributes and constructors omitted)
 pub struct Item {
     pub id: i32,
     pub name: [libc::c_char; 8],
-    pub refs: CxxVector<i32>,
 }
 pub unsafe fn count_0(item: LvalueRef<Item>) -> i32 {
     let item = (item.as_ptr() as *mut Item);
@@ -48,9 +46,6 @@ pub struct Item {
     #[byte_size(8)]
     #[array_len(8)]
     pub name: Box<[i8]>,
-    #[offset(16)]
-    #[byte_size(24)]
-    pub refs: CxxVector<i32>,
 }
 pub fn count_0(item: LvalueRef<Item>) -> i32 {
     let item = item.as_pointer();
@@ -63,8 +58,8 @@ pub fn deref_2(a: i32) -> i32 {
 }
 ```
 
-`i32`, `libc::c_char`, `i8` and `CxxVector<i32>` come from type rules; the
-rest of the shape comes from the converter.
+`i32`, `libc::c_char` and `i8` come from type rules; the rest of the shape
+comes from the converter.
 
 Fields are stored inline in their struct, arrays and library containers
 included, so a whole struct lives in a single `Value` in the refcount model,

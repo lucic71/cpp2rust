@@ -135,42 +135,9 @@ Whether a prvalue argument of a rule is materialized depends on how the target
 of the rule declares the parameter, which
 [Rule Rewriting](../rules/rewriting.md#how-a-placeholder-is-filled) describes.
 A target that takes the argument by value gets the value itself, and no
-temporary exists:
-
-```rust
-// v.push_back(3);   both models: the target takes the element by value
-CxxVector::push_back((&mut v).bind_lvalue(), (3));   // unsafe
-CxxVector::push_back((&mut v), (3));                 // refcount
-```
-
-A target that takes a pointer gets a pointer to a materialized temporary, like
-a call of a translated function. Here the unsafe target of `std::max` takes
-pointers and the refcount one takes values:
-
-```rust
-// int m = std::max(1, 2);   unsafe
-let mut m: i32 = {
-    temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
-    temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
-    {
-        temporary!(__tmp_0 = 1);
-        temporary!(__tmp_1 = 2);
-        (*{
-            let __a: *const _ = (&mut __tmp_0);
-            let __b: *const _ = (&mut __tmp_1);
-            if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
-                __b
-            } else {
-                __a
-            }
-        })
-    }
-};
-```
-
-```rust
-// int m = std::max(1, 2);   refcount
-let mut m: i32 = libcc2rs::max((1), (2));
-```
+temporary exists. A target that takes a pointer gets a pointer to a
+materialized temporary, like a call of a translated function. The two models
+of one rule may differ in this, since each target declares its own
+parameters.
 
 Either way the storage is created by the converter, never by the rule target.

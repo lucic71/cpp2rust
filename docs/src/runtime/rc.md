@@ -80,11 +80,10 @@ A `Ptr<T>` knows what it points into:
   `decay` gives a pointer to. The length is read anew on every access, as the
   vector may grow.
 - `Nested`: an inner vector or array of a nested container, such as a row of
-  `std::vector<std::vector<int>>` or of `int[2][3]`, or a field of a struct that
-  is itself an element of one. The inner container is stored inline in the outer
-  one, so the pointer holds the way to reach it, as an `Rc<dyn SliceParent<T>>`:
-  the pointer to it, the `Value` and the field, or the pointer to the struct and
-  the field (see
+  `int[2][3]`, or a field of a struct that is itself an element of one. The
+  inner container is stored inline in the outer one, so the pointer holds the
+  way to reach it, as an `Rc<dyn SliceParent<T>>`: the pointer to it, the
+  `Value` and the field, or the pointer to the struct and the field (see
   [Pointers into array and vector fields](#pointers-into-array-and-vector-fields)).
   It reaches the inner container through the outer one on every access.
 - `Field`: a field of a struct, or an element of an array or vector field of a
@@ -315,24 +314,9 @@ recovers the leaked reference the same way `delete` does, but returns it to the
 caller as an owning `Option<Value<T>>` (or `Option<Value<Box<[T]>>>` for an
 array), with `None` for the null pointer; from then on the allocation lives
 exactly as long as that binding. It panics for stack, `Vec`, field, and
-reinterpreted pointers.
-
-The current rules for `std::unique_ptr<T>` (in `rules/unique_ptr`, not the
-core) are built on it: the smart pointer is an `Option<Value<T>>`, its
-constructor and `reset` adopt a raw pointer with `to_owned_opt`, and
-`as_pointer`, which is also implemented for `Option<Value<T>>` and yields null
-for `None`, stands in for `get()`:
-
-```cpp
-std::unique_ptr<int> u(new int(1));
-int *raw = u.get();
-```
-
-```rust
-let u: Value<Option<Value<i32>>> = Rc::new(RefCell::new((Ptr::alloc(1)).to_owned_opt()));
-let _dtor_u = DestroyGuard::new(&u);
-let mut raw_: Ptr<i32> = ({ (*u.borrow()).as_pointer() });
-```
+reinterpreted pointers. `as_pointer`, which is also implemented for
+`Option<Value<T>>`, gives the pointer to such an allocation back, and null for
+`None`.
 
 ## Dereferences
 
@@ -358,12 +342,8 @@ would keep the `RefCell` borrowed with nothing to bound its lifetime. `with` and
 `with_mut` invert the control instead: the expression that needs the reference
 moves into a closure, and the borrow lasts exactly as long as the closure runs.
 They carry the operations that need a reference to the existing value, such as a
-`push_back` on a vector reached through a pointer (`write` could only replace
-the vector wholesale):
-
-```rust
-v.with_mut(|v| v.push(20));
-```
+method that modifies an object reached through a pointer (`write` could only
+replace the object wholesale).
 
 Applied rule bodies are the main producer of these calls (see
 [Rule Rewriting](../rules/rewriting.md)). `write` itself is a thin wrapper: it
@@ -679,14 +659,13 @@ the result of `temporary_unsafe!` is `&mut t`.
 `ObjectAccess<T>` is what a shim function takes when it needs to read and modify
 an object for as long as it runs, but must not keep it borrowed, because it runs
 user code that may access the same object, such as the copy constructor of an
-element that `std::vector::push_back` runs. Its `with` and `with_mut` methods
-run a closure on the object.
+element of a container. Its `with` and `with_mut` methods run a closure on the
+object.
 
 The core implements it for `Ptr<T>` and `LvalueRef<T>`, which borrow the object
 only during each call, and for `&mut Local<T>`, which is a plain borrow of an
 object that nothing else can reach. A shim may add an impl for `&mut T` of its
-own type so that rules written over Rust references type-check; the current
-`rules/vector/shim_refcount.rs` does so for `&mut CxxVector<T, A>`.
+own type so that rules written over Rust references type-check.
 `ObjectAccessUnsafe<T>` is its counterpart in the unsafe model, which gives the
 `*mut T` to the object.
 
@@ -694,24 +673,17 @@ own type so that rules written over Rust references type-check; the current
 
 `Local<T>` is a local object that is not stored in a `Value`, which is possible
 when no pointer is made to it. It avoids the reference count and the run-time
-borrow checks. The fourth form of `object!` declares one:
-
-```rust
-// std::vector<int> v;   (tests/unit/out/refcount/foreach.rs)
-object!(mut v, (CxxVector<i32>), |v| CxxVector::construct((v), ()));
-CxxVector::push_back((&mut v), (i));
-```
-
-It expands to `let mut v = Local::<T>::new();`, which is zero-initialized
-storage, followed by the initializer, in which `v` is a `&mut Local<T>`.
+borrow checks. The fourth form of `object!` declares one: it takes `mut v`, the
+type `T` in parentheses, and a closure that constructs the object. It expands
+to `let mut v = Local::<T>::new();`, which is zero-initialized storage,
+followed by the initializer, in which `v` is a `&mut Local<T>`.
 
 `Local<T>` dereferences to `&T`, gives mutable access through `ObjectAccess`,
 and destroys the object when it is dropped, so no `DestroyGuard` is needed. A
 shim type opts in by implementing `LocalObject` for its destructor and
 `ConstructIn<Args>` for each constructor, with `Args` the tuple of the
 constructor arguments. Both only get an `ObjectAccess` to the object, and the
-shim usually derives `Destructible` and `Constructor<Args>` from them, as the
-current vector shim does.
+shim usually derives `Destructible` and `Constructor<Args>` from them.
 
 ### Static storage
 

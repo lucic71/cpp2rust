@@ -15,9 +15,9 @@ both hold:
 
 - Its type can be stored directly: a scalar, a pointer, an array whose
   elements are not arrays, a user-defined struct, or a library type whose rule
-  maps it to a refcount pointer (such as a vector iterator), and the type has
-  no destructor to run. A local that is constructed by a rule which only
-  needs access to it, such as a `std::vector`, also qualifies.
+  maps it to a refcount pointer, and the type has no destructor to run. A
+  local of a library type that is constructed by a rule which only needs
+  access to it also qualifies.
 - No pointer to it is ever made. Any use other than reading or writing the
   variable's value, or a field or element of it, counts as making a pointer:
   `&x`, binding a reference to it (including passing it by reference and

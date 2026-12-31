@@ -374,16 +374,8 @@ object!(c, (Buf), |c| ({ make_0(c.clone(), 5,) }));
 
 In the refcount model `object!(mut name, (Type), |name| init)` is emitted
 instead of the second form when the variable is built by a rule that only
-needs access to it and no pointer to it is made, as for a local
-`std::vector`. The variable is then a `Local<Type>`, not a `Value`, and
-`init` receives a `&mut` to it:
-
-```rust
-// unsafe
-object!(v, (CxxVector<Item>), |v| Constructor::construct((v), ()));
-// refcount
-object!(mut v, (CxxVector<Item>), |v| CxxVector::construct((v), ()));
-```
+needs access to it and no pointer to it is made. The variable is then a
+`Local<Type>`, not a `Value`, and `init` receives a `&mut` to it.
 
 A variable that is not built with `object!` but whose type has a destructor
 gets a guard right after its declaration:
@@ -578,20 +570,18 @@ operator through `assign!`:
 
 ```cpp
 b = a;
-b = std::move(c);
 *p = a;
 ```
 
 ```rust
 assign!(b = a);
-assign!(b = RvalueRef(c));
 assign!(*p = a);
 ```
 
 Both models emit the same text. `assign!(dst = src)` calls
 `CopyAssignable::copy_assign(ReferenceBinding::bind_lvalue(<pointer to dst>), LvalueRef::bind(<pointer to src>))`,
-and with `RvalueRef(src)` it calls `MoveAssignable::move_assign` with
-`RvalueRef::bind`. Assigning a trivially copyable class whose assignment is
+and with `RvalueRef(src)`, which is emitted when the source is an xvalue, it
+calls `MoveAssignable::move_assign` with `RvalueRef::bind`. Assigning a trivially copyable class whose assignment is
 trivial is a plain Rust assignment.
 
 A user-written `operator=` with the canonical signature (takes `const T &` or
@@ -711,36 +701,12 @@ together with the `operator==` that C++ declares implicitly with it:
 auto operator<=>(const Item &o) const = default;
 ```
 
-```rust
-// unsafe
-pub unsafe fn operator_cmp(
-    this: LvalueRef<Const<Self>>,
-    o: LvalueRef<Const<Item>>,
-) -> libcc2rs::StrongOrdering {
-    let this = (this.as_ptr() as *const Item);
-    let o = (o.as_ptr() as *const Item);
-    {
-        let mut cmp: libcc2rs::StrongOrdering =
-            libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&((*this).id), &((*o).id)));
-        if !(libcc2rs::is_eq((cmp))) {
-            return cmp;
-        }
-    }
-    return (libcc2rs::STRONG_ORDERING_EQUAL);
-}
-pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Item>>) -> bool {
-    ...
-    return (((*this).id) == ((*o).id));
-}
-```
-
 For a built-in `a <=> b` the converter emits
 `T::from(std::cmp::Ord::cmp(&(a), &(b)))`, or
 `T::from(std::cmp::PartialOrd::partial_cmp(&(a), &(b)))` for a partial
-ordering, where `T` is the translated comparison category type. The names
-`libcc2rs::StrongOrdering`, `libcc2rs::is_eq` and
-`libcc2rs::STRONG_ORDERING_EQUAL` are not hardcoded: they are the targets of
-the rules for `std::strong_ordering` and `std::is_eq`.
+ordering, where `T` is the translated comparison category type. The names of
+the comparison category types and of the functions and constants used with
+them are not hardcoded: they are the targets of rules.
 
 A conversion operator is a method named `to_<type>`:
 
