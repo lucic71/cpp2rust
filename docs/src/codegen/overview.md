@@ -15,8 +15,7 @@ built-in type that a rule covers) is emitted from the Rust target of a
   `RvalueRef`, `Const`, `ParameterObject`, `Constructor`, `Destructible`,
   `ZeroInitialization`, `object!`, `assign!` and `temporary!`, which the
   runtime library must define with the documented meaning;
-- names that only rules mention, such as `CxxVector` or `StrongOrdering`,
-  which rule authors are free to choose.
+- names that only rules mention, which rule authors are free to choose.
 
 Each page says which names are of the first kind:
 

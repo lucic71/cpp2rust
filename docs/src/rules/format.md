@@ -1,7 +1,7 @@
 # Rule Format
 
 A rule directory is a directory under `rules/`, usually named after the header
-or library it covers (`rules/unistd`, `rules/vector`, `rules/pair`, ...). The
+or library it covers (`rules/unistd`, `rules/fcntl`, `rules/stat`, ...). The
 build picks up every `rules/*` directory that has at least one C or C++ rule
 source; nothing has to be registered anywhere. A rule directory contains:
 
@@ -30,7 +30,7 @@ the rule kind:
 - `t1`, `t2`, ... are _type rules_: they map a C++ type to a Rust type.
 
 A rule name is the letter `f` or `t` followed by decimal digits only. A rule is
-identified by its directory and its name (`pair/f2`), so a name must be used
+identified by its directory and its name (`unistd/f4`), so a name must be used
 once across all the source files of a directory. Numbers need not be
 consecutive.
 
@@ -42,7 +42,7 @@ exceptions are `#include`s, preprocessor directives, and the two namespaces
 helper function, a `using namespace`, or a `struct`, is rejected:
 
 ```text
-ERROR: declaration 'helper' in rule dir pair is not a rule
+ERROR: declaration 'helper' in rule dir unistd is not a rule
 ```
 
 Only the source text of each rule is kept, not the file. A rule must therefore
@@ -134,64 +134,24 @@ match (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"foo").bind_lvalue_cons
 Template parameters are named `T1`, `T2`, ... on both sides. On the C++ side
 they may be type or non-type parameters; on the Rust side, type or `const`
 generics, with their trait bounds, which may also be written in a `where`
-clause:
+clause.
 
-```cpp
-// rules/pair/src.cpp
-template <typename T1, typename T2>
-std::pair<T1, T2> f2(const std::pair<T1, T2> &a0) {
-  return std::pair<T1, T2>(a0);
-}
-```
-
-```rust
-// rules/pair/tgt_unsafe.rs
-unsafe fn f2<T1: CopyConstructible, T2: CopyConstructible>(
-    ret: *mut CxxPair<T1, T2>,
-    a0: LvalueRef<Const<CxxPair<T1, T2>>>,
-) {
-    Constructor::construct(ret, (a0,))
-}
-```
-
-The example also shows `ret`, the one parameter name other than `aN` and `va`
-that is allowed: a rule whose result C++ builds in storage that the caller
-provides takes a pointer to that storage as a first parameter named `ret`, and
-returns `()`. The pointer is a `*mut T` in the unsafe model and a `Ptr<T>` in
-the refcount model. For `std::pair<S, int> q(p);` the unsafe model emits:
-
-```rust
-object!(q, (CxxPair<S, i32>), |q| Constructor::construct(
-    (q),
-    ((&p).bind_lvalue_const(),)
-));
-```
+The one parameter name other than `aN` and `va` that is allowed is `ret`: a
+rule whose result C++ builds in storage that the caller provides takes a
+pointer to that storage as a first parameter named `ret`, and returns `()`. The
+pointer is a `*mut T` in the unsafe model and a `Ptr<T>` in the refcount model.
 
 See [Conventions](./conventions.md#parameter-types) for which rules take `ret`
 and how each kind of C++ parameter is passed, and
-[Writing Rules](./writing-rules.md#constructors) for examples.
+[Writing Rules](./writing-rules.md#constructors) for how a rule uses it.
 
 ## Type rules
 
 On the C++ side, a `tN` rule is a type alias (`using`, `typedef`, or an alias
 template). On the Rust side, it is a _zero-argument function_ whose return type
 is the mapped Rust type and whose body is a single expression, the initializer
-of a default value of that type:
-
-```cpp
-// rules/pair/src.cpp
-template <typename T1, typename T2> using t1 = std::pair<T1, T2>;
-```
-
-```rust
-// rules/pair/tgt_unsafe.rs
-fn t1<T1: DefaultConstructible, T2: DefaultConstructible>() -> CxxPair<T1, T2> {
-    CxxPair {
-        first: <T1>::default_constructed(),
-        second: <T2>::default_constructed(),
-    }
-}
-```
+of a default value of that type. See [Types](./writing-rules.md#types) for an
+example.
 
 The body of a type rule must not contain statements, only the tail expression:
 
@@ -202,30 +162,13 @@ Type rules mustn't contain anything in the body besides the tail expression
 Two forms of the return type have a meaning of their own:
 
 - A return type that is one of the generics of the rule maps the C++ type to
-  whatever that template argument maps to. The body is never used:
+  whatever that template argument maps to. The body is never used, and may be
+  `unimplemented!()`.
 
-  ```cpp
-  // rules/pair/src.cpp
-  template <typename T1, typename T2>
-  using t2 = typename std::tuple_element<0, std::pair<T1, T2>>::type;
-  ```
-
-  ```rust
-  // rules/pair/tgt_unsafe.rs
-  fn t2<T1>() -> T1 {
-      unimplemented!()
-  }
-  ```
-
-  With these two rules `std::tuple_element<0, std::pair<int, long>>::type` is
-  `i32`.
-
-- When the return type ends with generics of the rule
-  (`CxxVector<T1, T2>`), and a use of the C++ type leaves the corresponding
-  template arguments to their defaults, the Rust type is spelled without them.
-  `rules/vector` maps `std::vector<T1, T2>` to `CxxVector<T1, T2>`, and
-  `std::vector<int>` is translated to `CxxVector<i32>`. The Rust type must
-  therefore declare the same defaults.
+- When the return type ends with generics of the rule, and a use of the C++
+  type leaves the corresponding template arguments to their defaults, the Rust
+  type is spelled without them. The Rust type must therefore declare the same
+  defaults.
 
 ## Names in Rust target files
 
@@ -374,16 +317,10 @@ An input compiled as an older standard than C++11 counts as C++11. Any other
 file name that starts with `src_` and ends with `.cpp` is rejected
 (`ERROR: unexpected rule file ...`).
 
-```cpp
-// rules/new/src_cxx17.cpp
-template <typename T1> T1 *f5(T1 *a0) { return std::launder(a0); }
-```
-
 A pair of `src_cxxNN.cpp` and `src_until_cxxNN.cpp` files expresses an API that
-changed in C++NN. `rules/vector` has the relational operators of `std::vector`
-in `src_until_cxx20.cpp` (`f127` to `f131`), and their C++20 form, with
-`operator<=>` (`f132` to `f137`), in `src_cxx20.cpp`. The two files use
-different rule names, and `tgt_*.rs` has a function for each of them.
+changed in C++NN: the form it has before C++NN goes into the second file, and
+the form it has from C++NN on into the first. The two files use different rule
+names, and `tgt_*.rs` has a function for each of them.
 
 Rule names are shared across all the files of a directory. Platform `#if`s are
 fine in any file; `#if __cplusplus` is not needed to select a standard.
@@ -402,39 +339,18 @@ each one as a private module of the `libcc2rs` crate, named
 items at the root of the crate:
 
 ```rust
-// generated into libcc2rs for rules/pair/shim_refcount.rs
-#[path = r#"<repo>/rules/pair/shim_refcount.rs"#]
-mod rule_pair_refcount;
+// generated into libcc2rs for rules/<dir>/shim_refcount.rs
+#[path = r#"<repo>/rules/<dir>/shim_refcount.rs"#]
+mod rule_<dir>_refcount;
 #[allow(unused_imports)]
-pub use rule_pair_refcount::*;
+pub use rule_<dir>_refcount::*;
 ```
 
 Consequences for the author of a shim:
 
 - Inside a shim, `crate` is `libcc2rs`. The rest of the runtime library, and
   the public items of every other shim and requirement file, are reached with
-  `use crate::...`:
-
-  ```rust
-  // rules/pair/shim_refcount.rs
-  #![forbid(unsafe_code)]
-
-  use crate::{
-      AssignableFrom, ByteRepr, Const, ConstReferenceBinding, Constructor, CppRecord, ForwardLvalue,
-      LvalueRef, Ptr, ReferenceBinding, RvalueRef,
-  };
-
-  #[repr(C)]
-  #[derive(CppRecord)]
-  #[byte_size(std::mem::size_of::<Self>().max(1))]
-  pub struct CxxPair<T1, T2> {
-      #[offset(std::mem::offset_of!(Self, first))]
-      pub first: T1,
-      #[offset(std::mem::offset_of!(Self, second))]
-      pub second: T2,
-  }
-  ```
-
+  `use crate::...`.
 - A public item `X` of a shim is `libcc2rs::X` for the rule targets and for the
   translated programs. Since every shim is re-exported at the same root, public
   names must be unique across all shims, all requirement files, and `libcc2rs`
@@ -452,24 +368,24 @@ Consequences for the author of a shim:
 
 Both models live in the one `libcc2rs` crate. By convention, the item of the
 refcount model has the plain name and that of the unsafe model has the suffix
-`Unsafe` (`_unsafe` for functions and macros): `CxxPair` and `CxxPairUnsafe`,
-`CopyConstructible` and `CopyConstructibleUnsafe`, `copy_constructed` and
-`copy_constructed_unsafe`.
+`Unsafe` (`_unsafe` for functions and macros): `CopyConstructible` and
+`CopyConstructibleUnsafe`, `copy_constructed` and `copy_constructed_unsafe`.
 
 The module `libcc2rs::unsafe_model` re-exports the whole root of the crate, and
 on top of that gives the unsafe items their plain names
-(`pub use crate::CxxPairUnsafe as CxxPair;`). A `tgt_unsafe.rs` that needs
-these items starts with `use libcc2rs::unsafe_model::*;` and a
-`tgt_refcount.rs` with `use libcc2rs::*;`, so that both spell a type or a trait
-the same way. The translated programs do the same. The list of aliases in
-`unsafe_model` is written by hand in `libcc2rs/src/lib.rs`; it is not generated
-from the shims. An unsafe item that has no alias there is only reachable under
-its suffixed name.
+(`pub use crate::CopyConstructibleUnsafe as CopyConstructible;`). A
+`tgt_unsafe.rs` that needs these items starts with
+`use libcc2rs::unsafe_model::*;` and a `tgt_refcount.rs` with
+`use libcc2rs::*;`, so that both spell a type or a trait the same way. The
+translated programs do the same. The list of aliases in `unsafe_model` is
+written by hand in `libcc2rs/src/lib.rs`; it is not generated from the shims.
+An unsafe item that has no alias there is only reachable under its suffixed
+name.
 
 ## Requirements
 
 A generic rule states what it needs from its type parameters as trait bounds,
-such as `T1: CopyConstructible` above. `rules/requirements/` defines these
+such as `T1: CopyConstructible`. `rules/requirements/` defines these
 traits, in two halves that are named after the subclause of the C++ standard
 that they come from:
 
@@ -554,15 +470,7 @@ The rules that the tools enforce:
   these functions is a method of the trait. Its body is one statement: a
   `return`, an expression, or the declaration of one object.
 - An alias template directly inside a requirement is an associated type of the
-  trait. A bound of a rule refers to it as `<T1 as Trait>::Name`:
-
-  ```cpp
-  // rules/requirements/type.traits.cpp
-  namespace Decay {
-  template <class Self> using Type = typename std::decay<Self>::type;
-  } // namespace Decay
-  ```
-
+  trait. A bound of a rule refers to it as `<T1 as Trait>::Name`.
 - In `cpp2rust_concepts`, a requirement is only instantiated, as a check. It
   produces no implementation; it is how a trait that has no methods of its own
   (`CopyConstructible`) states what it implies.
@@ -592,8 +500,8 @@ namespaces, in which case they take the standard range of that file.
 
 ### What a requirement produces
 
-Take the rule `pair/f2` above, whose bounds are `T1: CopyConstructible` and
-`T2: CopyConstructible`, and this input:
+Take a rule whose target has the bound `T1: CopyConstructible`, and a use of it
+that binds `T1` to this class of the input program:
 
 ```cpp
 struct S {
@@ -601,16 +509,9 @@ struct S {
   S(int v) : v(v) {}
   S(const S &o) : v(o.v + 1) {}
 };
-
-int main() {
-  S s(1);
-  const std::pair<S, int> p(s, 2);
-  std::pair<S, int> q(p);
-  return q.first.v;
-}
 ```
 
-The copy of `p` uses `pair/f2` with `T1 = S`, so the converter instantiates
+For that use the converter instantiates
 `cpp2rust_concepts::CopyConstructible::check<S>`. That function calls
 `Constructor::construct<S, const S &>` and, through `MoveConstructible`,
 `Constructor::construct<S, S &&>`, which are requirements too. For a class of
@@ -641,8 +542,8 @@ impl Constructor<(RvalueRef<Self>,)> for S {
 
 `S` has no move constructor, so both call the copy constructor, as overload
 resolution in C++ does. The implementations for the types that are not classes
-of the input program (`int`, `std::pair<S, int>`) are not generated: they come
-from `libcc2rs`, that is, from the requirement `.rs` files and the shims.
+of the input program, such as `int`, are not generated: they come from
+`libcc2rs`, that is, from the requirement `.rs` files and the shims.
 
 If a type does not meet a bound, the instantiation fails and translation stops.
 With `S(S &&) = delete;` added to `S`:
@@ -672,24 +573,8 @@ requirements appended to the translation unit.
 ### `OrphanRuleMarker`
 
 A rule that forwards arguments to a trait adds `OrphanRuleMarker` as the last
-argument of the bound:
-
-```rust
-// rules/pair/tgt_unsafe.rs
-unsafe fn f7<
-    T1: ConstructibleFrom<T3, OrphanRuleMarker>,
-    T2: ConstructibleFrom<T4, OrphanRuleMarker>,
-    T3,
-    T4,
->(
-    ret: *mut CxxPair<T1, T2>,
-    a0: T3,
-    a1: T4,
-) {
-    T1::construct_from(&raw mut (*ret).first, a0);
-    T2::construct_from(&raw mut (*ret).second, a1)
-}
-```
+argument of the bound, e.g., `T1: ConstructibleFrom<T3, OrphanRuleMarker>` for
+a parameter `a0: T3`.
 
 At a use, the converter either passes the object that the forwarded arguments
 construct, when constructing it only sets its value, or passes the arguments
@@ -697,18 +582,8 @@ as a tuple and generates the implementation of the trait for their types. It
 generates that implementation whatever the type that implements the trait is,
 also one that the program does not define. The marker is a type that the
 translated program declares itself, which is what lets it implement a trait of
-`libcc2rs` there. For `std::pair<S, int> p(s, 2);` with the `S` above, the
-unsafe model emits:
-
-```rust
-object!(p, (CxxPair<S, i32>), |p| {
-    <S as ConstructibleFrom<_, _>>::construct_from(
-        &raw mut (*(p)).first,
-        (<LvalueRef<S>>::bind(&mut s),),
-    );
-    <i32 as ConstructibleFrom<_, _>>::construct_from(&raw mut (*(p)).second, 2)
-});
-```
+`libcc2rs` there. For an `S` as above that is constructed from an lvalue `s` of
+type `S`, the unsafe model passes `(<LvalueRef<S>>::bind(&mut s),)` and emits:
 
 ```rust
 pub struct OrphanRuleMarker;

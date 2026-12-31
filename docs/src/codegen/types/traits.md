@@ -18,8 +18,8 @@ themselves are defined on the Rust side: the reference markers and
 `ReferenceBinding` in `libcc2rs/src`, the special-member and requirement
 traits (`Constructor`, `CopyAssignable`, `MoveAssignable`, `Destructible`,
 `ZeroInitialization`, ...) in `rules/requirements/*.rs`, and `IteratorTraits`
-in the `shim_refcount.rs` and `shim_unsafe.rs` files of
-`rules/iterator_category`. `libcc2rs/build.rs` includes every
+in the `shim_refcount.rs` and `shim_unsafe.rs` files of a rule directory.
+`libcc2rs/build.rs` includes every
 `rules/requirements/*.rs` file and every `rules/<dir>/shim_<model>.rs` file
 into the `libcc2rs` crate and re-exports their items from its root. Whoever
 rewrites those files must keep the names and method signatures listed here.
@@ -128,15 +128,9 @@ Lets a value of the type be passed through C variadic arguments (see
 ### Type traits
 
 `IsNothrowMoveConstructible`, `IsCopyConstructible` and `IsThreeWayComparable`
-are requirements whose only member is an alias template named `Type`:
-
-```cpp
-// rules/requirements/type.traits.cpp
-namespace IsNothrowMoveConstructible {
-template <class Self>
-using Type = typename std::is_nothrow_move_constructible<Self>::type;
-} // namespace IsNothrowMoveConstructible
-```
+are requirements whose only member is an alias template named `Type`
+(`rules/requirements/type.traits.cpp`), which evaluates the C++ type trait
+of that name for `Self`.
 
 They are not derived. When a rule that the program uses bounds a class by one
 of them, the converter instantiates the alias for that class and emits the
@@ -153,7 +147,7 @@ impl IsCopyConstructible for Item {
 ```
 
 Rule shims use the associated type to choose between code paths at compile
-time, as `std::move_if_noexcept` does.
+time.
 
 ## Written trait impls
 
@@ -181,23 +175,10 @@ requirement impls, described next.
 
 ## Requirement impls
 
-A library rule is generic Rust code with trait bounds, for example the rule
-for `std::vector<T>::push_back(T &&)`, which needs to move a `T` into the
-vector's storage and to destroy it:
-
-```rust
-unsafe fn f73<
-    T1: Cpp17Erasable<T2> + Cpp17MoveInsertable<T2> + ZeroInitialization,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
->(
-    a0: LvalueRef<CxxVector<T1, T2>>,
-    a1: RvalueRef<T1>,
-) {
-    CxxVector::push_back_rvalue(a0, a1)
-}
-```
-
-The converter does not know these traits. It learns them from the rules:
+A library rule is generic Rust code with trait bounds. The rule of a
+container method that stores an element, for example, needs to move a `T`
+into the container's storage and to destroy it. The converter does not know
+these traits. It learns them from the rules:
 
 - A requirement trait is declared in C++ as a namespace
   `cpp2rust_requirements::<Trait>` (in `rules/requirements/*.cpp`). Its
@@ -227,10 +208,10 @@ template <class Self, class... Args> void construct(Args &&...args) {
 }
 ```
 
-and a program that calls `v.push_back(Item(1))` on a `std::vector<Item>`,
-where `Item` has the copy constructor `constructor_3`, the bound
-`Cpp17MoveInsertable` leads to `Constructor::construct<Item, Item &&>` and
-`Constructor::construct<Item, const Item &>`, and the unsafe model emits
+and a program that uses a rule bounded by `Cpp17MoveInsertable` with an
+`Item` as the element type, where `Item` has the copy constructor
+`constructor_3`, the bound leads to `Constructor::construct<Item, Item &&>`
+and `Constructor::construct<Item, const Item &>`, and the unsafe model emits
 
 ```rust
 impl Constructor<(RvalueRef<Self>,)> for Item {
@@ -275,7 +256,8 @@ resolution, which is why moving an `Item` calls its copy constructor: `Item`
 has no move constructor. This is the general mechanism by which the inherent
 functions of a class (`constructor_N`, `operator_eq`, `operator_lt`,
 `operator_cmp`, `to_bool`, ...) meet the bounds of library rules. For a
-user-defined iterator `It` that is passed to `std::find`, the requirements
+user-defined iterator `It` that is passed to a library algorithm, the
+requirements
 
 ```cpp
 namespace Indirection {
@@ -349,134 +331,49 @@ or concrete impls next to the trait definitions).
 
 ### Forwarded arguments
 
-A rule such as the one for `emplace_back` passes a parameter pack through to
-a bound:
-
-```rust
-unsafe fn f114<
-    T1: Cpp17EmplaceConstructible<T2, T3, OrphanRuleMarker>
-        + Cpp17Erasable<T2>
-        + Cpp17MoveInsertable<T2>
-        + ZeroInitialization,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
-    T3,
->(
-    a0: LvalueRef<CxxVector<T1, T2>>,
-    a1: T3,
-) -> LvalueRef<T1> {
-    CxxVector::emplace_back(a0, a1)
-}
-```
-
-The call passes the arguments as one tuple of bound references, and the impl
-of the bound receives it. Such an impl is emitted for any `Self` type, not
-only for user classes. Rust's orphan rule rejects an impl of a library trait
-for a library type unless one of the trait's arguments is a type of the
-output crate, so the converter adds a last generic argument
-`OrphanRuleMarker` to every such impl and declares
-`pub struct OrphanRuleMarker;` once in the output. For `v.emplace_back(2)` on
-a `std::vector<Item>`:
-
-```rust
-CxxVector::emplace_back((&mut v).bind_lvalue(), (<RvalueRef<i32>>::bind(&mut (2)),));
-
-pub struct OrphanRuleMarker;
-impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRuleMarker> for Item {
-    unsafe fn emplace_construct(
-        mut a: LvalueRef<CxxAllocator<Self>>,
-        mut p: *mut Self,
-        __args: (RvalueRef<i32>,),
-    ) {
-        let (mut args,) = __args;
-        &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Item::constructor_2(__p, (*args));
-            __p
-        });
-    }
-}
-```
-
-The requirement body is a `::new (p) Self(args...)` expression, which clang
-resolved to `Item(int)`.
+A rule can pass a parameter pack through to a bound, as the rule of a
+container method that constructs an element from its arguments does. The
+call passes the arguments as one tuple of bound references, and the impl of
+the bound receives it. Such an impl is emitted for any `Self` type, not only
+for user classes. Rust's orphan rule rejects an impl of a library trait for
+a library type unless one of the trait's arguments is a type of the output
+crate, so the converter adds a last generic argument `OrphanRuleMarker` to
+every such impl and declares `pub struct OrphanRuleMarker;` once in the
+output. In the impl, the tuple parameter `__args` is destructured and the
+single statement of the requirement, a `::new (p) Self(args...)` expression,
+is translated to a call of the constructor that clang resolved it to.
 
 When two calls with the same Rust argument types select different
 constructors, the tuple of the later one ends with `OverloadMarker::<N>` to
 keep the impls apart. With `Two(long)` as `constructor_1` and
-`Two(long long)` as `constructor_2`, both of which take an `i64`:
-
-```cpp
-tv.emplace_back(1L);
-tv.emplace_back(2LL);
-```
-
-```rust
-CxxVector::emplace_back(
-    (&mut tv).bind_lvalue(),
-    (<RvalueRef<i64>>::bind(&mut (1_i64)),),
-);
-CxxVector::emplace_back(
-    (&mut tv).bind_lvalue(),
-    (<RvalueRef<i64>>::bind(&mut (2_i64)), OverloadMarker::<1>),
-);
-
-impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i64>,), OrphanRuleMarker> for Two {
-    unsafe fn emplace_construct(
-        mut a: LvalueRef<CxxAllocator<Self>>,
-        mut p: *mut Self,
-        __args: (RvalueRef<i64>,),
-    ) {
-        let (mut args,) = __args;
-        &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Two::constructor_1(__p, (*args));
-            __p
-        });
-    }
-}
-impl
-    Cpp17EmplaceConstructible<
-        CxxAllocator<Self>,
-        (RvalueRef<i64>, OverloadMarker<1>),
-        OrphanRuleMarker,
-    > for Two
-{
-    unsafe fn emplace_construct(
-        mut a: LvalueRef<CxxAllocator<Self>>,
-        mut p: *mut Self,
-        __args: (RvalueRef<i64>, OverloadMarker<1>),
-    ) {
-        let (mut args, _) = __args;
-        &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Two::constructor_2(__p, (*args));
-            __p
-        });
-    }
-}
-```
+`Two(long long)` as `constructor_2`, both of which take an `i64`, a call
+with a `long` argument passes `(<RvalueRef<i64>>::bind(...),)` and a later
+call with a `long long` argument passes
+`(<RvalueRef<i64>>::bind(...), OverloadMarker::<1>)`; the impl for the tuple
+type `(RvalueRef<i64>,)` calls `Two::constructor_1` and the impl for
+`(RvalueRef<i64>, OverloadMarker<1>)` calls `Two::constructor_2`.
 
 No forwarding impl is emitted when C++ code cannot tell whether the object is
 built in the container's storage or built first and moved there: the class is
 passed in registers, the arguments have no side effects, and the selected
 constructor is trivial or has an empty body and initializes its fields only
 from constants and its parameters. The call then builds the object and passes
-it as the argument. For
-`struct P2 { int a; P2(int x) : a(x) {} };` and `pv.emplace_back(3)`:
+it as the argument. For `struct P2 { int a; P2(int x) : a(x) {} };` and the
+argument `3`, the argument of the call is
 
 ```rust
 // unsafe
-CxxVector::emplace_back((&mut pv).bind_lvalue(), {
+{
     let mut __v: P2 = ZeroInitialization::zero_init();
     P2::constructor_1(&raw mut __v, 3);
     __v
-});
+}
 // refcount
-CxxVector::emplace_back((pv.as_pointer()).bind_lvalue(), {
+{
     let __v: Value<P2> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
     P2::constructor_1(__v.as_pointer(), 3);
     Rc::try_unwrap(__v).ok().unwrap().into_inner()
-});
+}
 ```
 
 ### Optional parts and failures
@@ -512,34 +409,14 @@ the rules.
 
 ## IteratorTraits
 
-`IteratorTraits` is a requirement with five alias templates, one per member
-type of `std::iterator_traits<T>`
-(`rules/requirements/iterator.cpp17.cpp`). When a rule that the program uses
-bounds a user class by it, the converter emits `impl IteratorTraits` with the
-five types, in the order of the aliases. Given
-
-```cpp
-struct It {
-  using iterator_category = std::forward_iterator_tag;
-  using value_type = int;
-  using difference_type = long;
-  using pointer = int *;
-  using reference = int &;
-  int *p;
-  ...
-};
-```
-
-the unsafe model produces
-
-```rust
-impl IteratorTraits for It {
-    type DifferenceType = i64;
-    type ValueType = i32;
-    type Pointer = *mut i32;
-    type Reference = LvalueRef<i32>;
-    type IteratorCategory = ForwardIteratorTag;
-}
-```
-
-and the refcount model the same with `type Pointer = Ptr<i32>;`.
+`IteratorTraits` is a requirement with five alias templates
+(`rules/requirements/iterator.cpp17.cpp`), one per member type that a C++
+iterator declares: difference type, value type, pointer, reference and
+iterator category. When a rule that the program uses bounds a user class by
+it, the converter emits `impl IteratorTraits` with the five types, in the
+order of the aliases: `DifferenceType`, `ValueType`, `Pointer`, `Reference`
+and `IteratorCategory`. Each is the translated type of the corresponding
+member type of the class, so a `pointer` member of type `int *` gives
+`type Pointer = *mut i32;` in the unsafe model and `type Pointer = Ptr<i32>;`
+in the refcount model. The trait name and the five associated type names are
+hardcoded; the types on the right-hand side come from type rules.

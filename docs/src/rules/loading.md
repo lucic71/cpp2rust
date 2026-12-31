@@ -42,15 +42,6 @@ one JSON object:
 {
   "common": "",
   "rules": {
-    "std/vector/push_back": [
-      {
-        "dir": "vector",
-        "name": "f80",
-        "requires": ["std/vector"],
-        "since": 11,
-        "text": "template <typename T1, typename T2 = std::allocator<T1>>\nvoid f80(std::vector<T1, T2> &o, const T1 &value) {\n  return o.push_back(value);\n}\n"
-      }
-    ],
     "size_t": [
       { "dir": "cstddef", "name": "t2", "since": 11, "text": "typedef size_t t2;\n" }
     ]
@@ -93,13 +84,13 @@ which rules are loaded. It takes no part in matching.
 
 | C++ entity | Key |
 | --- | --- |
-| free function or variable `std::max` | `std/max` |
-| member `std::vector<T>::push_back` | `std/vector/push_back` |
-| constructor of `std::vector<T>` | `std/vector/vector` |
-| conversion function of `std::string` | `std/basic_string/operator` |
-| class or enum `std::vector<T>` | `std/vector` |
+| free function or variable | `<namespace>/<name>`, or the bare name in the global namespace, `fcntl` |
+| member of a class | `<namespace>/<class>/<member>` |
+| constructor of a class | `<namespace>/<class>/<class>` |
+| conversion function of a class | `<namespace>/<class>/operator` |
+| class or enum | `<namespace>/<class>` |
 | typedef `size_t`, `uint8_t` | `size_t`, `uint8_t` |
-| member typedef `std::vector<T>::size_type` | `std/vector/size_type` |
+| member typedef of a class | `<namespace>/<class>/<typedef>` |
 | builtin type | its C spelling, `int`, `unsigned long` |
 | macro that expands to an integer literal | the macro name, `O_CREAT` |
 | any class template (rules for a bare `T`) | `*` |
@@ -137,8 +128,8 @@ declarations in system headers, and collects:
   `std::iterator_traits<T>`, for every class `T` for which
   `std::iterator_traits<T>` declares `iterator_category`.
 
-So mentioning `std::vector<int>` anywhere loads every rule stored under
-`std/vector`, including its type rules, and every constructor rule.
+So mentioning a library class anywhere loads every rule stored under the key of
+the class, including its type rules, and every constructor rule.
 
 ### Key of a rule
 
@@ -146,15 +137,15 @@ The indexer derives the key of a source rule from its declaration:
 
 - A type rule (`typedef` or `using`): the typedef that the pattern is spelled
   with, if any (`typedef size_t t2;` is keyed `size_t`); else the key of the
-  type; else, for a dependent pattern, the class of the pattern
-  (`typename std::vector<T1, T2>::size_type` is keyed `std/vector`).
+  type; else, for a dependent pattern, the class of the pattern (a member type
+  of a class template is keyed by the class).
 - An expression rule: the key of the expression it returns, or that it is
-  initialized with. `return o.push_back(value);` on a `std::vector<T1, T2> &`
-  is keyed `std/vector/push_back`, `return std::max(a, b);` is keyed `std/max`,
+  initialized with. A rule that returns a call of a member function on a
+  parameter of a class type is keyed by that member of the class, one that
+  returns a call of a free function by the function, and
   `int (*f1)(int, int, ...) = fcntl;` is keyed `fcntl`.
 - If that gives nothing (an operator on dependent operands such as
-  `return a0 != a1;`), the class of the first parameter that has one:
-  `std/vector` for the comparison of two vectors.
+  `return a0 != a1;`), the class of the first parameter that has one.
 - If that gives nothing either and the rule is a template, the key is `*`.
   Such rules are always candidates, and get `requires: ["std/iterator_traits"]`.
 - Otherwise the indexer fails with `cannot derive the key of rule`.
@@ -193,12 +184,8 @@ directory:
 
 ```cpp
 namespace cpp2rust_rules {
-namespace cpp2rust_rules_vector {
-template <typename T1, typename T2 = std::allocator<T1>>
-void f80(std::vector<T1, T2> &o, const T1 &value) {
-  return o.push_back(value);
-}
-}
+namespace cpp2rust_rules_<dir> {
+<text>}
 }
 ```
 
@@ -248,9 +235,7 @@ translation units get a single round and no requirements.
   so a C file that calls it gets no rule.
 - Rule text is compiled with the user's flags and standard. A rule that uses
   something that only some standards have must live in a `src_cxxNN.cpp` or
-  `src_until_cxxNN.cpp` file. For example `a != b` on two vectors is matched by
-  `f127` (`src_until_cxx20.cpp`) under `-std=c++17` and by `f132`
-  (`src_cxx20.cpp`) under `-std=c++20`, where `!=` is rewritten from `==`.
+  `src_until_cxxNN.cpp` file.
 - After parsing, any Clang error in the translation unit or in the appended
   text is fatal:
   `the translation unit and its loaded rules do not compile`.
@@ -352,10 +337,10 @@ struct Bag {
   int n;
 };
 bool operator<(const Bag &a, const Bag &b) { return a.n < b.n; }
-
-int larger(Bag a, Bag b) { return std::max(a, b).n; }
-// rules/algorithm f17, for std::max, has the bound T1: LessThanComparable
 ```
+
+A use of a rule that has the bound `T1: LessThanComparable`, with `T1` bound to
+`Bag`, then emits:
 
 ```rust
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Bag {
@@ -391,49 +376,13 @@ The contract between a requirement and the Rust trait of the same name:
 - Two instantiations that give the same `impl` header are emitted once.
 
 A rule whose source ends in a parameter pack, or has a forwarding reference
-parameter, forwards those arguments to a requirement (for example an
-`emplace_back` to `Cpp17EmplaceConstructible`). The instantiation then
+parameter, forwards those arguments to a requirement. The instantiation then
 remembers the calls that forward to it, and its `impl` is emitted only if one
 of them was translated by passing the arguments on (see
 [Forwarded arguments](./rewriting.md#forwarded-arguments)), in which case the
 trait gets a last argument `OrphanRuleMarker` and the output declares
 `pub struct OrphanRuleMarker;`. Such an `impl` is emitted for any `Self` type,
-not only user-defined ones:
-
-```cpp
-struct Point {
-  int x;
-  int y;
-  Point(int x, int y) : x(x), y(y) { ++counter; }
-};
-...
-std::vector<Point> pts;
-pts.emplace_back(1, next());
-```
-
-```rust
-pub struct OrphanRuleMarker;
-impl
-    Cpp17EmplaceConstructible<
-        CxxAllocator<Self>,
-        (RvalueRef<i32>, RvalueRef<i32>),
-        OrphanRuleMarker,
-    > for Point
-{
-    unsafe fn emplace_construct(
-        mut a: LvalueRef<CxxAllocator<Self>>,
-        mut p: *mut Self,
-        __args: (RvalueRef<i32>, RvalueRef<i32>),
-    ) {
-        let (mut args_2, mut args_3) = __args;
-        &({
-            let __p: *mut Self = (p as *mut ::libc::c_void).cast();
-            Point::constructor_1(__p, (*args_2), (*args_3));
-            __p
-        });
-    }
-}
-```
+not only user-defined ones.
 
 When several calls forward the same argument types to different constructors of
 one class, the tuples after the first end in an `OverloadMarker::<N>` element
@@ -483,15 +432,4 @@ function rules:
 loaded, `requirements loaded, c++NN: <traits>`,
 `rules loaded for this translation unit:` followed by the exact text that was
 appended, and one `requirement instantiated: Trait::fn<types>` line per
-instantiation:
-
-```text
-bounds of vector/t5: ZeroInitialization AllocatorTraits Cpp17Erasable
-requirements loaded, c++23: ConversionFunction Constructor Destructible ...
-rules loaded for this translation unit:
-...
-requirement instantiated: Cpp17Erasable::check<int, class std::allocator<int>>
-optional clause skipped: Cpp17Allocator::max_size<class std::allocator<int>>
-```
-
-If a rule does not fire, first check that it is in that text.
+instantiation. If a rule does not fire, first check that it is in that text.

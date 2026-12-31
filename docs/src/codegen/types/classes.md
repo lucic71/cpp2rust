@@ -159,18 +159,15 @@ method-call syntax:
 ```cpp
 q.set(3);
 int s = p.sum();
-int g = std::move(m1).get();   // int get() &&
 ```
 
 ```rust
 // unsafe
 Point::set(LvalueRef::bind(&raw mut q), 3);
 let mut s: i32 = Point::sum(LvalueRef::bind(&raw const p));
-let mut g: i32 = M::get(RvalueRef::bind(&raw mut m1));
 // refcount
 ({ Point::set(LvalueRef::bind(q.as_pointer()), 3) });
 let mut s: i32 = ({ Point::sum(LvalueRef::bind(p.as_pointer())) });
-let mut g: i32 = ({ M::get(RvalueRef::bind(m1.as_pointer())) });
 ```
 
 The first statement of the body turns the marker back into a pointer and
@@ -464,7 +461,6 @@ Buf a(3);
 Buf b = a;
 Buf c = make(5);
 Agg g{Node(4), 5};       // struct Agg { Node n; int k; };
-std::vector<Item> v;
 ```
 
 ```rust
@@ -476,7 +472,6 @@ object!(g, (Agg), |g| {
     Node::constructor_1(&raw mut (*g).n, 4);
     (&raw mut (*g).k).write(5);
 });
-object!(v, (CxxVector<Item>), |v| Constructor::construct((v), ()));
 // refcount
 object!(a, Buf::constructor_2(3));
 object!(
@@ -488,10 +483,6 @@ object!(g, (Agg), |g| {
     Node::constructor_1(field_ptr!(g.clone(), n), 4);
     (field_ptr!(g.clone(), k)).write(5);
 });
-object!(v, (CxxVector<Item>), |v| Constructor::construct(
-    (v.clone()),
-    ()
-));
 ```
 
 `object!` has three forms:
@@ -776,28 +767,26 @@ operator through `assign!`:
 
 ```cpp
 m1 = m2;
-m1 = std::move(m2);
 *pb = a;
 ```
 
 ```rust
 // unsafe
 assign!(m1 = m2);
-assign!(m1 = RvalueRef(m2));
 assign!((*pb) = a);
 // refcount
 assign!(m1 = m2);
-assign!(m1 = RvalueRef(m2));
 assign!(*pb = a);
 ```
 
 `assign!(dst = src)` calls
 `CopyAssignable::copy_assign(ReferenceBinding::bind_lvalue(<pointer to dst>), LvalueRef::bind(<pointer to src>))`,
-and with `RvalueRef(src)` it calls `MoveAssignable::move_assign` with
-`RvalueRef::bind`. The source is bound before the destination. `RvalueRef(...)`
-is written when C++ overload resolution selected a move assignment operator
-that the class translates as `MoveAssignable`; `b = std::move(c)` on a class
-that only has a copy assignment operator is `assign!(b = c)`. Assigning a
+and with `RvalueRef(src)`, as in `assign!(m1 = RvalueRef(m2));`, it calls
+`MoveAssignable::move_assign` with `RvalueRef::bind`. The source is bound
+before the destination. `RvalueRef(...)` is written when C++ overload
+resolution selected a move assignment operator that the class translates as
+`MoveAssignable`; assigning an xvalue `c` to an object `b` of a class that
+only has a copy assignment operator is `assign!(b = c)`. Assigning a
 trivially copyable class whose assignment is trivial is a plain Rust
 assignment.
 
@@ -997,32 +986,11 @@ together with the `operator==` that C++ declares implicitly with it:
 auto operator<=>(const Item &o) const = default;
 ```
 
-```rust
-// unsafe
-pub unsafe fn operator_cmp(
-    this: LvalueRef<Const<Self>>,
-    o: LvalueRef<Const<Item>>,
-) -> libcc2rs::StrongOrdering {
-    let this = (this.as_ptr() as *const Item);
-    {
-        let mut cmp: libcc2rs::StrongOrdering =
-            libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&((*this).id), &((*o).id)));
-        if !(libcc2rs::is_eq((cmp))) {
-            return cmp;
-        }
-    }
-    return (*(((&raw const libcc2rs::STRONG_ORDERING_EQUAL).bind_lvalue_const()).as_ptr()
-        as *const libcc2rs::StrongOrdering));
-}
-pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Item>>) -> bool {
-    let this = (this.as_ptr() as *const Item);
-    return (((*this).id) == ((*o).id));
-}
-```
-
-The names `libcc2rs::StrongOrdering`, `libcc2rs::is_eq` and
-`libcc2rs::STRONG_ORDERING_EQUAL` are not hardcoded: they are the targets of
-the rules for `std::strong_ordering` and `std::is_eq`.
+It becomes the two methods `operator_cmp` and `operator_eq`. `operator_cmp`
+compares the fields in order and returns the first result that is not an
+equality, and its result type is the translated comparison category type.
+The names of the comparison category types and of the functions and
+constants used with them are not hardcoded: they are the targets of rules.
 
 A conversion operator is a method named `to_<type>`:
 

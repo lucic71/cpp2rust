@@ -161,10 +161,9 @@ thread_local!(
 ```
 
 The same form is used for a global of a library type whose C++ destructor is
-not trivial. For `std::vector<int> gv;` the construction line is the rule's
-`Constructor::construct((&raw mut __v), ());` and the rest is identical, so the
-Rust type that the rule maps to must implement `ZeroInitialization` and
-`Destructible`.
+not trivial. The construction line is the Rust target of the rule of its
+constructor and the rest is identical, so the Rust type that the rule maps to
+must implement `ZeroInitialization` and `Destructible`.
 
 `libcc2rs::register_static_destructor` (`libcc2rs/src/static_storage.rs`)
 pushes the closure on a stack. `libcc2rs::cpp2rust_exit`, which the generated

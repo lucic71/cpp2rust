@@ -38,19 +38,7 @@ The part of a rule directory is an object with three fields:
 parsed as C++, of `src.cpp`, and of the `src_*.cpp` files. Both map a
 [key](./preprocessors.md#keys) to the list of rules that have it.
 
-A rule entry, here of `rules/vector/src_until_cxx20.cpp`, under the key
-`std/vector`:
-
-```json
-{
-  "dir": "vector",
-  "name": "f131",
-  "requires": ["std/vector"],
-  "since": 11,
-  "until": 20,
-  "text": "template <typename T1, typename T2 = std::allocator<T1>>\nbool f131(const std::vector<T1, T2> &a0, const std::vector<T1, T2> &a1) {\n  return a0 >= a1;\n}\n"
-}
-```
+A rule entry is an object with these fields:
 
 - `dir`: the name of the rule directory.
 - `name`: the rule name.
@@ -237,27 +225,7 @@ The fragment kinds, each an object with one field:
 - `{"va_args": null}`: a use of the `va` parameter, the expansion point of a
   variadic tail.
 
-A rule with `ret`, `f24` of `rules/iterator_category/tgt_refcount.rs`:
-
-```json
-"f24": {
-  "body": [
-    { "text": "Constructor::construct(" },
-    { "ret": null },
-    { "text": ", (" },
-    { "placeholder": { "arg": 0 } },
-    { "text": ",))" }
-  ],
-  "generics": ["T1", "T2"],
-  "bounds": [ ... ],
-  "params": {
-    "a0": { "type": "LvalueRef<Const<T2>>" },
-    "ret": { "type": "Ptr<T1>" }
-  }
-}
-```
-
-And the start of the body of `f1` of `rules/fcntl/tgt_refcount.rs`, which is
+The start of the body of `f1` of `rules/fcntl/tgt_refcount.rs`, which is
 `let __res = match a1 { ::libc::F_GETFL => FdRegistry::with_fd(a0, |__fd| {`
 `...`: `a1` is the scrutinee of the `match` and `a0` is in one of its arms.
 
@@ -271,37 +239,8 @@ And the start of the body of `f1` of `rules/fcntl/tgt_refcount.rs`, which is
 ### Bounds
 
 `bounds` lists every trait bound of the generic parameter list and of the
-`where` clause; lifetime bounds are left out. For `rules/pair/tgt_unsafe.rs`
-
-```rust
-unsafe fn f17<
-    const T1: usize,
-    T2: AddLvalueReference + ForwardLvalue,
-    T3: AddLvalueReference + ForwardLvalue,
->(
-    a0: LvalueRef<CxxPair<T2, T3>>,
-) -> <<CxxPair<T2, T3> as TupleElement<T1>>::Type as AddLvalueReference>::Type
-where
-    CxxPair<T2, T3>: TupleElement<T1>,
-```
-
-the entry has:
-
-```json
-"generics": ["T1", "T2", "T3"],
-"bounds": [
-  { "self": { "generic": 2 }, "trait": "AddLvalueReference", "args": [] },
-  { "self": { "generic": 2 }, "trait": "ForwardLvalue", "args": [] },
-  { "self": { "generic": 3 }, "trait": "AddLvalueReference", "args": [] },
-  { "self": { "generic": 3 }, "trait": "ForwardLvalue", "args": [] },
-  {
-    "self": { "path": { "name": "CxxPair",
-                        "args": [ { "generic": 2 }, { "generic": 3 } ] } },
-    "trait": "TupleElement",
-    "args": [ { "generic": 1 } ]
-  }
-]
-```
+`where` clause; lifetime bounds are left out. Each bound is an object with
+three fields:
 
 - `self`: the bounded type.
 - `trait`: the last segment of the path of the trait, without its arguments.
@@ -320,8 +259,7 @@ the entry has:
 - `{"other": "..."}`: anything else, as source text, e.g., the qualified path
   `libc::c_char`.
 
-Some bounds of `rules/algorithm/tgt_unsafe.rs` and of
-`rules/iterator_category/tgt_unsafe.rs` that show the other kinds:
+Some bounds that show these kinds:
 
 ```json
 { "self": { "generic": 2 }, "trait": "Indirection",
@@ -372,48 +310,12 @@ A type rule is its `TypeInfo`, with these fields added to the same object:
 - `generic`: N, if the mapped type is exactly the generic parameter `TN`.
 - `defaulted`: for a mapped type whose trailing type arguments are generic
   parameters of the rule, the spelling of the type with those arguments left
-  off, for each number of them.
+  off, for each number of them: a list of objects with `generics`, the numbers
+  of the generic parameters that were left off, last one first, and `type`,
+  the resulting spelling.
 
-For `rules/pair/tgt_unsafe.rs`
-
-```rust
-fn t1<T1: DefaultConstructible, T2: DefaultConstructible>() -> CxxPair<T1, T2> {
-    CxxPair {
-        first: <T1>::default_constructed(),
-        second: <T2>::default_constructed(),
-    }
-}
-```
-
-the entry is:
-
-```json
-"t1": {
-  "init": [
-    { "text": "CxxPair { first: " },
-    { "generic_call": { "generic": 1, "method": "default_constructed", "args": [] } },
-    { "text": ", second: " },
-    { "generic_call": { "generic": 2, "method": "default_constructed", "args": [] } },
-    { "text": ", }" }
-  ],
-  "generics": ["T1", "T2"],
-  "bounds": [
-    { "self": { "generic": 1 }, "trait": "DefaultConstructible", "args": [] },
-    { "self": { "generic": 2 }, "trait": "DefaultConstructible", "args": [] }
-  ],
-  "defaulted": [
-    { "generics": [2], "type": "CxxPair<T1>" },
-    { "generics": [2, 1], "type": "CxxPair" }
-  ],
-  "type": "CxxPair<T1, T2>",
-  "derives": ["DefaultConstructible", "DefaultInitializable", "Destructible", "Swappable"]
-}
-```
-
-(`derives` is cut short here.) Each entry of `defaulted` has the numbers of the
-generic parameters that were left off, last one first, and the resulting
-spelling. A rule whose mapped type is a bare generic parameter, such as
-`fn t2<T1>() -> T1 { unimplemented!() }` of the same file, is:
+A rule whose mapped type is a bare generic parameter, such as
+`fn t2<T1>() -> T1 { unimplemented!() }`, is:
 
 ```json
 "t2": {

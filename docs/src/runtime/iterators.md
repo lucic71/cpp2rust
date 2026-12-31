@@ -41,58 +41,29 @@ pointer is dereferenced.
 
 ## Iterators defined under rules
 
-`rules/iterator_category/shim_refcount.rs` defines:
+The shim files under `rules/` define:
 
-- `RandomAccessIterator<T>`, an enum whose one variant `Vec` holds a `Ptr<T>`,
-  and `BidirectionalIterator<T>`, whose one variant `Map` holds a map node: the
-  iterator types that the vector and map shims return from `begin()` and
-  `end()`. `shim_unsafe.rs` has their `...Unsafe` twins;
+- the iterator types that the container shims return from `begin()` and
+  `end()`, and their `...Unsafe` twins;
 - the category traits `CppIterator<T>`, `CppInputIterator<T>`,
   `CppOutputIterator<T>`, `CppForwardIterator<T>`,
-  `CppBidirectionalIterator<T>` and `CppRandomAccessIterator<T>`, the iterator
-  tags and `IteratorTraits`;
+  `CppBidirectionalIterator<T>` and `CppRandomAccessIterator<T>`, and the
+  iterator tags;
 - `Iterator<I, S>`, the adapter that drives a range-based `for`.
-
-The iterator of `std::vector<bool>`, `VectorBoolIterator`, is in
-`rules/vector/shim_refcount.rs`.
 
 The operators of these iterators (`*`, `++`, `==`, `!=`, ...) are impls of the
 operator requirement traits of `rules/requirements`, which take their operands
 as [references](./rc.md#references). A range-based `for` hence keeps the two
-C++ iterators in objects of their own and binds references to them:
-
-```cpp
-std::vector<int> v;
-for (auto x : v)
-  sum += x;
-```
-
-```rust
-{
-    object!(__begin1, (RandomAccessIterator<i32>), |__begin1| (__begin1
-        .clone())
-    .write(CxxVector::begin((v.as_pointer()).bind_lvalue())));
-    object!(__end1, (RandomAccessIterator<i32>), |__end1| (__end1
-        .clone())
-    .write(CxxVector::end((v.as_pointer()).bind_lvalue())));
-    'loop_: for _ in Iterator::new(
-        (__begin1.as_pointer()).bind_lvalue(),
-        (__end1.as_pointer()).bind_lvalue_const(),
-    ) {
-        let mut x: i32 =
-            (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()).read());
-        sum += x;
-    }
-}
-```
+C++ iterators in objects of their own, binds references to them, and passes the
+references to the adapter in a Rust `for` loop.
 
 `Iterator::new(begin: LvalueRef<I>, end: LvalueRef<Const<S>>)` is a Rust
 iterator whose items are `()`: each call of `next` increments `begin` with
 `PrefixIncrement` (except the first) and stops once `NotEqualComparable` says
 that it is not different from `end`. The loop body reads the element
-through `__begin1` itself. Because `Iterator` is glob-imported from `libcc2rs`,
-the bare name `Iterator` means this adapter in translated code; the core spells
-the standard trait as `std::iter::Iterator`.
+through the begin iterator itself, with `Indirection`. Because `Iterator` is
+glob-imported from `libcc2rs`, the bare name `Iterator` means this adapter in
+translated code; the core spells the standard trait as `std::iter::Iterator`.
 
 A pointer satisfies the same two requirement traits, so the loop over a
 built-in array has the same shape, with `Ptr<T>` as the iterator type:

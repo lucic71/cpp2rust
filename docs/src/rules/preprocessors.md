@@ -109,22 +109,18 @@ unit; which loaded rule applies to a use is decided by
 | Rule                                                 | Key                              |
 | ---------------------------------------------------- | -------------------------------- |
 | `return unlink(pathname);`                           | `unlink`                         |
-| `return std::make_pair(std::move(a0), a1);`          | `std/make_pair`                  |
-| `return std::get<T1>(a0);`                           | `std/get`                        |
-| `return ::operator new(a0);`                         | `operator new`                   |
-| `return o.push_back(std::move(value));` on a vector  | `std/vector/push_back`           |
-| `return a0.operator[](a1);` on a `std::array`        | `std/array/operator[]`           |
-| `return a0.template operator= <T3, T4>(a1);`         | `std/pair/operator=`             |
-| `return std::pair<T1, T2>(a0);`                      | `std/pair/pair` (a constructor)  |
-| `return a0.operator T1 &();` on a reference wrapper  | `std/reference_wrapper/operator` |
-| `return a == b;` on a `std::string` and a `char *`   | `std/operator==`                 |
+| a call of a free function in a namespace             | `<namespace>/<function>`         |
+| a call of a member function, or a member access      | `<namespace>/<class>/<member>`   |
+| a call of a member operator, `operator[]`            | `<namespace>/<class>/operator[]` |
+| a construction of a class                            | `<namespace>/<class>/<class>`    |
+| a call of a conversion operator of a class           | `<namespace>/<class>/operator`   |
+| a call of a free operator function in a namespace    | `<namespace>/operator==`         |
 | `return O_CREAT;`, where `O_CREAT` is a macro        | `O_CREAT`                        |
 | `int (*f1)(int, int, ...) = fcntl;`                  | `fcntl`                          |
 | `typedef size_t t2;`                                 | `size_t`                         |
 | `typedef unsigned long t150;`                        | `unsigned long`                  |
-| `template <...> using t1 = std::pair<T1, T2>;`       | `std/pair`                       |
-| `using t2 = typename std::array<T1, T2>::size_type;` | `std/array`                      |
-| `using t1 = std::string;`                            | `std/string`                     |
+| an alias for a class or a class template             | `<namespace>/<class>`            |
+| an alias for a member type of a class template       | `<namespace>/<class>`            |
 
 For an expression rule the key comes from the returned expression (the
 initializer, for a rule that is a variable), after implicit nodes, explicit
@@ -141,10 +137,9 @@ of a class template has the key of the class.
 When the returned expression gives no key, which is the case for an operator
 written in infix form on dependent types (`return dst = src;`,
 `return a0 >= a1;`), the key is that of the class of the first parameter that
-has a class type (`std/pair`, `std/vector`). When that fails too and the rule
-is a template, the rule gets the key `*`: it is a candidate for every
-translation unit. This is how the rules of `rules/iterator_category`, whose
-parameters are of a bare template parameter type, are keyed.
+has a class type. When that fails too and the rule is a template, the rule gets
+the key `*`: it is a candidate for every translation unit. This is how a rule
+whose parameters are of a bare template parameter type is keyed.
 
 ### `requires`
 
@@ -152,10 +147,10 @@ Besides its key, a rule records the keys of all the classes and enums that its
 signature mentions (the parameter and return types of a function, the type of a
 variable, the aliased type of an alias, and their template arguments). The rule
 is loaded into a translation unit only if the unit uses its key and every one
-of these. `using t1 = std::string;` requires `std/basic_string`, and the C rule
-`BrotliDecoderErrorCode f34(void)` requires `BrotliDecoderErrorCode`. A member
-type of a class template, as in `typename std::array<T1, T2>::size_type`, does
-not make the rule require the class.
+of these. An alias for a typedef of a class requires the key of the class, and
+the C rule `BrotliDecoderErrorCode f34(void)` requires
+`BrotliDecoderErrorCode`. A member type of a class template does not make the
+rule require the class.
 
 A rule with the key `*` requires `std/iterator_traits` instead. A translation
 unit has that key when it uses a class type whose `std::iterator_traits` has an
@@ -291,9 +286,9 @@ the modules `rule_tgt_refcount` and `rule_tgt_unsafe`:
 ```rust
 #![allow(warnings)]
 pub struct OrphanRuleMarker;
-#[path = r#"<repo>/rules/pair/tgt_refcount.rs"#]
+#[path = r#"<repo>/rules/<dir>/tgt_refcount.rs"#]
 pub mod rule_tgt_refcount;
-#[path = r#"<repo>/rules/pair/tgt_unsafe.rs"#]
+#[path = r#"<repo>/rules/<dir>/tgt_unsafe.rs"#]
 pub mod rule_tgt_unsafe;
 ```
 

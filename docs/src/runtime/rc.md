@@ -412,26 +412,9 @@ recovers the leaked reference the same way `delete` does, but returns it to the
 caller as an owning `Option<Value<T>>` (or `Option<Value<Box<[T]>>>` for an
 array), with `None` for the null pointer; from then on the allocation lives
 exactly as long as that binding. It panics for stack, `Vec`, field, and
-reinterpreted pointers.
-
-The rules for `std::unique_ptr<T>` (in `rules/unique_ptr`, not the core) are
-built on it: the smart pointer is an `Option<Value<T>>`, its constructor adopts
-a raw pointer with `to_owned_opt`, and `as_pointer`, which is also implemented
-for `Option<Value<T>>` and yields null for `None`, stands in for `get()`:
-
-```cpp
-std::unique_ptr<int> u(new int(1));
-int *raw = u.get();
-```
-
-```rust
-object!(u, (Option<Value<i32>>), |u| (u.clone())
-    .write((Ptr::alloc(1)).to_owned_opt()));
-let mut raw_: Ptr<i32> = (u.as_pointer())
-    .bind_lvalue_const()
-    .as_pointer()
-    .with(|__p: &Option<Value<i32>>| __p.as_pointer());
-```
+reinterpreted pointers. `as_pointer`, which is also implemented for
+`Option<Value<T>>`, gives the pointer to such an allocation back, and null for
+`None`.
 
 ## Dereferences
 
@@ -467,23 +450,8 @@ let mut k: i32 = ({ pp.with(|__s| (__s).x) } + { pp.with(|__s| __s.y) });
 ```
 
 They also carry the operations that need a reference to the existing value,
-such as a `push_back` on a `std::string`, which is a `Vec<i8>`, reached through
-a pointer (`write` could only store a whole other vector):
-
-```cpp
-sp->push_back('c');
-```
-
-```rust
-{
-    let __c: i8 = ('c' as i8);
-    ((sp).clone()).bind_lvalue().as_pointer().with_mut(|__v| {
-        __v.pop();
-        __v.push(__c);
-        __v.push(0)
-    })
-};
-```
+such as a method that modifies an object reached through a pointer (`write`
+could only store a whole other object).
 
 Applied rule bodies are the main producer of these calls (see
 [Rule Rewriting](../rules/rewriting.md)). `write` itself is a thin wrapper: it
@@ -773,8 +741,8 @@ for the reference types in `reference.rs`:
   `<LvalueRef<T> as AddRvalueReference>::Type` is `LvalueRef<T>`.
 - `RemoveCvref` gives the object type: `<LvalueRef<Const<T>> as
   RemoveCvref>::Type` is `T`.
-- `ForwardLvalue::forward_lvalue` is `std::forward<Self &>(v)`. For a reference
-  type it takes an `LvalueRef` to a stored reference and gives an `LvalueRef` to
+- `ForwardLvalue::forward_lvalue` forwards an lvalue of the type. For a
+  reference type it takes an `LvalueRef` to a stored reference and gives an `LvalueRef` to
   the object that the stored reference refers to, since an lvalue of reference
   type is that object.
 
@@ -792,17 +760,7 @@ the same text works in both models. They come from three traits:
 On a `Ptr<T>` they give the refcount types, and on a raw pointer or a Rust
 reference the unsafe ones. The result type is an associated type of the trait
 (`Lvalue`, `Rvalue`, `LvalueConst`, `RvalueConst`, `ParameterObject`), so the
-call site does not name it:
-
-```rust
-// vec.push_back(1);  refcount model
-CxxVector::push_back_rvalue(
-    (vec_.as_pointer()).bind_lvalue(),
-    ((Rc::new(RefCell::new(1))).as_pointer()).bind_rvalue(),
-);
-// The same call in the unsafe model.
-CxxVector::push_back_rvalue((&mut vec_).bind_lvalue(), (&mut (1)).bind_rvalue());
-```
+call site does not name it.
 
 A pointer to const of the unsafe model (`*const T` or `&T`) implements only
 `ConstReferenceBinding`, so it binds only to a reference to const.
@@ -920,15 +878,8 @@ zero-initialized storage, and `T` must implement `ZeroInitialization` and
 closure parameter is that `Ptr<T>`, between the storage and the guard. It is
 what a function that returns a class object by value is called with, as `make_0`
 above, which constructs its result in the storage that its first parameter
-points to, and what a library type constructed by a rule uses:
-
-```rust
-// std::vector<int> vec;
-object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
-    (vec_.clone()),
-    ()
-));
-```
+points to, and what a library type constructed by a rule uses, with a call of
+`Constructor::construct` on the pointer as the initializer.
 
 `object_unsafe!` has the same three forms. Its storage is
 `let mut a: T = <T as ZeroInitializationUnsafe>::zero_init()`, the constructor
@@ -967,13 +918,11 @@ returns:
 
 ```cpp
 d = a;
-d = std::move(a);
 *p = a;
 ```
 
 ```rust
 assign!(d = a);
-assign!(d = RvalueRef(a));
 assign!(*p = a);
 ```
 

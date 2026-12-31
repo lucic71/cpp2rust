@@ -217,7 +217,7 @@ not destroy its parameter.
 Whether a prvalue argument of a rule is materialized depends on how the C++
 side of the rule declares the parameter:
 
-- A parameter declared by value with a scalar type, such as `std::size_t`,
+- A parameter declared by value with a scalar type, such as `size_t`,
   gets the value itself, and no temporary exists.
 - A parameter declared as a reference gets a pointer to an object, which the
   converter wraps in the binding call of the reference (`bind_lvalue`,
@@ -228,29 +228,11 @@ side of the rule declares the parameter:
   materialized temporary, like a by-value class argument of a translated
   function.
 
-The vector rules declare `resize(std::size_t n)` and `push_back(T1 &&value)`:
-
-```cpp
-std::vector<int> v;
-v.resize(5);
-v.push_back(3);
-```
-
-```rust
-// unsafe
-CxxVector::resize((&mut v).bind_lvalue(), (5_usize));
-CxxVector::push_back_rvalue((&mut v).bind_lvalue(), (&mut (3)).bind_rvalue());
-// refcount
-CxxVector::resize((v.as_pointer()).bind_lvalue(), (5_usize));
-CxxVector::push_back_rvalue(
-    (v.as_pointer()).bind_lvalue(),
-    ((Rc::new(RefCell::new(3))).as_pointer()).bind_rvalue(),
-);
-```
-
-The temporary of `3` above has no `temporary!` storage: it is the expression
-`&mut (3)`, or a fresh `Value`, written where the argument is used. The
-converter uses this form when all of the following hold:
+A materialized prvalue argument of a rule does not always get `temporary!`
+storage: for an `int` literal `3` it can be the expression `&mut (3)` in the
+unsafe model, or a fresh `Value` (`Rc::new(RefCell::new(3))`) in the refcount
+model, written where the argument is used. The converter uses this form when
+all of the following hold:
 
 - the Rust target of the rule is a single expression, without blocks or
   statements, and does not evaluate the argument conditionally;
@@ -260,76 +242,11 @@ converter uses this form when all of the following hold:
   storage by a constructor.
 
 Otherwise the temporary gets `temporary!` storage in the block of the
-full-expression, like the argument of a translated function. A class object
-with a destructor:
-
-```cpp
-std::vector<Item> items;
-items.push_back(Item(1));
-```
-
-```rust
-// unsafe
-{
-    temporary!(__tmp_0: Item = ZeroInitialization::zero_init());
-    CxxVector::push_back_rvalue(
-        (&mut items).bind_lvalue(),
-        (temporary!(__tmp_0, Item::constructor_1(&raw mut __tmp_0, 1))).bind_rvalue(),
-    )
-};
-```
-
-`std::max` returns a reference of the type of its parameters, and its targets
-are blocks, so its temporaries are constructed in statements before the
-expansion of the rule and live until the end of the full-expression:
-
-```rust
-// int m = std::max(1, 2);   unsafe
-let mut m: i32 = {
-    temporary!(__tmp_6: i32 = ZeroInitialization::zero_init());
-    temporary!(__tmp_7: i32 = ZeroInitialization::zero_init());
-    (*{
-        temporary!(__tmp_6 = 1);
-        temporary!(__tmp_7 = 2);
-        (({
-            let __a = (&mut __tmp_6).bind_lvalue_const().as_const_ptr();
-            let __b = (&mut __tmp_7).bind_lvalue_const().as_const_ptr();
-            if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
-                __b.bind_lvalue_const()
-            } else {
-                __a.bind_lvalue_const()
-            }
-        })
-        .as_ptr() as *const i32)
-    })
-};
-```
-
-```rust
-// int m = std::max(1, 2);   refcount
-let mut m: i32 = {
-    temporary!(__tmp_6: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    temporary!(__tmp_7: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    {
-        temporary!(__tmp_6 = Rc::new(RefCell::new(1)));
-        temporary!(__tmp_7 = Rc::new(RefCell::new(2)));
-        (({
-            let __a = (__tmp_6.as_pointer()).bind_lvalue_const().as_pointer();
-            let __b = (__tmp_7.as_pointer()).bind_lvalue_const().as_pointer();
-            if LessThanComparable::is_less(
-                __a.clone().bind_lvalue_const(),
-                __b.clone().bind_lvalue_const(),
-            ) {
-                __b.bind_lvalue_const()
-            } else {
-                __a.bind_lvalue_const()
-            }
-        })
-        .as_pointer()
-        .read())
-    }
-};
-```
+full-expression, like the argument of a translated function. This is the
+case for a class object with a destructor, and for the arguments of a rule
+that returns a reference of the type of its parameters or whose targets are
+blocks: such temporaries are constructed in statements before the expansion
+of the rule and live until the end of the full-expression.
 
 Either way the storage is created by the converter, never by the rule target.
 [Rule Rewriting](../rules/rewriting.md) describes how the arguments are

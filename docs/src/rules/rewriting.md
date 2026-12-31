@@ -10,9 +10,6 @@ target declares a reference parameter as a marker (`LvalueRef<T>`,
 how an argument is passed is decided by the type that the source rule declares
 for the parameter, never by what the body does with it.
 
-All Rust on this page that is not a rule is output of the converter for the
-rules in the repository, with `-std=c++23`.
-
 ## Arguments
 
 The arguments of a rule are numbered like the parameters of the source rule:
@@ -21,8 +18,8 @@ The arguments of a rule are numbered like the parameters of the source rule:
   arguments follow. For `p->f(x)`, `a0` is the pointer `p`, which is passed
   where the rule expects a reference to the object.
 - For a free function call, a construction or a braced initialization, the
-  arguments are those of the use. A `std::initializer_list` has one argument,
-  its backing array.
+  arguments are those of the use. An initializer list has one argument, its
+  backing array.
 - For a rewritten comparison, the two operands as written.
 - Default arguments of the use are arguments like the others.
 - A copy or move construction that C++ inserts for an argument is looked
@@ -48,85 +45,9 @@ the type instead of the call.
 A body with several statements is wrapped in `{ }` so that it stays one
 expression.
 
-One rule shows most of these:
-
-```cpp
-// rules/map/src.cpp
-template <typename T1, typename T2, typename T3, typename T4>
-T2 &f8(std::map<T1, T2, T3, T4> &a0, T1 &&a1) {
-  return a0.operator[](std::move(a1));
-}
-```
-
-```rust
-// rules/map/tgt_unsafe.rs
-unsafe fn f8<T1: LessThanComparable + MoveConstructible, T2: DefaultConstructible>(
-    a0: LvalueRef<Map<T1, CxxPair<T1, T2>>>,
-    a1: RvalueRef<T1>,
-) -> LvalueRef<T2> {
-    (*a0.as_ptr()).subscript_move(a1.as_ptr(), || <T2>::default_constructed())
-}
-```
-
-```cpp
-int lookup(std::map<int, int> &m) { return m[next()]; }
-```
-
-```rust
-// unsafe
-return ((*(m.as_ptr() as *mut Map<i32, CxxPair<i32, i32>>)
-    .bind_lvalue()
-    .as_ptr())
-.subscript_move((&mut (next_1())).bind_rvalue().as_ptr(), || 0_i32)
-.read());
-```
-
-`a0` became a pointer to the map with `.bind_lvalue()`, `a1` a pointer to a
-temporary that holds the key with `.bind_rvalue()`, the `generic_call` on `T2`
-the default value of `int`, and the reference that the rule returns is read.
-
 ## How a parameter is filled
 
 ### By the declared parameter type
-
-```cpp
-void add(std::vector<int> &v, int floor) {
-  v.push_back(floor);
-  v.push_back(3);
-}
-```
-
-```rust
-// rules/vector/tgt_refcount.rs, same body in tgt_unsafe.rs
-fn f80<T1: ..., T2: ...>(a0: LvalueRef<CxxVector<T1, T2>>, a1: LvalueRef<Const<T1>>) {
-    CxxVector::push_back(a0, a1)
-}
-fn f73<T1: ..., T2: ...>(a0: LvalueRef<CxxVector<T1, T2>>, a1: RvalueRef<T1>) {
-    CxxVector::push_back_rvalue(a0, a1)
-}
-```
-
-```rust
-// refcount
-let floor: Value<i32> = Rc::new(RefCell::new(floor));
-CxxVector::push_back(
-    ((v.as_pointer()).clone()).bind_lvalue(),
-    (floor.as_pointer()).bind_lvalue_const(),
-);
-CxxVector::push_back_rvalue(
-    ((v.as_pointer()).clone()).bind_lvalue(),
-    ((Rc::new(RefCell::new(3))).as_pointer()).bind_rvalue(),
-);
-// unsafe
-CxxVector::push_back(
-    (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
-    (&mut floor).bind_lvalue_const(),
-);
-CxxVector::push_back_rvalue(
-    (v.as_ptr() as *mut CxxVector<i32>).bind_lvalue(),
-    (&mut (3)).bind_rvalue(),
-);
-```
 
 The type in the first column is the one that the source rule (`src*.cpp`)
 declares:
@@ -149,7 +70,7 @@ When a pointer to the argument is needed:
   C++ types are the same (`size_t` and `unsigned long`) gets a pointer cast.
 
 If the body is a single expression with no `{`, `}` or `;`, a temporary is
-built where the body uses the parameter, as `(&mut (3))` above. Otherwise the
+built where the body uses the parameter, as in `(&mut (3))`. Otherwise the
 temporaries are declared before the statement and initialized where the body
 uses the parameter, or bound before the body (see below).
 
@@ -170,32 +91,11 @@ with a [requirement](./loading.md#requirements), forwards those arguments to
 the requirement. The trailing parameter of a pack rule receives all the
 remaining arguments.
 
-```cpp
-// rules/vector/src_cxx17.cpp
-template <typename T1, typename T2 = std::allocator<T1>, typename... T3>
-T1 &f114(std::vector<T1, T2> &o, T3 &&...a1) {
-  return o.emplace_back(std::forward<T3>(a1)...);
-}
-```
-
-```rust
-// rules/vector/tgt_unsafe.rs
-unsafe fn f114<
-    T1: Cpp17EmplaceConstructible<T2, T3, OrphanRuleMarker> + ...,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
-    T3,
->(
-    a0: LvalueRef<CxxVector<T1, T2>>,
-    a1: T3,
-) -> LvalueRef<T1> {
-    CxxVector::emplace_back(a0, a1)
-}
-```
-
 The arguments are passed as one tuple, each converted as an initializer of the
 C++ parameter it is forwarded to, references bound to their markers. The
 `impl` of the requirement that receives the tuple is
-[emitted](./loading.md#emitted-trait-implementations):
+[emitted](./loading.md#emitted-trait-implementations). With the arguments
+`1, next()` forwarded to the constructor of
 
 ```cpp
 struct Point {
@@ -203,17 +103,15 @@ struct Point {
   int y;
   Point(int x, int y) : x(x), y(y) { ++counter; }
 };
-pts.emplace_back(1, next());
 ```
 
+the tuple is:
+
 ```rust
-CxxVector::emplace_back(
-    (&mut pts).bind_lvalue(),
-    (
-        <RvalueRef<i32>>::bind(&mut (1)),
-        <RvalueRef<i32>>::bind(&mut (next_2())),
-    ),
-);
+(
+    <RvalueRef<i32>>::bind(&mut (1)),
+    <RvalueRef<i32>>::bind(&mut (next_2())),
+)
 ```
 
 When C++ code cannot tell whether the object is constructed earlier and moved,
@@ -222,14 +120,14 @@ emitted for the call. This is the case when the requirement constructs the
 object with `::new (p) Self(args...)`, the class is passed in registers, the
 constructor is trivial or only sets fields to its parameters and to constants,
 and at most one argument is forwarded or none of them has side effects. With
-`Point(int x, int y) : x(x), y(y) {}` and `pts.emplace_back(1, 2)`:
+`Point(int x, int y) : x(x), y(y) {}` and the arguments `1, 2`, the object is:
 
 ```rust
-CxxVector::emplace_back((&mut pts).bind_lvalue(), {
+{
     let mut __v: Point = ZeroInitialization::zero_init();
     Point::constructor_1(&raw mut __v, 1, 2);
     __v
-});
+}
 ```
 
 ## Evaluating arguments once and in order
@@ -289,37 +187,7 @@ let mut b: i32 = {
 
 If any bound argument is an object that the rule takes a pointer to, all are
 bound by a `match`, objects as references, which keeps their temporaries alive
-until the end of the statement. The refcount target of the `std::map` rule
-above has two statements before its result, so the key of `m[next()]` is bound:
-
-```rust
-// rules/map/tgt_refcount.rs
-fn f8<T1: ..., T2: ...>(
-    a0: LvalueRef<Map<T1, CxxPair<T1, T2>>>,
-    a1: RvalueRef<T1>,
-) -> LvalueRef<T2> {
-    let __map = a0.as_pointer();
-    let __key = a1.as_pointer();
-    __map.with_mut(|__m| __m.subscript_move(__key, || <T2>::default_constructed()))
-}
-```
-
-```rust
-return {
-    temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-    (match (<LvalueRef<i32>>::bind(temporary!(
-        __tmp_1 = Rc::new(RefCell::new(({ next_1() })))
-    )),)
-    {
-        (__tmp_0,) => {
-            let __map = ((m.as_pointer()).clone()).bind_lvalue().as_pointer();
-            let __key = ((__tmp_0.as_pointer()).clone()).bind_lvalue().as_pointer();
-            __map.with_mut(|__m| __m.subscript_move(__key, || 0_i32))
-        }
-    }
-    .read())
-};
-```
+until the end of the statement.
 
 Rule bodies therefore need no local variables just to avoid evaluating a
 parameter twice.
@@ -332,101 +200,18 @@ A rule whose first target parameter is named `ret` constructs its result in
 storage that the use provides, and returns nothing. Every use of `ret` in the
 body is a pointer to that storage. Constructor rules of the classes that are
 constructed in storage are written this way, and so is any rule that returns
-such a class by value:
+such a class by value.
 
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-std::vector<T1, T2> f67(std::size_t n) {
-  return std::vector<T1, T2>(n);
-}
-```
-
-```rust
-// rules/vector/tgt_unsafe.rs
-unsafe fn f67<T1: ..., T2: ...>(ret: *mut CxxVector<T1, T2>, a0: usize) {
-    Constructor::construct(ret, (a0,))
-}
-```
-
-```cpp
-std::vector<int> w(n);
-```
-
-```rust
-// unsafe
-object!(w, (CxxVector<i32>), |w| Constructor::construct((w), ((n),)));
-// refcount
-object!(w, (CxxVector<i32>), |w| Constructor::construct(
-    (w.clone()),
-    ((n),)
-));
-```
-
-The storage is whatever the object is constructed in: a variable, as here, a
-field, a temporary, or the return slot of the enclosing function:
-
-```cpp
-std::unique_ptr<int> steal(std::unique_ptr<int> &u) { return std::move(u); }
-```
-
-```rust
-// rules/unique_ptr/tgt_unsafe.rs
-unsafe fn f12<T1>(ret: *mut Option<Box<T1>>, a0: RvalueRef<Option<Box<T1>>>) {
-    ret.write((*a0.as_ptr()).take())
-}
-```
-
-```rust
-(__return).write((*(u.as_ptr() as *mut Option<Box<i32>>).bind_rvalue().as_ptr()).take());
-```
+The storage is whatever the object is constructed in: a variable, a field, a
+temporary, or the return slot of the enclosing function.
 
 ### Returning references
 
 A rule whose source returns a reference returns the marker of that reference
 (`LvalueRef<T1>` for `T1 &`). The converter handles the expansion like any call
-that returns a reference, by how the result is used:
-
-```cpp
-// rules/vector/src.cpp
-template <typename T1, typename T2 = std::allocator<T1>>
-T1 &f68(std::vector<T1, T2> &o) {
-  return o.front();
-}
-```
-
-```rust
-// rules/vector/tgt_unsafe.rs
-unsafe fn f68<T1, T2>(a0: LvalueRef<CxxVector<T1, T2>>) -> LvalueRef<T1> {
-    CxxVector::front(a0)
-}
-```
-
-```cpp
-v.front();              // 1. result unused
-int first = v.front();  // 2. read
-int &r = v.front();     // 3. bound to a reference
-v.front() = 7;          // 4. written
-```
-
-```rust
-// unsafe
-CxxVector::front((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue());
-let mut first: i32 =
-    (CxxVector::front((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue()).read());
-let mut r: LvalueRef<i32> =
-    (CxxVector::front((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue())).bind_lvalue();
-(*((CxxVector::front((v.as_ptr() as *mut CxxVector<i32>).bind_lvalue())).as_ptr()
-    as *mut i32)) = 7;
-// refcount
-CxxVector::front(((v.as_pointer()).clone()).bind_lvalue());
-let mut first: i32 = (CxxVector::front(((v.as_pointer()).clone()).bind_lvalue()).read());
-let r: LvalueRef<i32> =
-    ((CxxVector::front(((v.as_pointer()).clone()).bind_lvalue())).clone()).bind_lvalue();
-(CxxVector::front(((v.as_pointer()).clone()).bind_lvalue()))
-    .as_pointer()
-    .write(7);
-```
+that returns a reference, by how the result is used: left unused, read with
+`.read()`, bound to a reference with `.bind_lvalue()`, or written through a
+pointer.
 
 Where the object is needed, the marker is turned into a pointer to the object,
 `.as_ptr()` with a cast in the unsafe model and `.as_pointer()` in refcount,
@@ -488,7 +273,7 @@ A few properties of the fragments that the converter relies on are decided by
 
 - The body is expanded textually at the use. Translated arguments are spliced
   into it, so a local variable of the body can capture a name that an argument
-  uses; locals use reserved-looking names (`__map`, `__key`).
+  uses; locals use reserved-looking names (`__res`, `__flags`).
 - Each argument is evaluated once and in C++ order whatever the body does.
 - Whether a parameter receives a value, a reference marker or a parameter
   object follows from the source rule alone, so the target must declare each

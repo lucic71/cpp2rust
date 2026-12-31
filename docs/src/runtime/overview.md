@@ -29,10 +29,9 @@ use libcc2rs::unsafe_model::*;
 
 That module of `lib.rs` re-exports the whole crate, plus a list of `...Unsafe`
 and `..._unsafe` names without their suffix (`LvalueRefUnsafe` as `LvalueRef`,
-`object_unsafe!` as `object!`, `c_malloc_unsafe` as `c_malloc`,
-`CxxVectorUnsafe` as `CxxVector`), so that the code of both models reads the
-same. Each such name is listed there explicitly, whether it is defined in the
-core or under `rules/`.
+`object_unsafe!` as `object!`, `c_malloc_unsafe` as `c_malloc`), so that the
+code of both models reads the same. Each such name is listed there explicitly,
+whether it is defined in the core or under `rules/`.
 
 ## The core and the rules
 
@@ -51,9 +50,9 @@ translated code and rules write `libcc2rs::Name` whatever the origin of `Name`:
 		impls, one file per section of the C++ standard (dcl.init.rs,
 		concepts.rs, type.traits.rs, utility.requirements.rs, and so on).
 	rules/<dir>/shim_refcount.rs, rules/<dir>/shim_unsafe.rs
-		The types that library types are translated to (CxxVector, Map,
-		CFile, Stat, the iterators, and so on) and the functions that rules
-		call, next to the rules that use them.
+		The types that library types are translated to (CFile, Stat, and
+		so on) and the functions that rules call, next to the rules that
+		use them.
 
 `libcc2rs/build.rs` lists every `rules/<dir>/shim_refcount.rs`,
 `rules/<dir>/shim_unsafe.rs` and `rules/requirements/*.rs` file, and writes
@@ -63,10 +62,10 @@ file becomes a private module of the crate (`rule_<dir>_refcount`,
 turned into `_`) that is glob re-exported:
 
 ```rust
-#[path = r#".../rules/vector/shim_refcount.rs"#]
-mod rule_vector_refcount;
+#[path = r#".../rules/stat/shim_refcount.rs"#]
+mod rule_stat_refcount;
 #[allow(unused_imports)]
-pub use rule_vector_refcount::*;
+pub use rule_stat_refcount::*;
 #[path = r#".../rules/requirements/type.traits.rs"#]
 mod requirement_type_traits;
 #[allow(unused_imports)]
@@ -78,8 +77,8 @@ core items and to items of other shims through `crate::`, it can use
 `pub(crate)` items of the core, and whatever it declares `pub` is visible to
 translated code as `libcc2rs::Name`. The build script reruns when a rule
 directory changes, so a rule directory is picked up as soon as it has a shim
-file; a directory without one (such as `rules/cstring` or `rules/utility`) adds
-nothing to the crate. Directories of `rules/` named `src`, `target` or `.git`
+file; a directory without one (such as `rules/cstring`) adds nothing to the
+crate. Directories of `rules/` named `src`, `target` or `.git`
 are skipped.
 
 The dependency also runs the other way: the core uses requirement traits.

@@ -26,9 +26,9 @@ both hold:
 
 Everything else is boxed: globals and static locals, structured bindings,
 lambda init-captures, `va_list` variables, the iterator variables of a
-range-based `for`, variables of library types such as `std::vector`, and every
-local that fails one of the two conditions. The analysis runs once over the
-whole translation unit, before any code is printed (`BoxedVars`).
+range-based `for`, variables of library types, and every local that fails one
+of the two conditions. The analysis runs once over the whole translation
+unit, before any code is printed (`BoxedVars`).
 
 ```cpp
 int a[3] = {1, 2, 3};     // only indexed
@@ -153,7 +153,7 @@ the struct's allocation and the field's byte offset (see
 [Pointers](pointers.md)):
 
 ```cpp
-struct R { int m[2][3]; std::vector<int> v; int n; };
+struct R { int m[2][3]; int n; };
 ```
 
 ```rust
@@ -163,9 +163,6 @@ pub struct R {
     #[array_len(2, 3)]
     pub m: Box<[Box<[i32]>]>,
     #[offset(24)]
-    #[byte_size(24)]
-    pub v: CxxVector<i32>,
-    #[offset(48)]
     pub n: i32,
 }
 ```
@@ -182,16 +179,11 @@ pointer to them:
 
 ```cpp
 Big big(1);              // Big has a constructor and a destructor
-std::vector<int> v;
 bg(big);                 // int bg(Big b);
 ```
 
 ```rust
 object!(big, Big::constructor_1(1));
-object!(v, (CxxVector<i32>), |v| Constructor::construct(
-    (v.clone()),
-    ()
-));
 temporary!(__tmp_0: Value<Big > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
 ```
 

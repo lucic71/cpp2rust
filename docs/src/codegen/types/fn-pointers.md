@@ -63,7 +63,7 @@ Both models spell the pointee as a Rust `fn` type built from the C++ prototype
 - A class passed by value that C++ does not pass in registers (one with a
   non-trivial copy constructor or destructor, such as `Big`) is a
   `ParameterObject`: `int (*)(Big)` is `fn(ParameterObject<Big>) -> i32`. So
-  is a specialization of a library class template, such as `std::vector<int>`.
+  is a specialization of a library class template.
   Other classes are passed as themselves: `int (*)(Pod)` is `fn(Pod) -> i32`.
 - A result of reference type is a marker too: `int &(*)(int &)` is
   `fn(LvalueRef<i32>) -> LvalueRef<i32>`.

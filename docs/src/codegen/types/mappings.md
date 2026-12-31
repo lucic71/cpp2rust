@@ -31,7 +31,7 @@ the rules of the repository produce.
 | `...` (variadic parameters)              | `__args: Box<[VaArg]>`               | same                                                 |
 | lambda closure type                      | `FnPtr<fn(A) -> R>`                  | `FnPtr<fn(A) -> R>`                                  |
 | generic lambda closure type              | `FnPtr<Generic>`                     | `FnPtr<Generic>`                                     |
-| `std::vector<T>` and other library types | by rule (`CxxVector<T>`)             | by rule (`CxxVector<T>`)                             |
+| library types                            | by rule                              | by rule                                              |
 
 A pointer to a member function stops the translation with `pointers to
 member functions are not supported`.
@@ -177,8 +177,6 @@ struct Big {
 };
 S plain(S s);
 Big make(int v);
-std::vector<int> mk();
-int sz(std::vector<int> v, const std::vector<S> &w);
 // Big g = make(1);
 ```
 
@@ -186,13 +184,10 @@ int sz(std::vector<int> v, const std::vector<S> &w);
 // unsafe
 pub unsafe fn plain_4(mut s: S) -> S
 pub unsafe fn make_3(__return: *mut Big, mut v: i32)
-pub unsafe fn mk_8(__return: *mut CxxVector<i32>)
 object!(g, (Big), |g| make_3(g, 1,));
 // refcount
 pub fn plain_3(mut s: S) -> S
 pub fn make_2(__return: Ptr<Big>, mut v: i32)
-pub fn mk_7(__return: Ptr<CxxVector<i32>>)
-pub fn sz_8(v: ParameterObject<CxxVector<i32>>, w: LvalueRef<Const<CxxVector<S>>>) -> i32
 object!(g, (Big), |g| ({ make_2(g.clone(), 1,) }));
 ```
 
@@ -203,19 +198,17 @@ type.
 
 A record is spelled by its Rust name (see [Naming](./naming.md)). No rule is
 involved, and the converter does not register user types with the rules. A
-library type instantiated with a user type, such as `std::vector<Item>`, is
-translated by matching the rule for `std::vector<T1, T2>` and substituting
-the converter's spelling of `Item` for `T1`: `CxxVector<Item>`. The Rust type
-that a rule maps to must therefore accept any translated user class as a
-type argument, subject to the trait bounds the rule declares (see
-[Traits](./traits.md)).
+library type instantiated with a user type is translated by matching the
+rule for the library template and substituting the converter's spelling of
+the user type for the rule's type parameter. The Rust type that a rule maps
+to must therefore accept any translated user class as a type argument,
+subject to the trait bounds the rule declares (see [Traits](./traits.md)).
 
 When the Rust type of a type rule ends in type arguments that are generics
-of the rule, such as `CxxVector<T1, T2>`, the rule also carries the spellings
-without those trailing arguments. The converter drops the trailing arguments
-that the C++ type takes from the defaults of its template, which is why
-`std::vector<int>`, whose allocator is the default one, is `CxxVector<i32>`
-and not `CxxVector<i32, ...>`.
+of the rule, the rule also carries the spellings without those trailing
+arguments. The converter drops the trailing arguments that the C++ type
+takes from the defaults of its template, so a specialization that uses the
+default arguments is spelled without them.
 
 An enum is not a Rust `enum`. It is an alias of its underlying integer type
 and one constant per enumerator, named `<Enum>_<Enumerator>`:

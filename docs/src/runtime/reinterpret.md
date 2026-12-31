@@ -26,12 +26,7 @@ pub trait ByteRepr: 'static {
 Every method has a default. Those of `byte_size`, `to_bytes` and `from_bytes`
 panic (`byte_size is not implemented for <type>`), so a type with no meaningful
 C layout implements the trait with an empty impl, and reinterpreting it is
-caught at run time:
-
-```rust
-// rules/fstream/shim_refcount.rs
-impl ByteRepr for std::fs::File {}
-```
+caught at run time.
 
 The other methods are:
 
@@ -62,9 +57,8 @@ The core implements the trait for:
   `*const T`, `*mut T`, `unsafe fn(...) -> R` of up to eight parameters,
   `FnPtr<T>`, `VaArg`, and the unsafe reference types.
 
-Impls for library types, such as `Vec<T>` and `CxxVector<T, A>` (both in
-`rules/vector/shim_refcount.rs`) or the [libc shims](./libc-shims.md), are in
-the `shim_refcount.rs` files under `rules/`.
+Impls for library types, such as the [libc shims](./libc-shims.md), are in the
+`shim_refcount.rs` files under `rules/`.
 
 ### derive(ByteRepr)
 

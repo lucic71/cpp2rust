@@ -131,9 +131,8 @@ let mut pl: Ptr<i32> = (field_ptr!(loc.as_pointer(), x));
   The address of a global is taken inside its `thread_local` accessor.
 - `&s.field` and `&p->field` are `field_ptr!(ptr_to_struct, field)`, a pointer
   to the struct projected to the field: `field_ptr!(loc.as_pointer(), x)` for a
-  local `loc`, `field_ptr!(s, x)` for a pointer `s`. A field of a library type,
-  such as a `std::vector`, is addressed the same way:
-  `let mut vp: Ptr<CxxVector<i32>> = (field_ptr!(r, v));`.
+  local `loc`, `field_ptr!(s, x)` for a pointer `s`. A field of a library type
+  is addressed the same way.
 - A pointer to an array is a `Ptr<Box<[T]>>`: `arr.as_pointer()` for a variable,
   `field_ptr!(s, a)` for a field. The array decays to a `Ptr<T>` to element 0
   with `decay_copy(...)`, which takes an lvalue reference to the array, hence
@@ -339,10 +338,10 @@ in parentheses in the unsafe model (`((a) + (a))`). The exceptions:
 - A compound assignment that C++ computes in another type than the left operand
   is `lhs = ((lhs as T) op rhs) as L`: `s += a`, with `short s` and `int a`, is
   `s = ((s as i32) + a) as i16`.
-- The built-in `a <=> b` is
-  `libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(a), &(b)))`, or
-  `libcc2rs::PartialOrdering::from(std::cmp::PartialOrd::partial_cmp(&(d), &(1_f64)))`
-  for a partial ordering.
+- The built-in `a <=> b` compares its operands with
+  `std::cmp::Ord::cmp(&(a), &(b))`, or with
+  `std::cmp::PartialOrd::partial_cmp(&(d), &(1_f64))` for a partial ordering,
+  and converts the result to the translated comparison category type.
 - The comma operator is a block, `{ a.postfix_inc(); b }`.
 
 A call to a user-defined operator is a call to the method or function that the
@@ -486,7 +485,7 @@ A call binds each reference argument and uses the reference that it returns:
 
 ```cpp
 pick(a, b) = 9;
-int v = rd(a) + rd(3) + take(std::move(b));
+int v = rd(a) + rd(3);
 int &pr = pick(a, b);
 ```
 
@@ -502,7 +501,6 @@ int &pr = pick(a, b);
     temporary!(__tmp_1 = 3);
     rd_3(LvalueRef::bind(&mut __tmp_1))
 } ...
-... take_4(<RvalueRef<i32>>::bind(&mut b)) ...
 let mut pr: LvalueRef<i32> = (pick_2(
     <LvalueRef<i32>>::bind(&mut a),
     <LvalueRef<i32>>::bind(&mut b),
@@ -522,7 +520,6 @@ let mut pr: LvalueRef<i32> = (pick_2(
     temporary!(__tmp_0 = Rc::new(RefCell::new(3)));
     rd_1(LvalueRef::bind(__tmp_0.as_pointer()))
 } ...
-... take_2(<RvalueRef<i32>>::bind(b.as_pointer())) ...
 let pr: LvalueRef<i32> = (({
     pick_0(
         <LvalueRef<i32>>::bind(a.as_pointer()),
@@ -533,10 +530,10 @@ let pr: LvalueRef<i32> = (({
 .bind_lvalue();
 ```
 
-`std::move` and `std::forward` are calls like any other, translated by their
-rules. An argument that is itself a reference is rebound, `rd_0((a).bind_lvalue_const())`. In the unsafe model, when
-two arguments name the same variable, they are evaluated first, into bindings,
-and the names are passed:
+An argument that is itself a reference is rebound,
+`rd_0((a).bind_lvalue_const())`. In the unsafe model, when two arguments name
+the same variable, they are evaluated first, into bindings, and the names are
+passed:
 
 ```rust
 let mut _a: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut y);
@@ -710,40 +707,12 @@ the traits `ReferenceBinding` (`bind_lvalue`, `bind_rvalue`),
 `*mut T`, `*const T`, `&mut T` and `&T` in the unsafe model, for `Ptr<T>` in the
 refcount model, and for the markers themselves.
 
-```cpp
-std::vector<int> v;
-v.push_back(a);
-int &e = v[0];
-int n = v[0];
-v[0] = 7;
-```
-
-```rust
-// unsafe
-CxxVector::push_back((&mut v).bind_lvalue(), (&mut a).bind_lvalue_const());
-let mut e: LvalueRef<i32> = <LvalueRef<i32>>::bind(
-    &mut (*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr() as *mut i32)),
-);
-let mut n: i32 = (CxxVector::element((&mut v).bind_lvalue(), (0_usize)).read());
-(*((CxxVector::element((&mut v).bind_lvalue(), (0_usize))).as_ptr() as *mut i32)) = 7;
-// refcount
-CxxVector::push_back(
-    (v.as_pointer()).bind_lvalue(),
-    (a.as_pointer()).bind_lvalue_const(),
-);
-let e: LvalueRef<i32> =
-    ((CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize))).clone()).bind_lvalue();
-let mut n: i32 = (CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)).read());
-(CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)))
-    .as_pointer()
-    .write(7);
-```
-
 A rule whose target returns a marker for a C++ reference result has the result
 used like that of a translated function: it is read with `.read()`, written
 through `(...).as_ptr() as *mut T` in the unsafe model and through
-`(...).as_pointer()` in the refcount model, and bound to another reference as
-shown for `e`. How a rule declares its
+`(...).as_pointer()` in the refcount model, and bound to another reference
+with `<LvalueRef<T>>::bind(...)` over that pointer in the unsafe model and
+with `.bind_lvalue()` in the refcount model. How a rule declares its
 parameters is described in [Writing Rules](../../rules/writing-rules.md).
 
 A destructor is run with

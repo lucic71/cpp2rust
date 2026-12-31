@@ -92,36 +92,18 @@ let mut w: FnPtr<fn(AnyPtr, usize, usize, Ptr<CFile>) -> usize> =
 
 ## C++ Streams
 
-In the refcount model `cin`, `cout`, and `cerr` are translated as
-`Ptr<std::fs::File>` values over duplicates of the standard descriptors,
-returned by the `cin`, `cout`, and `cerr` functions. `Ptr<T>` implements
-`write_fmt` and `write_all` whenever `T: Write`, forwarding to the pointee
-through `with_mut`, so a chain of `<<` becomes a `write!`, and bytes can be
-written with `cout().write_all(..)`:
-
-```cpp
-std::cout << i << "s" << 'c' << std::endl;
-```
-
-```rust
-write!((libcc2rs::cout().bind_lvalue()).as_pointer(), "{:}sc\n", i,);
-```
+In the refcount model the `cin`, `cout`, and `cerr` functions return
+`Ptr<std::fs::File>` values over duplicates of the standard descriptors.
+`Ptr<T>` implements `write_fmt` and `write_all` whenever `T: Write`, forwarding
+to the pointee through `with_mut`, so such a pointer can be the destination of
+a `write!`, and bytes can be written to it with `write_all`.
 
 In the unsafe model `cin_unsafe`, `cout_unsafe`, and `cerr_unsafe` return raw
-pointers to thread-local `std::fs::File` values, and the `write!` goes to the
-`File` itself:
+pointers to thread-local `std::fs::File` values, and a `write!` goes to the
+`File` itself.
 
-```rust
-write!(
-    (*((libcc2rs::cout_unsafe().bind_lvalue()).as_ptr() as *mut std::fs::File)),
-    "{:}sc\n",
-    i,
-);
-```
-
-`istream_get(&mut File) -> i32`
-reads the next byte of a stream, or gives -1 at the end, as
-`std::istream::get`. C++ streams do not map fully onto `std::fs::File`.
+`istream_get(&mut File) -> i32` reads the next byte of a stream, or gives -1 at
+the end. C++ streams do not map fully onto `std::fs::File`.
 
 ## Formatting
 

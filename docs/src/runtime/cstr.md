@@ -63,11 +63,6 @@ before the end of its allocation panics with `ub: unterminated string`.
 let s = fmt.with_c_bytes(|fmt| crate::format_c(fmt, va));
 ```
 
-```rust
-// rules/fstream/tgt_refcount.rs
-a0.with_c_os_str(|__path| ::std::fs::File::open(__path))
-```
-
 `CStringIterator<T>` (`iterators.rs`), returned by `to_c_string_iterator`, is a
 Rust iterator over the characters of a `Ptr<T>` up to the null terminator.
 

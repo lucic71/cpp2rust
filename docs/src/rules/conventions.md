@@ -122,18 +122,6 @@ Notes:
   copy constructor or a destructor that is not trivial. A type that depends on
   a template parameter and is neither a pointer nor a reference is passed the
   same way, whatever it is instantiated with.
-  `std::bit_ceil(5u)` uses `template <typename T1> T1 f2(T1 x)` and is
-  translated, in the refcount model, to:
-
-  ```rust
-  object!(c, (u32), |c| (c.clone()).write(
-      ((Rc::new(RefCell::new(5_u32))).as_pointer())
-          .bind_parameter_object()
-          .read()
-          .next_power_of_two()
-  ));
-  ```
-
 - A parameter that forwards its argument to a requirement is of the generic
   type itself (`a0: T3`), see
   [Constructing from forwarded arguments](./writing-rules.md#constructing-from-forwarded-arguments).
@@ -155,8 +143,8 @@ The special parameters:
 ## C++ pattern shape
 
 - An `fN` function body must be exactly one `return` statement. The indexer
-  rejects anything else. A function returning `void` still writes
-  `return o.push_back(value);`.
+  rejects anything else. A function returning `void` still writes `return`
+  before the call.
 - A rule is one declaration that must parse on its own inside the translated
   program, where the includes of the source file are not repeated. It may use
   the entities of the header it is about, and those of `<new>`,
@@ -177,9 +165,9 @@ The special parameters:
   when the program is translated
   ("use matches several rules, none more specialized", and
   "type matches several rules, none more specialized" for type rules). A more
-  specialized rule next to a general one is fine (`rules/vector` has rules for
-  `std::vector<bool>` next to those for `std::vector<T1, T2>`). In particular,
-  a rule of `src.c` also applies to C++ input, so it needs
+  specialized rule next to a general one is fine, e.g., a rule for a
+  specialization of a class template next to the rule for the template. In
+  particular, a rule of `src.c` also applies to C++ input, so it needs
   `#ifndef __cplusplus` when `src.cpp` has a rule for the same function.
 
 ## Argument uses
