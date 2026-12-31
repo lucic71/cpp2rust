@@ -105,9 +105,9 @@ from `libcc2rs::unsafe_model` for the unsafe model.
 `libcc2rs::unsafe_model` exists so that both models can emit one spelling. The
 crate root defines the unsafe-model variant of an item with the suffix
 `Unsafe` or `_unsafe` (`DestructibleUnsafe`, `LvalueRefUnsafe`,
-`CppRecordUnsafe`, `object_unsafe!`, `temporary_unsafe!`,
+`CppRecordUnsafe`, `object_unsafe!`, `assign_unsafe!`, `temporary_unsafe!`,
 `lambda_unsafe!`), and `unsafe_model` re-exports each one under the plain name
-(`Destructible`, `LvalueRef`, `CppRecord`, `object!`, `temporary!`,
+(`Destructible`, `LvalueRef`, `CppRecord`, `object!`, `assign!`, `temporary!`,
 `lambda!`). The converter always emits the plain name.
 
 ## main

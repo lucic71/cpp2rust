@@ -276,6 +276,9 @@ public:
   void ConvertUserOperatorCall(clang::CXXOperatorCallExpr *expr);
 
   // A call to the copy or the move operator= of a class, method.
+  void ConvertAssignCall(clang::CallExpr *expr,
+                         const clang::CXXMethodDecl *method);
+
   virtual std::string GetUFCSName(const clang::CXXMethodDecl *method) const;
 
   virtual bool ThisIsRustPtr() const;

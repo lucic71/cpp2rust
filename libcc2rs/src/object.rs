@@ -2,8 +2,8 @@
 // Distributed under the MIT license that can be found in the LICENSE file.
 
 // The lifetime of a C++ object: construction picks its constructor from its
-// source as C++ overload resolution does, and a local object is destroyed at
-// the end of its scope.
+// source as C++ overload resolution does, assignment picks its operator= the
+// same way, and a local object is destroyed at the end of its scope.
 //
 //     object!(a, Buffer(4));                        // Buffer a(4);
 //     object!(a, Buffer::construct_2(4, 5));        // an overload of many
@@ -16,9 +16,15 @@
 //
 //     object!(mut v, CxxVector<i32>, |v| CxxVector::construct(v, ()));
 //
-// object_unsafe! is the same in the unsafe model, whose object sources are
-// LvalueRefUnsafe::bind(&a) and RvalueRefUnsafe::bind(&mut a), and whose
-// storage is &mut T.
+// Assignment (libcc2rs-macros):
+//
+//     assign!(d = a);          // d = a;
+//     assign!(d = RvalueRef(a));  // d = std::move(a);
+//     assign!(*p = a);         // *p = a;
+//
+// object_unsafe! and assign_unsafe! are the same in the unsafe model, whose
+// object sources are LvalueRefUnsafe::bind(&a) and RvalueRefUnsafe::bind(&mut a),
+// and whose storage is &mut T.
 
 #![allow(private_bounds, clippy::missing_safety_doc)]
 
@@ -29,6 +35,26 @@ use crate::rc::{AsPointer, Ptr, Value};
 use crate::reference::LvalueRefUnsafe;
 use crate::reinterpret::ByteRepr;
 use crate::{Destructible, DestructibleUnsafe, ZeroInitialization};
+
+// The pointer to an object of the assign! macro: a variable (Value) or a
+// reference (Ptr) to it.
+pub trait ObjectPtr<T: ByteRepr> {
+    fn object_ptr(&self) -> Ptr<T>;
+}
+
+impl<T: ByteRepr> ObjectPtr<T> for Value<T> {
+    #[inline(always)]
+    fn object_ptr(&self) -> Ptr<T> {
+        self.as_pointer()
+    }
+}
+
+impl<T: ByteRepr> ObjectPtr<T> for Ptr<T> {
+    #[inline(always)]
+    fn object_ptr(&self) -> Ptr<T> {
+        self.clone()
+    }
+}
 
 #[inline(always)]
 pub fn storage<T: ZeroInitialization>() -> Value<T> {

@@ -499,10 +499,7 @@ fn main_0() -> i32 {
         CxxVector::construct((field_ptr!(assigned.clone(), elems)), ());
         CxxVector::construct((field_ptr!(assigned.clone(), rows)), ());
     });
-    <State as MoveAssignable>::move_assign(
-        LvalueRef::bind(assigned.as_pointer()),
-        RvalueRef::bind(moved.as_pointer()),
-    );
+    assign!(assigned = RvalueRef(moved));
     assert!(
         ({
             ((*assigned.borrow()).grid[(0) as usize][(0) as usize] == 100)
@@ -609,10 +606,7 @@ fn main_0() -> i32 {
                 .const_cast(),
         );
         for __i in 0..3 {
-            CopyAssignable::copy_assign(
-                __to.offset(__i).bind_lvalue(),
-                __from.offset(__i).bind_lvalue_const(),
-            );
+            assign!(*__to.offset(__i) = *__from.offset(__i));
         }
         (cb.as_pointer()).bind_lvalue().as_pointer()
     };
@@ -628,10 +622,7 @@ fn main_0() -> i32 {
         let __to: Ptr<Counted> = CxxArray::data(&(ca.as_pointer()).bind_lvalue().as_pointer());
         let __from: Ptr<Counted> = CxxArray::data(&(cb.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..3 {
-            MoveAssignable::move_assign(
-                __to.offset(__i).bind_lvalue(),
-                __from.offset(__i).bind_rvalue(),
-            );
+            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
         }
         (ca.as_pointer()).bind_lvalue().as_pointer()
     };
@@ -697,10 +688,7 @@ fn main_0() -> i32 {
         let __from: Ptr<CxxVector<i32>> =
             CxxArray::data(&(vb.as_pointer()).bind_rvalue().as_pointer());
         for __i in 0..2 {
-            MoveAssignable::move_assign(
-                __to.offset(__i).bind_lvalue(),
-                __from.offset(__i).bind_rvalue(),
-            );
+            assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
         }
         (vc.as_pointer()).bind_lvalue().as_pointer()
     };

@@ -81,34 +81,17 @@ fn main_0() -> i32 {
     object!(a, MoveOnly::constructor_1(1));
     object!(b, MoveOnly::constructor_1(2));
     object!(c, MoveOnly::constructor_1(3));
-    <MoveOnly as MoveAssignable>::move_assign(
-        LvalueRef::bind(a.as_pointer()),
-        RvalueRef::bind(b.as_pointer()),
-    );
+    assign!(a = RvalueRef(b));
     assert!(({ (*a.borrow()).v } == 2));
     assert!(({ (*b.borrow()).v } == 0));
     {
         temporary!(__tmp_0: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_0, MoveOnly::constructor_1(__tmp_0.as_pointer(), 3));
-            <MoveOnly as MoveAssignable>::move_assign(
-                LvalueRef::bind(b.as_pointer()),
-                RvalueRef::bind(__tmp_0.as_pointer()),
-            )
+            assign!(b = RvalueRef(__tmp_0))
         })
     };
-    <MoveOnly as MoveAssignable>::move_assign(
-        LvalueRef::bind(c.as_pointer()),
-        RvalueRef::bind(
-            ({
-                <MoveOnly as MoveAssignable>::move_assign(
-                    LvalueRef::bind(a.as_pointer()),
-                    RvalueRef::bind(b.as_pointer()),
-                )
-            })
-            .as_pointer(),
-        ),
-    );
+    assign!(c = RvalueRef(*(assign!(a = RvalueRef(b))).as_pointer()));
     assert!(
         ((({ (*b.borrow()).v } == 0) && ({ (*a.borrow()).v } == 0)) && ({ (*c.borrow()).v } == 3))
     );
@@ -116,10 +99,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_1, MoveOnly::constructor_1(__tmp_1.as_pointer(), 5));
-            <MoveOnly as MoveAssignable>::move_assign(
-                LvalueRef::bind(a.as_pointer()),
-                RvalueRef::bind(__tmp_1.as_pointer()),
-            )
+            assign!(a = RvalueRef(__tmp_1))
         })
     };
     assert!(({ (*a.borrow()).v } == 5));
@@ -127,17 +107,11 @@ fn main_0() -> i32 {
         temporary!(__tmp_2: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
             temporary!(__tmp_2, ({ make_0(__tmp_2.as_pointer(), 6,) }));
-            <MoveOnly as MoveAssignable>::move_assign(
-                LvalueRef::bind(a.as_pointer()),
-                RvalueRef::bind(__tmp_2.as_pointer()),
-            )
+            assign!(a = RvalueRef(__tmp_2))
         })
     };
     assert!(({ (*a.borrow()).v } == 6));
-    <MoveOnly as MoveAssignable>::move_assign(
-        LvalueRef::bind(a.as_pointer()),
-        RvalueRef::bind(a.as_pointer()),
-    );
+    assign!(a = RvalueRef(a));
     assert!(({ (*a.borrow()).v } == 6));
     object!(
         mut vec_,
@@ -152,10 +126,7 @@ fn main_0() -> i32 {
         )
     };
     object!(d, MoveOnly::constructor_1(8));
-    <MoveOnly as MoveAssignable>::move_assign(
-        LvalueRef::bind((vec_).element((0_usize))),
-        RvalueRef::bind(d.as_pointer()),
-    );
+    assign!(*(vec_).element((0_usize)) = RvalueRef(d));
     assert!(((vec_).element((0_usize)).with(|__s| __s.v) == 8));
     assert!(({ (*d.borrow()).v } == 0));
     let m: Value<ConstMoveAssign> = Rc::new(RefCell::new(<ConstMoveAssign>::default()));

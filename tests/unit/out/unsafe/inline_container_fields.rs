@@ -327,10 +327,7 @@ unsafe fn main_0() -> i32 {
         Constructor::construct((&raw mut (*assigned).elems), ());
         Constructor::construct((&raw mut (*assigned).rows), ());
     });
-    <State as MoveAssignable>::move_assign(
-        LvalueRef::bind(&raw mut assigned),
-        RvalueRef::bind(&mut moved),
-    );
+    assign!(assigned = RvalueRef(moved));
     assert!(
         (((assigned.grid[(0) as usize][(0) as usize]) == (100))
             && ((assigned.grid[(1) as usize][(1) as usize]) == (4)))
@@ -371,10 +368,7 @@ unsafe fn main_0() -> i32 {
     ((cc).elems[(2_usize)]).v = 8;
     {
         for __i in 0..3 {
-            CopyAssignable::copy_assign(
-                (&raw mut (cb).elems[__i]).bind_lvalue(),
-                (&raw const (cc).elems[__i]).bind_lvalue_const(),
-            );
+            assign!((cb).elems[__i] = (cc).elems[__i]);
         }
     };
     assert!(
@@ -384,10 +378,7 @@ unsafe fn main_0() -> i32 {
     );
     {
         for __i in 0..3 {
-            MoveAssignable::move_assign(
-                (&raw mut (ca).elems[__i]).bind_lvalue(),
-                (&raw mut (cb).elems[__i]).bind_rvalue(),
-            );
+            assign!((ca).elems[__i] = RvalueRef((cb).elems[__i]));
         }
     };
     assert!(
@@ -418,10 +409,7 @@ unsafe fn main_0() -> i32 {
     let _dtor_vc = DestroyGuard::new(&raw mut vc);
     {
         for __i in 0..2 {
-            MoveAssignable::move_assign(
-                (&raw mut (vc).elems[__i]).bind_lvalue(),
-                (&raw mut (vb).elems[__i]).bind_rvalue(),
-            );
+            assign!((vc).elems[__i] = RvalueRef((vb).elems[__i]));
         }
     };
     assert!((((((vc).elems[(0_usize)]).size()) == (1_usize)) && (((vb).elems[(0_usize)]).empty())));

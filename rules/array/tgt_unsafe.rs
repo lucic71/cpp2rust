@@ -58,10 +58,7 @@ unsafe fn f5<'a, T1: MoveAssignable, const T2: usize>(
     a1: &mut CxxArray<T1, T2>,
 ) -> &'a mut CxxArray<T1, T2> {
     for __i in 0..T2 {
-        MoveAssignable::move_assign(
-            (&raw mut a0.elems[__i]).bind_lvalue(),
-            (&raw mut a1.elems[__i]).bind_rvalue(),
-        );
+        assign!(a0.elems[__i] = RvalueRef(a1.elems[__i]));
     }
     a0
 }
@@ -78,10 +75,7 @@ unsafe fn f7<'a, T1: CopyAssignable, const T2: usize>(
     a1: &CxxArray<T1, T2>,
 ) -> &'a mut CxxArray<T1, T2> {
     for __i in 0..T2 {
-        CopyAssignable::copy_assign(
-            (&raw mut a0.elems[__i]).bind_lvalue(),
-            (&raw const a1.elems[__i]).bind_lvalue_const(),
-        );
+        assign!(a0.elems[__i] = a1.elems[__i]);
     }
     a0
 }

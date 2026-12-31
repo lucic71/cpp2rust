@@ -106,9 +106,9 @@ pub use libcc2rs_macros::{
     MoveAssignableUnsafe, MoveConstructible, MoveConstructibleUnsafe, Record, Swappable,
     SwappableUnsafe, Trivial, TrivialUnsafe, TriviallyCopyable, TriviallyCopyableUnsafe,
     TriviallyDefaultConstructible, TriviallyDefaultConstructibleUnsafe, TriviallyDestructible,
-    TriviallyDestructibleUnsafe, VaArg, ZeroInitialization, ZeroInitializationUnsafe, goto,
-    goto_block, lambda, lambda_unsafe, operators, operators_unsafe, switch, temporary,
-    temporary_unsafe,
+    TriviallyDestructibleUnsafe, VaArg, ZeroInitialization, ZeroInitializationUnsafe, assign,
+    assign_unsafe, goto, goto_block, lambda, lambda_unsafe, operators, operators_unsafe, switch,
+    temporary, temporary_unsafe,
 };
 
 // The unsafe model's names, without the Unsafe suffix that tells them apart
@@ -247,6 +247,7 @@ pub mod unsafe_model {
     pub use crate::WeaklyEqualityComparableWithUnsafe as WeaklyEqualityComparableWith;
     pub use crate::ZeroInitializationUnsafe as ZeroInitialization;
     pub use crate::array_three_way_unsafe as array_three_way;
+    pub use crate::assign_unsafe as assign;
     pub use crate::c_calloc_unsafe as c_calloc;
     pub use crate::c_fread_unsafe as c_fread;
     pub use crate::c_free_unsafe as c_free;

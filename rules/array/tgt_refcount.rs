@@ -50,10 +50,7 @@ fn f5<T1: MoveAssignable + ByteRepr, const T2: usize>(
     let __to: Ptr<T1> = CxxArray::data(&a0.as_pointer());
     let __from: Ptr<T1> = CxxArray::data(&a1.as_pointer());
     for __i in 0..T2 {
-        MoveAssignable::move_assign(
-            __to.offset(__i).bind_lvalue(),
-            __from.offset(__i).bind_rvalue(),
-        );
+        assign!(*__to.offset(__i) = RvalueRef(*__from.offset(__i)));
     }
     a0.as_pointer()
 }
@@ -77,10 +74,7 @@ fn f7<T1: CopyAssignable + ByteRepr, const T2: usize>(
     let __to: Ptr<T1> = CxxArray::data(&a0.as_pointer());
     let __from: Ptr<T1> = CxxArray::data(&a1.as_pointer().const_cast());
     for __i in 0..T2 {
-        CopyAssignable::copy_assign(
-            __to.offset(__i).bind_lvalue(),
-            __from.offset(__i).bind_lvalue_const(),
-        );
+        assign!(*__to.offset(__i) = *__from.offset(__i));
     }
     a0.as_pointer()
 }

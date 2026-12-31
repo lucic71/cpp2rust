@@ -12,7 +12,7 @@ built-in type that a rule covers) is emitted from the Rust target of a
 [translation rule](../rules/overview.md). The two meet in a fixed vocabulary:
 
 - names that the converter hardcodes in its output, such as `LvalueRef`,
-  `Constructor`, `Destructible`, `object!`, which the runtime
+  `Constructor`, `Destructible`, `object!` and `assign!`, which the runtime
   library must define with the documented meaning;
 - names that only rules mention, such as `CxxVector` or `StrongOrdering`,
   which rule authors are free to choose.

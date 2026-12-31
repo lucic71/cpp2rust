@@ -2994,6 +2994,49 @@ void Converter::ConvertUserOperatorCall(clang::CXXOperatorCallExpr *expr) {
   EmitArgList(info);
 }
 
+void Converter::ConvertAssignCall(clang::CallExpr *expr,
+                                  const clang::CXXMethodDecl *method) {
+  using Kind = CallArg::Kind;
+  auto info = CollectCallInfo(expr);
+  // The assign macro is an expression, in a block only if it binds its
+  // arguments first.
+  bool block = HoistsArgs(info);
+  PushParen outer(*this, block);
+  PushBrace brace(*this, block);
+  EmitHoistedArgs(info);
+  // The objects are written as in C++: a bound reference is dereferenced,
+  // and a source that is not an object of the class is reached from the
+  // pointer to it.
+  const auto &arg = info.args[0];
+  std::string src;
+  if (arg.kind == Kind::Hoisted) {
+    src = std::format("*{}", arg.param_name);
+  } else if (arg.kind == Kind::Materialized) {
+    src = arg.param_name;
+  } else if (auto *object = const_cast<clang::Expr *>(
+                                IgnoreTransparentStdCall(ctx_, arg.expr))
+                                ->IgnoreParenNoopCasts(ctx_);
+             object->isGLValue() && !IsTemporaryObject(ctx_, object) &&
+             object->getType()->getAsCXXRecordDecl() == method->getParent()) {
+    src = ConvertObjectOperand(object);
+  } else {
+    src = std::format("*{}", ConvertArg(expr, [&] {
+                        ConvertParamTy(arg.param_type, arg.expr);
+                      }));
+  }
+  if (GetRecordTrait(method) == &kMoveAssignable) {
+    src = std::format("{}({})", GetReferenceMarker(true), src);
+  }
+  std::string dst;
+  if (auto *member = clang::dyn_cast<clang::CXXMemberCallExpr>(expr)) {
+    auto *callee = clang::cast<clang::MemberExpr>(member->getCallee());
+    dst = ConvertObjectOperand(callee->getBase(), callee->isArrow());
+  } else {
+    dst = ConvertObjectOperand(expr->getArg(0));
+  }
+  StrCat(std::format("assign!({} = {})", dst, src));
+}
+
 std::optional<Converter::TempMaterializationCtx>
 Converter::ConvertCallExpr(clang::CallExpr *expr) {
   auto *callee = expr->getCallee();
@@ -3015,6 +3058,11 @@ Converter::ConvertCallExpr(clang::CallExpr *expr) {
     auto ctx = CollectRefBindingTempArgs(expr);
     StrCat(GetMappedAsString(expr, args, num_args, &ctx));
     return ctx;
+  } else if (auto *method = clang::dyn_cast_or_null<clang::CXXMethodDecl>(
+                 expr->getDirectCallee());
+             method && (GetRecordTrait(method) == &kCopyAssignable ||
+                        GetRecordTrait(method) == &kMoveAssignable)) {
+    ConvertAssignCall(expr, method);
   } else if (auto *opcall = clang::dyn_cast<clang::CXXOperatorCallExpr>(expr)) {
     // Calls to other operators are converted by VisitCallExpr.
     assert(IsUserOperatorCall(opcall));
