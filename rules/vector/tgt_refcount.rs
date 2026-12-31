@@ -406,20 +406,6 @@ fn f114<
     CxxVector::emplace_back(a0, a1)
 }
 
-fn f122<
-    T1: Cpp17EmplaceConstructible<T2, T3, OrphanRuleMarker>
-        + Cpp17Erasable<T2>
-        + Cpp17MoveInsertable<T2>
-        + ZeroInitialization,
-    T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
-    T3,
->(
-    a0: LvalueRef<CxxVector<T1, T2>>,
-    a1: T3,
-) {
-    CxxVector::emplace_back(a0, a1);
-}
-
 fn f115<
     T1: Cpp17Erasable<T2> + Cpp17CopyInsertable<T2> + MoveAssignable + ZeroInitialization,
     T2: AllocatorTraits<ValueType = T1, SizeType = usize>,
@@ -497,41 +483,6 @@ fn f126<T1: Cpp17EqualityComparable + ByteRepr, T2: ByteRepr>(
     a1: LvalueRef<Const<CxxVector<T1, T2>>>,
 ) -> bool {
     Cpp17EqualityComparable::is_equal(a0, a1)
-}
-
-fn f127<T1: Cpp17EqualityComparable + ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<CxxVector<T1, T2>>>,
-    a1: LvalueRef<Const<CxxVector<T1, T2>>>,
-) -> bool {
-    NotEqualComparable::is_not_equal(a0, a1)
-}
-
-fn f128<T1: LessThanComparable + ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<CxxVector<T1, T2>>>,
-    a1: LvalueRef<Const<CxxVector<T1, T2>>>,
-) -> bool {
-    LessThanComparable::is_less(a0, a1)
-}
-
-fn f129<T1: LessThanComparable + ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<CxxVector<T1, T2>>>,
-    a1: LvalueRef<Const<CxxVector<T1, T2>>>,
-) -> bool {
-    GreaterThanComparable::is_greater(a0, a1)
-}
-
-fn f130<T1: LessThanComparable + ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<CxxVector<T1, T2>>>,
-    a1: LvalueRef<Const<CxxVector<T1, T2>>>,
-) -> bool {
-    LessEqualComparable::is_less_equal(a0, a1)
-}
-
-fn f131<T1: LessThanComparable + ByteRepr, T2: ByteRepr>(
-    a0: LvalueRef<Const<CxxVector<T1, T2>>>,
-    a1: LvalueRef<Const<CxxVector<T1, T2>>>,
-) -> bool {
-    GreaterEqualComparable::is_greater_equal(a0, a1)
 }
 
 fn f132<T1: Cpp17EqualityComparable + ByteRepr, T2: ByteRepr>(

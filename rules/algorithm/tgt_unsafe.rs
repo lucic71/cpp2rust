@@ -237,24 +237,3 @@ unsafe fn f17<T1: LessThanComparable>(
         __a.bind_lvalue_const()
     }
 }
-
-unsafe fn f18<T1: CppRandomAccessIterator<T2>, T2: Swappable>(
-    a0: ParameterObject<T1>,
-    a1: ParameterObject<T1>,
-) {
-    let __first = a0.as_ptr();
-    let __last = a1.as_ptr();
-    let mut __n: isize = 0;
-    Subtraction::subtraction(
-        &raw mut __n,
-        __last.bind_lvalue_const(),
-        __first.bind_lvalue_const(),
-    );
-    let __at = |__i: isize| -> LvalueRef<T2> {
-        Subscripting::subscripting(__first.bind_lvalue_const(), (&__i).bind_lvalue_const())
-    };
-    for __i in (1..__n).rev() {
-        let __j = libc::rand() as isize % (__i + 1);
-        Swappable::swap(__at(__i), __at(__j));
-    }
-}

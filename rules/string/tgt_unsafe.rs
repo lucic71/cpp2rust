@@ -251,12 +251,6 @@ unsafe fn f30(
     __this.bind_lvalue()
 }
 
-unsafe fn f31(a0: LvalueRef<Const<Vec<libc::c_char>>>, a1: *const libc::c_char) -> bool {
-    *a0.as_const_ptr() != {
-        std::slice::from_raw_parts(a1, (0..).take_while(|&i| *a1.add(i) != 0).count() + 1).to_vec()
-    }
-}
-
 unsafe fn f32(
     a0: LvalueRef<Const<Vec<libc::c_char>>>,
     a1: *const libc::c_char,

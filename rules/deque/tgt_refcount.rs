@@ -58,17 +58,6 @@ fn f12<
     deque_emplace_back::<T1, T2, _, _>(a0, a1).bind_lvalue()
 }
 
-fn f15<
-    T1: Cpp17EmplaceConstructible<T2, T3, OrphanRuleMarker> + ZeroInitialization,
-    T2: ZeroInitialization + ByteRepr,
-    T3,
->(
-    a0: LvalueRef<Vec<T1>>,
-    a1: T3,
-) {
-    deque_emplace_back::<T1, T2, _, _>(a0, a1);
-}
-
 fn f3<T1: ByteRepr>(a0: LvalueRef<Const<Vec<T1>>>) -> bool {
     a0.as_pointer().with(|__v| __v.is_empty())
 }

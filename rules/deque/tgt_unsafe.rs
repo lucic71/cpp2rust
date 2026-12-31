@@ -86,17 +86,6 @@ unsafe fn f12<
     deque_emplace_back::<T1, T2, _, _>(&mut *a0.as_ptr(), a1).bind_lvalue()
 }
 
-unsafe fn f15<
-    T1: Cpp17EmplaceConstructible<T2, T3, OrphanRuleMarker> + ZeroInitialization,
-    T2: ZeroInitialization,
-    T3,
->(
-    a0: LvalueRef<Vec<T1>>,
-    a1: T3,
-) {
-    deque_emplace_back::<T1, T2, _, _>(&mut *a0.as_ptr(), a1);
-}
-
 unsafe fn f14<T1>(ret: *mut Vec<T1>) {
     ret.write(Vec::new())
 }
