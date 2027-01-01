@@ -36,11 +36,7 @@ void lehmer(const unsigned *sigma, unsigned len, unsigned *code) {
     std::vector<unsigned>::iterator it =
         std::find(items.begin(), items.end(), sigma[i]);
     assert(it != items.end());
-    unsigned pos = 0;
-    for (std::vector<unsigned>::iterator j = items.begin(); j != it; ++j) {
-      ++pos;
-    }
-    code[i] = pos;
+    code[i] = static_cast<unsigned>(it - items.begin());
     items.erase(it);
   }
 }
