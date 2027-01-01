@@ -161,6 +161,13 @@ public:
     return true;
   }
 
+  void AddRequirementAliases(const RuleRegistry::RequirementImpl &impl) {
+    for (auto [alias, type] :
+         RuleRegistry::GetRequirementAliases(sema_, impl)) {
+      AddType(type);
+    }
+  }
+
 private:
   void AddKey(const std::string &key) {
     if (!key.empty()) {
@@ -1108,6 +1115,9 @@ void PragmaHandler::HandlePragma(clang::Preprocessor &PP,
       }
       auto next = uses[i];
       std::visit([&](auto use) { instantiator.Instantiate(use); }, next);
+    }
+    for (const auto &impl : impls_) {
+      collector.AddRequirementAliases(impl);
     }
   }
 

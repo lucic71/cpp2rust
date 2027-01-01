@@ -81,6 +81,10 @@ clang::NamespaceDecl *GetOptionalClauses(clang::NamespaceDecl *requirement);
 std::vector<clang::QualType>
 GetRequirementTypes(const clang::FunctionDecl *method);
 
+// The alias templates of the requirement, each with its type for the impl.
+std::vector<std::pair<clang::TypeAliasTemplateDecl *, clang::QualType>>
+GetRequirementAliases(clang::Sema &sema, const RequirementImpl &impl);
+
 bool HasExprRule(const clang::FunctionDecl *decl);
 bool IsLibcPassthrough(clang::ASTContext &ctx, const clang::Expr *expr);
 

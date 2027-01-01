@@ -624,30 +624,8 @@ Converter::GetRequirementTraitPath(const RuleRegistry::RequirementImpl &impl) {
 
 void Converter::EmitRequirementAliases(
     const RuleRegistry::RequirementImpl &impl) {
-  const auto &types = impl.types;
-  for (auto *decl : impl.trait->decls()) {
-    auto *alias = llvm::dyn_cast<clang::TypeAliasTemplateDecl>(decl);
-    if (!alias) {
-      continue;
-    }
-    auto loc = alias->getLocation();
-    clang::TemplateArgumentListInfo args(loc, loc);
-    auto *params = alias->getTemplateParameters();
-    auto count = params->hasParameterPack()
-                     ? types.size()
-                     : std::min<size_t>(params->size(), types.size());
-    for (auto type : llvm::ArrayRef(types).take_front(count)) {
-      args.addArgument(
-          clang::TemplateArgumentLoc(clang::TemplateArgument(type),
-                                     ctx_.getTrivialTypeSourceInfo(type, loc)));
-    }
-    auto type = GetSema().CheckTemplateIdType(
-        clang::ElaboratedTypeKeyword::None, clang::TemplateName(alias), loc,
-        args, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
-    if (type.isNull()) {
-      llvm::report_fatal_error(llvm::Twine("the requirement alias ") +
-                               alias->getName() + " is not met");
-    }
+  for (auto [alias, type] :
+       RuleRegistry::GetRequirementAliases(GetSema(), impl)) {
     StrCat(std::format("type {} = {};", alias->getName().str(),
                        GetRequirementArgAsString(type)));
   }
