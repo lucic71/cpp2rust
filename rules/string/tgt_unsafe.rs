@@ -123,9 +123,10 @@ unsafe fn f12(ret: *mut RandomAccessIterator<libc::c_char>, a0: LvalueRef<Vec<li
     ret.write(RandomAccessIterator::Vec((&mut *a0.as_ptr()).as_mut_ptr()))
 }
 unsafe fn f13(a0: LvalueRef<Vec<libc::c_char>>, a1: usize) {
+    let __n: usize = a1;
     let __s = &mut *a0.as_ptr();
     __s.pop();
-    __s.resize((a1) as usize, 0);
+    __s.resize(__n, 0);
     __s.push(0)
 }
 unsafe fn f14(
@@ -205,9 +206,10 @@ unsafe fn f24(a0: LvalueRef<Vec<libc::c_char>>) {
 }
 
 unsafe fn f41(a0: LvalueRef<Vec<libc::c_char>>, a1: libc::c_char) {
+    let __c: libc::c_char = a1;
     let __s = &mut *a0.as_ptr();
     __s.pop();
-    __s.push(a1);
+    __s.push(__c);
     __s.push(0)
 }
 

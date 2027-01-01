@@ -7,6 +7,15 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
+pub unsafe fn push_0(
+    mut v: LvalueRef<CxxVector<Vec<libc::c_char>>>,
+    s: LvalueRef<Const<Vec<libc::c_char>>>,
+) {
+    CxxVector::push_back(
+        (v.as_ptr() as *mut CxxVector<Vec<libc::c_char>>).bind_lvalue(),
+        (s.as_ptr() as *const Vec<libc::c_char>).bind_lvalue_const(),
+    );
+}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
@@ -465,6 +474,122 @@ unsafe fn main_0() -> i32 {
         .read())
             == (5))
             && ((*c) == (2)))
+    );
+    object!(ints, (Vec<i32>), |ints| Constructor::construct(
+        (ints),
+        ((&mut d).bind_lvalue_const(),)
+    ));
+    (*(({
+        let __v = &mut *(&mut ints).bind_lvalue().as_ptr();
+        (&mut __v[0]).bind_lvalue()
+    })
+    .as_ptr() as *mut i32)) = 7;
+    assert!(
+        (((({
+            let __v = &mut *(&mut ints).bind_lvalue().as_ptr();
+            (&mut __v[0]).bind_lvalue()
+        }
+        .read())
+            == (7))
+            && (({
+                let __v = &mut *(&mut ints).bind_lvalue().as_ptr();
+                let __n = __v.len() - 1;
+                (&mut __v[__n]).bind_lvalue()
+            }
+            .read())
+                == (2)))
+            && (({
+                let __v = &mut *(&mut d).bind_lvalue().as_ptr();
+                (&mut __v[0]).bind_lvalue()
+            }
+            .read())
+                == (5)))
+    );
+    object!(text, (Vec<libc::c_char>), |text| (text).write(
+        std::slice::from_raw_parts(
+            (c"text".as_ptr()),
+            (0..)
+                .take_while(|&i| *(c"text".as_ptr()).add(i) != 0)
+                .count()
+                + 1
+        )
+        .to_vec(),
+    ));
+    push_0(
+        <LvalueRef<CxxVector<Vec<libc::c_char>>>>::bind(&mut row),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&text),
+    );
+    (*(((&mut *(&mut text).bind_lvalue().as_ptr())
+        .as_mut_ptr()
+        .add((0_usize))
+        .bind_lvalue())
+    .as_ptr() as *mut libc::c_char)) = ('n' as libc::c_char);
+    push_0(
+        <LvalueRef<CxxVector<Vec<libc::c_char>>>>::bind(&mut row),
+        <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&text),
+    );
+    ({
+        let mut _v: LvalueRef<CxxVector<Vec<libc::c_char>>> =
+            <LvalueRef<CxxVector<Vec<libc::c_char>>>>::bind(&mut row);
+        let _s: LvalueRef<Const<Vec<libc::c_char>>> = <LvalueRef<Const<Vec<libc::c_char>>>>::bind(
+            &(*((CxxVector::element((&mut row).bind_lvalue(), (3_usize))).as_ptr()
+                as *mut Vec<libc::c_char>)),
+        );
+        push_0(_v, _s)
+    });
+    assert!(
+        ((((CxxVector::size((&mut row).bind_lvalue_const())) == (6_usize))
+            && (*((CxxVector::element((&mut row).bind_lvalue(), (3_usize))).as_ptr()
+                as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr()
+                == {
+                    std::slice::from_raw_parts(
+                        (c"text".as_ptr()),
+                        (0..)
+                            .take_while(|&i| *(c"text".as_ptr()).add(i) != 0)
+                            .count()
+                            + 1,
+                    )
+                    .to_vec()
+                }))
+            && (*((CxxVector::element((&mut row).bind_lvalue(), (4_usize))).as_ptr()
+                as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr()
+                == {
+                    std::slice::from_raw_parts(
+                        (c"next".as_ptr()),
+                        (0..)
+                            .take_while(|&i| *(c"next".as_ptr()).add(i) != 0)
+                            .count()
+                            + 1,
+                    )
+                    .to_vec()
+                }))
+    );
+    assert!(
+        ((*((CxxVector::element((&mut row).bind_lvalue(), (5_usize))).as_ptr()
+            as *mut Vec<libc::c_char>)
+            .bind_lvalue_const()
+            .as_const_ptr()
+            == {
+                std::slice::from_raw_parts(
+                    (c"text".as_ptr()),
+                    (0..)
+                        .take_while(|&i| *(c"text".as_ptr()).add(i) != 0)
+                        .count()
+                        + 1,
+                )
+                .to_vec()
+            })
+            && (((&*((CxxVector::element((&mut row).bind_lvalue(), (5_usize))).as_ptr()
+                as *mut Vec<libc::c_char>)
+                .bind_lvalue_const()
+                .as_const_ptr())
+                .len()
+                - 1)
+                == (4_usize)))
     );
     return 0;
 }

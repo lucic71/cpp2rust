@@ -239,6 +239,11 @@ bool IsRValueConvertingConstructor(const clang::CXXConstructorDecl *ctor);
 
 bool UsesReturnSlot(clang::QualType type);
 
+// Whether expr constructs an object of a library class in storage: the class
+// uses the return slot, or the rule of the constructor declares a dependent
+// type.
+bool ConstructsLibraryObjectInStorage(const clang::CXXConstructExpr *expr);
+
 bool IsDependentValue(clang::QualType type);
 
 bool RequirementBuildsInStorage(const clang::FunctionDecl *method);

@@ -378,9 +378,10 @@ unsafe fn main_0() -> i32 {
         })
     );
     {
+        let __n: usize = (3_usize);
         let __s = &mut *(&mut string).bind_lvalue().as_ptr();
         __s.pop();
-        __s.resize((3_usize) as usize, 0);
+        __s.resize(__n, 0);
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (3_usize)));
@@ -421,9 +422,10 @@ unsafe fn main_0() -> i32 {
         })
     );
     {
+        let __n: usize = (5_usize);
         let __s = &mut *(&mut string).bind_lvalue().as_ptr();
         __s.pop();
-        __s.resize((5_usize) as usize, 0);
+        __s.resize(__n, 0);
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (5_usize)));
@@ -504,9 +506,10 @@ unsafe fn main_0() -> i32 {
         .bind_lvalue())
     .as_ptr() as *mut libc::c_char)) = (0 as libc::c_char);
     {
+        let __n: usize = (4_usize);
         let __s = &mut *(&mut string).bind_lvalue().as_ptr();
         __s.pop();
-        __s.resize((4_usize) as usize, 0);
+        __s.resize(__n, 0);
         __s.push(0)
     };
     assert!((((&*(&mut string).bind_lvalue_const().as_const_ptr()).len() - 1) == (4_usize)));
@@ -996,6 +999,7 @@ unsafe fn main_0() -> i32 {
         .to_vec(),
     ));
     {
+        let __n: usize = (1_usize);
         let __s = &mut *((counted_ref_1(
             <LvalueRef<Vec<libc::c_char>>>::bind(&mut target),
             <LvalueRef<i32>>::bind(&mut ref_calls),
@@ -1004,7 +1008,7 @@ unsafe fn main_0() -> i32 {
             .bind_lvalue()
             .as_ptr();
         __s.pop();
-        __s.resize((1_usize) as usize, 0);
+        __s.resize(__n, 0);
         __s.push(0)
     };
     (*(({
@@ -1059,11 +1063,12 @@ unsafe fn main_0() -> i32 {
     let _dtor_targets = DestroyGuard::new(&raw mut targets);
     let mut target_index: i32 = 0;
     {
+        let __n: usize = (1_usize);
         let __s = &mut *(&mut targets[(target_index.postfix_inc()) as usize])
             .bind_lvalue()
             .as_ptr();
         __s.pop();
-        __s.resize((1_usize) as usize, 0);
+        __s.resize(__n, 0);
         __s.push(0)
     };
     libc::printf(
@@ -1317,50 +1322,51 @@ unsafe fn main_0() -> i32 {
         .to_vec(),
     ));
     {
+        let __c: libc::c_char = ('b' as libc::c_char);
         let __s = &mut *(&mut pushed).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push(('b' as libc::c_char));
+        __s.push(__c);
         __s.push(0)
     };
     {
+        let __c: libc::c_char = ((&mut *(&mut pushed).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((0_usize))
+            .bind_lvalue()
+            .read());
         let __s = &mut *(&mut pushed).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push(
-            ((&mut *(&mut pushed).bind_lvalue().as_ptr())
-                .as_mut_ptr()
-                .add((0_usize))
-                .bind_lvalue()
-                .read()),
-        );
+        __s.push(__c);
         __s.push(0)
     };
     let mut pushed_ptr: *mut Vec<libc::c_char> = (&mut pushed as *mut Vec<libc::c_char>);
     {
+        let __c: libc::c_char = ('c' as libc::c_char);
         let __s = &mut *(pushed_ptr).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push(('c' as libc::c_char));
+        __s.push(__c);
         __s.push(0)
     };
     {
+        let __c: libc::c_char = ((&mut *(pushed_ptr).bind_lvalue().as_ptr())
+            .as_mut_ptr()
+            .add((1_usize))
+            .bind_lvalue()
+            .read());
         let __s = &mut *(pushed_ptr).bind_lvalue().as_ptr();
         __s.pop();
-        __s.push(
-            ((&mut *(pushed_ptr).bind_lvalue().as_ptr())
-                .as_mut_ptr()
-                .add((1_usize))
-                .bind_lvalue()
-                .read()),
-        );
+        __s.push(__c);
         __s.push(0)
     };
     let mut pushed_ref: LvalueRef<Vec<libc::c_char>> =
         <LvalueRef<Vec<libc::c_char>>>::bind(&mut pushed);
     {
+        let __c: libc::c_char = ('d' as libc::c_char);
         let __s = &mut *(pushed_ref.as_ptr() as *mut Vec<libc::c_char>)
             .bind_lvalue()
             .as_ptr();
         __s.pop();
-        __s.push(('d' as libc::c_char));
+        __s.push(__c);
         __s.push(0)
     };
     assert!(

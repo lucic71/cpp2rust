@@ -42,8 +42,11 @@ fn main_0() -> i32 {
             CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)).as_pointer(),
         )
     ));
-    let mut copy: bool = VectorBoolReference::operator_bool((r.as_pointer()).bind_lvalue_const());
-    assert!((copy));
+    object!(copy, (VectorBoolReference), |copy| Constructor::construct(
+        (copy.clone()),
+        ((r.as_pointer()).bind_lvalue_const(),)
+    ));
+    assert!((VectorBoolReference::operator_bool((copy.as_pointer()).bind_lvalue_const())));
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

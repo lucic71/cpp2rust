@@ -20,6 +20,47 @@ pub unsafe fn swap_by_ref_2(mut a: LvalueRef<i32>, mut b: LvalueRef<i32>) {
     (*a) = (*b);
     (*b) = tmp;
 }
+pub unsafe fn swap_scalars_3() {
+    let mut a: i32 = 1;
+    let mut b: i32 = 2;
+    swap((&mut a).bind_lvalue(), (&mut b).bind_lvalue());
+    assert!((((a) == (2)) && ((b) == (1))));
+    swap((&mut a).bind_lvalue(), (&mut a).bind_lvalue());
+    assert!(((a) == (2)));
+    let mut p: *mut i32 = (&mut a as *mut i32);
+    let mut q: *mut i32 = (&mut b as *mut i32);
+    swap((&mut p).bind_lvalue(), (&mut q).bind_lvalue());
+    swap((p).bind_lvalue(), (q).bind_lvalue());
+    assert!((((*p) == (2)) && ((a) == (1))));
+    let mut captured: FnPtr<fn()> = lambda!(
+        {
+            let a: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut a);
+            let b: LvalueRef<i32> = <LvalueRef<i32>>::bind(&mut b);
+        },
+        || {
+            swap(
+                (a.as_ptr() as *mut i32).bind_lvalue(),
+                (b.as_ptr() as *mut i32).bind_lvalue(),
+            );
+        }
+    );
+    captured.call();
+    assert!((((a) == (2)) && ((b) == (1))));
+    let mut array: [i32; 3] = [5, 6, 7];
+    swap(
+        (&mut array[(0) as usize]).bind_lvalue(),
+        (&mut array[(2) as usize]).bind_lvalue(),
+    );
+    swap(
+        (&mut array[(1) as usize]).bind_lvalue(),
+        (&mut a).bind_lvalue(),
+    );
+    assert!(
+        (((((array[(0) as usize]) == (7)) && ((array[(1) as usize]) == (2)))
+            && ((array[(2) as usize]) == (5)))
+            && ((a) == (6)))
+    );
+}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
@@ -40,6 +81,7 @@ unsafe fn main_0() -> i32 {
         <LvalueRef<i32>>::bind(&mut c),
     );
     assert!(((c) == (2)));
+    swap_scalars_3();
     return 0;
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -17,6 +17,83 @@ pub fn bump_1(mut v: Ptr<CxxVector<i32>>, mut x: i32) -> i32 {
     };
     return (*next_0.with(Value::clone).borrow_mut()).postfix_inc();
 }
+pub fn push_and_size_2(v: LvalueRef<CxxVector<i32>>) -> i32 {
+    CxxVector::push_back_rvalue(
+        ((v.as_pointer()).clone()).bind_lvalue(),
+        ((Rc::new(RefCell::new(42))).as_pointer()).bind_rvalue(),
+    );
+    return ((CxxVector::size(((v.as_pointer()).clone()).bind_lvalue_const())) as i32);
+}
+pub fn at_after_push_3(mut v: Ptr<CxxVector<i32>>) -> i32 {
+    return (CxxVector::at(
+        ((v).clone()).bind_lvalue(),
+        ((({ push_and_size_2(<LvalueRef<CxxVector<i32>>>::bind((v).clone())) }) - 1) as usize),
+    )
+    .read());
+}
+pub fn conditional_receiver_4(mut first: bool) {
+    object!(a, (CxxVector<i32>), |a| Constructor::construct(
+        (a.clone()),
+        (((Rc::new(RefCell::new(CxxInitializerList::new(
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
+            3
+        ))))
+        .as_pointer())
+        .bind_parameter_object(),)
+    ));
+    object!(b, (CxxVector<i32>), |b| Constructor::construct(
+        (b.clone()),
+        (((Rc::new(RefCell::new(CxxInitializerList::new(
+            decay_copy(
+                ((Rc::new(RefCell::new(Box::<[_]>::from([4, 5,])))).as_pointer())
+                    .bind_lvalue_const()
+            ),
+            2
+        ))))
+        .as_pointer())
+        .bind_parameter_object(),)
+    ));
+    assert!(
+        (CxxVector::size(
+            (if first {
+                (a.as_pointer())
+            } else {
+                (b.as_pointer())
+            })
+            .bind_lvalue_const()
+        ) == ((if first { 3 } else { 2 }) as usize))
+    );
+    (CxxVector::at(
+        (if first {
+            (a.as_pointer())
+        } else {
+            (b.as_pointer())
+        })
+        .bind_lvalue(),
+        (0_usize),
+    ))
+    .as_pointer()
+    .with_mut(|__v| __v.postfix_inc());
+    (CxxVector::back(
+        (if first {
+            (a.as_pointer())
+        } else {
+            (b.as_pointer())
+        })
+        .bind_lvalue(),
+    ))
+    .as_pointer()
+    .write(9);
+    assert!(
+        (((CxxVector::element((a.as_pointer()).bind_lvalue(), (0_usize)).read())
+            == (if first { 2 } else { 1 }))
+            && ((CxxVector::element((b.as_pointer()).bind_lvalue(), (1_usize)).read())
+                == (if first { 5 } else { 9 })))
+    );
+}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());
@@ -102,6 +179,23 @@ fn main_0() -> i32 {
         }) == 1)
             && ((CxxVector::element((v.as_pointer()).bind_lvalue(), (0_usize)).read()) == 3))
     );
+    object!(pushed, (CxxVector<i32>), |pushed| Constructor::construct(
+        (pushed.clone()),
+        ()
+    ));
+    assert!((({ at_after_push_3((pushed.as_pointer()),) }) == 42));
+    assert!(
+        (((CxxVector::at(
+            (pushed.as_pointer()).bind_lvalue(),
+            ((({ push_and_size_2(<LvalueRef<CxxVector<i32>>>::bind(pushed.as_pointer()),) }) - 2)
+                as usize)
+        )
+        .read())
+            == 42)
+            && (CxxVector::size((pushed.as_pointer()).bind_lvalue_const()) == 2_usize))
+    );
+    ({ conditional_receiver_4(true) });
+    ({ conditional_receiver_4(false) });
     return 0;
 }
 pub fn __cpp2rust_init_globals() {

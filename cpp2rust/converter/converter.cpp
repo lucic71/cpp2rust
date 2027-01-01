@@ -5475,8 +5475,7 @@ bool Converter::VisitCXXConstructExpr(clang::CXXConstructExpr *expr) {
     return false;
   }
 
-  bool return_slot = !IsUserDefinedDecl(expr->getConstructor()->getParent()) &&
-                     UsesReturnSlot(expr->getType());
+  bool return_slot = ConstructsLibraryObjectInStorage(expr);
   if (return_slot && ConvertInBlockStorage(expr)) {
     return false;
   }

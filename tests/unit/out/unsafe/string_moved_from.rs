@@ -103,6 +103,25 @@ pub unsafe fn return_rvalue_reference_4(
     ));
     return;
 }
+pub unsafe fn assign_moved_5(
+    mut to: LvalueRef<Vec<libc::c_char>>,
+    mut from: LvalueRef<Vec<libc::c_char>>,
+) {
+    {
+        let __value: Vec<libc::c_char> = std::mem::replace(
+            &mut *(((from.as_ptr() as *mut Vec<libc::c_char>).bind_lvalue()).as_ptr()
+                as *mut Vec<libc::c_char>)
+                .bind_rvalue()
+                .as_ptr(),
+            vec![0],
+        );
+        let __this = (to.as_ptr() as *mut Vec<libc::c_char>)
+            .bind_lvalue()
+            .as_ptr();
+        *__this = __value;
+        __this.bind_lvalue()
+    };
+}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
@@ -283,6 +302,21 @@ unsafe fn main_0() -> i32 {
         c"return rvalue reference".as_ptr(),
         <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&source),
         <LvalueRef<Const<Vec<libc::c_char>>>>::bind(&rvalue_reference),
+    );
+    ({
+        let mut _to: LvalueRef<Vec<libc::c_char>> =
+            <LvalueRef<Vec<libc::c_char>>>::bind(&mut rvalue_reference);
+        let mut _from: LvalueRef<Vec<libc::c_char>> =
+            <LvalueRef<Vec<libc::c_char>>>::bind(&mut rvalue_reference);
+        assign_moved_5(_to, _from)
+    });
+    assign_moved_5(
+        <LvalueRef<Vec<libc::c_char>>>::bind(&mut rvalue_reference),
+        <LvalueRef<Vec<libc::c_char>>>::bind(&mut reference),
+    );
+    libc::printf(
+        c"self move: %s\n".as_ptr() as *const libc::c_char,
+        ((&*(&mut rvalue_reference).bind_lvalue_const().as_const_ptr()).as_ptr()),
     );
     return 0;
 }

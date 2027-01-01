@@ -1128,9 +1128,21 @@ static bool IsStorageConstructor(const clang::CXXConstructorDecl *ctor) {
          !ConstructsDefaultValue(ctor);
 }
 
+// Whether the rule of expr declares a result that is built in storage.
+static bool RuleBuildsInStorage(const clang::Expr *expr) {
+  auto *rule = RuleRegistry::GetRuleFunction(expr);
+  return rule && IsDependentValue(rule->getReturnType());
+}
+
+bool ConstructsLibraryObjectInStorage(const clang::CXXConstructExpr *expr) {
+  return !IsUserDefinedDecl(expr->getConstructor()->getParent()) &&
+         (UsesReturnSlot(expr->getType()) || RuleBuildsInStorage(expr));
+}
+
 static bool IsStorageConstruct(const clang::CXXConstructExpr *expr) {
   return !expr->isElidable() && !expr->getType()->isArrayType() &&
-         IsStorageConstructor(expr->getConstructor());
+         (IsStorageConstructor(expr->getConstructor()) ||
+          ConstructsLibraryObjectInStorage(expr));
 }
 
 static bool IsStorageArrayConstruct(const clang::CXXConstructExpr *expr) {
@@ -1226,11 +1238,7 @@ public:
         callee && RuleRegistry::GetEnclosingRequirement(callee)) {
       return RequirementBuildsInStorage(callee);
     }
-    if (UsesReturnSlot(expr->getType())) {
-      return true;
-    }
-    auto *rule = RuleRegistry::GetRuleFunction(expr);
-    return rule && IsDependentValue(rule->getReturnType());
+    return UsesReturnSlot(expr->getType()) || RuleBuildsInStorage(expr);
   }
 };
 } // namespace

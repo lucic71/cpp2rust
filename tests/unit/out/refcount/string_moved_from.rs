@@ -101,6 +101,17 @@ pub fn return_rvalue_reference_4(__return: Ptr<Vec<i8>>, word: RvalueRef<Vec<i8>
     );
     return;
 }
+pub fn assign_moved_5(to: LvalueRef<Vec<i8>>, from: LvalueRef<Vec<i8>>) {
+    {
+        let __value: Vec<i8> = ((((from.as_pointer()).clone()).bind_lvalue()).as_pointer())
+            .bind_rvalue()
+            .as_pointer()
+            .with_mut(|__v| std::mem::replace(__v, vec![0]));
+        let __this = ((to.as_pointer()).clone()).bind_lvalue().as_pointer();
+        __this.write(__value);
+        __this.bind_lvalue()
+    };
+}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());
@@ -307,6 +318,25 @@ fn main_0() -> i32 {
             <LvalueRef<Const<Vec<i8>>>>::bind(rvalue_reference.as_pointer()),
         )
     });
+    ({
+        assign_moved_5(
+            <LvalueRef<Vec<i8>>>::bind(rvalue_reference.as_pointer()),
+            <LvalueRef<Vec<i8>>>::bind(rvalue_reference.as_pointer()),
+        )
+    });
+    ({
+        assign_moved_5(
+            <LvalueRef<Vec<i8>>>::bind(rvalue_reference.as_pointer()),
+            <LvalueRef<Vec<i8>>>::bind(reference.as_pointer()),
+        )
+    });
+    printf!(
+        b"self move: %s\n",
+        (rvalue_reference.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
+    );
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

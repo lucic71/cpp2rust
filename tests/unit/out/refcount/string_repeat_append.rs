@@ -19,6 +19,150 @@ pub fn append_to_reference_0(s: LvalueRef<Vec<i8>>) {
         __this.bind_lvalue()
     };
 }
+pub fn append_and_get_1(s: LvalueRef<Vec<i8>>) -> i8 {
+    {
+        let __c: i8 = ('n' as i8);
+        ((s.as_pointer()).clone())
+            .bind_lvalue()
+            .as_pointer()
+            .with_mut(|__v| {
+                __v.pop();
+                __v.push(__c);
+                __v.push(0)
+            })
+    };
+    return ('q' as i8);
+}
+pub fn modify_from_own_size_2() {
+    object!(s, (Vec<i8>), |s| (s.clone()).write(vec![0]));
+    {
+        let __c: i8 = (((('a' as i8) as usize).wrapping_add(
+            (s.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1),
+        )) as i8);
+        (s.as_pointer()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.push(__c);
+            __v.push(0)
+        })
+    };
+    {
+        let __c: i8 = (((('a' as i8) as usize).wrapping_add(
+            (s.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1),
+        )) as i8);
+        (s.as_pointer()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.push(__c);
+            __v.push(0)
+        })
+    };
+    {
+        let __c: i8 = ((s.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .offset((0_usize))
+            .bind_lvalue()
+            .read());
+        (s.as_pointer()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.push(__c);
+            __v.push(0)
+        })
+    };
+    assert!(
+        ((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"aba").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+    );
+    {
+        let __n: usize = (((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1))
+        .wrapping_sub(1_usize));
+        (s.as_pointer()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.resize(__n, 0);
+            __v.push(0)
+        })
+    };
+    assert!(
+        (((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+            && ((s.as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1)
+                == 2_usize))
+    );
+    let mut p: Ptr<Vec<i8>> = (s.as_pointer());
+    {
+        let __c: i8 = (((('a' as i8) as usize).wrapping_add(
+            ((p).clone())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1),
+        )) as i8);
+        ((p).clone()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.push(__c);
+            __v.push(0)
+        })
+    };
+    {
+        let __n: usize = ((((p).clone())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| __v.len() - 1))
+        .wrapping_sub(1_usize));
+        ((p).clone()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.resize(__n, 0);
+            __v.push(0)
+        })
+    };
+    assert!(
+        ((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"ab").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+    );
+    {
+        let __c: i8 = ({ append_and_get_1(<LvalueRef<Vec<i8>>>::bind(s.as_pointer())) });
+        (s.as_pointer()).bind_lvalue().as_pointer().with_mut(|__v| {
+            __v.pop();
+            __v.push(__c);
+            __v.push(0)
+        })
+    };
+    assert!(
+        ((s.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"abnq").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+    );
+}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());
@@ -309,7 +453,64 @@ fn main_0() -> i32 {
             ))
             .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
     );
+    object!(own, (Vec<i8>), |own| {
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"abcd").bind_lvalue_const()))
+                .to_c_bytes();
+        __bytes.push(0);
+        (own.clone()).write(__bytes)
+    });
+    {
+        let __bytes = ((own.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
+            .offset((1) as isize))
+        .with_slice((2_usize), |__s| __s.to_vec());
+        let __this = (own.as_pointer()).bind_lvalue().as_pointer();
+        __this.with_mut(|__v| {
+            __v.pop();
+            __v.extend_from_slice(&__bytes);
+            __v.push(0);
+        });
+        __this.bind_lvalue()
+    };
+    assert!(
+        ((own.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"abcdbc").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+    );
+    {
+        let __start: usize = (0_usize);
+        let __count: usize = (1_usize);
+        let __bytes = ((own.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .decay()
+            .offset((2) as isize))
+        .with_slice((2_usize), |__s| __s.to_vec());
+        let __this = (own.as_pointer()).bind_lvalue().as_pointer();
+        __this.with_mut(|__v| {
+            let __end = std::cmp::min(__start + __count, __v.len().saturating_sub(1));
+            __v.splice(__start..__end, __bytes);
+        });
+        __this.bind_lvalue()
+    };
+    assert!(
+        ((own.as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"cdbcdbc").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+    );
     printf!(b"checked %zu appends\n", cases);
+    ({ modify_from_own_size_2() });
     return 0;
 }
 pub fn __cpp2rust_init_globals() {}

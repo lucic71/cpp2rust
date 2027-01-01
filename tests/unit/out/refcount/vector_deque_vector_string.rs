@@ -6,6 +6,12 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
+pub fn push_0(v: LvalueRef<CxxVector<Vec<i8>>>, s: LvalueRef<Const<Vec<i8>>>) {
+    CxxVector::push_back(
+        ((v.as_pointer()).clone()).bind_lvalue(),
+        ((s.as_pointer()).clone()).bind_lvalue_const(),
+    );
+}
 pub fn main() {
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0());
@@ -386,6 +392,105 @@ fn main_0() -> i32 {
             .read())
             == 5)
             && ((c.read()) == 2))
+    );
+    object!(ints, (Vec<i32>), |ints| Constructor::construct(
+        (ints.clone()),
+        ((d.as_pointer()).bind_lvalue_const(),)
+    ));
+    ((ints.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .bind_lvalue())
+    .as_pointer()
+    .write(7);
+    assert!(
+        (((((ints.as_pointer())
+            .bind_lvalue()
+            .as_pointer()
+            .decay()
+            .bind_lvalue()
+            .read())
+            == 7)
+            && (({
+                let __p = (ints.as_pointer()).bind_lvalue().as_pointer();
+                let __n = __p.with(|__v| __v.len()) - 1;
+                __p.decay().offset(__n).bind_lvalue()
+            }
+            .read())
+                == 2))
+            && (((d.as_pointer())
+                .bind_lvalue()
+                .as_pointer()
+                .decay()
+                .bind_lvalue()
+                .read())
+                == 5))
+    );
+    object!(text, (Vec<i8>), |text| {
+        let mut __bytes =
+            (decay_copy(Ptr::<Box<[i8]>>::from_string_literal(b"text").bind_lvalue_const()))
+                .to_c_bytes();
+        __bytes.push(0);
+        (text.clone()).write(__bytes)
+    });
+    ({
+        push_0(
+            <LvalueRef<CxxVector<Vec<i8>>>>::bind(row.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(text.as_pointer()),
+        )
+    });
+    ((text.as_pointer())
+        .bind_lvalue()
+        .as_pointer()
+        .decay()
+        .offset((0_usize))
+        .bind_lvalue())
+    .as_pointer()
+    .write(('n' as i8));
+    ({
+        push_0(
+            <LvalueRef<CxxVector<Vec<i8>>>>::bind(row.as_pointer()),
+            <LvalueRef<Const<Vec<i8>>>>::bind(text.as_pointer()),
+        )
+    });
+    ({
+        push_0(
+            <LvalueRef<CxxVector<Vec<i8>>>>::bind(row.as_pointer()),
+            ((CxxVector::element((row.as_pointer()).bind_lvalue(), (3_usize))).clone())
+                .bind_lvalue_const(),
+        )
+    });
+    assert!(
+        (((CxxVector::size((row.as_pointer()).bind_lvalue_const()) == 6_usize)
+            && (((CxxVector::element((row.as_pointer()).bind_lvalue(), (3_usize))).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"text").bind_lvalue_const()
+                ))
+                .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s))))
+            && (((CxxVector::element((row.as_pointer()).bind_lvalue(), (4_usize))).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| (decay_copy(
+                    Ptr::<Box<[i8]>>::from_string_literal(b"next").bind_lvalue_const()
+                ))
+                .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s))))
+    );
+    assert!(
+        ((((CxxVector::element((row.as_pointer()).bind_lvalue(), (5_usize))).as_pointer())
+            .bind_lvalue_const()
+            .as_pointer()
+            .with(|__v| (decay_copy(
+                Ptr::<Box<[i8]>>::from_string_literal(b"text").bind_lvalue_const()
+            ))
+            .with_c_str(|__s| __v[..__v.len().saturating_sub(1)] == *__s)))
+            && (((CxxVector::element((row.as_pointer()).bind_lvalue(), (5_usize))).as_pointer())
+                .bind_lvalue_const()
+                .as_pointer()
+                .with(|__v| __v.len() - 1)
+                == 4_usize))
     );
     return 0;
 }
