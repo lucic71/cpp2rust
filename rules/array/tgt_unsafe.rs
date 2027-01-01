@@ -135,3 +135,67 @@ unsafe fn f15<T1, const T2: usize>(
 ) -> LvalueRef<Const<T1>> {
     (&raw const (*a0.as_const_ptr()).elems[a1]).bind_lvalue_const()
 }
+
+unsafe fn f16<T1: Cpp17EqualityComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool {
+    Cpp17EqualityComparable::is_equal(a0, a1)
+}
+
+unsafe fn f17<T1: Cpp17EqualityComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool {
+    NotEqualComparable::is_not_equal(a0, a1)
+}
+
+unsafe fn f20<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool
+where
+    T1::Type: SynthThreeWay<T1>,
+{
+    is_lt(array_three_way(a0, a1))
+}
+
+unsafe fn f21<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool
+where
+    T1::Type: SynthThreeWay<T1>,
+{
+    is_gt(array_three_way(a0, a1))
+}
+
+unsafe fn f22<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool
+where
+    T1::Type: SynthThreeWay<T1>,
+{
+    is_lteq(array_three_way(a0, a1))
+}
+
+unsafe fn f23<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) -> bool
+where
+    T1::Type: SynthThreeWay<T1>,
+{
+    is_gteq(array_three_way(a0, a1))
+}
+
+unsafe fn f24<T1: LessThanComparable + IsThreeWayComparable, const T2: usize>(
+    ret: *mut SynthThreeWayResult<T1>,
+    a0: LvalueRef<Const<CxxArray<T1, T2>>>,
+    a1: LvalueRef<Const<CxxArray<T1, T2>>>,
+) where
+    T1::Type: SynthThreeWay<T1>,
+{
+    ret.write(array_three_way(a0, a1))
+}

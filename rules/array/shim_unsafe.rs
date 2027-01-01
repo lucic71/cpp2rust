@@ -4,11 +4,12 @@
 use crate::{
     ArgRepr, ByteRepr, Const, ConstructorUnsafe, CopyAssignableUnsafe, CopyConstructibleUnsafe,
     Cpp17EqualityComparableUnsafe, DefaultConstructibleUnsafe, DestructibleUnsafe, FnPtrArg,
-    LessThanComparableUnsafe, LvalueRefUnsafe, MoveAssignableUnsafe, MoveConstructibleUnsafe,
-    NotEqualComparableUnsafe, RvalueRefUnsafe, SwappableUnsafe, TriviallyCopyAssignableUnsafe,
+    IsThreeWayComparable, LessThanComparableUnsafe, LvalueRefUnsafe, MoveAssignableUnsafe,
+    MoveConstructibleUnsafe, NotEqualComparableUnsafe, RvalueRefUnsafe, StrongOrdering,
+    SwappableUnsafe, SynthThreeWayResultUnsafe, SynthThreeWayUnsafe, TriviallyCopyAssignableUnsafe,
     TriviallyCopyConstructibleUnsafe, TriviallyDefaultConstructibleUnsafe,
     TriviallyDestructibleUnsafe, TriviallyMoveAssignableUnsafe, TriviallyMoveConstructibleUnsafe,
-    ZeroInitializationUnsafe, record_from_repr,
+    ZeroInitializationUnsafe, is_neq, record_from_repr, synth_three_way_unsafe,
 };
 
 // [array]: an array of N elements, which are those of a built-in array.
@@ -250,4 +251,28 @@ impl<T: Cpp17EqualityComparableUnsafe, const N: usize> NotEqualComparableUnsafe
     ) -> bool {
         unsafe { !Self::is_equal(a, b) }
     }
+}
+
+/// # Safety
+/// `a` and `b` must refer to live arrays.
+pub unsafe fn array_three_way_unsafe<T: IsThreeWayComparable, const N: usize>(
+    a: LvalueRefUnsafe<Const<CxxArrayUnsafe<T, N>>>,
+    b: LvalueRefUnsafe<Const<CxxArrayUnsafe<T, N>>>,
+) -> SynthThreeWayResultUnsafe<T>
+where
+    T::Type: SynthThreeWayUnsafe<T>,
+{
+    let (a, b) = (a.as_const_ptr().cast::<T>(), b.as_const_ptr().cast::<T>());
+    for i in 0..N {
+        let order = unsafe {
+            synth_three_way_unsafe::<T>(
+                LvalueRefUnsafe::bind(a.add(i)),
+                LvalueRefUnsafe::bind(b.add(i)),
+            )
+        };
+        if is_neq(order) {
+            return order;
+        }
+    }
+    StrongOrdering::from(std::cmp::Ordering::Equal).into()
 }

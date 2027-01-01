@@ -5,11 +5,12 @@
 
 use crate::{
     ByteRepr, Const, ConstReferenceBinding, Constructor, CopyAssignable, CopyConstructible,
-    Cpp17EqualityComparable, CppRecord, DefaultConstructible, Destructible, LessThanComparable,
-    LvalueRef, MoveAssignable, MoveConstructible, NotEqualComparable, Ptr, ReferenceBinding,
-    RvalueRef, Swappable, TriviallyCopyAssignable, TriviallyCopyConstructible,
-    TriviallyDefaultConstructible, TriviallyDestructible, TriviallyMoveAssignable,
-    TriviallyMoveConstructible, ZeroInitialization,
+    Cpp17EqualityComparable, CppRecord, DefaultConstructible, Destructible, IsThreeWayComparable,
+    LessThanComparable, LvalueRef, MoveAssignable, MoveConstructible, NotEqualComparable, Ptr,
+    ReferenceBinding, RvalueRef, StrongOrdering, Swappable, SynthThreeWay, SynthThreeWayResult,
+    TriviallyCopyAssignable, TriviallyCopyConstructible, TriviallyDefaultConstructible,
+    TriviallyDestructible, TriviallyMoveAssignable, TriviallyMoveConstructible, ZeroInitialization,
+    is_neq, synth_three_way,
 };
 
 // [array]: an array of N elements. The elements are those of a built-in
@@ -197,4 +198,23 @@ impl<T: Cpp17EqualityComparable + ByteRepr, const N: usize> NotEqualComparable f
     fn is_not_equal(a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) -> bool {
         !Self::is_equal(a, b)
     }
+}
+
+pub fn array_three_way<T: IsThreeWayComparable + ByteRepr, const N: usize>(
+    a: LvalueRef<Const<CxxArray<T, N>>>,
+    b: LvalueRef<Const<CxxArray<T, N>>>,
+) -> SynthThreeWayResult<T>
+where
+    T::Type: SynthThreeWay<T>,
+{
+    let a = CxxArray::data(&a.as_pointer());
+    let b = CxxArray::data(&b.as_pointer());
+    for i in 0..N {
+        let order =
+            synth_three_way::<T>(LvalueRef::bind(a.offset(i)), LvalueRef::bind(b.offset(i)));
+        if is_neq(order) {
+            return order;
+        }
+    }
+    StrongOrdering::from(std::cmp::Ordering::Equal).into()
 }
