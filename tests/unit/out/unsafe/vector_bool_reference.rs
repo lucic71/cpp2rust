@@ -29,7 +29,7 @@ unsafe fn main_0() -> i32 {
     };
     assert!((!(*((v1).element((0_usize))))));
     let mut it: RandomAccessIterator<bool> = (v1).begin();
-    let mut r2: *mut bool = Indirection::indirection((&mut it).bind_lvalue_const());
+    let mut r2: *mut bool = Indirection::indirection((&mut it).bind_lvalue_const()).as_ptr();
     {
         *(r2) = (true);
         (r2)

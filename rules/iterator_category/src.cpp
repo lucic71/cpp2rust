@@ -101,7 +101,8 @@ template <
          std::is_base_of<
              std::output_iterator_tag,
              typename std::iterator_traits<T1>::iterator_category>::value) &&
-        !std::is_pointer<T1>::value>::type>
+        !std::is_pointer<T1>::value &&
+        std::is_reference<decltype(*std::declval<const T1 &>())>::value>::type>
 decltype(*std::declval<const T1 &>()) f5(const T1 &a0) {
   return *a0;
 }
@@ -376,4 +377,19 @@ template <
         !std::is_pointer<T2>::value>::type>
 auto f27(const T1 &a0, const T2 &a1) -> decltype(a0 == a1) {
   return a0 == a1;
+}
+
+template <
+    typename T1, typename T2 = typename std::iterator_traits<T1>::value_type,
+    typename = typename std::enable_if<
+        (std::is_base_of<
+             std::input_iterator_tag,
+             typename std::iterator_traits<T1>::iterator_category>::value ||
+         std::is_base_of<
+             std::output_iterator_tag,
+             typename std::iterator_traits<T1>::iterator_category>::value) &&
+        !std::is_pointer<T1>::value &&
+        std::is_class<decltype(*std::declval<const T1 &>())>::value>::type>
+decltype(*std::declval<const T1 &>()) f28(const T1 &a0) {
+  return *a0;
 }

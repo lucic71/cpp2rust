@@ -731,3 +731,31 @@ unsafe fn f157<
 {
     CxxVector::assign_iterators(a0, a1, a2)
 }
+
+fn f158<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.begin()
+}
+
+fn f159<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.begin()
+}
+
+fn f160<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.end()
+}
+
+fn f161<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.end()
+}
+
+fn f162<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.begin()
+}
+
+fn f163<T1>(a0: &CxxVector<bool, T1>) -> RandomAccessIterator<bool> {
+    a0.end()
+}
+
+unsafe fn f164(a0: *mut bool) {
+    *a0 = !*a0
+}

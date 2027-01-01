@@ -184,3 +184,9 @@ unsafe fn f27<
 ) -> bool {
     Cpp17EqualityComparable::is_equal(a0, a1)
 }
+
+unsafe fn f28<T1: CppIterator<T2> + Indirection<IndirectionResult = LvalueRef<T2>>, T2>(
+    a0: LvalueRef<Const<T1>>,
+) -> *mut T2 {
+    Indirection::indirection(a0).as_ptr()
+}

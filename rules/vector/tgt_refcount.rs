@@ -692,3 +692,7 @@ fn f157<
 {
     CxxVector::assign_iterators(a0, a1, a2)
 }
+
+fn f164(a0: Ptr<bool>) {
+    a0.write(!a0.read())
+}

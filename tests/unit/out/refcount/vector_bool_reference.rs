@@ -28,7 +28,8 @@ fn main_0() -> i32 {
     };
     assert!((!(((v1).element((0_usize))).read())));
     let it: Value<RandomAccessIterator<bool>> = Rc::new(RefCell::new((v1).begin()));
-    let mut r2: Ptr<bool> = Indirection::indirection((it.as_pointer()).bind_lvalue_const());
+    let mut r2: Ptr<bool> =
+        Indirection::indirection((it.as_pointer()).bind_lvalue_const()).as_pointer();
     {
         (r2).write((true));
         ((r2).clone())
