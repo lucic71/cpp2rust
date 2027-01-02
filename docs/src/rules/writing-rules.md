@@ -195,6 +195,31 @@ or `f(a0)` to pass them on, with `f(&mut *a0)` if `f` is generic and `a0` is
 used again. The rule-preprocessor checks these types, see
 [Parameter types](./conventions.md#parameter-types).
 
+### Order of preference
+
+When more than one of these types fits a reference parameter, take the first
+that does:
+
+1. `&T`, `&mut T` or `T`, by what the rule does with the object.
+2. A generic type that only the Rust side has, with `ReferenceFrom`, if the
+   parameter is only read or copied from and the rule must work for a primitive
+   argument as well as for a class.
+3. `Ptr<T>`, `*mut T` or a reference marker, only if the rule keeps or returns
+   the address.
+
+The earlier a type is in this list, the less the call site pays: the converter
+passes a local variable that no pointer is made to without boxing it, and a
+primitive argument as the value itself. A marker makes every argument
+addressable.
+
+The functions of a shim that the rules call take their parameters by the same
+rules. A shim function that only reads `value` takes a `&T` or a generic with
+`ReferenceFrom`, not a `LvalueRef<Const<T>>`. Writing the shim function with a
+marker does not make the rule need the address: that a rule "passes it to a
+function that takes such a type" is for the functions whose signature the core
+or the standard fixes, such as a constructor or an assignment operator of `T`,
+not for the functions written for the rule.
+
 ### Parameters passed by value
 
 A C++ parameter passed by value is taken by value: a scalar as its Rust type, a
